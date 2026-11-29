@@ -17,7 +17,7 @@ The backtest runs the app's own engine (`Engine/`): the same rules, signals at t
 | Parameter | Default | Notes |
 | --- | --- | --- |
 | Rules | The template's tested defaults, or a strategy's settings | Any Advanced settings values |
-| Stocks | The test draft: 60 stocks from the S&P 500, rolled at each period's start | Or the strategy's own list, or one stock (see *Stocks*) |
+| Stocks | The test draft: 60 stocks from the S&P 500, rolled at each period's start | Or the leaders draft (45 leaders by industry group, item 59), the strategy's own list, or one stock (see *Stocks*) |
 | Index | S&P 500 | *Bear markets* and *Index trend* only: the index fund they trade (S&P 500, Nasdaq-100, DAX, Nikkei 225…). How often a market fell 20% depends on it |
 | Years | 16 years, in 4-year periods (Ernest, 2026-11-23) | Both are parameters. 4 years gives the strategy time to profit from its buys. One stock and the strategy's own list: the latest period only |
 | Budget | €6,000 (60 trades, one per drafted stock) | A test setting. A strategy's test uses its own budget. One stock: max trades × amount per trade, so the budget fits it |
@@ -101,11 +101,12 @@ Two different things:
 
 ## Stocks
 
-Three ways to choose the pool:
+Four ways to choose the pool:
 
 1. **The test draft** (the default, for comparing): 60 stocks from the S&P 500 as it stood at the first period's start (the stocks SPY held then), by sector and size, with a fixed seed, rolled at each later period's start (*How it is drawn*). The same draft and data make results of different strategies and settings comparable.
 2. **The strategy's own list.** Over less time (default: the latest period only), since a list chosen today knows how its stocks did, which flatters the past. Not limited to the dataset's years. A stock without enough history at a period's start sits that period out, and the result says so.
-3. **One stock.** The budget is sized for it (max trades × amount per trade). The latest period only, by default, as for the own list: the stock is chosen knowing how it did.
+3. **The leaders draft** (item 59): up to 45 S&P 500 leaders picked by rule in fixed industry groups at each period's start, the strategies' kind of stocks (*The leaders draft*). It shows whether the rules work on leaders; the test draft stays the broad market test.
+4. **One stock.** The budget is sized for it (max trades × amount per trade). The latest period only, by default, as for the own list: the stock is chosen knowing how it did.
 
 Not for *Your AI's top picks*, which has no rules to replay.
 
@@ -362,14 +363,52 @@ Looked into with Ernest before the figures went live:
 - **The stock templates: the choice of stocks.** Against baseline 2 (the same days and money on the whole draft) they lose 2.3 (*Winners at a discount*) and 2.8 (*The comeback*) points a year; timing adds a little; the draft (equal-weighted) trails the S&P 500 (cap-weighted) only in 2023–26 (3.2 points). The money goes to the first signals (all spent 13–27 months into each period), and the 5 trades a stock come within about 70 days, mostly at higher prices, so 60 trades sit in 17–29 stocks.
 - **On the starter lists** (2023–26, chosen today, so with hindsight): *Winners at a discount* +47.4% against +39.5% for its own list bought on the same days (+7.9 points) and +17.3% for the S&P 500; *The comeback* +35.1% against +42.8%. On 16 years, Dip beats its list in 3 periods of 4.
 - **2 trades a stock** (on the draft): *The comeback* +15.4% a year against +12.7% with 5, ahead of the S&P 500 (+14.4%); *Winners at a discount* unchanged (+12.2%). *The comeback*'s default becomes 2 trades of 200 (Ernest, 2026-11-26): +15.3% a year, worst year −15.9%, ahead of the index in 3 periods of 4; its figures are those since.
-- Next: a test draft of the strategies' kind of stocks (`ROADMAP.md` item 59).
+- Next: a test draft of the strategies' kind of stocks (`ROADMAP.md` item 59, *The leaders draft*).
+
+## The leaders draft (item 59, planned)
+
+Planned with Ernest on 2026-11-29. The stock templates run on curated lists of leaders, but the test draft is a sector-balanced sample of the S&P 500, where *Winners at a discount*'s 50% rise mostly finds cyclical rebounders (*What explains the figures*). The leaders draft tests the rules on their kind of stocks, picked by a rule at each period's start with only what was known that day: no stock is named by hand, since a list chosen today knows which companies won.
+
+It is built beside the test draft, not in place of it: the test draft's code, seed and stocks don't change, so it stays available for random draws and as the broad market test.
+
+### The groups
+
+Among the S&P 500 members that can be drawn on a period's start (the same rules as the test draft: in the index that day, a Yahoo symbol, prices from the warm-up on, one share class per company):
+
+| # | Group | Yahoo industries | Seats | Pool |
+| --- | --- | --- | --- | --- |
+| 1 | Semiconductors | Semiconductors; Semiconductor Equipment & Materials | 5 | 10 |
+| 2 | Software | Software—Application; Software—Infrastructure | 5 | 10 |
+| 3 | Grid and power equipment | Electrical Equipment & Parts; Specialty Industrial Machinery | 5 | 10 |
+| 4 | Utilities and renewables | Every Utilities industry; Solar | 4 | 8 |
+| 5 | Oil and gas | Oil & Gas Integrated; Oil & Gas E&P; Oil & Gas Midstream | 3 | 6 |
+| 6 | Investment banks | Banks—Diversified; Capital Markets | 3 | 6 |
+| 7 | Big pharma | Drug Manufacturers—General | 3 | 6 |
+| 8 | Hardware | Consumer Electronics; Computer Hardware; Communication Equipment; Information Technology Services | 3 | 6 |
+| 9 | Internet and platforms | Internet Content & Information; Internet Retail; Entertainment; Auto Manufacturers | 4 | 8 |
+| 10 | Momentum | Any member not in a seat above, at most 3 per Yahoo sector | 10 | All |
+
+- **The pick: filter, then rank.** A group's pool is its largest members by traded value (the test draft's size measure: the average daily close × volume over the 60 trading days before the start); its seats go to the best 12-1 momentum in the pool. The pool is twice the seats in every group, a single rule with nothing to tune per group. Size alone would keep big laggards that rarely signal; momentum alone would let small, volatile names into a group of leaders.
+- **12-1 momentum** (the standard definition): the return from the close 12 months before the start to the close 1 month before it (252 and 21 trading days, adjusted closes), leaving out the last month, which tends to reverse. A member without a close 252 trading days back has no momentum and can't take a seat. Ties go by symbol, so the draw needs no seed.
+- **The groups don't overlap:** each stock has one Yahoo industry. The momentum seats come from the members left, so a stock holds one seat at most. Microsoft is *Software—Infrastructure* at Yahoo, so it counts as software.
+- **Up to 45 stocks.** A group with fewer members than seats, or a pool with too few momentum values, leaves seats open, and the report says so; the draft is then smaller. Nothing fills them from another group.
+- **Drawn again at each period's start**, not rolled: a leader list should change, and each period starts with a fresh budget.
+- **Today's industry:** Yahoo gives a company's current sector and industry, not the one it had then, so a company that changed business is placed by what it is now. A small bias, accepted (Ernest, 2026-11-29). A member Yahoo gives no industry is in no group and can only take a momentum seat.
+- **S&P 500 members only** (Ernest, 2026-11-29): no foreign renewables or power names, so one dataset and one survivorship count. A delisted member has no prices on Yahoo, so a failed solar name of 2011 can't be drawn; the draw report counts them as it does for the test draft.
+
+### Running it
+
+- **Its own run** on `/admin/backtest-data`, *Draw the leaders draft*: it downloads every member of the periods' starts (as a test draft draw does, about 15 minutes), draws the leaders draft, and takes a snapshot that holds both drafts' stocks, SPY and the starter lists. The test draft is read from the stored draw and not drawn again, so it can't move.
+- **Its report**, on the same page: per period, each group's pool (with traded value, momentum and industry) and its picks, open seats, and the industries Yahoo gave that no group lists, so a renamed industry (Yahoo's spelling changes) is caught by eye. The candidate check runs on it as on the test draft. No representative check: the draft is a tilt on purpose.
+- **In a test:** *Leaders draft* next to *Test draft* in the stocks choice, on every screen that offers the test draft. The baselines are the same three, with the leaders draft as the pool. A snapshot without a leaders draft answers "Draw the leaders draft first".
+- Then a draw on production (Ernest) and the stock templates' figures on it next to the test draft's (item 56).
 
 ## Biases
 
 | Bias | How the backtest handles it |
 | --- | --- |
 | Look-ahead in prices | Signals at the close, trades at the next open; the warm-up reads only past prices |
-| Look-ahead in the stocks | The draft follows the S&P 500 as it stood at each period's start; the own list and one stock default to the latest period |
+| Look-ahead in the stocks | The draft follows the S&P 500 as it stood at each period's start; the leaders draft picks from those members by traded value and 12-1 momentum known that day (only their industry is today's); the own list and one stock default to the latest period |
 | Survivorship | Counted per period when the draft is drawn; removed only by a paid data source |
 | Tuning to the past | Every period is shown, not only All |
 | Luck of the draw | One large draft, by sector and size, checked against all members |

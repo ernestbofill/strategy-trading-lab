@@ -9,4 +9,4 @@ Loaded into every Claude Code session through `CLAUDE.md`. One line per memory, 
 - [Merge main, don't rebase](merge-main-not-rebase.md) — force-push is refused; merge `origin/main` into pushed branches, replay unpushed stacked ones
 - [A test's setting loses to .env.local](test-settings-vs-env-local.md) — `UseSetting` is overridden locally by `.env.local`; add test config with `ConfigureAppConfiguration` instead
 - [Browser checks in a cloud session](cloud-browser-check.md) — headless Playwright with mocked `/api` replies, since the local API can't reach the dev database
-- [What a cloud session reaches](cloud-network-reach.md) — no Yahoo (429), raw GitHub yes, Wikipedia via `rest.php` with retries
+- [What a cloud session reaches](cloud-network-reach.md) — Yahoo varies (429 on 11-25, fine on 11-29: test with one `curl`), raw GitHub yes, Wikipedia via `rest.php` with retries

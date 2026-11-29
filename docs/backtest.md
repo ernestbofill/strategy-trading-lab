@@ -379,12 +379,12 @@ Among the S&P 500 members that can be drawn on a period's start (the same rules 
 | --- | --- | --- | --- | --- |
 | 1 | Semiconductors | Semiconductors; Semiconductor Equipment & Materials | 5 | 10 |
 | 2 | Software | Software—Application; Software—Infrastructure | 5 | 10 |
-| 3 | Grid and power equipment | Electrical Equipment & Parts; Specialty Industrial Machinery | 5 | 10 |
-| 4 | Utilities and renewables | Every Utilities industry; Solar | 4 | 8 |
+| 3 | Grid and power equipment | Electrical Equipment & Parts; Specialty Industrial Machinery; Engineering & Construction | 5 | 10 |
+| 4 | Utilities and renewables | Every Utilities industry (Diversified, Independent Power Producers, Regulated Electric, Regulated Gas, Regulated Water); Solar | 4 | 8 |
 | 5 | Oil and gas | Oil & Gas Integrated; Oil & Gas E&P; Oil & Gas Midstream | 3 | 6 |
-| 6 | Investment banks | Banks—Diversified; Capital Markets | 3 | 6 |
+| 6 | Banks | Banks—Diversified; Capital Markets | 3 | 6 |
 | 7 | Big pharma | Drug Manufacturers—General | 3 | 6 |
-| 8 | Hardware | Consumer Electronics; Computer Hardware; Communication Equipment; Information Technology Services | 3 | 6 |
+| 8 | Hardware | Consumer Electronics; Computer Hardware; Communication Equipment; Electronic Components | 3 | 6 |
 | 9 | Internet and platforms | Internet Content & Information; Internet Retail; Entertainment; Auto Manufacturers | 4 | 8 |
 | 10 | Momentum | Any member not in a seat above, at most 3 per Yahoo sector | 10 | All |
 
@@ -393,8 +393,18 @@ Among the S&P 500 members that can be drawn on a period's start (the same rules 
 - **The groups don't overlap:** each stock has one Yahoo industry. The momentum seats come from the members left, so a stock holds one seat at most. Microsoft is *Software—Infrastructure* at Yahoo, so it counts as software.
 - **Up to 45 stocks.** A group with fewer members than seats, or a pool with too few momentum values, leaves seats open, and the report says so; the draft is then smaller. Nothing fills them from another group.
 - **Drawn again at each period's start**, not rolled: a leader list should change, and each period starts with a fresh budget.
-- **Today's industry:** Yahoo gives a company's current sector and industry, not the one it had then, so a company that changed business is placed by what it is now. A small bias, accepted (Ernest, 2026-11-29). A member Yahoo gives no industry is in no group and can only take a momentum seat.
+- **Today's industry:** Yahoo gives a company's current sector and industry, not the one it had then, so a company that changed business is placed by what it is now. A small bias, accepted (Ernest, 2026-11-29).
+- **The industry, from Yahoo's search** (its `industry` field, not `industryDisp`), read in the same request as the sector. A member the search doesn't list but whose prices are there gets its industry from `sectors.csv`, as it gets its sector (a new column); without one it is in no group and can only take a momentum seat.
 - **S&P 500 members only** (Ernest, 2026-11-29): no foreign renewables or power names, so one dataset and one survivorship count. A delisted member has no prices on Yahoo, so a failed solar name of 2011 can't be drawn; the draw report counts them as it does for the test draft.
+
+### The probe (2026-11-29)
+
+Before building, Yahoo's search was asked for the industry of every member at the four starts (693 symbols, no refusal):
+
+- **The names match** Yahoo's spelling, em dashes included. *Electrical Equipment & Parts* (Vertiv, nVent) had no S&P 500 member at any start; it stays for later periods.
+- **156 members aren't listed by the search; 10 of them have prices** (the rest are delisted and can't be drawn). They need the `sectors.csv` industry; one is in a group (Qorvo, semiconductors).
+- **Every group fills its seats in every period.** Members (before share classes merge), 2011 / 2015 / 2019 / 2023: semiconductors 11 / 11 / 14 / 17, software 15 / 15 / 18 / 22, grid and power 12 / 14 / 15 / 18, utilities and renewables 27 / 26 / 28 / 33, oil and gas 12 / 12 / 10 / 12, banks 9 / 9 / 9 / 9, big pharma 8 / 9 / 9 / 10, hardware 11 / 10 / 11 / 12, internet and platforms 7 / 11 / 13 / 17. Where a group has fewer members than its pool (platforms in 2011), the pool is all of them.
+- **Two groups changed after it** (Ernest, 2026-11-29): *Specialty Industrial Machinery* alone is mostly general machinery (Illinois Tool Works, Dover, Otis), so grid and power adds *Engineering & Construction* (Quanta Services, Jacobs, Fluor); hardware takes *Electronic Components* (Amphenol, Corning, TE Connectivity) instead of *Information Technology Services*, which is half payments (Fiserv, FIS). *Investment banks* became *Banks*: its pool is the largest banks (JPMorgan, Bank of America, Wells Fargo, Citi, Goldman Sachs, Morgan Stanley).
 
 ### Running it
 

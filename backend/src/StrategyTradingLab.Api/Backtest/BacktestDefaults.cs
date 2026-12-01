@@ -69,16 +69,17 @@ public record BacktestDefaults(int? Years = null, int? PeriodYears = null, decim
     }
 
     /// <summary>
-    /// These as a strategy saves them from its Backtest page: a cleared year, period, fee or spread takes <paramref name="version"/>'s
-    /// (the version it follows; the years and the period as a pair), and a money value equal to the strategy's own is left out, so its
-    /// test keeps following its budget.
+    /// These as a strategy saves them from its Backtest page: a cleared period, fee or spread takes <paramref name="version"/>'s (the
+    /// version it follows), cleared years the version's rounded down to a multiple of the period, and a money value equal to the
+    /// strategy's own is left out, so its test keeps following its budget.
     /// </summary>
     public BacktestDefaults Saved(BacktestDefaults version, StrategyBudget money)
     {
-        var pair = Years is null || PeriodYears is null;
+        var period = PeriodYears ?? version.PeriodYears;
+        var years = Years ?? (PeriodYears is { } p && p > 0 ? Math.Max(p, (version.Years ?? p) / p * p) : version.Years);
         var own = WithMoney(new BacktestDefaults(), money);
         static T? Unless<T>(T? value, T? same) where T : struct => Nullable.Equals(value, same) ? null : value;
-        return new(pair ? version.Years : Years, pair ? version.PeriodYears : PeriodYears, Unless(Budget, own.Budget),
+        return new(years, period, Unless(Budget, own.Budget),
             Unless(AmountPerTrade, own.AmountPerTrade), Unless(MaxTrades, own.MaxTrades), Unless(MonthlyLimit, own.MonthlyLimit),
             FeePct ?? version.FeePct, SpreadPct ?? version.SpreadPct);
     }

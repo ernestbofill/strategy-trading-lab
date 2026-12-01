@@ -256,6 +256,10 @@ public class TemplateVersionTests(AdminFixture fixture) : IClassFixture<AdminFix
     [Fact]
     public void A_versions_test_settings_come_between_the_tests_and_the_codes()
     {
+        // A fund template's version limit as large as its budget is no limit: a test with more money isn't held to it.
+        var bear = TemplateCatalog.Bear with { TestDefaults = new BacktestDefaults(16, 4, 3000, 600, 5, 3000, 0.1m, 0.1m) };
+        Assert.Equal(10000, BacktestRunner.Resolve(new BacktestRequest(bear.Key, Budget: 10000), bear).MonthlyLimit);
+
         var dip = TemplateCatalog.Dip with { TestDefaults = new BacktestDefaults(Years: 8, PeriodYears: 2, Budget: 9000, FeePct: 0.2m) };
         var draft = BacktestRunner.Resolve(new BacktestRequest(dip.Key, FeePct: 0.3m), dip);
         Assert.Equal((8, 2, 9000m, 0.3m, BacktestRunner.DefaultMoney.SpreadPct), (draft.Years, draft.PeriodYears, draft.Budget, draft.FeePct, draft.SpreadPct));
@@ -279,8 +283,9 @@ public class TemplateVersionTests(AdminFixture fixture) : IClassFixture<AdminFix
         // Saved from the page: a changed spread stays, a cleared fee takes the version's, money equal to its budget isn't kept.
         var saved = new BacktestDefaults(16, 4, 48000, 250, 3, 3000, null, 0.3m).Saved(v1, money);
         Assert.Equal(new BacktestDefaults(16, 4, null, 250, null, null, 0.1m, 0.3m), saved);
-        // One of the years and the period cleared: both are the version's (the years a multiple of the period).
-        Assert.Equal((16, 4), new BacktestDefaults(12, null).Saved(v1, money) is var pair ? (pair.Years, pair.PeriodYears) : default);
+        // A cleared period is the version's; cleared years are the version's rounded down to a multiple of the period typed.
+        Assert.Equal((12, 4), new BacktestDefaults(12, null).Saved(v1, money) is var pair ? (pair.Years, pair.PeriodYears) : default);
+        Assert.Equal((15, 5), new BacktestDefaults(null, 5).Saved(v1, money) is var round ? (round.Years, round.PeriodYears) : default);
 
         // The owner moves the template to v2: what is still v1's follows, the user's spread stays, and so does the test's own money.
         Assert.Equal(new BacktestDefaults(15, 5, null, 250, null, null, 0.2m, 0.3m), saved.Follow(v1, v2));

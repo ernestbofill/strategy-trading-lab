@@ -86,9 +86,9 @@ public class StrategyActionTests(AccountsApi factory) : IClassFixture<AccountsAp
 
             // The ranges a test is held to: the years a multiple of the period's.
             Assert.Equal(HttpStatusCode.BadRequest, (await owner.PutAsJsonAsync(path, new { years = 6, periodYears = 4 })).StatusCode);
-            // Cleared, the years and the period are the version's pair (16 and 4), whatever the other one said.
+            // Cleared years are the version's 16 rounded down to a multiple of the period typed.
             var cleared = await (await owner.PutAsJsonAsync(path, new { periodYears = 3 })).Content.ReadFromJsonAsync<JsonElement>();
-            Assert.Equal((16, 4), (cleared.GetProperty("years").GetInt32(), cleared.GetProperty("periodYears").GetInt32()));
+            Assert.Equal((15, 3), (cleared.GetProperty("years").GetInt32(), cleared.GetProperty("periodYears").GetInt32()));
             Assert.Equal(HttpStatusCode.Forbidden, (await other.PutAsJsonAsync(path, defaults)).StatusCode);
         }
         finally

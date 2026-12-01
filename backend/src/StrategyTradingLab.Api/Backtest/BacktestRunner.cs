@@ -143,7 +143,9 @@ public class BacktestRunner(BacktestStore store, BacktestPrices prices, Template
         var maxTrades = allIn ? 1 : request.MaxTrades ?? own.MaxTrades ?? template.Budget.MaxSteps ?? DefaultMaxTrades;
         var budget = request.Budget ?? (fund ? own.Budget ?? template.Budget.Amount
             : stocks == TestStocks.Stock ? maxTrades * amount!.Value : own.Budget ?? DefaultMoney.Budget);
-        var limit = request.MonthlyLimit ?? own.MonthlyLimit ?? (fund ? budget : DefaultMoney.MonthlyLimit);
+        // A version's limit as large as its budget is no limit (Bear markets', Index trend's): the test's whole budget, as it always was.
+        var noLimit = own.MonthlyLimit is { } versionLimit && own.Budget is { } versionBudget && versionLimit >= versionBudget;
+        var limit = request.MonthlyLimit ?? (noLimit ? budget : own.MonthlyLimit) ?? (fund ? budget : DefaultMoney.MonthlyLimit);
         var (fee, spread) = (request.FeePct ?? own.FeePct ?? DefaultMoney.FeePct, request.SpreadPct ?? own.SpreadPct ?? DefaultMoney.SpreadPct);
         if (budget is <= 0 or > 10_000_000 || amount is <= 0 || amount > budget || maxTrades is < 1 or > 20 || limit <= 0
             || fee is < 0 or > 5 || spread is < 0 or > 5)

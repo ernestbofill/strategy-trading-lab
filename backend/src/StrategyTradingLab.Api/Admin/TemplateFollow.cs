@@ -54,6 +54,7 @@ public static class TemplateFollow
         var ids = await db.Database.SqlQuery<Guid>($"""
             SELECT id AS "Value" FROM strategies
             WHERE template_key = {tested.Key} AND status = 'running' AND defaults_version <> {to}
+            ORDER BY id
             FOR NO KEY UPDATE
             """).ToListAsync(cancellationToken);
         var strategies = await db.Strategies.Where(s => ids.Contains(s.Id) && s.Status == StrategyStatus.Running).ToListAsync(cancellationToken);

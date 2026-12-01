@@ -36,16 +36,21 @@ public static class BacktestEndpoints
             BacktestDefaults defaults, AppDbContext db, Sessions sessions, TemplateStore templates, CancellationToken cancellationToken) =>
         {
             var user = await sessions.RequiredAsync(cancellationToken);
-            var strategy = await db.Strategies.SingleOrDefaultAsync(s => s.Id == strategyId && s.UserId == user.Id, cancellationToken);
-            if (strategy is null) return TypedResults.NotFound();
+            // Locked first, so a template version's move of its test settings (TemplateFollow) goes before or after, never in between.
+            await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+            if (!await db.LockStrategyAsync(strategyId, user.Id, cancellationToken)) return TypedResults.NotFound();
+            var strategy = await db.Strategies.SingleAsync(s => s.Id == strategyId, cancellationToken);
             // Against the version it follows: a cleared value takes that version's, and the ranges are checked as a test of it is.
             var template = await templates.VersionAsync(strategy.TemplateKey, strategy.DefaultsVersion, cancellationToken);
             if (template.TestDefaults is not { } version) return TypedResults.NotFound();
             var saved = defaults.Saved(version, strategy.Budget);
-            if (saved.Error(template) is { } error) return TypedResults.BadRequest(error);
+            // As its test will open on them: the money left to its budget filled in.
+            var opens = saved.WithMoney(strategy.Budget);
+            if (opens.Error(template) is { } error) return TypedResults.BadRequest(error);
             strategy.BacktestDefaults = saved.ToJson();
             await db.SaveChangesAsync(cancellationToken);
-            return TypedResults.Ok(saved.WithMoney(strategy.Budget));
+            await transaction.CommitAsync(cancellationToken);
+            return TypedResults.Ok(opens);
         })
         .WithSummary("Saves a strategy's own test settings, and answers with what its backtest now opens on.");
     }

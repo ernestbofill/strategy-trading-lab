@@ -208,5 +208,10 @@ public class TemplateTests
             Assets = [new StrategyAsset { AssetId = Guid.NewGuid(), Active = true }],
         };
         Assert.True(TemplateCustomization.IsCustomized(customFundStrategy, trend));
+
+        // Moved to a version with another fund, it still compares its fund with the one it started with: lists don't follow.
+        var otherFund = trend with { Watches = new DefaultFund(Guid.NewGuid()) };
+        Assert.True(TemplateCustomization.IsCustomized(defaultStrategy, otherFund));
+        Assert.False(TemplateCustomization.IsCustomized(defaultStrategy, otherFund, startedList: trend.Watches));
     }
 }

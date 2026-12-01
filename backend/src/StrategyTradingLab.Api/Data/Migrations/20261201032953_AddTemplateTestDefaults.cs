@@ -17,6 +17,16 @@ namespace StrategyTradingLab.Api.Data.Migrations
                 type: "jsonb",
                 nullable: true);
 
+            migrationBuilder.AddColumn<int>(
+                name: "started_version",
+                table: "strategies",
+                type: "integer",
+                nullable: false,
+                defaultValue: 0);
+
+            // Every strategy so far follows the version it started from.
+            migrationBuilder.Sql("UPDATE strategies SET started_version = defaults_version;");
+
             // A strategy's saved test settings keep only what differs from what it gets anyway (BacktestDefaults.Unpinned): the
             // code's test defaults (no template has its own yet) and its own money, so the rest follows the template's from now on.
             // The tests resolve to the same values as before. The years and the period go together (the years a multiple of the
@@ -44,6 +54,10 @@ namespace StrategyTradingLab.Api.Data.Migrations
             migrationBuilder.DropColumn(
                 name: "backtest_defaults",
                 table: "template_versions");
+
+            migrationBuilder.DropColumn(
+                name: "started_version",
+                table: "strategies");
         }
     }
 }

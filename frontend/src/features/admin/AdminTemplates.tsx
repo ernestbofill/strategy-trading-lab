@@ -86,6 +86,10 @@ function VersionForm({ template, version, onChanged }: VersionFormProps) {
       ...Object.entries(defaults).filter(([, n]) => Number.isNaN(n)).map(([key]) => [`settings.${key}`, 'Type a number.']),
       ...(closePct !== null && Number.isNaN(closePct) ? [['closePct', 'Type a number.']] : []),
       ...Object.entries(testValues).filter(([, n]) => Number.isNaN(n)).map(([key]) => [`test.${key}`, 'Type a number.']),
+      // Whole years only: the API's refusal of 2.5 has no field to show it under.
+      ...(['years', 'periodYears', 'maxTrades'] as const)
+        .filter((key) => testValues[key] !== undefined && !Number.isNaN(testValues[key]) && !Number.isInteger(testValues[key]))
+        .map((key) => [`test.${key}`, 'Type a whole number.']),
     ])
     void run(async () => {
       const next = await api.saveAdminTemplateVersion(template.key, { defaults, assetIds: assets.map((a) => a.id), closePct, test: testValues })
@@ -139,7 +143,7 @@ function VersionForm({ template, version, onChanged }: VersionFormProps) {
       {template.testDefaults && (
         <fieldset className={styles.group}>
           <legend className="ui-strong">Backtest defaults</legend>
-          <p className="caption">A test of this template. A strategy's test takes the years, fee and spread unless it saved its own, and keeps its own money. Blank: the code's.</p>
+          <p className="caption">A test of this template. A strategy's test takes the years, period, fee and spread unless it saved its own, and keeps its own money. Blank: the code's.</p>
           <div className={styles.pair}>
             {testKeys.map((k) => (
               <TextField

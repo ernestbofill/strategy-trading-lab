@@ -163,6 +163,11 @@ public class Strategy : IHasUpdatedAt
     /// settings still equal to that version's defaults move to the next one's; "tuned" compares with it.
     /// </summary>
     public int DefaultsVersion { get; set; }
+    /// <summary>
+    /// The template version it started from, which never changes: its stock list or fund reads as tuned against that version's,
+    /// since lists don't follow the template (<c>Strategies.TemplateCustomization</c>).
+    /// </summary>
+    public int StartedVersion { get; set; }
     public required string Name { get; set; }
     public StrategyMode Mode { get; set; }
     public StrategyStatus Status { get; set; }

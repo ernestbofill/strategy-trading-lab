@@ -28,7 +28,7 @@ export function StrategySettings() {
 
 function StrategySettingsWithTemplate({ strategy }: { strategy: StrategyDetail }) {
   const t = useT()
-  // As the version it started from, so "Tested" and "Reset to tested" match what "tuned" on its page compares with.
+  // As the version it follows, so "Tested" and "Reset to tested" match what "tuned" on its page compares with.
   const template = useTemplate(strategy.templateKey, strategy.defaultsVersion)
   const top = <TopBar up={strategyPath(strategy.id)} upLabel="common.up.strategy" step={strategy.name} />
   return (
@@ -56,7 +56,11 @@ function StrategySettingsContent({ strategy, template }: { strategy: StrategyDet
   }
 
   const save = async () => {
-    if (!(await run(() => api.updateStrategySettings(strategy.id, values)))) return
+    // Only the rules changed here: the API keeps the others as the strategy has them, so a move to a new template version made
+    // while this page was open isn't undone (they would read as tuned and stop following).
+    const own = settingValues(template, strategy.settings ?? {})
+    const changed = Object.fromEntries(Object.entries(values).filter(([key, value]) => own[key] !== value))
+    if (!(await run(() => api.updateStrategySettings(strategy.id, changed)))) return
     invalidateAll()
     leave()
   }

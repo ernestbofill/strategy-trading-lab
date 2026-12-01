@@ -2529,14 +2529,28 @@ START TRANSACTION;
 
 DO $EF$
 BEGIN
-    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261201030403_AddTemplateTestDefaults') THEN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261201032953_AddTemplateTestDefaults') THEN
     ALTER TABLE template_versions ADD backtest_defaults jsonb;
     END IF;
 END $EF$;
 
 DO $EF$
 BEGIN
-    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261201030403_AddTemplateTestDefaults') THEN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261201032953_AddTemplateTestDefaults') THEN
+    ALTER TABLE strategies ADD started_version integer NOT NULL DEFAULT 0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261201032953_AddTemplateTestDefaults') THEN
+    UPDATE strategies SET started_version = defaults_version;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261201032953_AddTemplateTestDefaults') THEN
     UPDATE strategies SET backtest_defaults = backtest_defaults
         || CASE WHEN COALESCE((backtest_defaults->>'years')::numeric, 16) = 16 AND COALESCE((backtest_defaults->>'periodYears')::numeric, 4) = 4
             THEN '{"years": null, "periodYears": null}'::jsonb
@@ -2555,9 +2569,9 @@ END $EF$;
 
 DO $EF$
 BEGIN
-    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261201030403_AddTemplateTestDefaults') THEN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261201032953_AddTemplateTestDefaults') THEN
     INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
-    VALUES ('20261201030403_AddTemplateTestDefaults', '10.0.4');
+    VALUES ('20261201032953_AddTemplateTestDefaults', '10.0.4');
     END IF;
 END $EF$;
 COMMIT;

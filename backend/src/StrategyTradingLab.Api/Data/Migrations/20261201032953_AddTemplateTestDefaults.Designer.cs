@@ -14,7 +14,7 @@ using StrategyTradingLab.Api.Data;
 namespace StrategyTradingLab.Api.Data.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20261201030403_AddTemplateTestDefaults")]
+    [Migration("20261201032953_AddTemplateTestDefaults")]
     partial class AddTemplateTestDefaults
     {
         /// <inheritdoc />
@@ -1700,6 +1700,10 @@ namespace StrategyTradingLab.Api.Data.Migrations
                     b.Property<DateOnly>("StartedOn")
                         .HasColumnType("date")
                         .HasColumnName("started_on");
+
+                    b.Property<int>("StartedVersion")
+                        .HasColumnType("integer")
+                        .HasColumnName("started_version");
 
                     b.Property<string>("Status")
                         .IsRequired()

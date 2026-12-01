@@ -1698,6 +1698,10 @@ namespace StrategyTradingLab.Api.Data.Migrations
                         .HasColumnType("date")
                         .HasColumnName("started_on");
 
+                    b.Property<int>("StartedVersion")
+                        .HasColumnType("integer")
+                        .HasColumnName("started_version");
+
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasColumnType("text")

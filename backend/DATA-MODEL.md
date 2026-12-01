@@ -8,7 +8,7 @@ Source: [app spec §8](../docs/strategy-trading-lab-app-spec.md#8-data-the-app-n
 - EF Core + Npgsql migrations, .NET 10.
 - Primary keys are **UUID v7**, generated in .NET (Npgsql does this for `Guid` keys by default; no database default).
 - **Templates are code, not data.** Each template (engine rules, tested defaults, starter list or fund) is defined in the backend, and its copy (name, tagline, idea, rules…) sits in a JSON file next to it. The API serves the `TemplateDetail` DTO the frontend uses now. The database only stores `template_key` on a strategy.
-- **Defaults are copied into the strategy** at creation (`params`, budget, assets). After that they belong to the user and are overwritten when changed; no history. `defaults_version` records which tested defaults the strategy started from, so "[n] changed" and "Reset to tested" stay right if a template's defaults are retuned later.
+- **Defaults are copied into the strategy** at creation (`params`, budget, assets). After that they belong to the user and are overwritten when changed; no history. `defaults_version` records which tested defaults the strategy follows (since #297 running strategies follow the active version, their untuned rules with it), so "[n] changed" and "Reset to tested" stay right when a template's defaults are retuned.
 - Per-template settings are **one `params jsonb` column**, validated by a typed C# record per template.
 - **Assets** is the name for stocks and funds (the UI still says *stock* or *fund*). The API identifies an asset by its **id**, not its symbol: the frontend's `Security` DTO gains an `id`, and the draft's `unticked` becomes a list of asset ids.
 - **Multi-currency ready.** Every amount is read in a stated currency. v1 runs in euro with US dollar prices, but nothing in the schema assumes it.
@@ -203,7 +203,8 @@ What a user who shares AI rounds gives, apart from account data: no user, strate
 | id | uuid PK | |
 | user_id | uuid FK → users, cascade | |
 | template_key | text, not null | `CHECK` on the five keys (`dip`, `comeback`, `bear`, `trend`, `ai`); a new template updates the check |
-| defaults_version | int, not null | The template's tested-defaults version at creation |
+| defaults_version | int, not null | The template version it follows: the one at creation, then each one the owner makes active while it runs (its untuned rules move with it) |
+| started_version | int, not null | The template version at creation, never changed: its list or fund reads as tuned against that version's |
 | name | text, not null | Unique per user among running strategies, case-insensitive: unique index on `(user_id, lower(name)) WHERE status = 'running'`. Archiving one frees its name |
 | mode | text, not null | `simulation` \| `live`. Never changes |
 | status | text, not null | `running` \| `ended` |
@@ -389,7 +390,7 @@ The admin page's settings (`Admin/SettingDefinitions.cs` lists which). One row p
 
 ### `template_versions`
 
-Versions of what a template's new strategies start with, made on `/admin/templates` (`Admin/AdminTemplates.cs`, read by `Templates/TemplateStore.cs`). A version is a fixed snapshot, never edited or deleted. Version 1 of each template is the catalogue's tested values, seeded by the migration. Saving on the page adds the next version and makes it active; any version can be made active again. `strategies.defaults_version` (not a foreign key) is the version a strategy follows: the one it started from, then each version made active while it runs (`Admin/TemplateFollow.cs`), which moves its settings still at the old version's defaults to the new ones; "tuned" on its page compares with that version. `backtest_defaults` (jsonb, null) holds the version's test settings (years, money and costs, as `strategies.backtest_defaults`); a null field, or no row, is the code's test default.
+Versions of what a template's new strategies start with, made on `/admin/templates` (`Admin/AdminTemplates.cs`, read by `Templates/TemplateStore.cs`). A version is a fixed snapshot, never edited or deleted. Version 1 of each template is the catalogue's tested values, seeded by the migration. Saving on the page adds the next version and makes it active; any version can be made active again. `strategies.started_version` is the version a strategy started from, never changed: its list or fund reads as tuned against that version's. `strategies.defaults_version` (not a foreign key) is the version a strategy follows: the one it started from, then each version made active while it runs (`Admin/TemplateFollow.cs`), which moves its settings still at the old version's defaults to the new ones; "tuned" on its page compares with that version. `backtest_defaults` (jsonb, null) holds the version's test settings (years, money and costs, as `strategies.backtest_defaults`); a null field, or no row, is the code's test default.
 
 | Column | Type | Notes |
 | --- | --- | --- |

@@ -117,6 +117,9 @@ export const TEST_LABELS: Record<keyof BacktestDefaults, string> = {
   spreadPct: 'Spread %',
 }
 
-/** Whether two sets of test settings are the same (the server sends a left-out one as null). */
+/**
+ * Whether the form's test settings `a` are the saved ones `b`, which the server sends resolved (every field filled in). A field the
+ * form leaves out (blank, or a value its stocks mode sets for itself) isn't compared.
+ */
 export const sameDefaults = (a: BacktestDefaults, b: BacktestDefaults | null | undefined) =>
-  !!b && DEFAULT_KEYS.every((key) => (a[key] ?? null) === (b[key] ?? null))
+  !!b && DEFAULT_KEYS.every((key) => a[key] === undefined || a[key] === null || a[key] === (b[key] ?? null))

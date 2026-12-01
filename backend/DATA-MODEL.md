@@ -8,7 +8,7 @@ Source: [app spec §8](../docs/strategy-trading-lab-app-spec.md#8-data-the-app-n
 - EF Core + Npgsql migrations, .NET 10.
 - Primary keys are **UUID v7**, generated in .NET (Npgsql does this for `Guid` keys by default; no database default).
 - **Templates are code, not data.** Each template (engine rules, tested defaults, starter list or fund) is defined in the backend, and its copy (name, tagline, idea, rules…) sits in a JSON file next to it. The API serves the `TemplateDetail` DTO the frontend uses now. The database only stores `template_key` on a strategy.
-- **Defaults are copied into the strategy** at creation (`params`, budget, assets). After that they belong to the user and are overwritten when changed; no history. `defaults_version` records which tested defaults the strategy started from, so "[n] changed" and "Reset to tested" stay right if a template's defaults are retuned later.
+- **Defaults are copied into the strategy** at creation (`params`, budget, assets). After that they belong to the user and are overwritten when changed; no history. `defaults_version` records which tested defaults the strategy follows (since #297 running strategies follow the active version, their untuned rules with it), so "[n] changed" and "Reset to tested" stay right when a template's defaults are retuned.
 - Per-template settings are **one `params jsonb` column**, validated by a typed C# record per template.
 - **Assets** is the name for stocks and funds (the UI still says *stock* or *fund*). The API identifies an asset by its **id**, not its symbol: the frontend's `Security` DTO gains an `id`, and the draft's `unticked` becomes a list of asset ids.
 - **Multi-currency ready.** Every amount is read in a stated currency. v1 runs in euro with US dollar prices, but nothing in the schema assumes it.
@@ -203,7 +203,8 @@ What a user who shares AI rounds gives, apart from account data: no user, strate
 | id | uuid PK | |
 | user_id | uuid FK → users, cascade | |
 | template_key | text, not null | `CHECK` on the five keys (`dip`, `comeback`, `bear`, `trend`, `ai`); a new template updates the check |
-| defaults_version | int, not null | The template's tested-defaults version at creation |
+| defaults_version | int, not null | The template version it follows: the one at creation, then each one the owner makes active while it runs (its untuned rules move with it) |
+| started_version | int, not null | The template version at creation, never changed: its list or fund reads as tuned against that version's |
 | name | text, not null | Unique per user among running strategies, case-insensitive: unique index on `(user_id, lower(name)) WHERE status = 'running'`. Archiving one frees its name |
 | mode | text, not null | `simulation` \| `live`. Never changes |
 | status | text, not null | `running` \| `ended` |
@@ -214,7 +215,7 @@ What a user who shares AI rounds gives, apart from account data: no user, strate
 | budget_step | numeric(14,2), null | How much each buy is. Null for all in, all out. Check ≤ budget_amount |
 | budget_max_steps | int, null | Max steps per stock, 1–20. Null for all in, all out. `CHECK ((budget_step IS NULL) = (budget_max_steps IS NULL))` |
 | params | jsonb, not null | Every template setting, validated per template in C#. Winners at a discount: `{"minGainPct":50,"gainDays":168,"peakDays":60,"zoneStartPct":5,"zoneEndPct":15,"trendDays":200,"floorDays":50,"cooldownDays":10}` (records in `Templates/TemplateParams.cs`). One param is a date no screen shows, the day one of STL's own rules starts for the strategy; before it, the daily replay of the strategy's past keeps the POC's rule, so never edit or remove it: `lowBeforePeakFrom` (Winners at a discount; missing means never). Comeback strategies may still hold `volumeOnRiseFrom`, which nothing reads since #271 |
-| backtest_defaults | jsonb, null | The owner's test settings for its backtest, saved on the Backtest page (`Backtest/BacktestDefaults.cs`): years, money and costs; which stocks it runs on is the test's mode, not saved. Null: the test defaults |
+| backtest_defaults | jsonb, null | Its test settings (`Backtest/BacktestDefaults.cs`): the years, period, fee and spread always, from the version it follows and moved with it unless the user changed them; the money (budget, per trade, trades, monthly limit) only where *Save as defaults* set a test's own, null for its budget's. Null for the AI template (no backtest). Which stocks a test runs on is the test's mode, not saved |
 | source_strategy_id | uuid FK → strategies, null, set null | The simulation a live strategy was copied from. A simulation can have several live copies |
 | created_at, updated_at | timestamptz | |
 
@@ -389,7 +390,7 @@ The admin page's settings (`Admin/SettingDefinitions.cs` lists which). One row p
 
 ### `template_versions`
 
-Versions of what a template's new strategies start with, made on `/admin/templates` (`Admin/AdminTemplates.cs`, read by `Templates/TemplateStore.cs`). A version is a fixed snapshot, never edited or deleted. Version 1 of each template is the catalogue's tested values, seeded by the migration. Saving on the page adds the next version and makes it active; any version can be made active again. A strategy keeps the version it started from in `strategies.defaults_version` (not a foreign key), and "tuned" on its page compares with that version. Only `close_pct` of the active version reaches running strategies.
+Versions of what a template's new strategies start with, made on `/admin/templates` (`Admin/AdminTemplates.cs`, read by `Templates/TemplateStore.cs`). A version is a fixed snapshot, never edited or deleted. Version 1 of each template is the catalogue's tested values, seeded by the migration. Saving on the page adds the next version and makes it active; any version can be made active again. `strategies.started_version` is the version a strategy started from, never changed: its list or fund reads as tuned against that version's. `strategies.defaults_version` (not a foreign key) is the version a strategy follows: the one it started from, then each version made active while it runs (`Admin/TemplateFollow.cs`), which moves its settings still at the old version's defaults to the new ones; "tuned" on its page compares with that version. `backtest_defaults` (jsonb, null) holds the version's test settings in full (years, period, budget, per trade, trades, monthly limit, fee, spread; no per trade and trades for *Index trend*); version 1 is seeded with the code's. Null for the AI template, which has no backtest.
 
 | Column | Type | Notes |
 | --- | --- | --- |

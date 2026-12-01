@@ -299,6 +299,7 @@ class TemplateVersionConfiguration : IEntityTypeConfiguration<TemplateVersion>
         });
         entity.HasKey(row => new { row.TemplateKey, row.Version });
         entity.Property(row => row.Defaults).HasColumnType("jsonb");
+        entity.Property(row => row.BacktestDefaults).HasColumnType("jsonb");
         entity.Property(row => row.ClosePct).HasPrecision(4, 1);
         // One active version per template: the one new strategies take.
         entity.HasIndex(row => row.TemplateKey).IsUnique().HasFilter("active").HasDatabaseName("ux_template_versions_active");

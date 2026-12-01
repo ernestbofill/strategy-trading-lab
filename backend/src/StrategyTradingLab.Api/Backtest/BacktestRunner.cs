@@ -113,7 +113,9 @@ public class BacktestRunner(BacktestStore store, BacktestPrices prices, Template
     /// The request with its defaults (docs/backtest.md, *What is tested* and *Stocks*): the template's defaults in use; the test draft
     /// over 16 years in 4-year periods, a list or one stock over the latest period only; €6,000 at most €400 a month, with the template's
     /// amount per trade and trades a stock; one stock's budget is its max trades × the amount per trade. <i>Bear markets</i> and <i>Index trend</i> trade one
-    /// fund with the template's budget and no monthly limit unless one is given, as the template's own figures were tested.
+    /// fund with the template's budget and no monthly limit unless one is given, as the template's own figures were tested. The template
+    /// version's own test settings (<see cref="Template.TestDefaults"/>, /admin/templates) come before these, except where a test's
+    /// stocks set their own: a list's or one stock's years, and one stock's budget.
     /// </summary>
     public static BacktestSetup Resolve(BacktestRequest request, Template template)
     {
@@ -127,18 +129,24 @@ public class BacktestRunner(BacktestStore store, BacktestPrices prices, Template
 
         // A list or one stock is chosen knowing how it did: the latest period only, by default.
         var latestOnly = !fund && stocks != TestStocks.Draft;
-        var periodYears = request.PeriodYears ?? BacktestPeriods.DefaultLength;
-        var years = request.Years ?? (latestOnly ? periodYears : BacktestPeriods.DefaultYears);
+        var own = template.TestDefaults ?? new BacktestDefaults();
+        // The template's years and period only as a pair (the years a multiple of the period): a test that sets either takes the code's other.
+        var ownYears = request.Years is null && request.PeriodYears is null ? own : new BacktestDefaults();
+        var periodYears = request.PeriodYears ?? ownYears.PeriodYears ?? BacktestPeriods.DefaultLength;
+        var years = request.Years ?? (latestOnly ? periodYears : ownYears.Years ?? BacktestPeriods.DefaultYears);
         if (periodYears < 1 || years < periodYears || years % periodYears != 0 || years > MaxYears)
             throw new BacktestRunException($"The years must be a multiple of the period's, up to {MaxYears}.");
 
         var allIn = template.Budget.Step is null;
         // The template's own amount per trade and trades a stock (Winners at a discount: €100 × 5; The comeback: €200 × 2).
-        decimal? amount = allIn ? null : request.AmountPerTrade ?? template.Budget.Step ?? DefaultAmountPerTrade;
-        var maxTrades = allIn ? 1 : request.MaxTrades ?? template.Budget.MaxSteps ?? DefaultMaxTrades;
-        var budget = request.Budget ?? (fund ? template.Budget.Amount : stocks == TestStocks.Stock ? maxTrades * amount!.Value : DefaultMoney.Budget);
-        var limit = request.MonthlyLimit ?? (fund ? budget : DefaultMoney.MonthlyLimit);
-        var (fee, spread) = (request.FeePct ?? DefaultMoney.FeePct, request.SpreadPct ?? DefaultMoney.SpreadPct);
+        decimal? amount = allIn ? null : request.AmountPerTrade ?? own.AmountPerTrade ?? template.Budget.Step ?? DefaultAmountPerTrade;
+        var maxTrades = allIn ? 1 : request.MaxTrades ?? own.MaxTrades ?? template.Budget.MaxSteps ?? DefaultMaxTrades;
+        var budget = request.Budget ?? (fund ? own.Budget ?? template.Budget.Amount
+            : stocks == TestStocks.Stock ? maxTrades * amount!.Value : own.Budget ?? DefaultMoney.Budget);
+        // A version's limit as large as its budget is no limit (Bear markets', Index trend's): the test's whole budget, as it always was.
+        var noLimit = own.MonthlyLimit is { } versionLimit && own.Budget is { } versionBudget && versionLimit >= versionBudget;
+        var limit = request.MonthlyLimit ?? (noLimit ? budget : own.MonthlyLimit) ?? (fund ? budget : DefaultMoney.MonthlyLimit);
+        var (fee, spread) = (request.FeePct ?? own.FeePct ?? DefaultMoney.FeePct, request.SpreadPct ?? own.SpreadPct ?? DefaultMoney.SpreadPct);
         if (budget is <= 0 or > 10_000_000 || amount is <= 0 || amount > budget || maxTrades is < 1 or > 20 || limit <= 0
             || fee is < 0 or > 5 || spread is < 0 or > 5)
             throw new BacktestRunException("The money is out of range: a budget above 0, an amount per trade up to the budget, 1 to 20 trades a stock, a monthly limit above 0, fee and spread 0–5%.");

@@ -68,17 +68,27 @@ public class StrategyActionTests(AccountsApi factory) : IClassFixture<AccountsAp
         try
         {
             var id = await StartAsync(owner, $"Defaults {Tag()}");
+            // A new strategy holds the version's test settings in full, its money its own budget's.
+            var started = (await owner.GetFromJsonAsync<JsonElement>($"/strategies/{id}"));
+            Assert.Equal(16, started.GetProperty("backtestDefaults").GetProperty("years").GetInt32());
+            Assert.Equal(started.GetProperty("budget").GetProperty("amount").GetDecimal(),
+                started.GetProperty("backtestDefaults").GetProperty("budget").GetDecimal());
             var path = $"/admin/backtest/defaults/{id}";
             var defaults = new { years = 8, periodYears = 4, budget = 2000, feePct = 0.2 };
-            Assert.Equal(HttpStatusCode.NoContent, (await owner.PutAsJsonAsync(path, defaults)).StatusCode);
+            var put = await owner.PutAsJsonAsync(path, defaults);
+            Assert.Equal(HttpStatusCode.OK, put.StatusCode);
             var saved = (await owner.GetFromJsonAsync<JsonElement>($"/strategies/{id}")).GetProperty("backtestDefaults");
             Assert.Equal(8, saved.GetProperty("years").GetInt32());
             Assert.Equal(0.2m, saved.GetProperty("feePct").GetDecimal());
+            // What its backtest opens on: what wasn't saved is filled in (the spread, the test default), as the save answers.
+            Assert.Equal(0.1m, saved.GetProperty("spreadPct").GetDecimal());
+            Assert.Equal(saved.GetRawText(), (await put.Content.ReadFromJsonAsync<JsonElement>()).GetRawText());
 
             // The ranges a test is held to: the years a multiple of the period's.
             Assert.Equal(HttpStatusCode.BadRequest, (await owner.PutAsJsonAsync(path, new { years = 6, periodYears = 4 })).StatusCode);
-            // Left out, the years are the test draft's 16.
-            Assert.Equal(HttpStatusCode.BadRequest, (await owner.PutAsJsonAsync(path, new { periodYears = 3 })).StatusCode);
+            // Cleared years are the version's 16 rounded down to a multiple of the period typed.
+            var cleared = await (await owner.PutAsJsonAsync(path, new { periodYears = 3 })).Content.ReadFromJsonAsync<JsonElement>();
+            Assert.Equal((15, 3), (cleared.GetProperty("years").GetInt32(), cleared.GetProperty("periodYears").GetInt32()));
             Assert.Equal(HttpStatusCode.Forbidden, (await other.PutAsJsonAsync(path, defaults)).StatusCode);
         }
         finally

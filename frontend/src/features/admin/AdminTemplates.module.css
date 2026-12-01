@@ -109,3 +109,9 @@
   gap: 20px;
   min-width: 0;
 }
+
+/* The test settings, two to a row where they fit, as on the Backtest page. */
+.pair {
+  composes: pair from '../backtest/BacktestPage.module.css';
+  align-items: end;
+}

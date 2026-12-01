@@ -79,6 +79,7 @@ describe('StrategySettings', () => {
     // Click Save settings
     fireEvent.click(screen.getByRole('button', { name: 'Save settings' }))
 
-    expect(updateSpy).toHaveBeenCalledWith('s1', expect.objectContaining({ peakDays: 90 }))
+    // Only what changed: the other rules stay as the strategy has them (a template version may have moved them meanwhile).
+    expect(updateSpy).toHaveBeenCalledWith('s1', { peakDays: 90 })
   })
 })

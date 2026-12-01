@@ -105,6 +105,21 @@ export const DEFAULT_KEYS = Object.keys({
   years: true, periodYears: true, budget: true, amountPerTrade: true, maxTrades: true, monthlyLimit: true, feePct: true, spreadPct: true,
 } satisfies Record<keyof BacktestDefaults, true>) as (keyof BacktestDefaults)[]
 
-/** Whether two sets of test settings are the same (the server sends a left-out one as null). */
+/** The test settings' labels, on the Backtest page's form and `/admin/templates`. */
+export const TEST_LABELS: Record<keyof BacktestDefaults, string> = {
+  years: 'Years',
+  periodYears: 'Years a period',
+  budget: 'Budget',
+  amountPerTrade: 'Per trade',
+  maxTrades: 'Trades a stock',
+  monthlyLimit: 'Each month at most',
+  feePct: 'Fee %',
+  spreadPct: 'Spread %',
+}
+
+/**
+ * Whether the form's test settings `a` are the saved ones `b`, which the server sends resolved (every field filled in). A field `a`
+ * leaves out (a value its stocks mode sets for itself) isn't compared; a cleared one (null) is, so clearing a saved value is a change.
+ */
 export const sameDefaults = (a: BacktestDefaults, b: BacktestDefaults | null | undefined) =>
-  !!b && DEFAULT_KEYS.every((key) => (a[key] ?? null) === (b[key] ?? null))
+  !!b && DEFAULT_KEYS.every((key) => a[key] === undefined || (a[key] ?? null) === (b[key] ?? null))

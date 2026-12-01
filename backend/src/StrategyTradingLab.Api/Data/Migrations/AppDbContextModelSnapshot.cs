@@ -1698,6 +1698,10 @@ namespace StrategyTradingLab.Api.Data.Migrations
                         .HasColumnType("date")
                         .HasColumnName("started_on");
 
+                    b.Property<int>("StartedVersion")
+                        .HasColumnType("integer")
+                        .HasColumnName("started_version");
+
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasColumnType("text")
@@ -1824,6 +1828,10 @@ namespace StrategyTradingLab.Api.Data.Migrations
                         .IsRequired()
                         .HasColumnType("uuid[]")
                         .HasColumnName("asset_ids");
+
+                    b.Property<JsonDocument>("BacktestDefaults")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("backtest_defaults");
 
                     b.Property<decimal>("ClosePct")
                         .HasPrecision(4, 1)

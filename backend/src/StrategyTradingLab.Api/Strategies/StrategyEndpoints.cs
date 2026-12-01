@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
 using StrategyTradingLab.Api.Ai;
 using StrategyTradingLab.Api.Assets;
+using StrategyTradingLab.Api.Admin;
 using StrategyTradingLab.Api.Auth;
 using StrategyTradingLab.Api.Common;
 using StrategyTradingLab.Api.Data;
@@ -65,10 +66,12 @@ public static class StrategyEndpoints
                 .SelectMany(s => Followed(s).Select(a => a.AssetId)).Distinct().ToList();
             var symbols = await db.Assets.AsNoTracking().Where(a => fundIds.Contains(a.Id)).ToDictionaryAsync(a => a.Id, a => a.Symbol, cancellationToken);
             string? FundOf(Strategy s) => Followed(s).Select(a => symbols.GetValueOrDefault(a.AssetId)).FirstOrDefault(n => n is not null);
-            // Each strategy as the template version it started from, for "tuned".
-            var startedWith = new Dictionary<Guid, Template>();
-            foreach (var s in strategies) startedWith[s.Id] = await store.VersionAsync(s.TemplateKey, s.DefaultsVersion, cancellationToken);
-            return new Dashboard(today, [.. strategies.Select(strategy => Summary(strategy, user, startedWith[strategy.Id], (book, today)) with
+            // Each strategy as the template version it follows, and the list it started with, for "tuned".
+            var follows = new Dictionary<Guid, (Template Template, TemplateWatches List)>();
+            foreach (var s in strategies)
+                follows[s.Id] = (await store.VersionAsync(s.TemplateKey, s.DefaultsVersion, cancellationToken),
+                    (await store.VersionAsync(s.TemplateKey, s.StartedVersion, cancellationToken)).Watches);
+            return new Dashboard(today, [.. strategies.Select(strategy => Summary(strategy, user, follows[strategy.Id].Template, (book, today), follows[strategy.Id].List) with
                 {
                     Stocks = counts.GetValueOrDefault(strategy.Id),
                     Fund = FundOf(strategy),
@@ -92,13 +95,16 @@ public static class StrategyEndpoints
             if (strategy is null) return TypedResults.NotFound();
             var today = UserClock.Today(user, time);
             var ai = AiRounds.IsAi(strategy) ? await rounds.SummaryAsync(strategy, today, cancellationToken) : default;
-            // The version it started from: "tuned" compares with that.
+            // The version it follows: "tuned" compares with that.
             var template = await store.VersionAsync(strategy.TemplateKey, strategy.DefaultsVersion, cancellationToken);
             // The stocks its check at once left to the daily run during this US session (no latest price, PriceRefreshWorker.CheckAsync).
             var leftToDailyRun = strategy.Status == StrategyStatus.Running ? refreshes.LeftToDailyRun(strategy.Id, time.GetUtcNow()) : null;
             // "Getting close" as the dashboard card counts it: the active version's %.
             var closePct = (await store.FindAsync(strategy.TemplateKey, cancellationToken))?.ClosePct ?? template.ClosePct;
-            return TypedResults.Ok(await DetailAsync(db, strategy, template, closePct, user, today, cancellationToken, ai.Summary, ai.LastScores, leftToDailyRun));
+            var startedList = (await store.VersionAsync(strategy.TemplateKey, strategy.StartedVersion, cancellationToken)).Watches;
+            var detail = await DetailAsync(db, strategy, template, closePct, user, today, cancellationToken, ai.Summary, ai.LastScores, leftToDailyRun, startedList);
+            // Its test settings as its backtest opens on them: the money it leaves to the strategy filled in from its budget.
+            return TypedResults.Ok(detail with { BacktestDefaults = detail.BacktestDefaults?.WithMoney(strategy.Budget) });
         })
         .RequireUser()
         .WithTags("Strategies")
@@ -165,6 +171,10 @@ public static class StrategyEndpoints
             var defaultsVersion = request.DefaultsVersion is { } seen && await store.ExistsAsync(template.Key, seen, cancellationToken)
                 ? seen : template.DefaultsVersion;
             await using var tx = await db.Database.BeginTransactionAsync(cancellationToken);
+            // Its list came from the version its screens showed: "tuned" compares the list with that one's.
+            var startedVersion = defaultsVersion;
+            // Onto the active version, as running strategies are moved: a tab opened before the owner saved one, or a save meanwhile.
+            (parameters, defaultsVersion, var test) = await TemplateFollow.CatchUpAsync(db, template.Key, defaultsVersion, parameters, cancellationToken);
             await db.Database.ExecuteSqlInterpolatedAsync($"SELECT 1 FROM users WHERE id = {user.Id} FOR NO KEY UPDATE", cancellationToken);
             var running = await db.Strategies.CountAsync(s => s.UserId == user.Id && s.Status == StrategyStatus.Running, cancellationToken);
             if (running >= NewStrategyValidation.MaxRunningStrategies)
@@ -178,6 +188,7 @@ public static class StrategyEndpoints
                 UserId = user.Id,
                 TemplateKey = template.Key,
                 DefaultsVersion = defaultsVersion,
+                StartedVersion = startedVersion,
                 Name = request.Name.Trim(),
                 Mode = request.Mode!.Value,
                 Status = StrategyStatus.Running,
@@ -186,6 +197,8 @@ public static class StrategyEndpoints
                 Budget = request.Budget,
                 Params = parameters,
                 SourceStrategyId = source,
+                // Its test settings, as the version it follows has them; its test's money is its own budget.
+                BacktestDefaults = test is null ? null : Backtest.BacktestDefaults.ForStrategy(test).ToJson(),
                 Assets = [.. assets.Select(asset => new StrategyAsset
                     { AssetId = asset.Id, Active = true, AddedAt = time.GetUtcNow() })],
             };
@@ -204,7 +217,10 @@ public static class StrategyEndpoints
             }
             // Checked at once rather than at the next daily run: its stocks' missing prices fetched, its rules run.
             prices.RequestCheck(strategy.Id);
-            return TypedResults.Created($"/strategies/{strategy.Id}", Summary(strategy, user, template));
+            // "Tuned" as its card will read it: its rules against the version it follows, its list against the one it started from.
+            var follows = await store.VersionAsync(template.Key, defaultsVersion, cancellationToken);
+            var startedList = (await store.VersionAsync(template.Key, startedVersion, cancellationToken)).Watches;
+            return TypedResults.Created($"/strategies/{strategy.Id}", Summary(strategy, user, follows, startedList: startedList));
         })
         .WithName("StartStrategy")
         .WithSummary("Starts a strategy from a template, in simulation or live, with the user's budget and stocks.");
@@ -213,7 +229,10 @@ public static class StrategyEndpoints
             Guid id, UpdateStrategySettings request, AppDbContext db, Sessions sessions, TemplateStore store, CancellationToken cancellationToken) =>
         {
             var user = await sessions.RequiredAsync(cancellationToken);
-            var strategy = await db.Strategies.SingleOrDefaultAsync(s => s.Id == id && s.UserId == user.Id && s.Status == StrategyStatus.Running, cancellationToken);
+            // Locked first, so a template version's move of its settings (TemplateFollow) goes before or after, never in between.
+            await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+            if (!await db.LockStrategyAsync(id, user.Id, cancellationToken)) return TypedResults.NotFound();
+            var strategy = await db.Strategies.SingleOrDefaultAsync(s => s.Id == id && s.Status == StrategyStatus.Running, cancellationToken);
             if (strategy is null) return TypedResults.NotFound();
 
             if (await store.FindAsync(strategy.TemplateKey, cancellationToken) is not { } template) return TypedResults.NotFound();
@@ -229,6 +248,7 @@ public static class StrategyEndpoints
 
             strategy.Params = parameters;
             await db.SaveChangesAsync(cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
             return TypedResults.NoContent();
         })
         .WithName("UpdateStrategySettings")
@@ -241,10 +261,7 @@ public static class StrategyEndpoints
             var user = await sessions.RequiredAsync(cancellationToken);
             await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
             // Locked first, so two saves of the list go one after the other and an archive meanwhile wins.
-            var mine = await db.Database.SqlQuery<Guid>(
-                    $"""SELECT id AS "Value" FROM strategies WHERE id = {id} AND user_id = {user.Id} FOR NO KEY UPDATE""")
-                .ToListAsync(cancellationToken);
-            if (mine.Count == 0) return TypedResults.NotFound();
+            if (!await db.LockStrategyAsync(id, user.Id, cancellationToken)) return TypedResults.NotFound();
             var strategy = await db.Strategies.Include(s => s.Assets).SingleAsync(s => s.Id == id, cancellationToken);
             if (strategy.Status != StrategyStatus.Running) return TypedResults.Conflict(Messages.StrategyIsEnded.In(user.Locale));
             if (TemplateCatalog.Find(strategy.TemplateKey) is not { } template) return TypedResults.NotFound();
@@ -406,21 +423,23 @@ public static class StrategyEndpoints
     static DateOnly ResultsDay(Strategy strategy, User user, DateOnly today) => UserClock.EndedOn(strategy, user) is { } ended && ended < today ? ended : today;
 
     /// <summary>A strategy's card; without <paramref name="trades"/> (a new strategy) it has no results and nothing used.</summary>
-    static StrategySummary Summary(Strategy strategy, User user, Template template, (StrategyBook Book, DateOnly Today)? trades = null)
+    static StrategySummary Summary(Strategy strategy, User user, Template template, (StrategyBook Book, DateOnly Today)? trades = null,
+        TemplateWatches? startedList = null)
     {
         var texts = TemplateTexts.For(template, user.Locale);
         var book = trades?.Book;
         var figures = trades is { } t ? t.Book.Figures(strategy, ResultsDay(strategy, user, t.Today)) : null;
         var results = figures is null ? null : new StrategyResults(figures.You, figures.Index, [.. figures.History.Select(p => p.You)]);
         return new StrategySummary(strategy.Id, strategy.Name, strategy.TemplateKey, texts.Name, strategy.Mode,
-            strategy.StartedOn, strategy.Currency, strategy.Budget.Amount, book?.Used(strategy) ?? 0, results, TemplateCustomization.PastResultOf(strategy, template, texts),
+            strategy.StartedOn, strategy.Currency, strategy.Budget.Amount, book?.Used(strategy) ?? 0, results, TemplateCustomization.PastResultOf(strategy, template, texts, startedList: startedList),
             strategy.Status, UserClock.EndedOn(strategy, user), trades is { } d ? d.Book.IndexSinceStart(strategy, ResultsDay(strategy, user, d.Today)) : null);
     }
 
     static IEnumerable<StrategyAsset> Followed(Strategy strategy) => strategy.Assets.Where(a => a.IsFollowed);
 
     static async Task<StrategyDetail> DetailAsync(AppDbContext db, Strategy strategy, Template template, decimal closePct, User user, DateOnly today, CancellationToken cancellationToken,
-        AiRoundsSummary? ai = null, IReadOnlyDictionary<Guid, decimal>? aiScores = null, IReadOnlySet<Guid>? leftToDailyRun = null)
+        AiRoundsSummary? ai = null, IReadOnlyDictionary<Guid, decimal>? aiScores = null, IReadOnlySet<Guid>? leftToDailyRun = null,
+        TemplateWatches? startedList = null)
     {
         var texts = TemplateTexts.For(template, user.Locale);
         var book = await StrategyBook.LoadAsync(db, [strategy], today, cancellationToken);
@@ -547,7 +566,7 @@ public static class StrategyEndpoints
             UserClock.EndedOn(strategy, user), strategy.StartedOn, today, strategy.Currency,
             new BudgetUsed(budget.Amount, book.Used(strategy), budget.Step, budget.MaxSteps, steps is null ? null : you.Count(b => b.Side == TradeSide.Buy), steps)
                 { MonthlyLimit = budget.MonthlyLimit },
-            book.Figures(strategy, resultsDay), TemplateCustomization.PastResultOf(strategy, template, texts, shown), counts, texts.StockStatus, stocks, tradeItems, signalHistory, ratesList, settings, ai,
+            book.Figures(strategy, resultsDay), TemplateCustomization.PastResultOf(strategy, template, texts, shown, startedList), counts, texts.StockStatus, stocks, tradeItems, signalHistory, ratesList, settings, ai,
             aiSetup, sourceName is null ? null : strategy.SourceStrategyId, sourceName) { CheckTexts = texts.Checks, BacktestDefaults = Backtest.BacktestDefaults.From(strategy.BacktestDefaults), DefaultsVersion = strategy.DefaultsVersion, RareSignals = template.RareSignals };
     }
 

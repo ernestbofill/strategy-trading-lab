@@ -214,7 +214,7 @@ What a user who shares AI rounds gives, apart from account data: no user, strate
 | budget_step | numeric(14,2), null | How much each buy is. Null for all in, all out. Check ≤ budget_amount |
 | budget_max_steps | int, null | Max steps per stock, 1–20. Null for all in, all out. `CHECK ((budget_step IS NULL) = (budget_max_steps IS NULL))` |
 | params | jsonb, not null | Every template setting, validated per template in C#. Winners at a discount: `{"minGainPct":50,"gainDays":168,"peakDays":60,"zoneStartPct":5,"zoneEndPct":15,"trendDays":200,"floorDays":50,"cooldownDays":10}` (records in `Templates/TemplateParams.cs`). One param is a date no screen shows, the day one of STL's own rules starts for the strategy; before it, the daily replay of the strategy's past keeps the POC's rule, so never edit or remove it: `lowBeforePeakFrom` (Winners at a discount; missing means never). Comeback strategies may still hold `volumeOnRiseFrom`, which nothing reads since #271 |
-| backtest_defaults | jsonb, null | The owner's test settings for its backtest, saved on the Backtest page (`Backtest/BacktestDefaults.cs`): years, money and costs; which stocks it runs on is the test's mode, not saved. Null: the test defaults |
+| backtest_defaults | jsonb, null | The owner's test settings for its backtest, saved on the Backtest page (`Backtest/BacktestDefaults.cs`): years, money and costs, only those that differ from the template's and its own money; which stocks it runs on is the test's mode, not saved. Null (or a null field): the template version's test settings, else the code's |
 | source_strategy_id | uuid FK → strategies, null, set null | The simulation a live strategy was copied from. A simulation can have several live copies |
 | created_at, updated_at | timestamptz | |
 
@@ -389,7 +389,7 @@ The admin page's settings (`Admin/SettingDefinitions.cs` lists which). One row p
 
 ### `template_versions`
 
-Versions of what a template's new strategies start with, made on `/admin/templates` (`Admin/AdminTemplates.cs`, read by `Templates/TemplateStore.cs`). A version is a fixed snapshot, never edited or deleted. Version 1 of each template is the catalogue's tested values, seeded by the migration. Saving on the page adds the next version and makes it active; any version can be made active again. A strategy keeps the version it started from in `strategies.defaults_version` (not a foreign key), and "tuned" on its page compares with that version. Only `close_pct` of the active version reaches running strategies.
+Versions of what a template's new strategies start with, made on `/admin/templates` (`Admin/AdminTemplates.cs`, read by `Templates/TemplateStore.cs`). A version is a fixed snapshot, never edited or deleted. Version 1 of each template is the catalogue's tested values, seeded by the migration. Saving on the page adds the next version and makes it active; any version can be made active again. `strategies.defaults_version` (not a foreign key) is the version a strategy follows: the one it started from, then each version made active while it runs (`Admin/TemplateFollow.cs`), which moves its settings still at the old version's defaults to the new ones; "tuned" on its page compares with that version. `backtest_defaults` (jsonb, null) holds the version's test settings (years, money and costs, as `strategies.backtest_defaults`); a null field, or no row, is the code's test default.
 
 | Column | Type | Notes |
 | --- | --- | --- |

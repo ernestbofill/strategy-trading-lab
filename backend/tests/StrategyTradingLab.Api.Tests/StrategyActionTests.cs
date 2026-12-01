@@ -74,6 +74,8 @@ public class StrategyActionTests(AccountsApi factory) : IClassFixture<AccountsAp
             var saved = (await owner.GetFromJsonAsync<JsonElement>($"/strategies/{id}")).GetProperty("backtestDefaults");
             Assert.Equal(8, saved.GetProperty("years").GetInt32());
             Assert.Equal(0.2m, saved.GetProperty("feePct").GetDecimal());
+            // What it would test with anyway isn't pinned: the period follows the template's test settings.
+            Assert.Equal(JsonValueKind.Null, saved.GetProperty("periodYears").ValueKind);
 
             // The ranges a test is held to: the years a multiple of the period's.
             Assert.Equal(HttpStatusCode.BadRequest, (await owner.PutAsJsonAsync(path, new { years = 6, periodYears = 4 })).StatusCode);

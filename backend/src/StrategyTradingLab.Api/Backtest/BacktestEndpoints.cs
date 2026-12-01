@@ -42,7 +42,8 @@ public static class BacktestEndpoints
             var template = await templates.FindAsync(strategy.TemplateKey, cancellationToken);
             if (template is null) return TypedResults.NotFound();
             if (defaults.Error(template) is { } error) return TypedResults.BadRequest(error);
-            strategy.BacktestDefaults = defaults.ToJson();
+            // Only what differs from the template's test settings and the strategy's money is pinned; the rest follows them.
+            strategy.BacktestDefaults = defaults.Unpinned(template, strategy.Budget).ToJson();
             await db.SaveChangesAsync(cancellationToken);
             return TypedResults.NoContent();
         })

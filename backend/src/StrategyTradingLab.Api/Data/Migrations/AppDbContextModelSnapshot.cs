@@ -1825,6 +1825,10 @@ namespace StrategyTradingLab.Api.Data.Migrations
                         .HasColumnType("uuid[]")
                         .HasColumnName("asset_ids");
 
+                    b.Property<JsonDocument>("BacktestDefaults")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("backtest_defaults");
+
                     b.Property<decimal>("ClosePct")
                         .HasPrecision(4, 1)
                         .HasColumnType("numeric(4,1)")

@@ -1,5 +1,6 @@
 import type { Locale, Role } from './account'
 import type { AssetKind } from './assets'
+import type { BacktestDefaults } from './backtest'
 import type { InvestsIn, TemplateKey } from './templates'
 
 /** A setting on the admin page. A secret's `value` is never sent: only whether it is set. */
@@ -166,6 +167,10 @@ export interface AdminTemplate {
   hasClosePct: boolean
   settings: AdminTemplateSetting[]
   versions: AdminTemplateVersion[]
+  /** The code's test settings, what a version's blank one means; null when it can't be backtested (the AI template). */
+  testDefaults: BacktestDefaults | null
+  /** On a save's or an activation's answer: the running strategies moved to the active version, and those kept on theirs. */
+  followed?: { moved: number; kept: number } | null
 }
 
 /** A setting of Advanced settings, with its words (`sentence` with `{value}`, `value` with `{n}`) and range. */
@@ -188,7 +193,9 @@ export interface AdminTemplateVersion {
   /** The starter list, or the one fund, sorted by name. */
   assets: AdminTemplateAsset[]
   closePct: number
-  /** How many strategies started from it. */
+  /** Its own test settings; a null field is the code's (`AdminTemplate.testDefaults`). */
+  test: BacktestDefaults
+  /** How many strategies follow it. */
   strategies: number
 }
 
@@ -199,11 +206,12 @@ export interface AdminTemplateAsset {
   active: boolean
 }
 
-/** A new version: every setting's default, the stocks or the fund, "getting close". */
+/** A new version: every setting's default, the stocks or the fund, "getting close", and its test settings. */
 export interface AdminTemplateChange {
   defaults: Record<string, number>
   assetIds: string[]
   closePct: number | null
+  test: BacktestDefaults
 }
 
 /** An asset on the admin assets page: backend Admin/AdminEndpoints.cs (AdminAsset). */

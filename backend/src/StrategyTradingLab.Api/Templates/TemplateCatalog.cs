@@ -88,6 +88,12 @@ public sealed record Template(
     /// <summary>The template version (/admin/templates, <see cref="TemplateStore"/>); 1 is the catalogue's. Strategies record the one they started from.</summary>
     public int DefaultsVersion { get; init; } = 1;
 
+    /// <summary>
+    /// The version's own test settings (/admin/templates): years, money and costs a backtest of this template takes where the test
+    /// leaves them out, over the code's test defaults; null: the code's (<see cref="Backtest.BacktestRunner.Resolve"/>).
+    /// </summary>
+    public Backtest.BacktestDefaults? TestDefaults { get; init; }
+
     /// <summary>The rules the user can tune on Advanced settings, in screen order. Empty until the template's are designed.</summary>
     public IReadOnlyList<Setting> Settings { get; init; } = [];
 

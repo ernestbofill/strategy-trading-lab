@@ -1,6 +1,6 @@
 import { useId, useState, type FormEvent } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { api, type AdminTemplate, type AdminTemplateAsset, type AdminTemplateVersion } from '../../api'
+import { api, type AdminTemplate, type AdminTemplateAsset, type AdminTemplateVersion, type BacktestDefaults } from '../../api'
 import { SelectField, TextField } from '../../components/Field'
 import { PageHeader } from '../../components/PageHeader'
 import { Tabs } from '../../components/Tabs'
@@ -16,6 +16,7 @@ import { templateCacheKey, templatesCacheKey } from '../new-strategy/useTemplate
 import styles from './AdminTemplates.module.css'
 import { Button } from '../../components/Button'
 import { useSubmit } from '../../components/useSubmit'
+import { DEFAULT_KEYS } from '../backtest/backtestView'
 
 /** The setting's sentence with a blank for its value: "Rose at least _% from its low". */
 const labelOf = (sentence: string, value: string) => sentence.replace('{value}', value.replace('{n}', '_'))
@@ -29,6 +30,28 @@ function versionLabel(v: AdminTemplateVersion): string {
   if (v.active) parts.push('active')
   if (v.strategies > 0) parts.push(`${v.strategies} ${v.strategies === 1 ? 'strategy' : 'strategies'}`)
   return parts.join(' · ')
+}
+
+/** The test settings' labels, as the Backtest page's form has them. */
+const TEST_LABELS: Record<keyof BacktestDefaults, string> = {
+  years: 'Years',
+  periodYears: 'Years a period',
+  budget: 'Budget',
+  amountPerTrade: 'Per trade',
+  maxTrades: 'Trades a stock',
+  monthlyLimit: 'Each month at most',
+  feePct: 'Fee %',
+  spreadPct: 'Spread %',
+}
+
+/** What the save says: the version now active, and the running strategies it moved or couldn't. */
+function followedNote(next: AdminTemplate, show: number): string {
+  const { moved = 0, kept = 0 } = next.followed ?? {}
+  const strategies = (n: number) => `${n} running ${n === 1 ? 'strategy' : 'strategies'}`
+  const parts = [`v${show} is active. New strategies start with it.`]
+  if (moved > 0) parts.push(`${strategies(moved)} moved to it.`)
+  if (kept > 0) parts.push(`${strategies(kept)} kept ${kept === 1 ? 'its version: its' : 'their versions: their'} own settings break a rule with it.`)
+  return parts.join(' ')
 }
 
 interface VersionFormProps {
@@ -47,6 +70,13 @@ function VersionForm({ template, version, onChanged }: VersionFormProps) {
   )
   const [close, setClose] = useState(String(version.closePct))
   const [assets, setAssets] = useState<AdminTemplateAsset[]>(version.assets)
+  const [test, setTest] = useState<Record<string, string>>(() =>
+    Object.fromEntries(DEFAULT_KEYS.map((k) => [k, version.test[k] == null ? '' : String(version.test[k])])),
+  )
+  // Index trend buys all in: no amount per trade, no trades a stock.
+  const testKeys = template.testDefaults
+    ? DEFAULT_KEYS.filter((k) => template.testDefaults!.amountPerTrade !== null || (k !== 'amountPerTrade' && k !== 'maxTrades'))
+    : []
   const submit = useSubmit('Could not save. Try again.')
   const { busy, errors, message } = submit
 
@@ -59,13 +89,18 @@ function VersionForm({ template, version, onChanged }: VersionFormProps) {
     e.preventDefault()
     const defaults = Object.fromEntries(template.settings.map((s) => [s.key, numberOf(values[s.key] ?? '')]))
     const closePct = template.hasClosePct ? numberOf(close) : null
+    // A blank test setting is the code's default; a word is stopped like a blank rule.
+    const testValues: BacktestDefaults = Object.fromEntries(
+      testKeys.flatMap((k) => ((test[k] ?? '').trim() === '' ? [] : [[k, numberOf(test[k] ?? '')]])),
+    )
     // A blank or a word would reach the API as null: stop it here instead.
     const notNumbers = Object.fromEntries([
       ...Object.entries(defaults).filter(([, n]) => Number.isNaN(n)).map(([key]) => [`settings.${key}`, 'Type a number.']),
       ...(closePct !== null && Number.isNaN(closePct) ? [['closePct', 'Type a number.']] : []),
+      ...Object.entries(testValues).filter(([, n]) => Number.isNaN(n)).map(([key]) => [`test.${key}`, 'Type a number.']),
     ])
     void run(async () => {
-      const next = await api.saveAdminTemplateVersion(template.key, { defaults, assetIds: assets.map((a) => a.id), closePct })
+      const next = await api.saveAdminTemplateVersion(template.key, { defaults, assetIds: assets.map((a) => a.id), closePct, test: testValues })
       onChanged(next, next.versions.find((v) => v.active)?.version ?? version.version)
     }, () => notNumbers)
   }
@@ -111,6 +146,27 @@ function VersionForm({ template, version, onChanged }: VersionFormProps) {
           hint={`${v1(tested?.closePct)}the active version's applies to every strategy of this template, running ones too: the dashboard card (never for Bear markets) and the summary`}
           error={errors.closePct}
         />
+      )}
+
+      {template.testDefaults && (
+        <fieldset className={styles.group}>
+          <legend className="ui-strong">Backtest defaults</legend>
+          <p className="caption">A test of this template, or a strategy's where it didn't save its own. Blank: the code's.</p>
+          <div className={styles.pair}>
+            {testKeys.map((k) => (
+              <TextField
+                key={k}
+                type="decimal"
+                label={TEST_LABELS[k]}
+                value={test[k] ?? ''}
+                onChange={(text) => setTest((t) => ({ ...t, [k]: text }))}
+                placeholder={String(template.testDefaults![k] ?? '')}
+                error={errors[`test.${k}`]}
+              />
+            ))}
+          </div>
+          {errors.test && <p className={styles.error} role="alert">{errors.test}</p>}
+        </fieldset>
       )}
 
       <fieldset className={styles.group}>
@@ -165,7 +221,7 @@ function TemplateCard({ template, onChanged }: { template: AdminTemplate; onChan
   const changed = (next: AdminTemplate, show: number) => {
     onChanged(next)
     setShown(show)
-    setNote(`v${show} is active. New strategies start with it.`)
+    setNote(followedNote(next, show))
   }
 
   return (
@@ -200,8 +256,8 @@ function TemplateCard({ template, onChanged }: { template: AdminTemplate; onChan
 
 /**
  * Admin templates (/admin/templates): versions of what new strategies of each template start with: the defaults of Advanced
- * settings, the starter list or fund, and "getting close". Saving makes a new version; any version can be made active again.
- * A strategy keeps the version it started from.
+ * settings, the starter list or fund, "getting close" and the backtest defaults. Saving makes a new version; any version can be made
+ * active again. Running strategies follow the active version, except the settings their users changed.
  */
 export function AdminTemplates() {
   const state = useLoadable(adminCacheKeys.templates, api.getAdminTemplates)
@@ -221,7 +277,7 @@ export function AdminTemplates() {
     <Screen top={<AdminTopBar />}>
       <PageHeader
         title="Templates"
-        lead="What new strategies start with, by version. Saving makes a new version; any version can be made active again. Strategies keep the version they started from."
+        lead="What new strategies start with, by version. Saving makes a new version; any version can be made active again. Running strategies follow the active version, except settings their users changed."
       />
       <Loaded state={state} what="the templates" english>
         {(templates) => {

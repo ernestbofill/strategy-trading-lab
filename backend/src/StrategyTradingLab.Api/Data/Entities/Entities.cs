@@ -158,6 +158,10 @@ public class Strategy : IHasUpdatedAt
     public Guid Id { get; set; }
     public Guid UserId { get; set; }
     public required string TemplateKey { get; set; }
+    /// <summary>
+    /// The template version it follows: the one it started from, then each version the owner makes active while it runs. Its
+    /// settings still equal to that version's defaults move to the next one's; "tuned" compares with it.
+    /// </summary>
     public int DefaultsVersion { get; set; }
     public required string Name { get; set; }
     public StrategyMode Mode { get; set; }
@@ -264,7 +268,8 @@ public class AppSetting : IHasUpdatedAt
 /// A version of what a template's new strategies start with (/admin/templates, Templates/TemplateStore.cs): a fixed snapshot,
 /// never edited. <c>Defaults</c> holds every Advanced settings default by setting key, <c>AssetIds</c> the starter list or the
 /// one fund. Version 1 is the catalogue's tested values (seeded by migration); one version per template is active, the one new
-/// strategies take. A strategy keeps the number it started from (<see cref="Strategy.DefaultsVersion"/>).
+/// strategies take. A running strategy follows the active version (<see cref="Strategy.DefaultsVersion"/>): its settings the user
+/// didn't change move with it (<c>Admin.TemplateFollow</c>).
 /// </summary>
 public class TemplateVersion
 {
@@ -273,6 +278,8 @@ public class TemplateVersion
     public required JsonDocument Defaults { get; set; }
     public required List<Guid> AssetIds { get; set; }
     public decimal ClosePct { get; set; }
+    /// <summary>The version's test settings (<c>Backtest.BacktestDefaults</c>); null: the code's test defaults.</summary>
+    public JsonDocument? BacktestDefaults { get; set; }
     public bool Active { get; set; }
     public DateTimeOffset CreatedAt { get; set; }
 }

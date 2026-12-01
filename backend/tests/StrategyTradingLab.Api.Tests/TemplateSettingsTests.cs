@@ -3,6 +3,8 @@ using System.Reflection;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+using StrategyTradingLab.Api.Admin;
+using StrategyTradingLab.Api.Backtest;
 using StrategyTradingLab.Api.Templates;
 
 namespace StrategyTradingLab.Api.Tests;
@@ -232,6 +234,40 @@ public class TemplateVersionTests(AdminFixture fixture) : IClassFixture<AdminFix
         Assert.Equal(TemplateCatalog.Trend.Watches, hidden.Watches);
     }
 
+    [Fact]
+    public void Running_strategies_follow_new_defaults_except_the_settings_their_users_changed()
+    {
+        var dip = TemplateCatalog.Dip;
+        var v1 = AdminTemplates.Values(dip, null);
+        var v2 = new Dictionary<string, decimal>(v1) { ["minGainPct"] = 60, ["cooldownDays"] = 20, ["zoneEndPct"] = 20 };
+        // Tuned: the gain and the zone's start. A hidden param (the low rule's date) is the strategy's own.
+        var current = JsonDocument.Parse("""{"minGainPct": 80, "zoneStartPct": 12, "zoneEndPct": 15, "cooldownDays": 10, "lowBeforePeakFrom": "2026-11-17"}""");
+        var moved = TemplateFollow.Move(dip, current, v1, v2)!.Deserialize<DipParams>(JsonSerializerOptions.Web)!;
+        Assert.Equal((80m, 12m, 20m, 20), (moved.MinGainPct, moved.ZoneStartPct, moved.ZoneEndPct, moved.CooldownDays));
+        Assert.Equal(new DateOnly(2026, 11, 17), moved.LowBeforePeakFrom);
+        // A setting the strategy lacks takes the new default.
+        Assert.Equal(v2["gainDays"], moved.GainDays);
+
+        // The user's zone start and a new zone end that ends before it: the strategy keeps its version.
+        Assert.Null(TemplateFollow.Move(dip, current, v1, new Dictionary<string, decimal>(v1) { ["zoneEndPct"] = 10 }));
+    }
+
+    [Fact]
+    public void A_versions_test_settings_come_between_the_tests_and_the_codes()
+    {
+        var dip = TemplateCatalog.Dip with { TestDefaults = new BacktestDefaults(Years: 8, PeriodYears: 2, Budget: 9000, FeePct: 0.2m) };
+        var draft = BacktestRunner.Resolve(new BacktestRequest(dip.Key, FeePct: 0.3m), dip);
+        Assert.Equal((8, 2, 9000m, 0.3m, BacktestRunner.DefaultMoney.SpreadPct), (draft.Years, draft.PeriodYears, draft.Budget, draft.FeePct, draft.SpreadPct));
+        // One stock keeps its own: the latest period, and its trades' money.
+        var stock = BacktestRunner.Resolve(new BacktestRequest(dip.Key, Stocks: TestStocks.Stock, Symbols: ["NVDA"]), dip);
+        Assert.Equal((2, 2, dip.Budget.Step!.Value * dip.Budget.MaxSteps!.Value), (stock.Years, stock.PeriodYears, stock.Budget));
+
+        // A strategy saves only what it changed: the rest follows the template's test settings and its own money.
+        var money = new Data.Entities.Budget(48000, 500, 3, 3000);
+        Assert.Equal(new BacktestDefaults(FeePct: 0.5m),
+            new BacktestDefaults(8, 2, 48000, 500, 3, 3000, 0.5m, BacktestRunner.DefaultMoney.SpreadPct).Unpinned(dip, money));
+    }
+
     [NeonFact]
     public async Task Version_1_is_the_catalogues_tested_template()
     {
@@ -262,12 +298,15 @@ public class TemplateVersionTests(AdminFixture fixture) : IClassFixture<AdminFix
             defaults = new Dictionary<string, decimal> { ["bandPct"] = 0.3m },
             assetIds = new[] { TemplateAssets.Eaton.Id },
             closePct = 11m,
+            test = new { periodYears = 3 },
         });
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         var errors = (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("errors");
         Assert.True(errors.TryGetProperty("settings.bandPct", out _));
         Assert.True(errors.TryGetProperty("assetIds", out _));
         Assert.True(errors.TryGetProperty("closePct", out _));
+        // Left out, the years are the test draft's 16, which 3 doesn't divide.
+        Assert.True(errors.TryGetProperty("test", out _));
         Assert.Equal(HttpStatusCode.NotFound, (await fixture.Admin.PutAsJsonAsync("/admin/templates/trend/active", new { version = 999 })).StatusCode);
     }
 }

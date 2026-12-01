@@ -2525,3 +2525,38 @@ BEGIN
 END $EF$;
 COMMIT;
 
+START TRANSACTION;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261201030403_AddTemplateTestDefaults') THEN
+    ALTER TABLE template_versions ADD backtest_defaults jsonb;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261201030403_AddTemplateTestDefaults') THEN
+    UPDATE strategies SET backtest_defaults = backtest_defaults
+        || CASE WHEN (backtest_defaults->>'years')::numeric = 16 THEN '{"years": null}'::jsonb ELSE '{}'::jsonb END
+        || CASE WHEN (backtest_defaults->>'periodYears')::numeric = 4 THEN '{"periodYears": null}'::jsonb ELSE '{}'::jsonb END
+        || CASE WHEN (backtest_defaults->>'feePct')::numeric = 0.1 THEN '{"feePct": null}'::jsonb ELSE '{}'::jsonb END
+        || CASE WHEN (backtest_defaults->>'spreadPct')::numeric = 0.1 THEN '{"spreadPct": null}'::jsonb ELSE '{}'::jsonb END
+        || CASE WHEN (backtest_defaults->>'budget')::numeric = budget_amount THEN '{"budget": null}'::jsonb ELSE '{}'::jsonb END
+        || CASE WHEN (backtest_defaults->>'amountPerTrade')::numeric = budget_step THEN '{"amountPerTrade": null}'::jsonb ELSE '{}'::jsonb END
+        || CASE WHEN (backtest_defaults->>'maxTrades')::numeric = budget_max_steps THEN '{"maxTrades": null}'::jsonb ELSE '{}'::jsonb END
+        || CASE WHEN (backtest_defaults->>'monthlyLimit')::numeric = LEAST(COALESCE(budget_monthly_limit, budget_amount), budget_amount)
+            THEN '{"monthlyLimit": null}'::jsonb ELSE '{}'::jsonb END
+    WHERE backtest_defaults IS NOT NULL;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261201030403_AddTemplateTestDefaults') THEN
+    INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
+    VALUES ('20261201030403_AddTemplateTestDefaults', '10.0.4');
+    END IF;
+END $EF$;
+COMMIT;
+

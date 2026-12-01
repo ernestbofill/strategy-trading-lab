@@ -109,3 +109,11 @@
   gap: 20px;
   min-width: 0;
 }
+
+/* The test settings, two to a row where they fit. */
+.pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  align-items: end;
+  gap: var(--space-3);
+}

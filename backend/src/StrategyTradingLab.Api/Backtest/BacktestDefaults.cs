@@ -1,14 +1,20 @@
 using System.Text.Json;
 using StrategyTradingLab.Api.Templates;
+using StrategyBudget = StrategyTradingLab.Api.Data.Entities.Budget;
 
 namespace StrategyTradingLab.Api.Backtest;
 
 /// <summary>
-/// A strategy's own test settings, saved from the Backtest page's <i>Save as defaults</i> (owner only): the years, money and costs its
-/// backtest opens on in place of the test defaults, and that <i>Reset</i> goes back to. Which stocks a test runs on (the draft, the list,
-/// one stock, the fund) is the test's mode, not a setting, so it isn't saved; nor are the rules and currency, which stay the strategy's.
-/// Null fields take the test defaults (<see cref="BacktestRunner.Resolve"/>): the template version's own (/admin/templates), else the
-/// code's. Also a template version's own test settings (<see cref="Template.TestDefaults"/>), where null fields take the code's.
+/// Test settings: the years, money and costs a backtest takes where the test leaves them out. Which stocks a test runs on (the draft,
+/// the list, one stock, the fund) is the test's mode, not a setting; the rules and currency stay the strategy's or the template's.
+/// <list type="bullet">
+/// <item>A template version's (<see cref="Template.TestDefaults"/>, /admin/templates): every field filled in (no amount per trade and
+/// trades for an all-in template); version 1 holds the code's (<see cref="Of"/>).</item>
+/// <item>A strategy's (<c>strategies.backtest_defaults</c>, the Backtest page's <i>Save as defaults</i>, owner only): the years, the
+/// period, the fee and the spread always filled in, from the version it follows and moved with it as its rules are
+/// (<see cref="Follow"/>) unless the user changed them; the money only where the owner set a test's own, null for the strategy's own
+/// budget (<see cref="WithMoney"/>).</item>
+/// </list>
 /// </summary>
 public record BacktestDefaults(int? Years = null, int? PeriodYears = null, decimal? Budget = null, decimal? AmountPerTrade = null,
     int? MaxTrades = null, decimal? MonthlyLimit = null, decimal? FeePct = null, decimal? SpreadPct = null)
@@ -20,7 +26,7 @@ public record BacktestDefaults(int? Years = null, int? PeriodYears = null, decim
     /// <summary>Why these can't be saved for <paramref name="template"/>, or null: the ranges a test is held to.</summary>
     public string? Error(Template template)
     {
-        // Over the test draft, which a strategy's backtest opens on: left out, the years are its 16, which the period must divide.
+        // Over the test draft, which a strategy's backtest opens on: the years must be a multiple of the period.
         var request = new BacktestRequest(template.Key, null, TestStocks.Draft, null, null, Years, PeriodYears, Budget, AmountPerTrade, MaxTrades,
             MonthlyLimit, FeePct, SpreadPct);
         try
@@ -42,41 +48,50 @@ public record BacktestDefaults(int? Years = null, int? PeriodYears = null, decim
             setup.MonthlyLimit, setup.FeePct, setup.SpreadPct);
     }
 
+    /// <summary>A new strategy's: the years, the period, the fee and the spread of <paramref name="version"/>'s; its money is its own.</summary>
+    public static BacktestDefaults ForStrategy(BacktestDefaults version) =>
+        new(version.Years, version.PeriodYears, FeePct: version.FeePct, SpreadPct: version.SpreadPct);
+
     /// <summary>
-    /// These for a strategy, less each value it would get anyway: its own money (as its backtest opens on it) or <paramref name="template"/>'s
-    /// test settings. A value left out follows the template when the owner changes its test settings; only one the user changed stays.
-    /// The years and the period go together (the years a multiple of the period): both stay, or both follow.
+    /// A strategy's after its template moved from <paramref name="from"/> to <paramref name="to"/>: each value still the old version's
+    /// takes the new one, a value the user changed stays. The years and the period go together (the years a multiple of the period).
     /// </summary>
-    public BacktestDefaults Unpinned(Template template, Data.Entities.Budget money)
+    public BacktestDefaults Follow(BacktestDefaults from, BacktestDefaults to)
     {
-        if (Over(new(), template, money) is not { } baseline) return this;
+        var pair = Years == from.Years && PeriodYears == from.PeriodYears;
+        return this with
+        {
+            Years = pair ? to.Years : Years,
+            PeriodYears = pair ? to.PeriodYears : PeriodYears,
+            FeePct = FeePct == from.FeePct ? to.FeePct : FeePct,
+            SpreadPct = SpreadPct == from.SpreadPct ? to.SpreadPct : SpreadPct,
+        };
+    }
+
+    /// <summary>
+    /// These as a strategy saves them from its Backtest page: a cleared year, period, fee or spread takes <paramref name="version"/>'s
+    /// (the version it follows; the years and the period as a pair), and a money value equal to the strategy's own is left out, so its
+    /// test keeps following its budget.
+    /// </summary>
+    public BacktestDefaults Saved(BacktestDefaults version, StrategyBudget money)
+    {
+        var pair = Years is null || PeriodYears is null;
+        var own = WithMoney(new BacktestDefaults(), money);
         static T? Unless<T>(T? value, T? same) where T : struct => Nullable.Equals(value, same) ? null : value;
-        var (years, period) = (Years ?? baseline.Years, PeriodYears ?? baseline.PeriodYears);
-        var follow = years == baseline.Years && period == baseline.PeriodYears;
-        return new(follow ? null : years, follow ? null : period, Unless(Budget, baseline.Budget),
-            Unless(AmountPerTrade, baseline.AmountPerTrade), Unless(MaxTrades, baseline.MaxTrades), Unless(MonthlyLimit, baseline.MonthlyLimit),
-            Unless(FeePct, baseline.FeePct), Unless(SpreadPct, baseline.SpreadPct));
+        return new(pair ? version.Years : Years, pair ? version.PeriodYears : PeriodYears, Unless(Budget, own.Budget),
+            Unless(AmountPerTrade, own.AmountPerTrade), Unless(MaxTrades, own.MaxTrades), Unless(MonthlyLimit, own.MonthlyLimit),
+            FeePct ?? version.FeePct, SpreadPct ?? version.SpreadPct);
     }
 
-    /// <summary>
-    /// What a strategy's backtest opens on: these, with what they leave out filled in from <paramref name="template"/>'s test settings and
-    /// its own money; as saved when they can't be resolved (the page then says why).
-    /// </summary>
-    public BacktestDefaults Resolved(Template template, Data.Entities.Budget money) =>
-        Over(this, template, money) is { } s ? new(s.Years, s.PeriodYears, s.Budget, s.AmountPerTrade, s.MaxTrades, s.MonthlyLimit, s.FeePct, s.SpreadPct) : this;
+    /// <summary>These with the money they leave out filled in from the strategy's budget: what its backtest opens on.</summary>
+    public BacktestDefaults WithMoney(StrategyBudget money) => WithMoney(this, money);
 
-    /// <summary>A strategy's test over the draft: <paramref name="saved"/> over its own money and the template's test settings; null when refused.</summary>
-    static BacktestSetup? Over(BacktestDefaults saved, Template template, Data.Entities.Budget money)
+    static BacktestDefaults WithMoney(BacktestDefaults saved, StrategyBudget money) => saved with
     {
-        try
-        {
-            return BacktestRunner.Resolve(new BacktestRequest(template.Key, null, TestStocks.Draft, null, null, saved.Years, saved.PeriodYears,
-                saved.Budget ?? money.Amount, saved.AmountPerTrade ?? money.Step, saved.MaxTrades ?? money.MaxSteps,
-                saved.MonthlyLimit ?? money.MonthlyLimit ?? money.Amount, saved.FeePct, saved.SpreadPct), template);
-        }
-        catch (BacktestRunException)
-        {
-            return null;
-        }
-    }
+        Budget = saved.Budget ?? money.Amount,
+        AmountPerTrade = saved.AmountPerTrade ?? money.Step,
+        MaxTrades = saved.MaxTrades ?? money.MaxSteps,
+        // No limit is the budget (as the page's test has it), and a limit never above the budget.
+        MonthlyLimit = saved.MonthlyLimit ?? Math.Min(money.MonthlyLimit ?? money.Amount, money.Amount),
+    };
 }

@@ -61,9 +61,13 @@ public class TemplateStore(AppDbContext db)
             && saved.Where(d => template.Settings.Any(s => s.Key == d.Key)).ToDictionary() is { Count: > 0 } defaults
             && TemplateSettings.Apply(template, defaults, (_, _) => { }) is { } json)
             effective = effective with { Params = json.Deserialize(template.Params.GetType(), JsonSerializerOptions.Web)! };
-        // Test settings the code refuses since (a narrowed range) leave the code's test defaults.
-        if (Backtest.BacktestDefaults.From(row.BacktestDefaults) is { } test && test.Error(template) is null)
-            effective = effective with { TestDefaults = test };
+        // Every field of the version's test settings; none stored, or refused since (a narrowed range): the code's.
+        if (Evaluation.TemplateRules.Supports(template.Key))
+            effective = effective with
+            {
+                TestDefaults = Backtest.BacktestDefaults.From(row.BacktestDefaults) is { } test && test.Error(template) is null
+                    ? test : Backtest.BacktestDefaults.Of(template),
+            };
         if (row.AssetIds.Where(available ?? (_ => true)).ToList() is { Count: > 0 } ids)
             effective = effective with { Watches = template.Watches is DefaultFund ? new DefaultFund(ids[0]) : new StarterList(ids) };
         return effective;

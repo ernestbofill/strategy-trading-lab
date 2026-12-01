@@ -27,24 +27,34 @@ namespace StrategyTradingLab.Api.Data.Migrations
             // Every strategy so far follows the version it started from.
             migrationBuilder.Sql("UPDATE strategies SET started_version = defaults_version;");
 
-            // A strategy's saved test settings keep only what differs from what it gets anyway (BacktestDefaults.Unpinned): the
-            // code's test defaults (no template has its own yet) and its own money, so the rest follows the template's from now on.
-            // The tests resolve to the same values as before. The years and the period go together (the years a multiple of the
-            // period): both follow when both are the defaults (16 and 4, or unset), else both stay, an unset one written out.
+            // Every version's test settings in full: the code's (BacktestDefaults.Of), which versions had until now. A test asserts
+            // version 1 equals them (TemplateVersionTests).
             migrationBuilder.Sql("""
-                UPDATE strategies SET backtest_defaults = backtest_defaults
-                    || CASE WHEN COALESCE((backtest_defaults->>'years')::numeric, 16) = 16 AND COALESCE((backtest_defaults->>'periodYears')::numeric, 4) = 4
-                        THEN '{"years": null, "periodYears": null}'::jsonb
-                        ELSE jsonb_build_object('years', COALESCE((backtest_defaults->>'years')::numeric, 16),
-                            'periodYears', COALESCE((backtest_defaults->>'periodYears')::numeric, 4)) END
-                    || CASE WHEN (backtest_defaults->>'feePct')::numeric = 0.1 THEN '{"feePct": null}'::jsonb ELSE '{}'::jsonb END
-                    || CASE WHEN (backtest_defaults->>'spreadPct')::numeric = 0.1 THEN '{"spreadPct": null}'::jsonb ELSE '{}'::jsonb END
-                    || CASE WHEN (backtest_defaults->>'budget')::numeric = budget_amount THEN '{"budget": null}'::jsonb ELSE '{}'::jsonb END
-                    || CASE WHEN (backtest_defaults->>'amountPerTrade')::numeric = budget_step THEN '{"amountPerTrade": null}'::jsonb ELSE '{}'::jsonb END
-                    || CASE WHEN (backtest_defaults->>'maxTrades')::numeric = budget_max_steps THEN '{"maxTrades": null}'::jsonb ELSE '{}'::jsonb END
-                    || CASE WHEN (backtest_defaults->>'monthlyLimit')::numeric = LEAST(COALESCE(budget_monthly_limit, budget_amount), budget_amount)
-                        THEN '{"monthlyLimit": null}'::jsonb ELSE '{}'::jsonb END
-                WHERE backtest_defaults IS NOT NULL;
+                UPDATE template_versions SET backtest_defaults = (CASE template_key
+                    WHEN 'dip' THEN '{"years": 16, "periodYears": 4, "budget": 6000, "amountPerTrade": 100, "maxTrades": 5, "monthlyLimit": 400, "feePct": 0.1, "spreadPct": 0.1}'
+                    WHEN 'comeback' THEN '{"years": 16, "periodYears": 4, "budget": 6000, "amountPerTrade": 200, "maxTrades": 2, "monthlyLimit": 400, "feePct": 0.1, "spreadPct": 0.1}'
+                    WHEN 'bear' THEN '{"years": 16, "periodYears": 4, "budget": 3000, "amountPerTrade": 600, "maxTrades": 5, "monthlyLimit": 3000, "feePct": 0.1, "spreadPct": 0.1}'
+                    WHEN 'trend' THEN '{"years": 16, "periodYears": 4, "budget": 3000, "amountPerTrade": null, "maxTrades": null, "monthlyLimit": 3000, "feePct": 0.1, "spreadPct": 0.1}'
+                    END)::jsonb
+                WHERE template_key IN ('dip', 'comeback', 'bear', 'trend');
+                """);
+
+            // Every strategy that can be backtested gets its test settings in full: the years, period, fee and spread it saved, else
+            // the version's (the code's so far). A list's saved years left out are the draft's, the largest multiple of the period up
+            // to 16. Its test's money stays only where it differs from its own budget (null: its budget).
+            migrationBuilder.Sql("""
+                UPDATE strategies SET backtest_defaults = jsonb_build_object(
+                    'years', COALESCE((backtest_defaults->>'years')::int,
+                        16 / COALESCE((backtest_defaults->>'periodYears')::int, 4) * COALESCE((backtest_defaults->>'periodYears')::int, 4)),
+                    'periodYears', COALESCE((backtest_defaults->>'periodYears')::int, 4),
+                    'budget', NULLIF((backtest_defaults->>'budget')::numeric, budget_amount),
+                    'amountPerTrade', NULLIF((backtest_defaults->>'amountPerTrade')::numeric, budget_step),
+                    'maxTrades', NULLIF((backtest_defaults->>'maxTrades')::int, budget_max_steps),
+                    'monthlyLimit', NULLIF((backtest_defaults->>'monthlyLimit')::numeric,
+                        LEAST(COALESCE(budget_monthly_limit, budget_amount), budget_amount)),
+                    'feePct', COALESCE((backtest_defaults->>'feePct')::numeric, 0.1),
+                    'spreadPct', COALESCE((backtest_defaults->>'spreadPct')::numeric, 0.1))
+                WHERE template_key IN ('dip', 'comeback', 'bear', 'trend');
                 """);
         }
 

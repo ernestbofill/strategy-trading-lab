@@ -28,6 +28,8 @@ Newest first. *Where* is `local` or `CI`. *Test* is the file and test name (or t
 
 | Date | PR | Where | Suite | Test | Tests | Verdict | Cause and fix |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-01 | #297 | local | Frontend (Vitest) | `src/features/admin/AdminTemplates.test.tsx > saves the shown values as a new version, and shows a refused or blank value under its field` | 1 | FP | The fixture still had the old `testDefaults` (code values, blanks allowed); versions now hold every test value and the template says `hasBacktest`. Fixture and expected save updated. |
+| 2026-12-01 | #297 | local | Backend (xUnit) | `StrategyActionTests.The_owner_saves_a_strategys_backtest_defaults` | 1 | FP | A strategy's test settings now hold the years and period in full, and a cleared one takes the followed version's pair, so a period sent alone is no longer refused; the test checks the pair it gets. |
 | 2026-11-26 | #291 | local | Backend (xUnit) | `ModelTests.Budget_is_a_complex_type_in_three_columns` | 1 | FP | The budget gained its fourth column, `budget_monthly_limit` (item 57); the test names the four. |
 | 2026-11-26 | #291 | local | Frontend (Vitest) | `src/lib/budget.test.ts` (resolveBudget, 3 tests) and `src/features/new-strategy/newStrategy.test.ts > starts from the tested defaults` | 4 | FP | The resolved budget and the new strategy's request now carry `monthlyLimit` (null: no limit); the expectations include it. |
 | 2026-11-26 | #290 | local | Backend (xUnit) | `BacktestDataDrawTests.The_owner_draws_the_test_draft_and_gets_its_report_and_snapshot` | 1 | FP | *The comeback*'s one-stock test budget is its max trades × amount per trade, now 2 × 200 = 400 (was 5 × 100); the expectation follows the new defaults. |

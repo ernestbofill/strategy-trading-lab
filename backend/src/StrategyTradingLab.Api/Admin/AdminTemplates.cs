@@ -12,12 +12,11 @@ namespace StrategyTradingLab.Api.Admin;
 
 /// <summary>
 /// A template on /admin/templates: its settings' words and ranges, and every version, newest first. <c>HasClosePct</c> is
-/// false for the AI template, whose stocks have no buy rule to be close to. <c>TestDefaults</c> are the code's test settings, what a
-/// version's blank one means; null when it can't be backtested (the AI template). <c>Followed</c>, on a save or an activation's answer:
-/// the running strategies it moved.
+/// false for the AI template, whose stocks have no buy rule to be close to. <c>HasBacktest</c> is false for it too: it has no test
+/// settings. <c>Followed</c>, on a save or an activation's answer: the running strategies it moved.
 /// </summary>
 public record AdminTemplate(string Key, string Name, InvestsIn InvestsIn, bool HasClosePct, IReadOnlyList<AdminTemplateSetting> Settings,
-    IReadOnlyList<AdminTemplateVersion> Versions, BacktestDefaults? TestDefaults)
+    IReadOnlyList<AdminTemplateVersion> Versions, bool HasBacktest)
 {
     public Followed? Followed { get; init; }
 }
@@ -26,8 +25,9 @@ public record AdminTemplate(string Key, string Name, InvestsIn InvestsIn, bool H
 public record AdminTemplateSetting(string Key, string Sentence, string Value, decimal Step, decimal Min, decimal Max, string? Below);
 
 /// <summary>
-/// A version: every setting's default, the starter list or the fund (sorted by name), "getting close", its test settings (null fields:
-/// the code's), when it was made and how many running strategies follow it. Version 1 is the catalogue's tested values.
+/// A version: every setting's default, the starter list or the fund (sorted by name), "getting close", its test settings (every field;
+/// no amount per trade and trades for an all-in template; none for the AI template), when it was made and how many running strategies
+/// follow it. Version 1 is the catalogue's tested values.
 /// </summary>
 public record AdminTemplateVersion(int Version, bool Active, DateTimeOffset CreatedAt, IReadOnlyDictionary<string, decimal> Defaults,
     IReadOnlyList<AdminTemplateAsset> Assets, decimal ClosePct, BacktestDefaults Test, int Strategies);
@@ -85,9 +85,14 @@ public static class AdminTemplates
             // something else isn't refused because of it.
             if (NewStrategyValidation.AssetsError(ids, tested, found, TemplateTexts.DefaultLocale, active.AssetIds) is { } invalid) Fail("assetIds", invalid);
             var activeTest = Test(tested, active);
-            var test = change.Test is null ? activeTest : change.Test;
+            var test = change.Test ?? activeTest;
+            // An all-in template (Index trend) has no amount per trade nor trades a stock.
+            if (tested.Budget.Step is null) test = test with { AmountPerTrade = null, MaxTrades = null };
             var testError = !TemplateRules.Supports(tested.Key) ? (test == new BacktestDefaults() ? null : "This template has no backtest.")
-                : test.Error(tested);
+                : test is { Years: null } or { PeriodYears: null } or { Budget: null } or { MonthlyLimit: null } or { FeePct: null } or { SpreadPct: null }
+                    || (tested.Budget.Step is not null && test is { AmountPerTrade: null } or { MaxTrades: null })
+                    ? "Fill in every backtest default."
+                    : test.Error(tested);
             if (testError is not null) Fail("test", testError);
             var closePct = change.ClosePct ?? active.ClosePct;
             if (tested.Key == TemplateKeys.Ai && closePct != active.ClosePct)
@@ -110,7 +115,7 @@ public static class AdminTemplates
                     Defaults = JsonSerializer.SerializeToDocument(defaults, JsonSerializerOptions.Web),
                     AssetIds = [.. ids],
                     ClosePct = closePct,
-                    BacktestDefaults = test == new BacktestDefaults() ? null : test.ToJson(),
+                    BacktestDefaults = TemplateRules.Supports(tested.Key) ? test.ToJson() : null,
                     Active = true,
                 };
                 db.TemplateVersions.Add(added);
@@ -159,12 +164,8 @@ public static class AdminTemplates
         return values;
     }
 
-    /// <summary>
-    /// A version's test settings as tests take them (<see cref="TemplateStore.Effective"/>): every field null when it has none, or when
-    /// the code refuses them since (a narrowed range).
-    /// </summary>
-    static BacktestDefaults Test(Template tested, TemplateVersion version) =>
-        BacktestDefaults.From(version.BacktestDefaults) is { } saved && saved.Error(tested) is null ? saved : new();
+    /// <summary>A version's test settings as tests take them (<see cref="TemplateStore.Effective"/>); every field null for the AI template.</summary>
+    static BacktestDefaults Test(Template tested, TemplateVersion version) => TemplateFollow.Test(tested, version) ?? new();
 
     /// <summary>The versions of every template (or one), their assets and how many strategies started from each.</summary>
     sealed record View(List<TemplateVersion> Versions, Dictionary<Guid, Asset> Assets, Dictionary<(string, int), int> Strategies)
@@ -197,7 +198,7 @@ public static class AdminTemplates
                         .OrderBy(a => a.Name, StringComparer.InvariantCultureIgnoreCase)],
                     v.ClosePct, Test(tested, v), Strategies.GetValueOrDefault((tested.Key, v.Version)))).ToList();
             return new AdminTemplate(tested.Key, texts.Name, tested.InvestsIn, tested.Key != TemplateKeys.Ai, settings, versions,
-                TemplateRules.Supports(tested.Key) ? BacktestDefaults.Of(tested) : null);
+                TemplateRules.Supports(tested.Key));
         }
     }
 }

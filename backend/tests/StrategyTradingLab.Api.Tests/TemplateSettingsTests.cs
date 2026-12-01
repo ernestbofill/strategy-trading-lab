@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using System.ComponentModel.DataAnnotations;
 using System.Reflection;
 using System.Net;
@@ -262,16 +263,29 @@ public class TemplateVersionTests(AdminFixture fixture) : IClassFixture<AdminFix
         var stock = BacktestRunner.Resolve(new BacktestRequest(dip.Key, Stocks: TestStocks.Stock, Symbols: ["NVDA"]), dip);
         Assert.Equal((2, 2, dip.Budget.Step!.Value * dip.Budget.MaxSteps!.Value), (stock.Years, stock.PeriodYears, stock.Budget));
 
-        // A strategy saves only what it changed: the rest follows the template's test settings and its own money.
+    }
+
+    [Fact]
+    public void A_strategys_test_settings_follow_its_version_and_its_money_follows_its_budget()
+    {
+        var v1 = new BacktestDefaults(16, 4, 6000, 100, 5, 400, 0.1m, 0.1m);
+        var v2 = v1 with { Years = 15, PeriodYears = 5, FeePct = 0.2m, SpreadPct = 0.2m };
         var money = new Data.Entities.Budget(48000, 500, 3, 3000);
-        Assert.Equal(new BacktestDefaults(FeePct: 0.5m),
-            new BacktestDefaults(8, 2, 48000, 500, 3, 3000, 0.5m, BacktestRunner.DefaultMoney.SpreadPct).Unpinned(dip, money));
-        // The years and the period go together: one changed keeps both, so a later change of the template's can't split them.
-        Assert.Equal(new BacktestDefaults(Years: 12, PeriodYears: 2), new BacktestDefaults(Years: 12, PeriodYears: 2).Unpinned(dip, money));
-        Assert.Equal(new BacktestDefaults(Years: 8, PeriodYears: 4), new BacktestDefaults(PeriodYears: 4).Unpinned(dip, money));
-        // What the page opens on: the saved values with the rest filled in.
-        Assert.Equal(new BacktestDefaults(8, 2, 48000, 500, 3, 3000, 0.5m, BacktestRunner.DefaultMoney.SpreadPct),
-            new BacktestDefaults(FeePct: 0.5m).Resolved(dip, money));
+
+        // A new strategy holds the version's years, period, fee and spread in full; its money is its budget's.
+        var started = BacktestDefaults.ForStrategy(v1);
+        Assert.Equal(new BacktestDefaults(16, 4, 48000, 500, 3, 3000, 0.1m, 0.1m), started.WithMoney(money));
+
+        // Saved from the page: a changed spread stays, a cleared fee takes the version's, money equal to its budget isn't kept.
+        var saved = new BacktestDefaults(16, 4, 48000, 250, 3, 3000, null, 0.3m).Saved(v1, money);
+        Assert.Equal(new BacktestDefaults(16, 4, null, 250, null, null, 0.1m, 0.3m), saved);
+        // One of the years and the period cleared: both are the version's (the years a multiple of the period).
+        Assert.Equal((16, 4), new BacktestDefaults(12, null).Saved(v1, money) is var pair ? (pair.Years, pair.PeriodYears) : default);
+
+        // The owner moves the template to v2: what is still v1's follows, the user's spread stays, and so does the test's own money.
+        Assert.Equal(new BacktestDefaults(15, 5, null, 250, null, null, 0.2m, 0.3m), saved.Follow(v1, v2));
+        // Years and period changed by the user stay together.
+        Assert.Equal((12, 3), saved with { Years = 12, PeriodYears = 3 } is var own && own.Follow(v1, v2) is var moved ? (moved.Years, moved.PeriodYears) : default);
     }
 
     [NeonFact]
@@ -287,6 +301,10 @@ public class TemplateVersionTests(AdminFixture fixture) : IClassFixture<AdminFix
             Assert.Equal(tested.Watches.AssetIds, v1.Watches.AssetIds);
             Assert.Equal(tested.ClosePct, v1.ClosePct);
         }
+        // Its test settings as seeded are the code's.
+        var rows = await fixture.Db().TemplateVersions.AsNoTracking().Where(v => v.Version == 1).ToListAsync();
+        foreach (var tested in TemplateCatalog.All.Where(t => Evaluation.TemplateRules.Supports(t.Key)))
+            Assert.Equal(BacktestDefaults.Of(tested), BacktestDefaults.From(rows.Single(r => r.TemplateKey == tested.Key).BacktestDefaults));
     }
 
     [NeonFact]

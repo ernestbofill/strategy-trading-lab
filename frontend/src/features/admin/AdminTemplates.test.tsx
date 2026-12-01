@@ -15,7 +15,7 @@ const version = (over: Partial<AdminTemplateVersion>): AdminTemplateVersion => (
   defaults: { zoneEndPct: 15 },
   assets: [eaton, vertiv],
   closePct: 3,
-  test: {},
+  test: { years: 16, periodYears: 4, budget: 6000, amountPerTrade: 100, maxTrades: 5, monthlyLimit: 400, feePct: 0.1, spreadPct: 0.1 },
   strategies: 0,
   ...over,
 })
@@ -27,10 +27,17 @@ const dip: AdminTemplate = {
   hasClosePct: true,
   settings: [{ key: 'zoneEndPct', sentence: 'The discount zone ends {value} below the peak', value: '{n}%', step: 1, min: 2, max: 40, below: null }],
   versions: [
-    version({ version: 2, active: true, createdAt: '2026-11-08T09:00:00Z', defaults: { zoneEndPct: 12 }, test: { feePct: 0.2 }, strategies: 1 }),
+    version({
+      version: 2,
+      active: true,
+      createdAt: '2026-11-08T09:00:00Z',
+      defaults: { zoneEndPct: 12 },
+      test: { years: 16, periodYears: 4, budget: 6000, amountPerTrade: 100, maxTrades: 5, monthlyLimit: 400, feePct: 0.2, spreadPct: 0.1 },
+      strategies: 1,
+    }),
     version({ strategies: 4 }),
   ],
-  testDefaults: { years: 16, periodYears: 4, budget: 6000, amountPerTrade: 100, maxTrades: 5, monthlyLimit: 400, feePct: 0.1, spreadPct: 0.1 },
+  hasBacktest: true,
 }
 
 const show = () =>
@@ -61,12 +68,14 @@ describe('AdminTemplates', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Remove Vertiv' }))
     fireEvent.change(screen.getByLabelText('Getting close: within _% of the buy rule'), { target: { value: '11' } })
-    // A blank backtest default is the code's: left out.
+    // Every backtest default is the version's own value.
     expect(screen.getByLabelText<HTMLInputElement>('Fee %').value).toBe('0.2')
     fireEvent.change(screen.getByLabelText('Years a period'), { target: { value: '2' } })
     fireEvent.click(screen.getByRole('button', { name: 'Save as new version' }))
     expect(await screen.findByText('Use 0.5 to 10, in steps of 0.5.')).toBeTruthy()
-    expect(save).toHaveBeenCalledWith('dip', { defaults: { zoneEndPct: 12 }, assetIds: ['a1'], closePct: 11, test: { periodYears: 2, feePct: 0.2 } })
+    expect(save).toHaveBeenCalledWith('dip', { defaults: { zoneEndPct: 12 }, assetIds: ['a1'], closePct: 11,
+      test: { years: 16, periodYears: 2, budget: 6000, amountPerTrade: 100, maxTrades: 5, monthlyLimit: 400, feePct: 0.2, spreadPct: 0.1 },
+    })
 
     fireEvent.change(screen.getByLabelText('Getting close: within _% of the buy rule'), { target: { value: '4' } })
     fireEvent.click(screen.getByRole('button', { name: 'Save as new version' }))

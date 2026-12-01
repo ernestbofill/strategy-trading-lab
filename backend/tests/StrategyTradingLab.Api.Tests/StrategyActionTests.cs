@@ -68,6 +68,11 @@ public class StrategyActionTests(AccountsApi factory) : IClassFixture<AccountsAp
         try
         {
             var id = await StartAsync(owner, $"Defaults {Tag()}");
+            // A new strategy holds the version's test settings in full, its money its own budget's.
+            var started = (await owner.GetFromJsonAsync<JsonElement>($"/strategies/{id}"));
+            Assert.Equal(16, started.GetProperty("backtestDefaults").GetProperty("years").GetInt32());
+            Assert.Equal(started.GetProperty("budget").GetProperty("amount").GetDecimal(),
+                started.GetProperty("backtestDefaults").GetProperty("budget").GetDecimal());
             var path = $"/admin/backtest/defaults/{id}";
             var defaults = new { years = 8, periodYears = 4, budget = 2000, feePct = 0.2 };
             var put = await owner.PutAsJsonAsync(path, defaults);
@@ -81,8 +86,9 @@ public class StrategyActionTests(AccountsApi factory) : IClassFixture<AccountsAp
 
             // The ranges a test is held to: the years a multiple of the period's.
             Assert.Equal(HttpStatusCode.BadRequest, (await owner.PutAsJsonAsync(path, new { years = 6, periodYears = 4 })).StatusCode);
-            // Left out, the years are the test draft's 16.
-            Assert.Equal(HttpStatusCode.BadRequest, (await owner.PutAsJsonAsync(path, new { periodYears = 3 })).StatusCode);
+            // Cleared, the years and the period are the version's pair (16 and 4), whatever the other one said.
+            var cleared = await (await owner.PutAsJsonAsync(path, new { periodYears = 3 })).Content.ReadFromJsonAsync<JsonElement>();
+            Assert.Equal((16, 4), (cleared.GetProperty("years").GetInt32(), cleared.GetProperty("periodYears").GetInt32()));
             Assert.Equal(HttpStatusCode.Forbidden, (await other.PutAsJsonAsync(path, defaults)).StatusCode);
         }
         finally

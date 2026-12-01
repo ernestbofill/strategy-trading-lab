@@ -99,12 +99,12 @@ public static class StrategyEndpoints
             var template = await store.VersionAsync(strategy.TemplateKey, strategy.DefaultsVersion, cancellationToken);
             // The stocks its check at once left to the daily run during this US session (no latest price, PriceRefreshWorker.CheckAsync).
             var leftToDailyRun = strategy.Status == StrategyStatus.Running ? refreshes.LeftToDailyRun(strategy.Id, time.GetUtcNow()) : null;
-            // "Getting close" as the dashboard card counts it, and the test settings a backtest takes: the active version's.
-            var active = await store.FindAsync(strategy.TemplateKey, cancellationToken) ?? template;
+            // "Getting close" as the dashboard card counts it: the active version's %.
+            var closePct = (await store.FindAsync(strategy.TemplateKey, cancellationToken))?.ClosePct ?? template.ClosePct;
             var startedList = (await store.VersionAsync(strategy.TemplateKey, strategy.StartedVersion, cancellationToken)).Watches;
-            var detail = await DetailAsync(db, strategy, template, active.ClosePct, user, today, cancellationToken, ai.Summary, ai.LastScores, leftToDailyRun, startedList);
-            // Saved test settings as its backtest opens on them, what they leave out filled in, so the page compares like with like.
-            return TypedResults.Ok(detail with { BacktestDefaults = detail.BacktestDefaults?.Resolved(active, strategy.Budget) });
+            var detail = await DetailAsync(db, strategy, template, closePct, user, today, cancellationToken, ai.Summary, ai.LastScores, leftToDailyRun, startedList);
+            // Its test settings as its backtest opens on them: the money it leaves to the strategy filled in from its budget.
+            return TypedResults.Ok(detail with { BacktestDefaults = detail.BacktestDefaults?.WithMoney(strategy.Budget) });
         })
         .RequireUser()
         .WithTags("Strategies")
@@ -174,7 +174,7 @@ public static class StrategyEndpoints
             // Its list came from the version its screens showed: "tuned" compares the list with that one's.
             var startedVersion = defaultsVersion;
             // Onto the active version, as running strategies are moved: a tab opened before the owner saved one, or a save meanwhile.
-            (parameters, defaultsVersion) = await TemplateFollow.CatchUpAsync(db, template.Key, defaultsVersion, parameters, cancellationToken);
+            (parameters, defaultsVersion, var test) = await TemplateFollow.CatchUpAsync(db, template.Key, defaultsVersion, parameters, cancellationToken);
             await db.Database.ExecuteSqlInterpolatedAsync($"SELECT 1 FROM users WHERE id = {user.Id} FOR NO KEY UPDATE", cancellationToken);
             var running = await db.Strategies.CountAsync(s => s.UserId == user.Id && s.Status == StrategyStatus.Running, cancellationToken);
             if (running >= NewStrategyValidation.MaxRunningStrategies)
@@ -197,6 +197,8 @@ public static class StrategyEndpoints
                 Budget = request.Budget,
                 Params = parameters,
                 SourceStrategyId = source,
+                // Its test settings, as the version it follows has them; its test's money is its own budget.
+                BacktestDefaults = test is null ? null : Backtest.BacktestDefaults.ForStrategy(test).ToJson(),
                 Assets = [.. assets.Select(asset => new StrategyAsset
                     { AssetId = asset.Id, Active = true, AddedAt = time.GetUtcNow() })],
             };

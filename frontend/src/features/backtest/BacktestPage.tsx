@@ -312,7 +312,7 @@ function TestSettings({ template, strategy, request, run, busy, reset, saved, on
             <Button variant="outline" onClick={() => setFields(fieldsOf(reset(), undefined))}>
               Reset to defaults
             </Button>
-            {strategy && <SaveDefaults strategyId={strategy.id} defaults={defaultsOf(fields)} saved={saved} onSaved={onSaved} />}
+            {strategy && <SaveDefaults strategyId={strategy.id} defaults={defaultsOf(fields, saved, allIn)} saved={saved} onSaved={onSaved} />}
             <Button variant="primary" type="submit" disabled={busy}>
               {busy ? 'Running…' : 'Run backtest'}
             </Button>
@@ -324,13 +324,18 @@ function TestSettings({ template, strategy, request, run, busy, reset, saved, on
 }
 
 /**
- * The form's numbers as a strategy's test settings to save, less what its stocks mode sets: a list's or one stock's years (the latest
- * period, Edit fills them in) and one stock's budget (max trades × amount per trade), which would pin that mode's own over the draft's.
+ * The form's numbers as a strategy's test settings to save. What its stocks mode sets for itself keeps the saved value: a list's or one
+ * stock's years (the latest period, Edit fills them in) and one stock's budget (max trades × amount per trade). An all-in template has no
+ * amount per trade nor trades, left out. A cleared field is null: the server takes the version's value for it (its budget's for money).
  */
-function defaultsOf(fields: Fields): BacktestDefaults {
-  // A cleared field is null, not left out: saving it unsets what was saved there.
-  const { years, budget, ...rest } = Object.fromEntries(DEFAULT_KEYS.map((key) => [key, num(fields[key]) ?? null])) as Record<NumberKey, number | null>
-  return { ...rest, ...(fields.stocks === 'draft' && { years }), ...(fields.stocks !== 'stock' && { budget }) } as BacktestDefaults
+function defaultsOf(fields: Fields, saved: BacktestDefaults | null, allIn: boolean): BacktestDefaults {
+  const { years, budget, amountPerTrade, maxTrades, ...rest } = Object.fromEntries(DEFAULT_KEYS.map((key) => [key, num(fields[key]) ?? null])) as Record<NumberKey, number | null>
+  return {
+    ...rest,
+    years: fields.stocks === 'draft' ? years : saved?.years ?? null,
+    budget: fields.stocks === 'stock' ? saved?.budget ?? null : budget,
+    ...(!allIn && { amountPerTrade, maxTrades }),
+  } as BacktestDefaults
 }
 
 /** Saves the form's years, money and costs as the strategy's test defaults: what its backtest opens on and Reset goes back to. */

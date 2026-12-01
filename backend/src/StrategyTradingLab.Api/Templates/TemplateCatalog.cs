@@ -89,8 +89,9 @@ public sealed record Template(
     public int DefaultsVersion { get; init; } = 1;
 
     /// <summary>
-    /// The version's own test settings (/admin/templates): years, money and costs a backtest of this template takes where the test
-    /// leaves them out, over the code's test defaults; null: the code's (<see cref="Backtest.BacktestRunner.Resolve"/>).
+    /// The version's test settings (/admin/templates), every field filled in: the years, money and costs a backtest of this template
+    /// takes where the test leaves them out. Null on the catalogue's own template and the AI one: the code's
+    /// (<see cref="Backtest.BacktestRunner.Resolve"/>).
     /// </summary>
     public Backtest.BacktestDefaults? TestDefaults { get; init; }
 

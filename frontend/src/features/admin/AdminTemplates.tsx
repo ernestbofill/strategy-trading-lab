@@ -62,9 +62,8 @@ function VersionForm({ template, version, onChanged }: VersionFormProps) {
     Object.fromEntries(DEFAULT_KEYS.map((k) => [k, version.test[k] == null ? '' : String(version.test[k])])),
   )
   // Index trend buys all in: no amount per trade, no trades a stock.
-  const testKeys = template.testDefaults
-    ? DEFAULT_KEYS.filter((k) => template.testDefaults!.amountPerTrade !== null || (k !== 'amountPerTrade' && k !== 'maxTrades'))
-    : []
+  const allIn = version.test.amountPerTrade == null
+  const testKeys = template.hasBacktest ? DEFAULT_KEYS.filter((k) => !allIn || (k !== 'amountPerTrade' && k !== 'maxTrades')) : []
   const submit = useSubmit('Could not save. Try again.')
   const { busy, errors, message } = submit
 
@@ -77,10 +76,8 @@ function VersionForm({ template, version, onChanged }: VersionFormProps) {
     e.preventDefault()
     const defaults = Object.fromEntries(template.settings.map((s) => [s.key, numberOf(values[s.key] ?? '')]))
     const closePct = template.hasClosePct ? numberOf(close) : null
-    // A blank test setting is the code's default; a word is stopped like a blank rule.
-    const testValues: BacktestDefaults = Object.fromEntries(
-      testKeys.flatMap((k) => ((test[k] ?? '').trim() === '' ? [] : [[k, numberOf(test[k] ?? '')]])),
-    )
+    // Every test setting is a value of the version: a blank or a word is stopped like a rule's.
+    const testValues: BacktestDefaults = Object.fromEntries(testKeys.map((k) => [k, numberOf(test[k] ?? '')]))
     // A blank or a word would reach the API as null: stop it here instead.
     const notNumbers = Object.fromEntries([
       ...Object.entries(defaults).filter(([, n]) => Number.isNaN(n)).map(([key]) => [`settings.${key}`, 'Type a number.']),
@@ -140,10 +137,10 @@ function VersionForm({ template, version, onChanged }: VersionFormProps) {
         />
       )}
 
-      {template.testDefaults && (
+      {template.hasBacktest && (
         <fieldset className={styles.group}>
           <legend className="ui-strong">Backtest defaults</legend>
-          <p className="caption">A test of this template. A strategy's test takes the years, period, fee and spread unless it saved its own, and keeps its own money. Blank: the code's.</p>
+          <p className="caption">A test of this template. Running strategies take the years, period, fee and spread they haven't changed; their money is their own.</p>
           <div className={styles.pair}>
             {testKeys.map((k) => (
               <TextField
@@ -152,7 +149,7 @@ function VersionForm({ template, version, onChanged }: VersionFormProps) {
                 label={TEST_LABELS[k]}
                 value={test[k] ?? ''}
                 onChange={(text) => setTest((t) => ({ ...t, [k]: text }))}
-                placeholder={String(template.testDefaults![k] ?? '')}
+                hint={v1(tested?.test[k] ?? undefined).replace(/ · $/, '')}
                 error={errors[`test.${k}`]}
               />
             ))}

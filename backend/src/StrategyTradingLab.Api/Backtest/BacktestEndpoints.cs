@@ -38,16 +38,15 @@ public static class BacktestEndpoints
             var user = await sessions.RequiredAsync(cancellationToken);
             var strategy = await db.Strategies.SingleOrDefaultAsync(s => s.Id == strategyId && s.UserId == user.Id, cancellationToken);
             if (strategy is null) return TypedResults.NotFound();
-            // Checked against the template in use, as a test of it is.
-            var template = await templates.FindAsync(strategy.TemplateKey, cancellationToken);
-            if (template is null) return TypedResults.NotFound();
-            if (defaults.Error(template) is { } error) return TypedResults.BadRequest(error);
-            // Only what differs from the template's test settings and the strategy's money is pinned; the rest follows them.
-            var saved = defaults.Unpinned(template, strategy.Budget);
+            // Against the version it follows: a cleared value takes that version's, and the ranges are checked as a test of it is.
+            var template = await templates.VersionAsync(strategy.TemplateKey, strategy.DefaultsVersion, cancellationToken);
+            if (template.TestDefaults is not { } version) return TypedResults.NotFound();
+            var saved = defaults.Saved(version, strategy.Budget);
+            if (saved.Error(template) is { } error) return TypedResults.BadRequest(error);
             strategy.BacktestDefaults = saved.ToJson();
             await db.SaveChangesAsync(cancellationToken);
-            return TypedResults.Ok(saved.Resolved(template, strategy.Budget));
+            return TypedResults.Ok(saved.WithMoney(strategy.Budget));
         })
-        .WithSummary("Saves a strategy's own test settings (those that differ from what it gets anyway), and answers with what its backtest now opens on.");
+        .WithSummary("Saves a strategy's own test settings, and answers with what its backtest now opens on.");
     }
 }

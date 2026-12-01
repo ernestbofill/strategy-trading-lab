@@ -2551,19 +2551,31 @@ END $EF$;
 DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261201032953_AddTemplateTestDefaults') THEN
-    UPDATE strategies SET backtest_defaults = backtest_defaults
-        || CASE WHEN COALESCE((backtest_defaults->>'years')::numeric, 16) = 16 AND COALESCE((backtest_defaults->>'periodYears')::numeric, 4) = 4
-            THEN '{"years": null, "periodYears": null}'::jsonb
-            ELSE jsonb_build_object('years', COALESCE((backtest_defaults->>'years')::numeric, 16),
-                'periodYears', COALESCE((backtest_defaults->>'periodYears')::numeric, 4)) END
-        || CASE WHEN (backtest_defaults->>'feePct')::numeric = 0.1 THEN '{"feePct": null}'::jsonb ELSE '{}'::jsonb END
-        || CASE WHEN (backtest_defaults->>'spreadPct')::numeric = 0.1 THEN '{"spreadPct": null}'::jsonb ELSE '{}'::jsonb END
-        || CASE WHEN (backtest_defaults->>'budget')::numeric = budget_amount THEN '{"budget": null}'::jsonb ELSE '{}'::jsonb END
-        || CASE WHEN (backtest_defaults->>'amountPerTrade')::numeric = budget_step THEN '{"amountPerTrade": null}'::jsonb ELSE '{}'::jsonb END
-        || CASE WHEN (backtest_defaults->>'maxTrades')::numeric = budget_max_steps THEN '{"maxTrades": null}'::jsonb ELSE '{}'::jsonb END
-        || CASE WHEN (backtest_defaults->>'monthlyLimit')::numeric = LEAST(COALESCE(budget_monthly_limit, budget_amount), budget_amount)
-            THEN '{"monthlyLimit": null}'::jsonb ELSE '{}'::jsonb END
-    WHERE backtest_defaults IS NOT NULL;
+    UPDATE template_versions SET backtest_defaults = (CASE template_key
+        WHEN 'dip' THEN '{"years": 16, "periodYears": 4, "budget": 6000, "amountPerTrade": 100, "maxTrades": 5, "monthlyLimit": 400, "feePct": 0.1, "spreadPct": 0.1}'
+        WHEN 'comeback' THEN '{"years": 16, "periodYears": 4, "budget": 6000, "amountPerTrade": 200, "maxTrades": 2, "monthlyLimit": 400, "feePct": 0.1, "spreadPct": 0.1}'
+        WHEN 'bear' THEN '{"years": 16, "periodYears": 4, "budget": 3000, "amountPerTrade": 600, "maxTrades": 5, "monthlyLimit": 3000, "feePct": 0.1, "spreadPct": 0.1}'
+        WHEN 'trend' THEN '{"years": 16, "periodYears": 4, "budget": 3000, "amountPerTrade": null, "maxTrades": null, "monthlyLimit": 3000, "feePct": 0.1, "spreadPct": 0.1}'
+        END)::jsonb
+    WHERE template_key IN ('dip', 'comeback', 'bear', 'trend');
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261201032953_AddTemplateTestDefaults') THEN
+    UPDATE strategies SET backtest_defaults = jsonb_build_object(
+        'years', COALESCE((backtest_defaults->>'years')::int,
+            16 / COALESCE((backtest_defaults->>'periodYears')::int, 4) * COALESCE((backtest_defaults->>'periodYears')::int, 4)),
+        'periodYears', COALESCE((backtest_defaults->>'periodYears')::int, 4),
+        'budget', NULLIF((backtest_defaults->>'budget')::numeric, budget_amount),
+        'amountPerTrade', NULLIF((backtest_defaults->>'amountPerTrade')::numeric, budget_step),
+        'maxTrades', NULLIF((backtest_defaults->>'maxTrades')::int, budget_max_steps),
+        'monthlyLimit', NULLIF((backtest_defaults->>'monthlyLimit')::numeric,
+            LEAST(COALESCE(budget_monthly_limit, budget_amount), budget_amount)),
+        'feePct', COALESCE((backtest_defaults->>'feePct')::numeric, 0.1),
+        'spreadPct', COALESCE((backtest_defaults->>'spreadPct')::numeric, 0.1))
+    WHERE template_key IN ('dip', 'comeback', 'bear', 'trend');
     END IF;
 END $EF$;
 

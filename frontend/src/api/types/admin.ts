@@ -167,8 +167,8 @@ export interface AdminTemplate {
   hasClosePct: boolean
   settings: AdminTemplateSetting[]
   versions: AdminTemplateVersion[]
-  /** The code's test settings, what a version's blank one means; null when it can't be backtested (the AI template). */
-  testDefaults: BacktestDefaults | null
+  /** False for a template with no backtest (the AI one): its versions have no test settings. */
+  hasBacktest: boolean
   /** On a save's or an activation's answer: the running strategies moved to the active version, and those kept on theirs. */
   followed?: { moved: number; kept: number } | null
 }
@@ -193,7 +193,7 @@ export interface AdminTemplateVersion {
   /** The starter list, or the one fund, sorted by name. */
   assets: AdminTemplateAsset[]
   closePct: number
-  /** Its own test settings; a null field is the code's (`AdminTemplate.testDefaults`). */
+  /** Its test settings, every field filled in (no `amountPerTrade` and `maxTrades` for an all-in template; none without a backtest). */
   test: BacktestDefaults
   /** How many strategies follow it. */
   strategies: number

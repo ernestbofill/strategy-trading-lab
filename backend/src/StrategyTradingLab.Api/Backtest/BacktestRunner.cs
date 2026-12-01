@@ -130,8 +130,10 @@ public class BacktestRunner(BacktestStore store, BacktestPrices prices, Template
         // A list or one stock is chosen knowing how it did: the latest period only, by default.
         var latestOnly = !fund && stocks != TestStocks.Draft;
         var own = template.TestDefaults ?? new BacktestDefaults();
-        var periodYears = request.PeriodYears ?? own.PeriodYears ?? BacktestPeriods.DefaultLength;
-        var years = request.Years ?? (latestOnly ? periodYears : own.Years ?? BacktestPeriods.DefaultYears);
+        // The template's years and period only as a pair (the years a multiple of the period): a test that sets either takes the code's other.
+        var ownYears = request.Years is null && request.PeriodYears is null ? own : new BacktestDefaults();
+        var periodYears = request.PeriodYears ?? ownYears.PeriodYears ?? BacktestPeriods.DefaultLength;
+        var years = request.Years ?? (latestOnly ? periodYears : ownYears.Years ?? BacktestPeriods.DefaultYears);
         if (periodYears < 1 || years < periodYears || years % periodYears != 0 || years > MaxYears)
             throw new BacktestRunException($"The years must be a multiple of the period's, up to {MaxYears}.");
 

@@ -84,7 +84,7 @@ public static class AdminTemplates
             // An asset of the active version may have been hidden since: it can stay (new strategies don't get it), so saving
             // something else isn't refused because of it.
             if (NewStrategyValidation.AssetsError(ids, tested, found, TemplateTexts.DefaultLocale, active.AssetIds) is { } invalid) Fail("assetIds", invalid);
-            var activeTest = Test(active);
+            var activeTest = Test(tested, active);
             var test = change.Test is null ? activeTest : change.Test;
             var testError = !TemplateRules.Supports(tested.Key) ? (test == new BacktestDefaults() ? null : "This template has no backtest.")
                 : test.Error(tested);
@@ -159,8 +159,12 @@ public static class AdminTemplates
         return values;
     }
 
-    /// <summary>A version's test settings as saved, every field null when it has none.</summary>
-    static BacktestDefaults Test(TemplateVersion version) => BacktestDefaults.From(version.BacktestDefaults) ?? new();
+    /// <summary>
+    /// A version's test settings as tests take them (<see cref="TemplateStore.Effective"/>): every field null when it has none, or when
+    /// the code refuses them since (a narrowed range).
+    /// </summary>
+    static BacktestDefaults Test(Template tested, TemplateVersion version) =>
+        BacktestDefaults.From(version.BacktestDefaults) is { } saved && saved.Error(tested) is null ? saved : new();
 
     /// <summary>The versions of every template (or one), their assets and how many strategies started from each.</summary>
     sealed record View(List<TemplateVersion> Versions, Dictionary<Guid, Asset> Assets, Dictionary<(string, int), int> Strategies)
@@ -191,7 +195,7 @@ public static class AdminTemplates
                     [.. v.AssetIds.Where(Assets.ContainsKey).Select(id => Assets[id])
                         .Select(a => new AdminTemplateAsset(a.Id, a.Symbol, a.Name, a.Active))
                         .OrderBy(a => a.Name, StringComparer.InvariantCultureIgnoreCase)],
-                    v.ClosePct, Test(v), Strategies.GetValueOrDefault((tested.Key, v.Version)))).ToList();
+                    v.ClosePct, Test(tested, v), Strategies.GetValueOrDefault((tested.Key, v.Version)))).ToList();
             return new AdminTemplate(tested.Key, texts.Name, tested.InvestsIn, tested.Key != TemplateKeys.Ai, settings, versions,
                 TemplateRules.Supports(tested.Key) ? BacktestDefaults.Of(tested) : null);
         }

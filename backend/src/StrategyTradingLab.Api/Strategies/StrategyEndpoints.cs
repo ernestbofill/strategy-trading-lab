@@ -215,7 +215,10 @@ public static class StrategyEndpoints
             }
             // Checked at once rather than at the next daily run: its stocks' missing prices fetched, its rules run.
             prices.RequestCheck(strategy.Id);
-            return TypedResults.Created($"/strategies/{strategy.Id}", Summary(strategy, user, template));
+            // "Tuned" as its card will read it: its rules against the version it follows, its list against the one it started from.
+            var follows = await store.VersionAsync(template.Key, defaultsVersion, cancellationToken);
+            var startedList = (await store.VersionAsync(template.Key, startedVersion, cancellationToken)).Watches;
+            return TypedResults.Created($"/strategies/{strategy.Id}", Summary(strategy, user, follows, startedList: startedList));
         })
         .WithName("StartStrategy")
         .WithSummary("Starts a strategy from a template, in simulation or live, with the user's budget and stocks.");

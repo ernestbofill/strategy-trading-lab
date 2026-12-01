@@ -118,8 +118,8 @@ export const TEST_LABELS: Record<keyof BacktestDefaults, string> = {
 }
 
 /**
- * Whether the form's test settings `a` are the saved ones `b`, which the server sends resolved (every field filled in). A field the
- * form leaves out (blank, or a value its stocks mode sets for itself) isn't compared.
+ * Whether the form's test settings `a` are the saved ones `b`, which the server sends resolved (every field filled in). A field `a`
+ * leaves out (a value its stocks mode sets for itself) isn't compared; a cleared one (null) is, so clearing a saved value is a change.
  */
 export const sameDefaults = (a: BacktestDefaults, b: BacktestDefaults | null | undefined) =>
-  !!b && DEFAULT_KEYS.every((key) => a[key] === undefined || a[key] === null || a[key] === (b[key] ?? null))
+  !!b && DEFAULT_KEYS.every((key) => a[key] === undefined || (a[key] ?? null) === (b[key] ?? null))

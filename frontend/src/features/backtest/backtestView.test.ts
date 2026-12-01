@@ -82,6 +82,8 @@ describe('the opening test', () => {
     expect(sameDefaults(defaults, { ...defaults, spreadPct: null } as never)).toBe(true)
     // Resolved, every field filled in: what the form leaves out (a list's years) isn't compared.
     expect(sameDefaults({ periodYears: 4, feePct: 0.1 }, { ...defaults, spreadPct: 0.1 })).toBe(true)
+    // A cleared field is a change: saving it goes back to the template's value.
+    expect(sameDefaults({ periodYears: 4, feePct: null } as never, { ...defaults, feePct: 0.5 })).toBe(false)
     expect(sameDefaults(defaults, { ...defaults, years: 8 })).toBe(false)
     expect(sameDefaults(defaults, null)).toBe(false)
   })

@@ -323,14 +323,14 @@ function TestSettings({ template, strategy, request, run, busy, reset, saved, on
   )
 }
 
-/** The years, money and costs in the form, as a strategy's test settings to save; blank ones are left to the test defaults. */
 /**
  * The form's numbers as a strategy's test settings to save, less what its stocks mode sets: a list's or one stock's years (the latest
  * period, Edit fills them in) and one stock's budget (max trades × amount per trade), which would pin that mode's own over the draft's.
  */
 function defaultsOf(fields: Fields): BacktestDefaults {
-  const { years, budget, ...rest } = numbersOf(fields)
-  return { ...rest, ...(fields.stocks === 'draft' && { years }), ...(fields.stocks !== 'stock' && { budget }) }
+  // A cleared field is null, not left out: saving it unsets what was saved there.
+  const { years, budget, ...rest } = Object.fromEntries(DEFAULT_KEYS.map((key) => [key, num(fields[key]) ?? null])) as Record<NumberKey, number | null>
+  return { ...rest, ...(fields.stocks === 'draft' && { years }), ...(fields.stocks !== 'stock' && { budget }) } as BacktestDefaults
 }
 
 /** Saves the form's years, money and costs as the strategy's test defaults: what its backtest opens on and Reset goes back to. */

@@ -110,10 +110,8 @@
   min-width: 0;
 }
 
-/* The test settings, two to a row where they fit. */
+/* The test settings, two to a row where they fit, as on the Backtest page. */
 .pair {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  composes: pair from '../backtest/BacktestPage.module.css';
   align-items: end;
-  gap: var(--space-3);
 }

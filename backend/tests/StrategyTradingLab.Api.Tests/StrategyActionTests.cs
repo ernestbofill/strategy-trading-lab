@@ -70,12 +70,14 @@ public class StrategyActionTests(AccountsApi factory) : IClassFixture<AccountsAp
             var id = await StartAsync(owner, $"Defaults {Tag()}");
             var path = $"/admin/backtest/defaults/{id}";
             var defaults = new { years = 8, periodYears = 4, budget = 2000, feePct = 0.2 };
-            Assert.Equal(HttpStatusCode.NoContent, (await owner.PutAsJsonAsync(path, defaults)).StatusCode);
+            var put = await owner.PutAsJsonAsync(path, defaults);
+            Assert.Equal(HttpStatusCode.OK, put.StatusCode);
             var saved = (await owner.GetFromJsonAsync<JsonElement>($"/strategies/{id}")).GetProperty("backtestDefaults");
             Assert.Equal(8, saved.GetProperty("years").GetInt32());
             Assert.Equal(0.2m, saved.GetProperty("feePct").GetDecimal());
-            // What it would test with anyway isn't pinned: the period follows the template's test settings.
-            Assert.Equal(JsonValueKind.Null, saved.GetProperty("periodYears").ValueKind);
+            // What its backtest opens on: what wasn't saved is filled in (the spread, the test default), as the save answers.
+            Assert.Equal(0.1m, saved.GetProperty("spreadPct").GetDecimal());
+            Assert.Equal(saved.GetRawText(), (await put.Content.ReadFromJsonAsync<JsonElement>()).GetRawText());
 
             // The ranges a test is held to: the years a multiple of the period's.
             Assert.Equal(HttpStatusCode.BadRequest, (await owner.PutAsJsonAsync(path, new { years = 6, periodYears = 4 })).StatusCode);

@@ -32,7 +32,7 @@ public static class BacktestEndpoints
         })
         .WithSummary("Runs one backtest: the rules over the test draft, a list, one stock or an index fund, with the test's money; kept by its key.");
 
-        admin.MapPut("/backtest/defaults/{strategyId:guid}", async Task<Results<NoContent, NotFound, BadRequest<string>>> (Guid strategyId,
+        admin.MapPut("/backtest/defaults/{strategyId:guid}", async Task<Results<Ok<BacktestDefaults>, NotFound, BadRequest<string>>> (Guid strategyId,
             BacktestDefaults defaults, AppDbContext db, Sessions sessions, TemplateStore templates, CancellationToken cancellationToken) =>
         {
             var user = await sessions.RequiredAsync(cancellationToken);
@@ -43,10 +43,11 @@ public static class BacktestEndpoints
             if (template is null) return TypedResults.NotFound();
             if (defaults.Error(template) is { } error) return TypedResults.BadRequest(error);
             // Only what differs from the template's test settings and the strategy's money is pinned; the rest follows them.
-            strategy.BacktestDefaults = defaults.Unpinned(template, strategy.Budget).ToJson();
+            var saved = defaults.Unpinned(template, strategy.Budget);
+            strategy.BacktestDefaults = saved.ToJson();
             await db.SaveChangesAsync(cancellationToken);
-            return TypedResults.NoContent();
+            return TypedResults.Ok(saved.Resolved(template, strategy.Budget));
         })
-        .WithSummary("Saves a strategy's own test settings: what its backtest opens on in place of the test defaults.");
+        .WithSummary("Saves a strategy's own test settings (those that differ from what it gets anyway), and answers with what its backtest now opens on.");
     }
 }

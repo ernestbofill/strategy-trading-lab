@@ -136,7 +136,8 @@ export interface Api {
   /** Runs one backtest (owner only). Rejects with `InvalidValueError` saying why (a request out of range, missing data). */
   runBacktest(request: BacktestRequest): Promise<BacktestRun>
   /** Saves a strategy's own test settings (owner only). Rejects with `InvalidValueError` saying why one is out of range. */
-  saveBacktestDefaults(strategyId: string, defaults: BacktestDefaults): Promise<void>
+  /** Saves what differs from what the strategy gets anyway; resolves to what its backtest now opens on. */
+  saveBacktestDefaults(strategyId: string, defaults: BacktestDefaults): Promise<BacktestDefaults>
   /** Pushes to every device of the user and resolves with the push as recorded (sent or failed). Rejects with `InvalidFieldsError` (`title`, `body`), `InvalidValueError` saying why not (no push set up, no device), `TooManyTriesError` after 30 an hour. */
   sendAdminTestPush(push: TestPush): Promise<AdminPush>
   /** The open and dismissed alerts, and those cleared in the last 7 days, last seen first. */

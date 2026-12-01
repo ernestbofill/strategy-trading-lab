@@ -45,22 +45,38 @@ public record BacktestDefaults(int? Years = null, int? PeriodYears = null, decim
     /// <summary>
     /// These for a strategy, less each value it would get anyway: its own money (as its backtest opens on it) or <paramref name="template"/>'s
     /// test settings. A value left out follows the template when the owner changes its test settings; only one the user changed stays.
+    /// The years and the period go together (the years a multiple of the period): both stay, or both follow.
     /// </summary>
     public BacktestDefaults Unpinned(Template template, Data.Entities.Budget money)
     {
-        BacktestSetup baseline;
+        if (Over(new(), template, money) is not { } baseline) return this;
+        static T? Unless<T>(T? value, T? same) where T : struct => Nullable.Equals(value, same) ? null : value;
+        var (years, period) = (Years ?? baseline.Years, PeriodYears ?? baseline.PeriodYears);
+        var follow = years == baseline.Years && period == baseline.PeriodYears;
+        return new(follow ? null : years, follow ? null : period, Unless(Budget, baseline.Budget),
+            Unless(AmountPerTrade, baseline.AmountPerTrade), Unless(MaxTrades, baseline.MaxTrades), Unless(MonthlyLimit, baseline.MonthlyLimit),
+            Unless(FeePct, baseline.FeePct), Unless(SpreadPct, baseline.SpreadPct));
+    }
+
+    /// <summary>
+    /// What a strategy's backtest opens on: these, with what they leave out filled in from <paramref name="template"/>'s test settings and
+    /// its own money; as saved when they can't be resolved (the page then says why).
+    /// </summary>
+    public BacktestDefaults Resolved(Template template, Data.Entities.Budget money) =>
+        Over(this, template, money) is { } s ? new(s.Years, s.PeriodYears, s.Budget, s.AmountPerTrade, s.MaxTrades, s.MonthlyLimit, s.FeePct, s.SpreadPct) : this;
+
+    /// <summary>A strategy's test over the draft: <paramref name="saved"/> over its own money and the template's test settings; null when refused.</summary>
+    static BacktestSetup? Over(BacktestDefaults saved, Template template, Data.Entities.Budget money)
+    {
         try
         {
-            baseline = BacktestRunner.Resolve(new BacktestRequest(template.Key, null, TestStocks.Draft, Budget: money.Amount,
-                AmountPerTrade: money.Step, MaxTrades: money.MaxSteps, MonthlyLimit: money.MonthlyLimit ?? money.Amount), template);
+            return BacktestRunner.Resolve(new BacktestRequest(template.Key, null, TestStocks.Draft, null, null, saved.Years, saved.PeriodYears,
+                saved.Budget ?? money.Amount, saved.AmountPerTrade ?? money.Step, saved.MaxTrades ?? money.MaxSteps,
+                saved.MonthlyLimit ?? money.MonthlyLimit ?? money.Amount, saved.FeePct, saved.SpreadPct), template);
         }
         catch (BacktestRunException)
         {
-            return this;
+            return null;
         }
-        static T? Unless<T>(T? value, T? same) where T : struct => Nullable.Equals(value, same) ? null : value;
-        return new(Unless(Years, baseline.Years), Unless(PeriodYears, baseline.PeriodYears), Unless(Budget, baseline.Budget),
-            Unless(AmountPerTrade, baseline.AmountPerTrade), Unless(MaxTrades, baseline.MaxTrades), Unless(MonthlyLimit, baseline.MonthlyLimit),
-            Unless(FeePct, baseline.FeePct), Unless(SpreadPct, baseline.SpreadPct));
     }
 }

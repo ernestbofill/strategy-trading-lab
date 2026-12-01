@@ -105,6 +105,18 @@ export const DEFAULT_KEYS = Object.keys({
   years: true, periodYears: true, budget: true, amountPerTrade: true, maxTrades: true, monthlyLimit: true, feePct: true, spreadPct: true,
 } satisfies Record<keyof BacktestDefaults, true>) as (keyof BacktestDefaults)[]
 
+/** The test settings' labels, on the Backtest page's form and `/admin/templates`. */
+export const TEST_LABELS: Record<keyof BacktestDefaults, string> = {
+  years: 'Years',
+  periodYears: 'Years a period',
+  budget: 'Budget',
+  amountPerTrade: 'Per trade',
+  maxTrades: 'Trades a stock',
+  monthlyLimit: 'Each month at most',
+  feePct: 'Fee %',
+  spreadPct: 'Spread %',
+}
+
 /** Whether two sets of test settings are the same (the server sends a left-out one as null). */
 export const sameDefaults = (a: BacktestDefaults, b: BacktestDefaults | null | undefined) =>
   !!b && DEFAULT_KEYS.every((key) => (a[key] ?? null) === (b[key] ?? null))

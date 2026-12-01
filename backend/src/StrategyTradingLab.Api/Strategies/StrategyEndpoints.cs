@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
 using StrategyTradingLab.Api.Ai;
 using StrategyTradingLab.Api.Assets;
+using StrategyTradingLab.Api.Admin;
 using StrategyTradingLab.Api.Auth;
 using StrategyTradingLab.Api.Common;
 using StrategyTradingLab.Api.Data;
@@ -65,7 +66,7 @@ public static class StrategyEndpoints
                 .SelectMany(s => Followed(s).Select(a => a.AssetId)).Distinct().ToList();
             var symbols = await db.Assets.AsNoTracking().Where(a => fundIds.Contains(a.Id)).ToDictionaryAsync(a => a.Id, a => a.Symbol, cancellationToken);
             string? FundOf(Strategy s) => Followed(s).Select(a => symbols.GetValueOrDefault(a.AssetId)).FirstOrDefault(n => n is not null);
-            // Each strategy as the template version it started from, for "tuned".
+            // Each strategy as the template version it follows, for "tuned".
             var startedWith = new Dictionary<Guid, Template>();
             foreach (var s in strategies) startedWith[s.Id] = await store.VersionAsync(s.TemplateKey, s.DefaultsVersion, cancellationToken);
             return new Dashboard(today, [.. strategies.Select(strategy => Summary(strategy, user, startedWith[strategy.Id], (book, today)) with
@@ -92,13 +93,15 @@ public static class StrategyEndpoints
             if (strategy is null) return TypedResults.NotFound();
             var today = UserClock.Today(user, time);
             var ai = AiRounds.IsAi(strategy) ? await rounds.SummaryAsync(strategy, today, cancellationToken) : default;
-            // The version it started from: "tuned" compares with that.
+            // The version it follows: "tuned" compares with that.
             var template = await store.VersionAsync(strategy.TemplateKey, strategy.DefaultsVersion, cancellationToken);
             // The stocks its check at once left to the daily run during this US session (no latest price, PriceRefreshWorker.CheckAsync).
             var leftToDailyRun = strategy.Status == StrategyStatus.Running ? refreshes.LeftToDailyRun(strategy.Id, time.GetUtcNow()) : null;
-            // "Getting close" as the dashboard card counts it: the active version's %.
-            var closePct = (await store.FindAsync(strategy.TemplateKey, cancellationToken))?.ClosePct ?? template.ClosePct;
-            return TypedResults.Ok(await DetailAsync(db, strategy, template, closePct, user, today, cancellationToken, ai.Summary, ai.LastScores, leftToDailyRun));
+            // "Getting close" as the dashboard card counts it, and the test settings a backtest takes: the active version's.
+            var active = await store.FindAsync(strategy.TemplateKey, cancellationToken) ?? template;
+            var detail = await DetailAsync(db, strategy, template, active.ClosePct, user, today, cancellationToken, ai.Summary, ai.LastScores, leftToDailyRun);
+            // Saved test settings as its backtest opens on them, what they leave out filled in, so the page compares like with like.
+            return TypedResults.Ok(detail with { BacktestDefaults = detail.BacktestDefaults?.Resolved(active, strategy.Budget) });
         })
         .RequireUser()
         .WithTags("Strategies")
@@ -165,6 +168,8 @@ public static class StrategyEndpoints
             var defaultsVersion = request.DefaultsVersion is { } seen && await store.ExistsAsync(template.Key, seen, cancellationToken)
                 ? seen : template.DefaultsVersion;
             await using var tx = await db.Database.BeginTransactionAsync(cancellationToken);
+            // Onto the active version, as running strategies are moved: a tab opened before the owner saved one, or a save meanwhile.
+            (parameters, defaultsVersion) = await TemplateFollow.CatchUpAsync(db, template.Key, defaultsVersion, parameters, cancellationToken);
             await db.Database.ExecuteSqlInterpolatedAsync($"SELECT 1 FROM users WHERE id = {user.Id} FOR NO KEY UPDATE", cancellationToken);
             var running = await db.Strategies.CountAsync(s => s.UserId == user.Id && s.Status == StrategyStatus.Running, cancellationToken);
             if (running >= NewStrategyValidation.MaxRunningStrategies)
@@ -213,7 +218,10 @@ public static class StrategyEndpoints
             Guid id, UpdateStrategySettings request, AppDbContext db, Sessions sessions, TemplateStore store, CancellationToken cancellationToken) =>
         {
             var user = await sessions.RequiredAsync(cancellationToken);
-            var strategy = await db.Strategies.SingleOrDefaultAsync(s => s.Id == id && s.UserId == user.Id && s.Status == StrategyStatus.Running, cancellationToken);
+            // Locked first, so a template version's move of its settings (TemplateFollow) goes before or after, never in between.
+            await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+            if (!await db.LockStrategyAsync(id, user.Id, cancellationToken)) return TypedResults.NotFound();
+            var strategy = await db.Strategies.SingleOrDefaultAsync(s => s.Id == id && s.Status == StrategyStatus.Running, cancellationToken);
             if (strategy is null) return TypedResults.NotFound();
 
             if (await store.FindAsync(strategy.TemplateKey, cancellationToken) is not { } template) return TypedResults.NotFound();
@@ -229,6 +237,7 @@ public static class StrategyEndpoints
 
             strategy.Params = parameters;
             await db.SaveChangesAsync(cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
             return TypedResults.NoContent();
         })
         .WithName("UpdateStrategySettings")
@@ -241,10 +250,7 @@ public static class StrategyEndpoints
             var user = await sessions.RequiredAsync(cancellationToken);
             await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
             // Locked first, so two saves of the list go one after the other and an archive meanwhile wins.
-            var mine = await db.Database.SqlQuery<Guid>(
-                    $"""SELECT id AS "Value" FROM strategies WHERE id = {id} AND user_id = {user.Id} FOR NO KEY UPDATE""")
-                .ToListAsync(cancellationToken);
-            if (mine.Count == 0) return TypedResults.NotFound();
+            if (!await db.LockStrategyAsync(id, user.Id, cancellationToken)) return TypedResults.NotFound();
             var strategy = await db.Strategies.Include(s => s.Assets).SingleAsync(s => s.Id == id, cancellationToken);
             if (strategy.Status != StrategyStatus.Running) return TypedResults.Conflict(Messages.StrategyIsEnded.In(user.Locale));
             if (TemplateCatalog.Find(strategy.TemplateKey) is not { } template) return TypedResults.NotFound();

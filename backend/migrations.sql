@@ -2538,8 +2538,10 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261201030403_AddTemplateTestDefaults') THEN
     UPDATE strategies SET backtest_defaults = backtest_defaults
-        || CASE WHEN (backtest_defaults->>'years')::numeric = 16 THEN '{"years": null}'::jsonb ELSE '{}'::jsonb END
-        || CASE WHEN (backtest_defaults->>'periodYears')::numeric = 4 THEN '{"periodYears": null}'::jsonb ELSE '{}'::jsonb END
+        || CASE WHEN COALESCE((backtest_defaults->>'years')::numeric, 16) = 16 AND COALESCE((backtest_defaults->>'periodYears')::numeric, 4) = 4
+            THEN '{"years": null, "periodYears": null}'::jsonb
+            ELSE jsonb_build_object('years', COALESCE((backtest_defaults->>'years')::numeric, 16),
+                'periodYears', COALESCE((backtest_defaults->>'periodYears')::numeric, 4)) END
         || CASE WHEN (backtest_defaults->>'feePct')::numeric = 0.1 THEN '{"feePct": null}'::jsonb ELSE '{}'::jsonb END
         || CASE WHEN (backtest_defaults->>'spreadPct')::numeric = 0.1 THEN '{"spreadPct": null}'::jsonb ELSE '{}'::jsonb END
         || CASE WHEN (backtest_defaults->>'budget')::numeric = budget_amount THEN '{"budget": null}'::jsonb ELSE '{}'::jsonb END

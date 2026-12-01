@@ -238,7 +238,7 @@ public class TemplateVersionTests(AdminFixture fixture) : IClassFixture<AdminFix
     public void Running_strategies_follow_new_defaults_except_the_settings_their_users_changed()
     {
         var dip = TemplateCatalog.Dip;
-        var v1 = AdminTemplates.Values(dip, null);
+        var v1 = TemplateFollow.Defaults(dip, null);
         var v2 = new Dictionary<string, decimal>(v1) { ["minGainPct"] = 60, ["cooldownDays"] = 20, ["zoneEndPct"] = 20 };
         // Tuned: the gain and the zone's start. A hidden param (the low rule's date) is the strategy's own.
         var current = JsonDocument.Parse("""{"minGainPct": 80, "zoneStartPct": 12, "zoneEndPct": 15, "cooldownDays": 10, "lowBeforePeakFrom": "2026-11-17"}""");
@@ -266,6 +266,12 @@ public class TemplateVersionTests(AdminFixture fixture) : IClassFixture<AdminFix
         var money = new Data.Entities.Budget(48000, 500, 3, 3000);
         Assert.Equal(new BacktestDefaults(FeePct: 0.5m),
             new BacktestDefaults(8, 2, 48000, 500, 3, 3000, 0.5m, BacktestRunner.DefaultMoney.SpreadPct).Unpinned(dip, money));
+        // The years and the period go together: one changed keeps both, so a later change of the template's can't split them.
+        Assert.Equal(new BacktestDefaults(Years: 12, PeriodYears: 2), new BacktestDefaults(Years: 12, PeriodYears: 2).Unpinned(dip, money));
+        Assert.Equal(new BacktestDefaults(Years: 8, PeriodYears: 4), new BacktestDefaults(PeriodYears: 4).Unpinned(dip, money));
+        // What the page opens on: the saved values with the rest filled in.
+        Assert.Equal(new BacktestDefaults(8, 2, 48000, 500, 3, 3000, 0.5m, BacktestRunner.DefaultMoney.SpreadPct),
+            new BacktestDefaults(FeePct: 0.5m).Resolved(dip, money));
     }
 
     [NeonFact]

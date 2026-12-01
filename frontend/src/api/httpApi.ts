@@ -1,7 +1,7 @@
 import { currentLocale } from '../i18n/locale'
 import { ExpiredLinkError, ForbiddenError, InvalidFieldsError, InvalidValueError, NameTakenError, TooManyTriesError, UnauthorizedError } from './errors'
 import { sessionEnded } from './session'
-import type { Account, Api, FeedbackItem, SignUpOptions, StrategySummary, StrategyTradeItem } from './types'
+import type { Account, Api, BacktestDefaults, FeedbackItem, SignUpOptions, StrategySummary, StrategyTradeItem } from './types'
 
 // The .NET API. nginx serves it at /api on the app's own host; in development Vite proxies /api to it.
 const BASE_URL = '/api'
@@ -255,7 +255,7 @@ export const httpApi: Api = {
       refused: (problem, status) => (status === 400 ? new InvalidValueError(typeof problem === 'string' ? problem : 'That test was refused.') : undefined),
     })),
   saveBacktestDefaults: (strategyId, defaults) =>
-    done(request('PUT', `/admin/backtest/defaults/${encodeURIComponent(strategyId)}`, defaults, {
+    json<BacktestDefaults>(request('PUT', `/admin/backtest/defaults/${encodeURIComponent(strategyId)}`, defaults, {
       fields: 'none',
       refused: (problem, status) => (status === 400 ? new InvalidValueError(typeof problem === 'string' ? problem : 'Those settings were refused.') : undefined),
     })),

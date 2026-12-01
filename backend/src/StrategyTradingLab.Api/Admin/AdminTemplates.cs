@@ -27,7 +27,7 @@ public record AdminTemplateSetting(string Key, string Sentence, string Value, de
 
 /// <summary>
 /// A version: every setting's default, the starter list or the fund (sorted by name), "getting close", its test settings (null fields:
-/// the code's), when it was made and how many strategies follow it. Version 1 is the catalogue's tested values.
+/// the code's), when it was made and how many running strategies follow it. Version 1 is the catalogue's tested values.
 /// </summary>
 public record AdminTemplateVersion(int Version, bool Active, DateTimeOffset CreatedAt, IReadOnlyDictionary<string, decimal> Defaults,
     IReadOnlyList<AdminTemplateAsset> Assets, decimal ClosePct, BacktestDefaults Test, int Strategies);
@@ -146,11 +146,11 @@ public static class AdminTemplates
     /// Holds the template's versions for the transaction: saves and activations of one template go one after the other, each
     /// seeing what the one before it committed (a row lock would leave the second with the rows it read before waiting).
     /// </summary>
-    static Task Lock(AppDbContext db, string key, CancellationToken cancellationToken) =>
+    internal static Task Lock(AppDbContext db, string key, CancellationToken cancellationToken) =>
         db.Database.ExecuteSqlInterpolatedAsync($"SELECT pg_advisory_xact_lock(hashtext({"template_versions:" + key}))", cancellationToken);
 
     /// <summary>The catalogue's settings by key, with <paramref name="version"/>'s saved values over them (none: the catalogue's).</summary>
-    internal static Dictionary<string, decimal> Values(Template template, TemplateVersion? version)
+    static Dictionary<string, decimal> Values(Template template, TemplateVersion? version)
     {
         var root = template.ParamsJson().RootElement;
         var values = template.Settings.ToDictionary(s => s.Key, s => root.GetProperty(s.Key).GetDecimal());
@@ -170,7 +170,8 @@ public static class AdminTemplates
             var versions = await db.TemplateVersions.AsNoTracking().Where(v => key == null || v.TemplateKey == key).ToListAsync(cancellationToken);
             var ids = versions.SelectMany(v => v.AssetIds).Distinct().ToList();
             var assets = await db.Assets.AsNoTracking().Where(a => ids.Contains(a.Id)).ToDictionaryAsync(a => a.Id, cancellationToken);
-            var strategies = await db.Strategies.AsNoTracking().Where(s => key == null || s.TemplateKey == key)
+            // Running ones: an ended strategy follows no version.
+            var strategies = await db.Strategies.AsNoTracking().Where(s => (key == null || s.TemplateKey == key) && s.Status == StrategyStatus.Running)
                 .GroupBy(s => new { s.TemplateKey, s.DefaultsVersion }).Select(g => new { g.Key.TemplateKey, g.Key.DefaultsVersion, Count = g.Count() })
                 .ToDictionaryAsync(g => (g.TemplateKey, g.DefaultsVersion), g => g.Count, cancellationToken);
             return new View(versions, assets, strategies);

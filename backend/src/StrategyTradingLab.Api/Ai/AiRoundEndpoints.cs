@@ -145,13 +145,17 @@ public static class AiRoundEndpoints
             Sessions sessions, CancellationToken cancellationToken) =>
         {
             var user = await sessions.RequiredAsync(cancellationToken);
-            var strategy = await db.Strategies.SingleOrDefaultAsync(s => s.Id == id && s.UserId == user.Id && s.Status == StrategyStatus.Running
+            // Locked first, so a template version's move of its settings (TemplateFollow) goes before or after, never in between.
+            await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+            if (!await db.LockStrategyAsync(id, user.Id, cancellationToken)) return TypedResults.NotFound();
+            var strategy = await db.Strategies.SingleOrDefaultAsync(s => s.Id == id && s.Status == StrategyStatus.Running
                 && s.TemplateKey == TemplateKeys.Ai, cancellationToken);
             if (strategy is null) return TypedResults.NotFound();
             var errors = new Dictionary<string, string[]>();
             if (Apply(strategy.Params, request, (field, message) => errors[field] = [message], user.Locale) is not { } json) return TypedResults.ValidationProblem(errors);
             strategy.Params = json;
             await db.SaveChangesAsync(cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
             return TypedResults.NoContent();
         })
         .WithName("UpdateAiPrompt")

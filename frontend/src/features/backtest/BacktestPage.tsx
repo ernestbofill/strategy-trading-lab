@@ -32,7 +32,7 @@ import { changedSettings, settingValues } from '../new-strategy/settings'
 import { useTemplate } from '../new-strategy/useTemplate'
 import { strategySettingsPath } from '../dashboard/paths'
 import { strategyCacheKey, useStrategy } from '../strategy/useStrategy'
-import { ALL, chartSeries, DEFAULT_KEYS, gaps, lineRows, preset, sameDefaults, tradesOf, type LineRow } from './backtestView'
+import { ALL, chartSeries, DEFAULT_KEYS, gaps, lineRows, preset, sameDefaults, TEST_LABELS, tradesOf, type LineRow } from './backtestView'
 import type { BacktestState } from './paths'
 import styles from './BacktestPage.module.css'
 
@@ -234,8 +234,8 @@ function TestSettings({ template, strategy, request, run, busy, reset, saved, on
     if (await onRun(test)) setFields(null)
   }
 
-  const number = (key: NumberKey, label: string, hint?: string) => (
-    <TextField label={label} type="decimal" value={fields![key]} onChange={(v) => set({ [key]: v })} placeholder="Default" hint={hint} />
+  const number = (key: NumberKey, hint?: string) => (
+    <TextField label={TEST_LABELS[key]} type="decimal" value={fields![key]} onChange={(v) => set({ [key]: v })} placeholder="Default" hint={hint} />
   )
 
   return (
@@ -293,20 +293,20 @@ function TestSettings({ template, strategy, request, run, busy, reset, saved, on
           )}
           {fund && <TextField label="Index fund" value={fields.index} onChange={(v) => set({ index: v })} autoCapitalize="characters" />}
           <div className={styles.pair}>
-            {number('years', 'Years')}
-            {number('periodYears', 'Years a period')}
+            {number('years')}
+            {number('periodYears')}
           </div>
           <div className={styles.pair}>
-            {number('budget', 'Budget')}
-            {!allIn && number('amountPerTrade', 'Per trade')}
+            {number('budget')}
+            {!allIn && number('amountPerTrade')}
           </div>
           <div className={styles.pair}>
-            {!allIn && number('maxTrades', 'Trades a stock')}
-            {number('monthlyLimit', 'Each month at most', 'Unspent room carries over.')}
+            {!allIn && number('maxTrades')}
+            {number('monthlyLimit', 'Unspent room carries over.')}
           </div>
           <div className={styles.pair}>
-            {number('feePct', 'Fee %')}
-            {number('spreadPct', 'Spread %')}
+            {number('feePct')}
+            {number('spreadPct')}
           </div>
           <ButtonRow>
             <Button variant="outline" onClick={() => setFields(fieldsOf(reset(), undefined))}>
@@ -343,10 +343,12 @@ function SaveDefaults({ strategyId, defaults, saved, onSaved }: {
   const { busy, line, run, reset } = useSubmit("The defaults weren't saved. Try again.")
   const same = sameDefaults(defaults, saved)
   const save = async () => {
-    if (!(await run(() => api.saveBacktestDefaults(strategyId, defaults)))) return
+    // The server answers with what the backtest now opens on (what wasn't saved filled in), as the strategy page sends it.
+    let stored: BacktestDefaults = defaults
+    if (!(await run(async () => void (stored = await api.saveBacktestDefaults(strategyId, defaults))))) return
     reset()
-    onSaved(defaults)
-    update<StrategyDetail>(strategyCacheKey(strategyId), (s) => ({ ...s, backtestDefaults: defaults }))
+    onSaved(stored)
+    update<StrategyDetail>(strategyCacheKey(strategyId), (s) => ({ ...s, backtestDefaults: stored }))
   }
   return (
     <>

@@ -16,7 +16,7 @@ import { templateCacheKey, templatesCacheKey } from '../new-strategy/useTemplate
 import styles from './AdminTemplates.module.css'
 import { Button } from '../../components/Button'
 import { useSubmit } from '../../components/useSubmit'
-import { DEFAULT_KEYS } from '../backtest/backtestView'
+import { DEFAULT_KEYS, TEST_LABELS } from '../backtest/backtestView'
 
 /** The setting's sentence with a blank for its value: "Rose at least _% from its low". */
 const labelOf = (sentence: string, value: string) => sentence.replace('{value}', value.replace('{n}', '_'))
@@ -24,24 +24,12 @@ const labelOf = (sentence: string, value: string) => sentence.replace('{value}',
 /** The typed text as a number, or NaN: the API says what is wrong with it. */
 const numberOf = (text: string) => (text.trim() === '' ? Number.NaN : Number(text.replace(',', '.')))
 
-/** "v3 · 2026-11-08 · active · 4 strategies": what the version picker lists. */
+/** "v3 · 2026-11-08 · active · 4 running": what the version picker lists. */
 function versionLabel(v: AdminTemplateVersion): string {
   const parts = [`v${v.version}`, v.version === 1 ? 'tested' : isoDate(new Date(v.createdAt))]
   if (v.active) parts.push('active')
-  if (v.strategies > 0) parts.push(`${v.strategies} ${v.strategies === 1 ? 'strategy' : 'strategies'}`)
+  if (v.strategies > 0) parts.push(`${v.strategies} running`)
   return parts.join(' · ')
-}
-
-/** The test settings' labels, as the Backtest page's form has them. */
-const TEST_LABELS: Record<keyof BacktestDefaults, string> = {
-  years: 'Years',
-  periodYears: 'Years a period',
-  budget: 'Budget',
-  amountPerTrade: 'Per trade',
-  maxTrades: 'Trades a stock',
-  monthlyLimit: 'Each month at most',
-  feePct: 'Fee %',
-  spreadPct: 'Spread %',
 }
 
 /** What the save says: the version now active, and the running strategies it moved or couldn't. */
@@ -151,7 +139,7 @@ function VersionForm({ template, version, onChanged }: VersionFormProps) {
       {template.testDefaults && (
         <fieldset className={styles.group}>
           <legend className="ui-strong">Backtest defaults</legend>
-          <p className="caption">A test of this template, or a strategy's where it didn't save its own. Blank: the code's.</p>
+          <p className="caption">A test of this template. A strategy's test takes the years, fee and spread unless it saved its own, and keeps its own money. Blank: the code's.</p>
           <div className={styles.pair}>
             {testKeys.map((k) => (
               <TextField

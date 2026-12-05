@@ -115,9 +115,6 @@ def write(settings, conf, drops, rows, firsts, last):
     def shown(c):
         return f"({pct(num(c['rate']))})" if short(c) else pct(rate(c))
 
-    def whole(c):  # The gain on the whole budget: value at the end plus the money never spent.
-        return (float(c['end_value']) + budget - float(c['invested'])) / budget - 1
-
     def gap(symbol, line, p):
         s, b = get.get((symbol, line, p)), get.get((symbol, 'Monthly', p))
         return (rate(s) - rate(b)) * 100 if s and b and rate(s) is not None and rate(b) is not None else None
@@ -125,8 +122,12 @@ def write(settings, conf, drops, rows, firsts, last):
     def all_gap(symbol, line):  # Over the periods where bear bought.
         return avg([gap(symbol, line, p) for p in periods])
 
-    def whole_all(cs):
-        return sum(float(c['end_value']) + budget - float(c['invested']) for c in cs) / (budget * len(cs)) - 1
+    def used(cs):  # The budget used, over the periods: amount and share.
+        spent = sum(float(c['invested']) for c in cs)
+        return f'{spent:,.0f} ({spent / (budget * len(cs)) * 100:.0f}%)' if cs else '–'
+
+    def at_work(cs):
+        return pct(avg(num(c['budget_at_work']) for c in cs), False)
 
     def worst_all(cs):
         worst = min(((num(c['worst_return']), c['worst_year']) for c in cs if c['worst_year']), default=None)
@@ -142,7 +143,7 @@ def write(settings, conf, drops, rows, firsts, last):
           '- **Currency:** each index in its own, with no exchange rate (300 is 300 of that currency).',
           '- **Dividends:** included for SPY and the DAX (a total-return index); the other indexes are price only, so their '
           'bear and monthly lines both leave dividends out.',
-          '- **Money-weighted (IRR)** on the money invested: idle cash is left out. *The whole budget* counts it, as cash at 0%.']
+          '- **Money-weighted (IRR)** on the money invested: idle cash is left out. *Budget at work* and *Budget used* show how much of it was invested.']
     md += [f'- **Left out:** {dict((s, n) for n, s, _ in INDEXES)[sym]} {period}: {why}.' for (sym, period), why in EXCLUDED.items()]
     md += [f'- **Prices start late on Yahoo:** {n} from {firsts[s]}, so it sits out the periods before.'
            for n, s, _ in INDEXES if str(firsts[s]) > '2006-01-01']
@@ -151,15 +152,15 @@ def write(settings, conf, drops, rows, firsts, last):
     # ---------- summary ----------
     md += ['## Summary, all periods', '',
            'IRR: a year, the average of the periods where the line bought (not those bought under 6 months before the end). Gap: bear minus monthly, the average over the periods '
-           'where bear bought. Whole budget: the total gain on the budget of all the periods, idle cash included.', '',
+           "where bear bought. Budget at work: the share invested, on average over the days. Budget used: what was spent, of the periods' budgets.", '',
            '| Index | ' + ' | '.join(f'IRR {l}' for l in lines) + ' | ' + ' | '.join(f'Gap {l}' for l in lines[:-1])
-           + ' | ' + ' | '.join(f'Whole budget {l}' for l in lines) + ' | ' + ' | '.join(f'Periods bought {l}' for l in lines[:-1]) + ' |',
-           '|---|' + '---|' * (3 * len(lines) - 1 + len(lines) - 1)]
+           + ' | ' + ' | '.join(f'At work {l}' for l in lines) + ' | ' + ' | '.join(f'Used {l}' for l in lines) + ' | ' + ' | '.join(f'Periods bought {l}' for l in lines[:-1]) + ' |',
+           '|---|' + '---|' * (4 * len(lines) - 1 + len(lines) - 1)]
     for name, symbol, _ in INDEXES:
         cs = {l: [get[(symbol, l, p)] for p in periods if (symbol, l, p) in get] for l in lines}
         md.append(f'| {name} | ' + ' | '.join(pct(avg(rate(c) for c in cs[l])) for l in lines)
                   + ' | ' + ' | '.join(pts(all_gap(symbol, l)) for l in lines[:-1])
-                  + ' | ' + ' | '.join(pct(whole_all(cs[l])) for l in lines)
+                  + ' | ' + ' | '.join(at_work(cs[l]) for l in lines) + ' | ' + ' | '.join(used(cs[l]) for l in lines)
                   + ' | ' + ' | '.join(f'{sum(1 for c in cs[l] if float(c["invested"]) > 0)} of {len(cs[l])}' for l in lines[:-1]) + ' |')
     md.append('')
 
@@ -186,14 +187,11 @@ def write(settings, conf, drops, rows, firsts, last):
                                                        for p in periods) + f' | {pts(all_gap(symbol, line))} |')
     md.append('')
 
-    table('Gain on the whole budget, idle cash included', lambda c: pct(whole(c)), lambda cs: pct(whole_all(cs)),
-          note='Value at the end plus the money never spent (cash at 0%), against the budget: the total gain over the period, not a year.')
     table('Worst calendar year', lambda c: f"{pct(num(c['worst_return']))} ({c['worst_year']})" if c['worst_year'] else '–',
           worst_all)
-    table('Budget at work', lambda c: pct(num(c['budget_at_work']), False), lambda cs: pct(avg(num(c['budget_at_work']) for c in cs), False),
+    table('Budget at work', lambda c: pct(num(c['budget_at_work']), False), at_work,
           note='The share of the budget invested, on average over the period\'s days.')
-    table(f'Spent (of {budget:,.0f} a period)', lambda c: f"{float(c['invested']):,.0f} ({float(c['invested']) / budget * 100:.0f}%)",
-          lambda cs: f"{sum(float(c['invested']) for c in cs):,.0f}")
+    table(f'Budget used (of {budget:,.0f} a period)', lambda c: used([c]), used)
     table('Value at the end', lambda c: f"{float(c['end_value']):,.0f}", lambda cs: f"{sum(float(c['end_value']) for c in cs):,.0f}")
     table('Trades', lambda c: c['trades'], lambda cs: str(sum(int(c['trades']) for c in cs)), only=lines[:-1])
 

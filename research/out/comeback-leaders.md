@@ -67,7 +67,7 @@ Money-weighted (IRR) on the money invested: idle cash is left out. *All* is the 
 | 2 · Same days, same money, the pool | 2025 | 1125 | 1260 | 1800 | 1530 | 7740 |
 | 3 · The pool, monthly | 2160 | 2160 | 2160 | 2160 | 2160 | 10800 |
 
-## Spent (of 48,000 a period)
+## Budget used (of 48,000 a period)
 
 | Line | 2007–10 | 2011–14 | 2015–18 | 2019–22 | 2023–26 (partial) | All |
 |---|---|---|---|---|---|---|

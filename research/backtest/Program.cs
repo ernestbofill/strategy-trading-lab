@@ -132,7 +132,7 @@ void MoneyTable(string title, Func<LineResult, string> cell, Func<IReadOnlyList<
     md.AppendLine();
 }
 var budget = (decimal)settings["budget"]!;
-MoneyTable($"Spent (of {Money(budget)} a period)", l => $"{Money(l.Invested)} ({l.Invested / budget * 100:0}%)",
+MoneyTable($"Budget used (of {Money(budget)} a period)", l => $"{Money(l.Invested)} ({l.Invested / budget * 100:0}%)",
     ls => $"{Money(ls.Sum(l => l.Invested))} ({ls.Sum(l => l.Invested) / (budget * ls.Count) * 100:0}%)");
 MoneyTable("Value at the end", l => Money(l.EndValue), ls => Money(ls.Sum(l => l.EndValue)));
 

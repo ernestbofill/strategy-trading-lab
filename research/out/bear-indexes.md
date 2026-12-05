@@ -4,7 +4,7 @@ From `research/bear_indexes.py`: the app's *Bear markets* rules (`research/backt
 
 - **Currency:** each index in its own, with no exchange rate (300 is 300 of that currency).
 - **Dividends:** included for SPY and the DAX (a total-return index); the other indexes are price only, so their bear and monthly lines both leave dividends out.
-- **Money-weighted (IRR)** on the money invested: idle cash is left out. *The whole budget* counts it, as cash at 0%.
+- **Money-weighted (IRR)** on the money invested: idle cash is left out. *Budget at work* and *Budget used* show how much of it was invested.
 - **Left out:** KOSPI (Korea) 2023–26: Yahoo's KOSPI prices for 2026 look wrong (4,300 to 8,800 and back to 5,300, a +18% day on 2026-07-31).
 - **Prices start late on Yahoo:** NIFTY 50 (India) from 2007-09-17, so it sits out the periods before.
 
@@ -35,19 +35,19 @@ From `research/bear_indexes.py`: the app's *Bear markets* rules (`research/backt
 
 ## Summary, all periods
 
-IRR: a year, the average of the periods where the line bought (not those bought under 6 months before the end). Gap: bear minus monthly, the average over the periods where bear bought. Whole budget: the total gain on the budget of all the periods, idle cash included.
+IRR: a year, the average of the periods where the line bought (not those bought under 6 months before the end). Gap: bear minus monthly, the average over the periods where bear bought. Budget at work: the share invested, on average over the days. Budget used: what was spent, of the periods' budgets.
 
-| Index | IRR Bear −25% | IRR Bear −20% | IRR Monthly | Gap Bear −25% | Gap Bear −20% | Whole budget Bear −25% | Whole budget Bear −20% | Whole budget Monthly | Periods bought Bear −25% | Periods bought Bear −20% |
-|---|---|---|---|---|---|---|---|---|---|---|
-| S&P 500 (SPY) | +16.9% | +16.9% | +10.5% | +10.6 | +10.6 | +18.2% | +18.2% | +23.7% | 2 of 5 | 2 of 5 |
-| Nasdaq Composite | +17.8% | +11.7% | +10.6% | +12.9 | +2.8 | +18.4% | +33.3% | +24.2% | 2 of 5 | 4 of 5 |
-| FTSE 100 (UK) | +13.6% | +11.2% | +4.6% | +9.2 | +6.8 | +13.9% | +11.7% | +9.9% | 2 of 5 | 2 of 5 |
-| DAX 40 (Germany) | +17.1% | +8.5% | +6.5% | +9.8 | +3.9 | +32.5% | +24.5% | +14.5% | 3 of 5 | 4 of 5 |
-| IBEX 35 (Spain) | +3.3% | -0.1% | +3.3% | +5.2 | +1.8 | +8.8% | +1.2% | +8.9% | 4 of 5 | 4 of 5 |
-| Nikkei 225 (Japan) | +8.5% | +10.1% | +8.6% | +3.3 | +1.5 | +18.8% | +34.7% | +20.8% | 4 of 5 | 5 of 5 |
-| KOSPI (Korea) | +11.3% | +5.8% | +1.5% | +8.4 | +2.9 | +22.6% | +12.4% | +4.0% | 3 of 4 | 4 of 4 |
-| NIFTY 50 (India) | +30.6% | +23.8% | +12.2% | +15.0 | +7.4 | +21.0% | +32.5% | +22.3% | 1 of 5 | 2 of 5 |
-| Bovespa (Brazil) | +14.9% | +9.4% | +7.9% | +8.1 | +2.6 | +37.2% | +27.3% | +18.5% | 4 of 5 | 5 of 5 |
+| Index | IRR Bear −25% | IRR Bear −20% | IRR Monthly | Gap Bear −25% | Gap Bear −20% | At work Bear −25% | At work Bear −20% | At work Monthly | Used Bear −25% | Used Bear −20% | Used Monthly | Periods bought Bear −25% | Periods bought Bear −20% |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| S&P 500 (SPY) | +16.9% | +16.9% | +10.5% | +10.6 | +10.6 | 24% | 24% | 51% | 3,000 (40%) | 3,000 (40%) | 7,500 (100%) | 2 of 5 | 2 of 5 |
+| Nasdaq Composite | +17.8% | +11.7% | +10.6% | +12.9 | +2.8 | 24% | 53% | 51% | 3,000 (40%) | 4,800 (64%) | 7,500 (100%) | 2 of 5 | 4 of 5 |
+| FTSE 100 (UK) | +13.6% | +11.2% | +4.6% | +9.2 | +6.8 | 24% | 24% | 51% | 3,000 (40%) | 3,000 (40%) | 7,500 (100%) | 2 of 5 | 2 of 5 |
+| DAX 40 (Germany) | +17.1% | +8.5% | +6.5% | +9.8 | +3.9 | 41% | 61% | 51% | 4,500 (60%) | 6,000 (80%) | 7,500 (100%) | 3 of 5 | 4 of 5 |
+| IBEX 35 (Spain) | +3.3% | -0.1% | +3.3% | +5.2 | +1.8 | 55% | 60% | 51% | 6,000 (80%) | 6,000 (80%) | 7,500 (100%) | 4 of 5 | 4 of 5 |
+| Nikkei 225 (Japan) | +8.5% | +10.1% | +8.6% | +3.3 | +1.5 | 53% | 72% | 51% | 6,000 (80%) | 7,500 (100%) | 7,500 (100%) | 4 of 5 | 5 of 5 |
+| KOSPI (Korea) | +11.3% | +5.8% | +1.5% | +8.4 | +2.9 | 51% | 55% | 51% | 4,500 (75%) | 5,700 (95%) | 6,000 (100%) | 3 of 4 | 4 of 4 |
+| NIFTY 50 (India) | +30.6% | +23.8% | +12.2% | +15.0 | +7.4 | 13% | 28% | 41% | 1,500 (20%) | 3,000 (40%) | 6,000 (80%) | 1 of 5 | 2 of 5 |
+| Bovespa (Brazil) | +14.9% | +9.4% | +7.9% | +8.1 | +2.6 | 56% | 62% | 51% | 6,000 (80%) | 6,300 (84%) | 7,500 (100%) | 4 of 5 | 5 of 5 |
 
 ## Money-weighted return (IRR), a year
 
@@ -107,40 +107,6 @@ All: the average over the periods where bear bought.
 | NIFTY 50 (India) | Bear −20% | – | -0.2 | – | +15.0 | – | +7.4 |
 | Bovespa (Brazil) | Bear −25% | +10.3 | +3.9 | +7.6 | +10.3 | – | +8.1 |
 | Bovespa (Brazil) | Bear −20% | -0.1 | +3.9 | -3.9 | +10.3 | (short) | +2.6 |
-
-## Gain on the whole budget, idle cash included
-
-Value at the end plus the money never spent (cash at 0%), against the budget: the total gain over the period, not a year.
-
-| Index | Line | 2007–10 | 2011–14 | 2015–18 | 2019–22 | 2023–26 | All |
-|---|---|---|---|---|---|---|---|
-| S&P 500 (SPY) | Bear −25% | +44.0% | +0.0% | +0.0% | +47.1% | +0.0% | +18.2% |
-| S&P 500 (SPY) | Bear −20% | +44.0% | +0.0% | +0.0% | +47.1% | +0.0% | +18.2% |
-| S&P 500 (SPY) | Monthly | +13.7% | +42.4% | +13.7% | +13.7% | +35.2% | +23.7% |
-| Nasdaq Composite | Bear −25% | +65.0% | +0.0% | +0.0% | +27.1% | +0.0% | +18.4% |
-| Nasdaq Composite | Bear −20% | +10.0% | +0.0% | +0.5% | +44.0% | +111.8% | +33.3% |
-| Nasdaq Composite | Monthly | +22.5% | +45.0% | +16.3% | -0.4% | +37.9% | +24.2% |
-| FTSE 100 (UK) | Bear −25% | +40.7% | +0.0% | +0.0% | +28.8% | +0.0% | +13.9% |
-| FTSE 100 (UK) | Bear −20% | +29.5% | +0.0% | +0.0% | +28.8% | +0.0% | +11.7% |
-| FTSE 100 (UK) | Monthly | +10.4% | +7.3% | -3.0% | +8.1% | +26.8% | +9.9% |
-| DAX 40 (Germany) | Bear −25% | +46.6% | +77.4% | +0.0% | +38.6% | +0.0% | +32.5% |
-| DAX 40 (Germany) | Bear −20% | +2.9% | +77.4% | +3.7% | +38.6% | +0.0% | +24.5% |
-| DAX 40 (Germany) | Monthly | +14.6% | +28.1% | -7.3% | +6.1% | +31.0% | +14.5% |
-| IBEX 35 (Spain) | Bear −25% | -1.8% | +23.9% | -1.7% | +23.4% | +0.0% | +8.8% |
-| IBEX 35 (Spain) | Bear −20% | -24.7% | +23.9% | -16.8% | +23.4% | +0.0% | +1.2% |
-| IBEX 35 (Spain) | Monthly | -13.4% | +14.8% | -12.9% | -1.3% | +57.5% | +8.9% |
-| Nikkei 225 (Japan) | Bear −25% | -22.0% | +0.0% | +21.5% | +33.2% | +61.5% | +18.8% |
-| Nikkei 225 (Japan) | Bear −20% | -22.0% | +81.7% | +19.0% | +33.2% | +61.5% | +34.7% |
-| Nikkei 225 (Japan) | Monthly | -10.4% | +55.0% | +2.9% | +6.4% | +50.2% | +20.8% |
-| KOSPI (Korea) | Bear −25% | +61.0% | +4.6% | +0.0% | +24.8% | – | +22.6% |
-| KOSPI (Korea) | Bear −20% | +22.1% | +4.7% | -2.2% | +24.8% | – | +12.4% |
-| KOSPI (Korea) | Monthly | +31.5% | -3.3% | -5.1% | -7.2% | – | +4.0% |
-| NIFTY 50 (India) | Bear −25% | +0.0% | +0.0% | +0.0% | +104.9% | +0.0% | +21.0% |
-| NIFTY 50 (India) | Bear −20% | +0.0% | +57.7% | +0.0% | +104.9% | +0.0% | +32.5% |
-| NIFTY 50 (India) | Monthly | +0.0% | +40.8% | +19.8% | +36.3% | +14.5% | +22.3% |
-| Bovespa (Brazil) | Bear −25% | +56.4% | -6.9% | +97.5% | +39.0% | +0.0% | +37.2% |
-| Bovespa (Brazil) | Bear −20% | +28.9% | -6.9% | +76.0% | +39.0% | -0.8% | +27.3% |
-| Bovespa (Brazil) | Monthly | +26.0% | -11.7% | +46.9% | +5.2% | +26.1% | +18.5% |
 
 ## Worst calendar year
 
@@ -208,37 +174,37 @@ The share of the budget invested, on average over the period's days.
 | Bovespa (Brazil) | Bear −20% | 59% | 83% | 98% | 68% | 0% | 62% |
 | Bovespa (Brazil) | Monthly | 51% | 51% | 51% | 51% | 50% | 51% |
 
-## Spent (of 1,500 a period)
+## Budget used (of 1,500 a period)
 
 | Index | Line | 2007–10 | 2011–14 | 2015–18 | 2019–22 | 2023–26 | All |
 |---|---|---|---|---|---|---|---|
-| S&P 500 (SPY) | Bear −25% | 1,500 (100%) | 0 (0%) | 0 (0%) | 1,500 (100%) | 0 (0%) | 3,000 |
-| S&P 500 (SPY) | Bear −20% | 1,500 (100%) | 0 (0%) | 0 (0%) | 1,500 (100%) | 0 (0%) | 3,000 |
-| S&P 500 (SPY) | Monthly | 1,500 (100%) | 1,500 (100%) | 1,500 (100%) | 1,500 (100%) | 1,500 (100%) | 7,500 |
-| Nasdaq Composite | Bear −25% | 1,500 (100%) | 0 (0%) | 0 (0%) | 1,500 (100%) | 0 (0%) | 3,000 |
-| Nasdaq Composite | Bear −20% | 1,500 (100%) | 0 (0%) | 300 (20%) | 1,500 (100%) | 1,500 (100%) | 4,800 |
-| Nasdaq Composite | Monthly | 1,500 (100%) | 1,500 (100%) | 1,500 (100%) | 1,500 (100%) | 1,500 (100%) | 7,500 |
-| FTSE 100 (UK) | Bear −25% | 1,500 (100%) | 0 (0%) | 0 (0%) | 1,500 (100%) | 0 (0%) | 3,000 |
-| FTSE 100 (UK) | Bear −20% | 1,500 (100%) | 0 (0%) | 0 (0%) | 1,500 (100%) | 0 (0%) | 3,000 |
-| FTSE 100 (UK) | Monthly | 1,500 (100%) | 1,500 (100%) | 1,500 (100%) | 1,500 (100%) | 1,500 (100%) | 7,500 |
-| DAX 40 (Germany) | Bear −25% | 1,500 (100%) | 1,500 (100%) | 0 (0%) | 1,500 (100%) | 0 (0%) | 4,500 |
-| DAX 40 (Germany) | Bear −20% | 1,500 (100%) | 1,500 (100%) | 1,500 (100%) | 1,500 (100%) | 0 (0%) | 6,000 |
-| DAX 40 (Germany) | Monthly | 1,500 (100%) | 1,500 (100%) | 1,500 (100%) | 1,500 (100%) | 1,500 (100%) | 7,500 |
-| IBEX 35 (Spain) | Bear −25% | 1,500 (100%) | 1,500 (100%) | 1,500 (100%) | 1,500 (100%) | 0 (0%) | 6,000 |
-| IBEX 35 (Spain) | Bear −20% | 1,500 (100%) | 1,500 (100%) | 1,500 (100%) | 1,500 (100%) | 0 (0%) | 6,000 |
-| IBEX 35 (Spain) | Monthly | 1,500 (100%) | 1,500 (100%) | 1,500 (100%) | 1,500 (100%) | 1,500 (100%) | 7,500 |
-| Nikkei 225 (Japan) | Bear −25% | 1,500 (100%) | 0 (0%) | 1,500 (100%) | 1,500 (100%) | 1,500 (100%) | 6,000 |
-| Nikkei 225 (Japan) | Bear −20% | 1,500 (100%) | 1,500 (100%) | 1,500 (100%) | 1,500 (100%) | 1,500 (100%) | 7,500 |
-| Nikkei 225 (Japan) | Monthly | 1,500 (100%) | 1,500 (100%) | 1,500 (100%) | 1,500 (100%) | 1,500 (100%) | 7,500 |
-| KOSPI (Korea) | Bear −25% | 1,500 (100%) | 1,500 (100%) | 0 (0%) | 1,500 (100%) | – | 4,500 |
-| KOSPI (Korea) | Bear −20% | 1,500 (100%) | 1,500 (100%) | 1,200 (80%) | 1,500 (100%) | – | 5,700 |
-| KOSPI (Korea) | Monthly | 1,500 (100%) | 1,500 (100%) | 1,500 (100%) | 1,500 (100%) | – | 6,000 |
-| NIFTY 50 (India) | Bear −25% | 0 (0%) | 0 (0%) | 0 (0%) | 1,500 (100%) | 0 (0%) | 1,500 |
-| NIFTY 50 (India) | Bear −20% | 0 (0%) | 1,500 (100%) | 0 (0%) | 1,500 (100%) | 0 (0%) | 3,000 |
-| NIFTY 50 (India) | Monthly | 0 (0%) | 1,500 (100%) | 1,500 (100%) | 1,500 (100%) | 1,500 (100%) | 6,000 |
-| Bovespa (Brazil) | Bear −25% | 1,500 (100%) | 1,500 (100%) | 1,500 (100%) | 1,500 (100%) | 0 (0%) | 6,000 |
-| Bovespa (Brazil) | Bear −20% | 1,500 (100%) | 1,500 (100%) | 1,500 (100%) | 1,500 (100%) | 300 (20%) | 6,300 |
-| Bovespa (Brazil) | Monthly | 1,500 (100%) | 1,500 (100%) | 1,500 (100%) | 1,500 (100%) | 1,500 (100%) | 7,500 |
+| S&P 500 (SPY) | Bear −25% | 1,500 (100%) | 0 (0%) | 0 (0%) | 1,500 (100%) | 0 (0%) | 3,000 (40%) |
+| S&P 500 (SPY) | Bear −20% | 1,500 (100%) | 0 (0%) | 0 (0%) | 1,500 (100%) | 0 (0%) | 3,000 (40%) |
+| S&P 500 (SPY) | Monthly | 1,500 (100%) | 1,500 (100%) | 1,500 (100%) | 1,500 (100%) | 1,500 (100%) | 7,500 (100%) |
+| Nasdaq Composite | Bear −25% | 1,500 (100%) | 0 (0%) | 0 (0%) | 1,500 (100%) | 0 (0%) | 3,000 (40%) |
+| Nasdaq Composite | Bear −20% | 1,500 (100%) | 0 (0%) | 300 (20%) | 1,500 (100%) | 1,500 (100%) | 4,800 (64%) |
+| Nasdaq Composite | Monthly | 1,500 (100%) | 1,500 (100%) | 1,500 (100%) | 1,500 (100%) | 1,500 (100%) | 7,500 (100%) |
+| FTSE 100 (UK) | Bear −25% | 1,500 (100%) | 0 (0%) | 0 (0%) | 1,500 (100%) | 0 (0%) | 3,000 (40%) |
+| FTSE 100 (UK) | Bear −20% | 1,500 (100%) | 0 (0%) | 0 (0%) | 1,500 (100%) | 0 (0%) | 3,000 (40%) |
+| FTSE 100 (UK) | Monthly | 1,500 (100%) | 1,500 (100%) | 1,500 (100%) | 1,500 (100%) | 1,500 (100%) | 7,500 (100%) |
+| DAX 40 (Germany) | Bear −25% | 1,500 (100%) | 1,500 (100%) | 0 (0%) | 1,500 (100%) | 0 (0%) | 4,500 (60%) |
+| DAX 40 (Germany) | Bear −20% | 1,500 (100%) | 1,500 (100%) | 1,500 (100%) | 1,500 (100%) | 0 (0%) | 6,000 (80%) |
+| DAX 40 (Germany) | Monthly | 1,500 (100%) | 1,500 (100%) | 1,500 (100%) | 1,500 (100%) | 1,500 (100%) | 7,500 (100%) |
+| IBEX 35 (Spain) | Bear −25% | 1,500 (100%) | 1,500 (100%) | 1,500 (100%) | 1,500 (100%) | 0 (0%) | 6,000 (80%) |
+| IBEX 35 (Spain) | Bear −20% | 1,500 (100%) | 1,500 (100%) | 1,500 (100%) | 1,500 (100%) | 0 (0%) | 6,000 (80%) |
+| IBEX 35 (Spain) | Monthly | 1,500 (100%) | 1,500 (100%) | 1,500 (100%) | 1,500 (100%) | 1,500 (100%) | 7,500 (100%) |
+| Nikkei 225 (Japan) | Bear −25% | 1,500 (100%) | 0 (0%) | 1,500 (100%) | 1,500 (100%) | 1,500 (100%) | 6,000 (80%) |
+| Nikkei 225 (Japan) | Bear −20% | 1,500 (100%) | 1,500 (100%) | 1,500 (100%) | 1,500 (100%) | 1,500 (100%) | 7,500 (100%) |
+| Nikkei 225 (Japan) | Monthly | 1,500 (100%) | 1,500 (100%) | 1,500 (100%) | 1,500 (100%) | 1,500 (100%) | 7,500 (100%) |
+| KOSPI (Korea) | Bear −25% | 1,500 (100%) | 1,500 (100%) | 0 (0%) | 1,500 (100%) | – | 4,500 (75%) |
+| KOSPI (Korea) | Bear −20% | 1,500 (100%) | 1,500 (100%) | 1,200 (80%) | 1,500 (100%) | – | 5,700 (95%) |
+| KOSPI (Korea) | Monthly | 1,500 (100%) | 1,500 (100%) | 1,500 (100%) | 1,500 (100%) | – | 6,000 (100%) |
+| NIFTY 50 (India) | Bear −25% | 0 (0%) | 0 (0%) | 0 (0%) | 1,500 (100%) | 0 (0%) | 1,500 (20%) |
+| NIFTY 50 (India) | Bear −20% | 0 (0%) | 1,500 (100%) | 0 (0%) | 1,500 (100%) | 0 (0%) | 3,000 (40%) |
+| NIFTY 50 (India) | Monthly | 0 (0%) | 1,500 (100%) | 1,500 (100%) | 1,500 (100%) | 1,500 (100%) | 6,000 (80%) |
+| Bovespa (Brazil) | Bear −25% | 1,500 (100%) | 1,500 (100%) | 1,500 (100%) | 1,500 (100%) | 0 (0%) | 6,000 (80%) |
+| Bovespa (Brazil) | Bear −20% | 1,500 (100%) | 1,500 (100%) | 1,500 (100%) | 1,500 (100%) | 300 (20%) | 6,300 (84%) |
+| Bovespa (Brazil) | Monthly | 1,500 (100%) | 1,500 (100%) | 1,500 (100%) | 1,500 (100%) | 1,500 (100%) | 7,500 (100%) |
 
 ## Value at the end
 

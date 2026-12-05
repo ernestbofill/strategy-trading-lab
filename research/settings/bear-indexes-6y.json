@@ -1,0 +1,32 @@
+{
+  "title": "Bear markets",
+  "template": "bear",
+  "pool": [
+    "^GSPC"
+  ],
+  "years": 22,
+  "yearsAPeriod": 6,
+  "periodStep": 4,
+  "periodCount": 5,
+  "budget": 1875,
+  "perTrade": 375,
+  "tradesAStock": 5,
+  "monthlyLimit": 1875,
+  "feePct": 0.1,
+  "spreadPct": 0.1,
+  "seed": 20261125,
+  "rules": {
+    "drawdownPct": 25,
+    "highDays": 126,
+    "reboundPct": 5,
+    "stepEveryDays": 10,
+    "rearm": true
+  },
+  "variants": [
+    {
+      "label": "Bear −25%",
+      "set": {},
+      "note": "25% below the recent high"
+    }
+  ]
+}

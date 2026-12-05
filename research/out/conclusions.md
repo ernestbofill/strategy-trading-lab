@@ -102,3 +102,14 @@ Defaults: all in 3% above the SMA 200 (up to 10% above it), all out 3% below, 10
 
 Sources: `dip-leaders.md`, `comeback-leaders-cap4000.md`, `comeback-leaders-2trades.md`, `comeback-leaders-3trades.md`,
 `bear-indexes.md`, `trend-indexes.md` in `research/out/`.
+
+## Checked on 6-year periods (2026-12-05)
+
+Five 6-year periods overlapping by 2 years (2005–10 to 2021–26), budget +25%: `periods-6y-vs-4y.md`.
+
+- **Conclusion 1 doesn't hold up:** the comeback drops from +17.6% to +15.4% a year and the dip, at +15.8%, is ahead. With one
+  trade a stock, the comeback spends a stock's trade on its first turn in the period; the 4-year periods happened to start just
+  before the big turns.
+- **Conclusion 2 is stronger:** the dip barely moves (+16.0% to +15.8%).
+- **Conclusions 3 and 4 hold:** bear keeps +8 to +10 points a year over the index on Nasdaq, DAX 40 and KOSPI, and Index trend
+  +3 to +4 with the same worst years (−10% to −17%).

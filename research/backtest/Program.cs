@@ -60,8 +60,19 @@ TestAsset? Asset(string symbol)
 
 var spy = Asset("SPY") ?? throw new InvalidOperationException("No research/data/prices/SPY.csv: run research/leaders_draft.py first.");
 var today = spy.Bars[^1].Date;
-var periods = BacktestPeriods.For(today, (int)settings["years"]!, (int)settings["yearsAPeriod"]!);
-var draft = JsonNode.Parse(File.ReadAllText(Path.Combine(research, "data", "draft.json")))!.AsObject();
+// Back-to-back periods over "years", as the app; or "periodCount" periods of "yearsAPeriod" years starting "periodStep" years
+// apart (overlapping when the step is shorter), the last one ending today. Their leaders come from "draft" (data/draft.json).
+var length = (int)settings["yearsAPeriod"]!;
+IReadOnlyList<BacktestPeriod> periods = settings["periodStep"] is { } stepNode
+    ? [.. Enumerable.Range(0, (int)settings["periodCount"]!).Select(n =>
+    {
+        var from = today.Year - length + 1 - (int)stepNode * ((int)settings["periodCount"]! - 1 - n);
+        var start = new DateOnly(from, 1, 1);
+        var end = new DateOnly(from + length - 1, 12, 31);
+        return new BacktestPeriod(from, from + length - 1, start, end < today ? end : today, start.AddMonths(-BacktestPeriods.WarmUpMonths), end > today);
+    })]
+    : BacktestPeriods.For(today, (int)settings["years"]!, length);
+var draft = JsonNode.Parse(File.ReadAllText(Path.Combine(research, "data", (string?)settings["draft"] ?? "draft.json")))!.AsObject();
 
 // The pool: "leaders" (45), "groups" (the 35 group leaders, without the momentum seats), "all" (every drawable member), or a list of symbols.
 IReadOnlyList<string> PoolOf(BacktestPeriod period)

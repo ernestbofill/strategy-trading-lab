@@ -29,6 +29,7 @@ STRATEGY, BASELINE = 'Strategy', '3 · The pool, monthly'
 # Periods left out of the results, with the reason (Ernest, 2026-12-05).
 EXCLUDED = {
     ('^KS11', '2023–26'): "Yahoo's KOSPI prices for 2026 look wrong (4,300 to 8,800 and back to 5,300, a +18% day on 2026-07-31)",
+    ('^KS11', '2021–26'): "Yahoo's KOSPI prices for 2026 look wrong (4,300 to 8,800 and back to 5,300, a +18% day on 2026-07-31)",
 }
 SHORT_DAYS = 182  # Money in for less than this before the period's end: its IRR annualizes a few weeks' move.
 

@@ -25,12 +25,16 @@ def day(s):
 
 # ---------- periods (BacktestPeriods.cs) ----------
 
-def periods(today=None, years=20, length=4):
+def periods(today=None, years=20, length=4, step=None, count=None):
+    """Periods of `length` years back from today: back to back over `years`, or `count` of them starting `step` years apart
+    (overlapping when step < length), the last one ending today."""
     today = today or D.today()
-    first = today.year - years + 1
+    if step:
+        firsts = [today.year - length + 1 - step * (count - 1 - n) for n in range(count)]
+    else:
+        firsts = [today.year - years + 1 + n * length for n in range(years // length)]
     out = []
-    for n in range(years // length):
-        a = first + n * length
+    for a in firsts:
         b = a + length - 1
         start, end = D(a, 1, 1), D(b, 12, 31)
         out.append(dict(label=f'{a}–{b % 100:02d}', start=start, end=min(end, today), warm=add_months(start, -15), partial=end > today))
@@ -132,7 +136,7 @@ def _get(url, path, stale=lambda body: False):
     return body
 
 
-SINCE = D(2005, 1, 1)  # The 2007–10 period's warm-up starts 2005-10.
+SINCE = D(2003, 1, 1)  # The 6-year periods' first warm-up (2005–10) starts 2003-10.
 
 
 def _starts_late(p1):

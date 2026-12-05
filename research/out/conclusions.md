@@ -141,3 +141,14 @@ The 6-year periods, 60,000, the leaders drawn again every 9 months; a stock off 
 - **Smaller dip trades (80,000 × 300)** pay nearly all its signals but leave the rate at +14.0% (+0.5 over the list). A refresh
   adds stocks no better than the ones it drops (next 9 months +9.7% against +9.8%; the start list +11.2%, SPY +8.2%), so a
   fresher list doesn't help either strategy's rate.
+
+## Does the draw explain the results? (2026-12-05)
+
+`draw-vs-strategy.md`, over the 27 periods of the 4-year, 18-month-start, 6-year and refreshed runs:
+
+- **The list alone beats SPY** by about 3 to 4 points a year in every 6-year period, and shows no sign of getting old within
+  6 years: a fresh draw is no better than the start list at any age.
+- **The dip is mostly the draw:** correlation +0.75 with the list's edge, which gives 84% of the dip's lead over SPY; its own
+  edge is +0.6 a year.
+- **The comeback is more its own behaviour:** correlation +0.50, the list gives 63% of its lead, its own edge +1.9 a year,
+  won in sharp recoveries (2020) and lost in long falls (2008).

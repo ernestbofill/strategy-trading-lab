@@ -47,3 +47,5 @@ Dollars, not euros: the tool runs with no exchange rate.
 - **Periods:** 20 years in 4-year periods back from the last price (the app uses 16; 2007–10 adds the financial crisis). Prices from 2005.
 
 **Overlapping periods:** a settings file with `"periodStep"` and `"periodCount"` runs that many periods of `yearsAPeriod` years, starting `periodStep` years (or `"periodStepMonths"` months) apart, the last one starting in January and ending at the last price; `"draft": "draft-6y.json"` picks their leaders (e.g. `settings/comeback-leaders-6y.json`, or `-18m.json` for 12 starts every 18 months). `"refreshMonths"` draws the list again every N months of a period: a stock off the list is no longer watched but its holding is kept (`settings/*-6y-refresh9m.json`).
+
+**The draw against the strategies:** `python research/draw_vs_strategy.py` holds each list alone against SPY and correlates the list's edge with the dip's and the comeback's per period, from the runs in `out/` (`out/draw-vs-strategy.md`).

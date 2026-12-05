@@ -39,23 +39,19 @@ public class DipRulesTests
         static IReadOnlyList<PriceBar> Bars(decimal first, decimal then) =>
             [.. Enumerable.Range(0, 240).Select(i => (Day: new DateOnly(2020, 1, 1).AddDays(i), Close: i < 230 ? first : then))
                 .Select(x => new PriceBar(x.Day, x.Close, x.Close, x.Close, x.Close, 0))];
-        static RuleCheck Gain(IReadOnlyList<PriceBar> bars, DipParams p) =>
-            Assert.Single(new DipRules(bars, p).Decide(239, new DayContext(bars[239].Date, null, 0, default, false, false, false)).Checks, c => c.Key == "gain");
+        static RuleCheck Gain(IReadOnlyList<PriceBar> bars, DipParams p, bool poc = false) =>
+            Assert.Single(new DipRules(bars, p, poc).Decide(239, new DayContext(bars[239].Date, null, 0, default, false, false, false)).Checks, c => c.Key == "gain");
         var halved = Bars(200, 100);
 
         // The peak (200) came before the low (100): the low up to the peak's day is the peak itself, no rise.
-        var rule = new DipParams { LowBeforePeakFrom = DateOnly.MinValue };
-        var gain = Gain(halved, rule);
+        var gain = Gain(halved, new DipParams());
         Assert.False(gain.Met);
         Assert.Equal(0m, gain.Value);
         Assert.Equal(200m, gain.Level);
         // A real rise, the low first, still counts in full.
-        Assert.Equal(100m, Gain(Bars(100, 200), rule).Value);
-        // A strategy older than the rule replays its earlier days as the POC did: the window's low, whatever the order.
-        Assert.True(Gain(halved, new DipParams { LowBeforePeakFrom = halved[^1].Date.AddDays(1) }).Met);
-        // So do params stored without the date, while a new strategy takes the template's, with the rule on.
-        Assert.True(Gain(halved, new DipParams()).Met);
-        Assert.False(Gain(halved, (DipParams)TemplateCatalog.Dip.Params).Met);
+        Assert.Equal(100m, Gain(Bars(100, 200), new DipParams()).Value);
+        // The POC's rule (the golden tests') takes the window's low, whatever the order.
+        Assert.True(Gain(halved, new DipParams(), poc: true).Met);
     }
 
     [Fact]
@@ -64,15 +60,15 @@ public class DipRulesTests
         // A long climb, then 45 days down: the SMA 50 (336) is under the SMA 150 (342) but still over the SMA 200 (324).
         IReadOnlyList<PriceBar> bars = [.. Enumerable.Range(0, 345).Select(i => (Day: new DateOnly(2020, 1, 1).AddDays(i), Close: i < 300 ? 100m + i : 399m - 3 * (i - 299)))
             .Select(x => new PriceBar(x.Day, x.Close, x.Close, x.Close, x.Close, 0))];
-        RuleCheck Stack(bool pocStack) =>
-            Assert.Single(new DipRules(bars, new DipParams(), pocStack).Decide(344, new DayContext(bars[344].Date, null, 0, default, false, false, false)).Checks, c => c.Key == "stacked");
+        RuleCheck Stack(bool poc) =>
+            Assert.Single(new DipRules(bars, new DipParams(), poc).Decide(344, new DayContext(bars[344].Date, null, 0, default, false, false, false)).Checks, c => c.Key == "stacked");
 
         // STL's stack: two averages, met, with no middle level to show.
-        var two = Stack(pocStack: false);
+        var two = Stack(poc: false);
         Assert.True(two.Met);
         Assert.Null(two.MidLevel);
         // The POC's three: not met.
-        Assert.False(Stack(pocStack: true).Met);
+        Assert.False(Stack(poc: true).Met);
     }
 
     [Fact]

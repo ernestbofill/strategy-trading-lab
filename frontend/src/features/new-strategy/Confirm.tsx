@@ -19,7 +19,7 @@ import { dashboardCacheKey, useDashboard } from '../dashboard/useDashboard'
 import styles from './Confirm.module.css'
 import { fundOf, MAX_RUNNING_STRATEGIES, tickedStocks } from './draftState'
 import { useNewStrategyDraft } from './NewStrategyDraft'
-import { settingsSummary } from './settings'
+import { changedSettings, settingsSummary } from './settings'
 import { defaultName, NAME_MAX_LENGTH, newStrategyFrom } from './newStrategy'
 import { advancedPath, budgetPath, confirmPath, dashboardPath, modePath, pickPath, promptPath, reviewPath } from './paths'
 import { useDraftCurrency } from './useDraftCurrency'
@@ -147,7 +147,7 @@ function ConfirmForm({ template, top }: { template: TemplateDetail; top: ReactNo
     { label: t('newStrategy.confirm.row.stocks'), value: stocksValue, to: reviewPath(template.key) },
     // Only templates with settings to tune list them.
     ...(template.settings.length > 0
-      ? [{ label: t('newStrategy.confirm.row.settings'), value: settingsSummary(draft.settings), to: advancedPath(template.key) }]
+      ? [{ label: t('newStrategy.confirm.row.settings'), value: settingsSummary(changedSettings(template, draft.settings)), to: advancedPath(template.key) }]
       : []),
     {
       label: t('newStrategy.confirm.row.budget'),

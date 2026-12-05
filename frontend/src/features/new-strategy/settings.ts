@@ -8,9 +8,10 @@ export function testedValues(template: TemplateDetail): SettingValues {
   return Object.fromEntries(template.settings.map((s) => [s.key, Number(template.defaults.params[s.key])]))
 }
 
-/** The tested values with the user's changes over them. */
+/** The tested values with the user's changes over them. A change to a setting the template no longer has (renamed) is dropped. */
 export function settingValues(template: TemplateDetail, changed: SettingValues): SettingValues {
-  return { ...testedValues(template), ...changed }
+  const tested = testedValues(template)
+  return { ...tested, ...Object.fromEntries(Object.entries(changed).filter(([key]) => key in tested)) }
 }
 
 /** Template rules with their placeholders filled from the tested defaults and the user's settings. */

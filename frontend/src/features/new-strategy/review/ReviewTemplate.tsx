@@ -19,7 +19,7 @@ import { useNewStrategyDraft, type AiSource } from '../NewStrategyDraft'
 import { advancedPath, howTestedPath, modePath, pickPath, promptPath, reviewPath } from '../paths'
 import { backtestPath } from '../../backtest/paths'
 import { useRole } from '../../account/AccountContext'
-import { rulesWithSettings, settingsSummary } from '../settings'
+import { changedSettings, rulesWithSettings, settingsSummary } from '../settings'
 import { useTemplate } from '../useTemplate'
 import { PromptText } from '../../ai-round/PromptText'
 import { useAiPromptPreview } from '../../ai-round/useAiPromptPreview'
@@ -155,7 +155,7 @@ function ReviewContent({ template }: { template: TemplateDetail }) {
           meta={
             template.settings.length > 0
               ? // Another template's draft changes belong to that one.
-                settingsSummary(draft.templateKey === template.key ? draft.settings : {}).toLowerCase()
+                settingsSummary(draft.templateKey === template.key ? changedSettings(template, draft.settings) : {}).toLowerCase()
               : undefined
           }
           to={advancedPath(template.key)}

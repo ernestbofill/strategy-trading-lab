@@ -5,7 +5,7 @@ namespace StrategyTradingLab.Api.Engine;
 /// <summary>
 /// The comeback (POC Confirmed turnaround, <c>turnaround</c>). A candidate was beaten down (at least <c>DrawdownPct</c>
 /// below its 52-week high, and below the SMA 200) at some point in the last <c>CandidateDays</c> days. The first step is the
-/// turn: the close at least <c>AboveSma50Pct</c> above the <c>LowDays</c>-day low on heavier volume, but not more than <c>MaxChasePct</c> further
+/// turn: the close at least <c>AboveLowPct</c> above the <c>LowDays</c>-day low on heavier volume, but not more than <c>MaxChasePct</c> further
 /// above the low (Ernest, 2026-11-17; the POC: <c>MaxChasePct</c> above that line), on a close above the last one. A price back in
 /// that window from above the chase limit needs no volume, only the up day (Ernest, 2026-11-22). A later step comes while
 /// the close is above the last step's price (its open), so a step is only added while the turn is working (Ernest, 2026-11-21;
@@ -88,7 +88,7 @@ public class ComebackRules : BuyRulesBase
 
     /// <summary>The first step's chase limit: <c>MaxChasePct</c> more above the low than the buy line (POC: above the line).</summary>
     decimal TurnLimit(decimal lowest, decimal buyLine) =>
-        pocTurn ? buyLine * (1 + p.MaxChasePct / 100) : lowest * (1 + (p.AboveSma50Pct + p.MaxChasePct) / 100);
+        pocTurn ? buyLine * (1 + p.MaxChasePct / 100) : lowest * (1 + (p.AboveLowPct + p.MaxChasePct) / 100);
 
     /// <summary>The day of the recent low: the latest of the last <c>LowDays</c> closes at it.</summary>
     DateOnly LowOn(int i, decimal lowest)
@@ -140,7 +140,7 @@ public class ComebackRules : BuyRulesBase
         }
 
         var price = close[i];
-        var buyLine = lowest * (1 + p.AboveSma50Pct / 100);
+        var buyLine = lowest * (1 + p.AboveLowPct / 100);
         var facts = new Dictionary<string, object>
         {
             ["aboveBuyLinePct"] = Math.Round(Indicators.PctFrom(price, buyLine), 2),
@@ -167,7 +167,7 @@ public class ComebackRules : BuyRulesBase
                 "Price or volume fell back below the buy conditions.",
                 pocTurn
                     ? $"Price is more than {p.MaxChasePct:0.##}% above the buy line: too late to chase."
-                    : $"Price is more than {p.AboveSma50Pct + p.MaxChasePct:0.##}% above the recent low: too late to chase.");
+                    : $"Price is more than {p.AboveLowPct + p.MaxChasePct:0.##}% above the recent low: too late to chase.");
             if (fromAbove) facts["turn"] = "pullback"; // The alert's words: no volume to speak of.
             var turn = TurnChecks(i, price, high, lowest, buyLine, limit, fromAbove);
             // After a sale the cooldown holds the first buy back.
@@ -206,7 +206,7 @@ public class ComebackRules : BuyRulesBase
         var maxAboveLow = Math.Round(Indicators.PctFrom(chaseLimit, lowest), 1);
         var inBuyWindow = price >= buyLine && price <= chaseLimit;
         // Date: the recent low's day, which the chart marks.
-        checks.Add(new("buyLine", CheckGroup.Buy, inBuyWindow, aboveLow, p.AboveSma50Pct, maxAboveLow,
+        checks.Add(new("buyLine", CheckGroup.Buy, inBuyWindow, aboveLow, p.AboveLowPct, maxAboveLow,
             Math.Round(buyLine, 2), Date: LowOn(i, lowest), MidLevel: Math.Round(lowest, 2), EndLevel: Math.Round(chaseLimit, 2),
             SubValue: p.LowDays, EndValue: p.MaxChasePct));
         var upOk = UpOk(i);

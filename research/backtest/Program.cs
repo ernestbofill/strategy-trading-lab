@@ -85,7 +85,7 @@ var result = BacktestSimulator.Run(rules, money, pools, spy, (_, _) => 1m, seed)
 // ---------- output ----------
 var outDir = Path.Combine(research, "out");
 Directory.CreateDirectory(outDir);
-static string Pct(double? x) => x is { } v ? (v * 100).ToString("+0.0;-0.0", CultureInfo.InvariantCulture) + "%" : "–";
+static string Pct(double? x) => x is { } v ? Math.Round(v * 100, 1).ToString("+0.0;-0.0;0.0", CultureInfo.InvariantCulture) + "%" : "–";
 string Worst(YearReturn? w) => w is null ? "–" : $"{Pct(w.Return)} ({w.Year})";
 string Money(decimal x) => x.ToString("#,0", inv);
 
@@ -142,7 +142,7 @@ md.AppendLine("|---|" + string.Concat(Enumerable.Repeat("---|", periods.Count + 
 foreach (var (label, of, allLine) in lines.Skip(1))
 {
     double? Gap(LineResult? a, LineResult? b) => a?.Rate is { } x && b?.Rate is { } y ? (x - y) * 100 : null;
-    string Fmt(double? g) => g is { } v ? v.ToString("+0.0;-0.0", inv) : "–";
+    string Fmt(double? g) => g is { } v ? Math.Round(v, 1).ToString("+0.0;-0.0;0.0", inv) : "–";
     var allGap = result.Strategy.Rate is { } sr && allLine?.Rate is { } lr ? (sr - lr) * 100 : (double?)null;
     md.AppendLine($"| Strategy vs {label} | " + string.Join(" | ", result.Periods.Select(r => Fmt(Gap(r.Strategy, of(r))))) + $" | {Fmt(allGap)} |");
 }

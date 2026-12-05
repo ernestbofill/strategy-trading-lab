@@ -26,6 +26,7 @@ public class BearRules : BuyRulesBase
     int doneSteps;
     bool rearmed;
     DateOnly cycleStart;
+    int firstDecided = -1;
 
     public BearRules(IReadOnlyList<PriceBar> bars, BearParams parameters) : base(bars.Count)
     {
@@ -39,8 +40,28 @@ public class BearRules : BuyRulesBase
 
     public override int CooldownDays => 0;
 
+    /// <summary>
+    /// A drop that began before the first day decided (a strategy's start day, a backtest's first day) keeps its low and start
+    /// from the closes since the recent high: "+20% above the drop's low", not "0%" off the first day's close. Days already
+    /// decided are left out, so a run that saw the drop begin is unchanged. The bounce is still checked from the next day.
+    /// </summary>
+    void SeedFromUncheckedDays(int i, decimal high)
+    {
+        var threshold = high * (1 - p.DrawdownPct / 100);
+        for (var j = Math.Min(i, firstDecided) - 1; j > i - p.HighDays && j >= 0 && close[j] < high; j--)
+        {
+            low = Math.Min(low, close[j]);
+            if (close[j] <= threshold)
+            {
+                dropSince = dates[j];
+                age = i - j;
+            }
+        }
+    }
+
     protected override RuleDecision DecideDay(int i, DayContext day)
     {
+        if (firstDecided < 0) firstDecided = i;
         if (recentHigh[i] is not { } high)
             return new RuleDecision(RuleStatus.NotEnoughData, $"Waiting for {p.HighDays} trading days of history.", new Dictionary<string, object>());
 
@@ -84,6 +105,7 @@ public class BearRules : BuyRulesBase
             dropSince = dates[i];
             age = 0;
             rearmed = false;
+            SeedFromUncheckedDays(i, high);
             reason = string.Create(CultureInfo.InvariantCulture,
                 $"Fell {p.DrawdownPct:0.##}% or more from its recent high ({high:N2}).");
         }

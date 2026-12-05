@@ -152,3 +152,14 @@ The 6-year periods, 60,000, the leaders drawn again every 9 months; a stock off 
   edge is +0.6 a year.
 - **The comeback is more its own behaviour:** correlation +0.50, the list gives 63% of its lead, its own edge +1.9 a year,
   won in sharp recoveries (2020) and lost in long falls (2008).
+
+## Refreshing every 15 months (2026-12-05)
+
+`refresh-compare.md`: fixed, every 9 months and every 15 months, on the 6-year periods.
+
+- **The lists alone:** every 15 months keeps the fixed list's edge over SPY (+4.4 against +4.3 points a year) and evens it a
+  little (spread 2.0 against 2.4); every 9 months evens it most (0.8) but gives up a point (+3.3).
+- **The strategies don't gain from it:** every 15 months, the comeback makes +13.9% (fixed +15.4%) and the dip +13.5% (fixed
+  +15.8%), with no edge left over the list bought monthly. Their spread over the periods is the market's and doesn't shrink.
+- These 5 fixed draws had no unlucky one to rescue; the 18-month starts had (draws −0.6 to +0.7 over SPY), so a refresh test
+  on those starts would show whether it protects against a bad draw.

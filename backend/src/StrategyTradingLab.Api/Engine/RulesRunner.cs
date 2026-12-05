@@ -3,25 +3,28 @@ namespace StrategyTradingLab.Api.Engine;
 /// <summary>
 /// The days a strategy already checked for a stock, up to <paramref name="Until"/>: the replay acts on what was recorded for them,
 /// not on what the rules say now. A changed rule, setting or price history gives those days no new signal (decisions, 2026-10-23),
-/// so the rules mustn't hold a step no signal stands for (the stock then read "No budget left" with the budget unused), nor drop
-/// one that was signalled.
+/// so the rules mustn't hold a step no signal stands for, nor drop one that was signalled. The rules count only the buys made
+/// (Ernest, 2026-12-05): a buy the budget held back (no signal), or a Manual signal skipped or missed, doesn't count, so a window
+/// still open signals it again.
 /// </summary>
-/// <param name="Buys">The days with a buy signal: the signal stands, so its window gives no second one while it stays open.</param>
+/// <param name="Buys">The days with a buy signal: the signal stands (unless skipped or missed), so its window gives no second one while it stays open.</param>
 /// <param name="Sells">The days with a sell signal.</param>
-/// <param name="HeldByBudget">Whether the budget had no room for a step on that day: a buy the rules call for then stands without
-/// a signal, as on the day itself (the stock shows "No budget left").</param>
-public sealed record CheckedDays(DateOnly Until, IReadOnlySet<DateOnly> Buys, IReadOnlySet<DateOnly> Sells, Func<DateOnly, bool> HeldByBudget)
+public sealed record CheckedDays(DateOnly Until, IReadOnlySet<DateOnly> Buys, IReadOnlySet<DateOnly> Sells)
 {
     /// <summary>
     /// Manual: the days of the buy and sell signals the user did. Only these are bought or sold at the next open; a signal skipped,
-    /// missed or still waiting, and a buy the budget held back, buys and sells nothing (Ernest, 2026-11-24). A new signal on a day
-    /// not checked yet waits for the user, so it buys nothing either. Null for a simulation: the rules act on every signal.
+    /// missed or still waiting buys and sells nothing (Ernest, 2026-11-24), and a buy skipped or missed doesn't count either
+    /// (Ernest, 2026-12-05). A new signal on a day not checked yet waits for the user, so it buys nothing either. Null for a
+    /// simulation: the rules act on every signal.
     /// </summary>
     public UserDid? Done { get; init; }
 }
 
-/// <summary>The days of a Manual strategy's buy and sell signals the user did (<see cref="CheckedDays.Done"/>).</summary>
-public sealed record UserDid(IReadOnlySet<DateOnly> Buys, IReadOnlySet<DateOnly> Sells);
+/// <summary>
+/// The days of a Manual strategy's buy and sell signals the user did, and of its buy signals skipped or missed, which don't count
+/// (<see cref="CheckedDays.Done"/>).
+/// </summary>
+public sealed record UserDid(IReadOnlySet<DateOnly> Buys, IReadOnlySet<DateOnly> Sells, IReadOnlySet<DateOnly> DroppedBuys);
 
 /// <summary>
 /// Runs a template's rules over an asset's history, day by day, as the POC's backtest does: a signal on day D is
@@ -55,6 +58,42 @@ public static class RulesRunner
     }
 
     /// <summary>
+    /// The rules over one asset's history a day at a time, for a caller that decides after each day whether its buy signal is bought:
+    /// the backtest, where the money of all the pool's stocks decides (docs/backtest.md, *A signal with no money*). Days are stepped in
+    /// order from <paramref name="from"/>; a simulation (no checked days): the rules act on every signal unless it is refused.
+    /// </summary>
+    public static Stepper Steps(IBuyRules rules, IReadOnlyList<PriceBar> bars, StepPlan plan, int from = 0)
+    {
+        if (rules.Length != bars.Count) throw new ArgumentException($"The rules cover {rules.Length} days but {bars.Count} bars were given.", nameof(bars));
+        return new Stepper(new Machine(rules, plan, null), bars, Math.Max(from, 0));
+    }
+
+    /// <summary>One asset's rules, stepped a day at a time (<see cref="Steps"/>).</summary>
+    public sealed class Stepper
+    {
+        readonly Machine machine;
+        readonly IReadOnlyList<PriceBar> bars;
+
+        internal Stepper(Machine machine, IReadOnlyList<PriceBar> bars, int from) => (this.machine, this.bars, Next) = (machine, bars, from);
+
+        /// <summary>The index of the next day to step; the bars' count once every day is stepped.</summary>
+        public int Next { get; private set; }
+
+        /// <summary>The next day's evaluation, at its close.</summary>
+        public DayEvaluation Step()
+        {
+            var i = Next++;
+            return machine.Step(i, bars[i].Date);
+        }
+
+        /// <summary>
+        /// The last day's new buy signal is not bought (no money for it): the rules don't count it, and a window still open the next
+        /// day gives the signal again, as for a signal nobody got. Bear markets' own cycle counter still moves on.
+        /// </summary>
+        public void Refuse() => machine.Refuse();
+    }
+
+    /// <summary>
     /// The index the rules start from for a first day checked: the first bar on or after it. No bar from that day on (a price
     /// row revised away): the latest bar, never back to the start. <paramref name="bars"/> are oldest first and not empty.
     /// </summary>
@@ -66,10 +105,14 @@ public static class RulesRunner
         return start;
     }
 
-    sealed class Machine(IBuyRules rules, StepPlan plan, CheckedDays? checkedDays)
+    internal sealed class Machine(IBuyRules rules, StepPlan plan, CheckedDays? checkedDays)
     {
         RuleStatus? previous;
         int? previousStep;
+        // Yesterday's status before the last Step, so a refused buy reads as no signal (Refuse).
+        (RuleStatus? Status, int? Step) beforeLast;
+        // The last day's new buy signal wasn't bought (refused, or a checked day without it): the next day tells the rules.
+        bool notBought;
         DateOnly? cooldownUntil;
         int stepsBought;
         DateOnly lastBuyDay;
@@ -89,6 +132,15 @@ public static class RulesRunner
             stepsBought++;
             lastBuyDay = day;
             cooldownUntil = rules.CooldownDays > 0 ? day.AddDays(rules.CooldownDays) : null;
+        }
+
+        /// <summary>The last day's buy signal isn't bought: as a signal nobody got, the rules don't count it (<see cref="Stepper.Refuse"/>).</summary>
+        public void Refuse()
+        {
+            if (!pendingBuy) return;
+            pendingBuy = false;
+            (previous, previousStep) = beforeLast;
+            notBought = true;
         }
 
         /// <param name="boughtOn">A step bought on that day besides yesterday's action, before today is decided (<see cref="Run"/>).</param>
@@ -130,7 +182,8 @@ public static class RulesRunner
 
             var cooling = cooldownUntil is { } until && day < until;
             var context = new DayContext(day, previous, stepsBought, lastBuyDay, actedNow,
-                Cooling: cooling, Full: stepsBought >= plan.MaxSteps, MaxSteps: plan.MaxSteps, CooldownUntil: cooldownUntil);
+                Cooling: cooling, Full: stepsBought >= plan.MaxSteps, MaxSteps: plan.MaxSteps, CooldownUntil: cooldownUntil, NotBought: notBought);
+            notBought = false;
             var decision = rules.Decide(i, context);
             int? step = decision.Status == RuleStatus.BuySignal
                 ? (decision.StepNo ?? Math.Clamp(stepsBought + 1, 1, plan.MaxSteps))
@@ -144,13 +197,17 @@ public static class RulesRunner
             {
                 // A day already checked: its recorded signals are what happened.
                 var wanted = (Buy: newBuy, Sell: newSell);
-                newBuy = Recorded(past.Buys, day) || (newBuy && past.HeldByBudget(day));
+                newBuy = Recorded(past.Buys, day);
                 newSell = Recorded(past.Sells, day);
-                unsignalled = (wanted.Buy && !newBuy) || (wanted.Sell && !newSell);
+                // A buy the rules call for with no signal (the budget held it back, or the rules changed since), or a Manual one the user
+                // skipped or missed: not bought, so it doesn't count.
+                notBought = (wanted.Buy && !newBuy) || (past.Done is { } user && Recorded(user.DroppedBuys, day) && !Recorded(user.Buys, day));
+                unsignalled = notBought || (wanted.Sell && !newSell);
                 (buys, sells) = past.Done is { } done ? (Recorded(done.Buys, day), Recorded(done.Sells, day)) : (newBuy, newSell);
             }
-            // A signal the rules called for but nobody got isn't yesterday's signal either: a window still open the next day gives one
-            // then. One that stands, done or not, is: its window gives no second signal while it stays open.
+            // A buy not made isn't yesterday's signal either: a window still open the next day gives one then. One that stands (bought,
+            // or a Manual one still waiting) is: its window gives no second signal while it stays open.
+            beforeLast = (previous, previousStep);
             if (!unsignalled) (previous, previousStep) = (decision.Status, step);
             if (buys) pendingBuy = true;
             if (sells) pendingSell = true;

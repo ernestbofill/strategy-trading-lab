@@ -6,7 +6,7 @@
   "budget": 48000,
   "perTrade": 500,
   "tradesAStock": 3,
-  "monthlyLimit": 3000,
+  "monthlyLimit": 4000,
   "feePct": 0.1,
   "spreadPct": 0.1,
   "seed": 20261125,

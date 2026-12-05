@@ -85,10 +85,10 @@ public class EngineTests
     {
         // Windows on days 1-2 and 5-6; days 0-3 were checked before.
         var rules = () => new OpenOn(1, 2, 5, 6) { CooldownDays = 0, Length = 10 };
-        CheckedDays Past(int[] buys, bool held = false, int until = 3) =>
-            new(Bars(10)[until].Date, buys.Select(i => Bars(10)[i].Date).ToHashSet(), new HashSet<DateOnly>(), _ => held);
+        CheckedDays Past(int[] buys, int until = 3) =>
+            new(Bars(10)[until].Date, buys.Select(i => Bars(10)[i].Date).ToHashSet(), new HashSet<DateOnly>());
 
-        // Day 1's buy has no signal (the rules changed since): no step held, so day 5's window is step 1 again.
+        // Day 1's buy has no signal (the rules changed since, or the budget held it back): no step held, so day 5's window is step 1 again.
         var unsignalled = RulesRunner.Run(rules(), Bars(10), new StepPlan(3), checkedDays: Past([]));
         Assert.Equal([5], NewBuyDays(unsignalled));
         Assert.Equal(1, unsignalled[5].StepNo);
@@ -96,25 +96,41 @@ public class EngineTests
         // Its window still open on the first day not checked yet: that day gets the signal.
         Assert.Equal([2, 5], NewBuyDays(RulesRunner.Run(rules(), Bars(10), new StepPlan(3), checkedDays: Past([], until: 1))));
 
-        // The budget held day 1's buy back: the rules keep the step, as on the day.
-        Assert.Equal(2, RulesRunner.Run(rules(), Bars(10), new StepPlan(3), checkedDays: Past([], held: true))[5].StepNo);
-
         // A signal the rules of today don't call for still counts: bought at day 4's open.
         var signalled = RulesRunner.Run(rules(), Bars(10), new StepPlan(3), checkedDays: Past([3]));
         Assert.Equal(RuleStatus.Building, signalled[4].Status);
         Assert.Equal(2, signalled[5].StepNo);
 
-        // Manual: only the signals the user did are bought. One skipped, missed or still waiting stands, so its window gives no
-        // second signal, but the next window signals step 1 again; so does a buy the budget held back.
-        CheckedDays Manual(CheckedDays past, params int[] did) =>
-            past with { Done = new(did.Select(i => Bars(10)[i].Date).ToHashSet(), new HashSet<DateOnly>()) };
-        var skipped = RulesRunner.Run(rules(), Bars(10), new StepPlan(3), checkedDays: Manual(Past([1])));
-        Assert.Equal([1, 5], NewBuyDays(skipped));
-        Assert.Equal(1, skipped[5].StepNo);
-        Assert.Equal(2, RulesRunner.Run(rules(), Bars(10), new StepPlan(3), checkedDays: Manual(Past([1]), 1))[5].StepNo);
-        Assert.Equal(1, RulesRunner.Run(rules(), Bars(10), new StepPlan(3), checkedDays: Manual(Past([], held: true)))[5].StepNo);
+        // Manual: only the signals the user did are bought. One still waiting stands, so its window gives no second signal, and the
+        // next window signals step 1 again. One skipped or missed doesn't count: its window, still open on a day not checked yet,
+        // signals it again.
+        CheckedDays Manual(CheckedDays past, int[] did, int[]? dropped = null) =>
+            past with { Done = new(did.Select(i => Bars(10)[i].Date).ToHashSet(), new HashSet<DateOnly>(),
+                (dropped ?? []).Select(i => Bars(10)[i].Date).ToHashSet()) };
+        var waiting = RulesRunner.Run(rules(), Bars(10), new StepPlan(3), checkedDays: Manual(Past([1]), []));
+        Assert.Equal([1, 5], NewBuyDays(waiting));
+        Assert.Equal(1, waiting[5].StepNo);
+        Assert.Equal(2, RulesRunner.Run(rules(), Bars(10), new StepPlan(3), checkedDays: Manual(Past([1]), [1]))[5].StepNo);
+        Assert.Equal([1, 2, 5], NewBuyDays(RulesRunner.Run(rules(), Bars(10), new StepPlan(3), checkedDays: Manual(Past([1], until: 1), [], [1]))));
         // A new signal on a day not checked yet waits for the user: nothing is bought.
-        Assert.Equal(1, RulesRunner.Run(rules(), Bars(10), new StepPlan(3), checkedDays: Manual(Past([], until: 0)))[5].StepNo);
+        Assert.Equal(1, RulesRunner.Run(rules(), Bars(10), new StepPlan(3), checkedDays: Manual(Past([], until: 0), []))[5].StepNo);
+    }
+
+    [Fact]
+    public void A_refused_buy_is_not_counted_and_its_open_window_signals_it_again()
+    {
+        // Window on days 1-3, one step a window, no cooldown: day 1's buy is refused (no money), day 2's is bought at day 3's open.
+        var bars = Bars(8);
+        var steps = RulesRunner.Steps(new OpenOn(1, 2, 3, 5, 6) { CooldownDays = 0, Length = 8 }, bars, new StepPlan(3));
+        var days = new List<DayEvaluation>();
+        while (steps.Next < bars.Count)
+        {
+            days.Add(steps.Step());
+            if (days.Count == 2) steps.Refuse();
+        }
+
+        Assert.Equal([1, 2, 5], NewBuyDays(days));
+        Assert.Equal([1, 1, 2], days.Where(d => d.NewBuy).Select(d => d.StepNo!.Value));
     }
 
     [Fact]

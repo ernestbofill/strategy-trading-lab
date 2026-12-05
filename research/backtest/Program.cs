@@ -129,7 +129,8 @@ foreach (var (label, of, allLine) in lines.Skip(1))
 md.AppendLine();
 
 md.AppendLine("## Per period").AppendLine();
-md.AppendLine("| Period | Stocks | Different stocks bought | Invested | End value | Unpaid signals | Sat out |");
+md.AppendLine("*Unpaid signal days*: a buy signal with no money that day. It isn't counted, so its window signals again the next day: one window can count several days.").AppendLine();
+md.AppendLine("| Period | Stocks | Different stocks bought | Invested | End value | Unpaid signal days | Sat out |");
 md.AppendLine("|---|---|---|---|---|---|---|");
 foreach (var r in result.Periods)
     md.AppendLine($"| {r.Period.Label} | {r.Stocks} | {r.Trades.Select(t => t.Symbol).Distinct().Count()} | {Money(r.Strategy.Invested)} | {Money(r.Strategy.EndValue)} | {r.Unpaid} | {(r.SatOut.Count == 0 ? "–" : string.Join(", ", r.SatOut))} |");

@@ -123,12 +123,7 @@ public static class StrategyEndpoints
             Dictionary<DateOnly, IReadOnlyList<RuleCheck>> checks = [];
             if (TemplateRules.Supports(strategy.TemplateKey))
             {
-                CheckedDays? past = null;
-                if (checkedUntil is not null)
-                {
-                    var (_, heldOn) = await StrategyEvaluator.BudgetHistoryAsync(db, id, strategy.Budget, strategy.StartedOn, cancellationToken);
-                    past = await StrategyEvaluator.PastDaysAsync(db, id, strategy.Mode, assetId, checkedUntil, heldOn, cancellationToken);
-                }
+                var past = await StrategyEvaluator.PastDaysAsync(db, id, strategy.Mode, assetId, checkedUntil, cancellationToken);
                 checks = StockChart.Checks(() => TemplateRules.Create(strategy.TemplateKey, bars, strategy.Params), bars, from, startedOn, past,
                     strategy.Budget.MaxSteps ?? 1);
             }

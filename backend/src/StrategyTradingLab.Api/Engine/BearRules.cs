@@ -26,6 +26,8 @@ public class BearRules : BuyRulesBase
     int doneSteps;
     bool rearmed;
     DateOnly cycleStart;
+    // The cycle before today's buy signal, to take it back when the buy isn't made (DayContext.NotBought); null on other days.
+    (string Phase, int DoneSteps, int SinceLast)? beforeSignal;
 
     public BearRules(IReadOnlyList<PriceBar> bars, BearParams parameters) : base(bars.Count)
     {
@@ -43,6 +45,10 @@ public class BearRules : BuyRulesBase
     {
         if (recentHigh[i] is not { } high)
             return new RuleDecision(RuleStatus.NotEnoughData, $"Waiting for {p.HighDays} trading days of history.", new Dictionary<string, object>());
+
+        // Yesterday's step wasn't bought (no money for it): it doesn't count, so it is due again.
+        if (day.NotBought && beforeSignal is { } undo) (phase, doneSteps, sinceLast) = undo;
+        beforeSignal = null;
 
         var price = close[i];
         var count = Math.Max(1, day.MaxSteps);
@@ -114,6 +120,7 @@ public class BearRules : BuyRulesBase
             var due = doneSteps == 0 || sinceLast >= p.StepEveryDays;
             if (due)
             {
+                beforeSignal = (phase, doneSteps, sinceLast);
                 doneSteps++;
                 sinceLast = 0;
                 stepNo = doneSteps <= count ? doneSteps : null;

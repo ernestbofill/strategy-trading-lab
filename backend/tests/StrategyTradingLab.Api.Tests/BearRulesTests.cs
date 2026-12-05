@@ -74,4 +74,23 @@ public class BearRulesTests
             Assert.Equal(cycle2Start, days[i].Facts["cycleStart"]);
         }
     }
+
+    [Fact]
+    public void A_step_with_no_money_is_taken_back_and_stays_due()
+    {
+        // A 25% drop, then a bounce: the first step signals on day 127. Refused (no money), it signals again on day 128, and the
+        // next step comes 10 trading days after that one.
+        decimal[] closes = [.. Enumerable.Repeat(100m, 126), 75m, .. Enumerable.Repeat(80m, 25)];
+        var bars = closes.Select((c, i) => new PriceBar(new DateOnly(2024, 1, 1).AddDays(i), c, c, c, c, 0)).ToList();
+        var steps = RulesRunner.Steps(new BearRules(bars, new BearParams()), bars, new StepPlan(3));
+        var days = new List<DayEvaluation>();
+        while (steps.Next < bars.Count)
+        {
+            days.Add(steps.Step());
+            if (days.Count == 128) steps.Refuse();
+        }
+
+        var buys = days.Select((d, i) => (d, i)).Where(x => x.d.NewBuy).Select(x => (x.i, x.d.StepNo)).ToList();
+        Assert.Equal([(127, 1), (128, 1), (138, 2), (148, 3)], buys);
+    }
 }

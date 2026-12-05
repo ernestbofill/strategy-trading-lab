@@ -28,6 +28,7 @@ Newest first. *Where* is `local` or `CI`. *Test* is the file and test name (or t
 
 | Date | PR | Where | Suite | Test | Tests | Verdict | Cause and fix |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-05 | #299 | local | Backend (xUnit) | `BacktestSimulatorTests.A_hand_worked_quarter_pays_the_signals_the_money_allows_and_measures_every_line_alike` | 1 | FP | Intended change: an unpaid signal isn't counted any more, so the March trades of the stocks refused earlier are their first, not their second. Expectation updated. |
 | 2026-11-26 | #291 | local | Backend (xUnit) | `ModelTests.Budget_is_a_complex_type_in_three_columns` | 1 | FP | The budget gained its fourth column, `budget_monthly_limit` (item 57); the test names the four. |
 | 2026-11-26 | #291 | local | Frontend (Vitest) | `src/lib/budget.test.ts` (resolveBudget, 3 tests) and `src/features/new-strategy/newStrategy.test.ts > starts from the tested defaults` | 4 | FP | The resolved budget and the new strategy's request now carry `monthlyLimit` (null: no limit); the expectations include it. |
 | 2026-11-26 | #290 | local | Backend (xUnit) | `BacktestDataDrawTests.The_owner_draws_the_test_draft_and_gets_its_report_and_snapshot` | 1 | FP | *The comeback*'s one-stock test budget is its max trades × amount per trade, now 2 × 200 = 400 (was 5 × 100); the expectation follows the new defaults. |

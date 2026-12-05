@@ -78,3 +78,40 @@ The last buy of each period: with a refreshed list, both strategies spend the 60
 - **One seed** orders the signals of a busy day; with the budget short, it decides which of them get paid.
 - **In-sample** settings; **survivorship** in the early draws (companies without Yahoo prices can't be drawn).
 - **Past results don't promise future ones.**
+
+## The refreshed list at 80,000 (2026-12-05)
+
+The same refreshed runs with 80,000 a period instead of 60,000, still 4,000 a month at most
+(`comeback-leaders-6y-refresh9m-80k.md`, `dip-leaders-6y-refresh9m-80k.md`).
+
+| | Comeback fixed, 60,000 | Comeback refreshed, 60,000 | Comeback refreshed, 80,000 | Dip fixed, 60,000 | Dip refreshed, 60,000 | Dip refreshed, 80,000 |
+|---|---|---|---|---|---|---|
+| IRR a year | **+15.4%** | +14.9% | +15.1% | **+15.8%** | +14.1% | +13.6% |
+| vs SPY monthly, points a year | +4.8 | +4.4 | +4.6 | **+5.3** | +3.6 | +3.1 |
+| vs the list monthly | +1.1 | +1.4 | **+1.6** | **+1.5** | +0.6 | +0.1 |
+| vs the list, same days and money | −0.5 | **+0.3** | +0.2 | **+1.5** | +0.8 | +0.1 |
+| Worst year (2008) | −48.9% | −55.1% | −54.8% | −53.8% | −52.0% | −52.3% |
+| Budget at work | 42% | 57% | 46% | 61% | 81% | 71% |
+| Budget used | 63% | 95% | 88% | 87% | 100% | 98% |
+| Signals the budget couldn't pay | 125 | 661 | 171 | 481 | 5,895 | 3,945 |
+| Gain, 5 periods | 163,946 (+87%) | 218,563 (+77%) | **231,403** (+66%) | 236,590 (+91%) | 280,562 (+94%) | **308,646** (+78%) |
+
+At 80,000, SPY bought monthly gains 154,675 (+39%) and the refreshed list bought monthly 205,521 (+51%).
+
+| IRR a year, refreshed at 80,000 | 2005–10 | 2009–14 | 2013–18 | 2017–22 | 2021–26 |
+|---|---|---|---|---|---|
+| Comeback | +10.2% | +19.2% | +9.4% | +15.2% | +21.3% |
+| Dip | +10.2% | +17.5% | +13.8% | +10.8% | +15.5% |
+| Last buy, comeback | 2010-11 (80 trades) | 2014-12 (67) | 2018-12 (45) | 2022-09 (80) | 2026-10 (80) |
+| Last buy, dip | 2009-09 (160) | 2011-06 (160) | 2018-10 (147) | 2020-10 (160) | 2023-09 (160) |
+
+- **The comeback no longer runs out of money:** it buys to the end of every period, and unpaid signals fall from 661 to 171.
+  The money kept for 2009 lifts 2005–10 from +7.6% to +10.2%. Its IRR (+15.1%) is back near the fixed list's (+15.4%), with
+  +1.6 points a year over the list bought monthly, its best of the three.
+- **The dip still runs out,** in 1.5 to 3 years in four of five periods (3,945 unpaid signals), and its rate falls further
+  (+13.6%). Its edge over the refreshed list is gone: +0.1 against the list monthly and against the same days.
+- **Money made:** both gain more (+12,840 comeback, +28,084 dip, against the refreshed list at 60,000), but less per dollar
+  spent (+66% and +78%). The extra 20,000 earns about what the list bought monthly does.
+- **So:** with a refreshed list, 80,000 suits the comeback (one trade a stock, about 80 trades a period). The dip, with up to 3
+  trades a stock over about 140 stocks, would need far more, or a smaller trade, and buying more of its signals doesn't make
+  them better than buying the list.

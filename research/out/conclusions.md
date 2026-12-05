@@ -136,3 +136,5 @@ The 6-year periods, 60,000, the leaders drawn again every 9 months; a stock off 
 - **IRR a little lower, money made higher:** comeback +15.4% → +14.9%, dip +15.8% → +14.1%; gain +33% and +19% higher in money.
 - **The comeback picks better from a wider list** (vs the same days on the list: −0.5 → +0.3); the dip spends early and worse
   (+1.5 → +0.8). The refreshed list bought monthly is 0.8 points a year worse than the start-of-period list.
+- **At 80,000** (same 4,000 cap) the refreshed comeback stops running out of money (IRR +15.1%, +1.6 over the list monthly);
+  the dip still runs out and its edge over the list goes to +0.1. A refreshed list suits the comeback, not the dip.

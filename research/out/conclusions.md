@@ -174,3 +174,10 @@ The 6-year periods, 60,000, the leaders drawn again every 9 months; a stock off 
   with a wider spread; the draws of 2008–09, on 12-month momentum, missed the 2009 rebound.
 - **The strategies:** a little lower (comeback +4.1 over SPY against +4.5, dip +2.0 against +2.7) and no steadier; their own
   edge is unchanged. On this evidence the fixed list is as good as a refreshed one, and simpler.
+
+## Refreshing every 27 months (2026-12-05)
+
+`refresh-compare.md`, the 6-year periods, 60,000: the closest refresh to the fixed list, still behind it. Comeback +15.1% (fixed
++15.4%), dip +14.9% (fixed +15.8%); over SPY +4.6 and +4.4 against +4.8 and +5.2. The strategies' rates spread least, but their
+lead over SPY spreads more than fixed, and its lists alone are the weakest of all (+3.0 over SPY, one period behind it). Across
+9, 15 and 27 months, no refresh beats the fixed list.

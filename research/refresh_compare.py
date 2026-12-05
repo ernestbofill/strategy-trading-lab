@@ -15,11 +15,13 @@ RUNS = [  # (label, run)
     ('Comeback, fixed, 60,000', 'comeback-leaders-6y'),
     ('Comeback, every 9 months, 60,000', 'comeback-leaders-6y-refresh9m'),
     ('Comeback, every 15 months, 60,000', 'comeback-leaders-6y-refresh15m'),
+    ('Comeback, every 27 months, 60,000', 'comeback-leaders-6y-refresh27m'),
     ('Comeback, every 9 months, 80,000', 'comeback-leaders-6y-refresh9m-80k'),
     ('Comeback, every 15 months, 80,000', 'comeback-leaders-6y-refresh15m-80k'),
     ('Dip, fixed, 60,000', 'dip-leaders-6y'),
     ('Dip, every 9 months, 60,000', 'dip-leaders-6y-refresh9m'),
     ('Dip, every 15 months, 60,000', 'dip-leaders-6y-refresh15m'),
+    ('Dip, every 27 months, 60,000', 'dip-leaders-6y-refresh27m'),
     ('Dip, every 9 months, 80,000 × 300', 'dip-leaders-6y-refresh9m-80k-300'),
     ('Dip, every 15 months, 80,000 × 300', 'dip-leaders-6y-refresh15m-80k-300'),
 ]
@@ -36,22 +38,24 @@ def run(name):
 
 
 def main():
-    md = ['# Refreshing the list: fixed, every 9 months, every 15 months', '',
+    md = ['# Refreshing the list: fixed, every 9, 15 or 27 months', '',
           'The comeback and the dip on the five 6-year periods (2005–10 to 2021–26), 4,000 a month at most. *Fixed*: the leaders '
           'drawn at the period\'s start. *Every N months*: drawn again every N months of the period (every 15 months: 5 draws, '
-          'at months 0, 15, 30, 45 and 60, so the draw moves through the calendar). A stock off the list is kept but no longer '
+          'at months 0, 15, 30, 45 and 60, so the draw moves through the calendar; every 27 months: at 0, 27 and 54). A stock off the list is kept but no longer '
           'watched. Rates are money-weighted (IRR), a year. *Spread*: the standard deviation over the 5 periods.', '',
           '## The lists alone, against SPY', '',
           'Each list held in equal parts until the next refresh, against SPY held over the same days (a year, compounded).', '',
           '| | 2005–10 | 2009–14 | 2013–18 | 2017–22 | 2021–26 | Average | Spread | Lowest |', '|---|---|---|---|---|---|---|---|---|']
     rows9, _ = draws_alone(9)
     rows15, _ = draws_alone(15)
+    rows27, _ = draws_alone(27)
     for name, rows, key in (('Fixed list', rows9, 'fixed'), ('Every 9 months', rows9, 'refreshed'), ('Every 15 months', rows15, 'refreshed'),
+                            ('Every 27 months', rows27, 'refreshed'),
                             ('SPY', rows9, 'spy')):
         v = [r[key] for r in rows]
         md.append(f'| {name} | ' + ' | '.join(pct(x) for x in v) + f' | {pct(st.mean(v))} | {sd(v)} | {pct(min(v))} |')
     for name, rows, key in (('Fixed − SPY, points', rows9, 'fixed'), ('Every 9 months − SPY', rows9, 'refreshed'),
-                            ('Every 15 months − SPY', rows15, 'refreshed')):
+                            ('Every 15 months − SPY', rows15, 'refreshed'), ('Every 27 months − SPY', rows27, 'refreshed')):
         v = [r[key] - r['spy'] for r in rows]
         md.append(f'| {name} | ' + ' | '.join(pts(x) for x in v) + f' | {pts(st.mean(v))} | {sd(v)} | {pts(min(v))} |')
 
@@ -89,7 +93,12 @@ def main():
            '4. **And their rate falls:** every 15 months, the comeback makes +13.9% (fixed +15.4%) and the dip +13.5% (fixed '
            '+15.8%), with no edge left over the list bought monthly (+0.2 and −0.2). Bought monthly, a refreshed list is about '
            "0.8 points a year behind the fixed one, though held it isn't: a stock that leaves the list is kept, not sold, so "
-           'the money in it no longer follows the draw.', '']
+           'the money in it no longer follows the draw.',
+           '5. **Every 27 months is the closest to fixed, still behind.** Comeback +15.1% (fixed +15.4%), dip +14.9% (+15.8%); '
+           'over SPY +4.6 and +4.4 against +4.8 and +5.2. Their IRR spreads are the lowest of all (4.6 and 2.4) and the '
+           "comeback's worst period is the best (+9.9%), but the spread of their lead over SPY is wider than fixed (3.4 and "
+           '4.4 against 2.9 and 3.4). Held alone, its lists are the weakest (+3.0 over SPY), with the only period behind SPY: '
+           '2009–14, whose second draw (April 2011) lagged (−0.7).', '']
     (OUT / 'refresh-compare.md').write_text('\n'.join(md) + '\n', encoding='utf-8')
     print('Wrote research/out/refresh-compare.md')
     starts()

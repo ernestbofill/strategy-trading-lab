@@ -72,12 +72,21 @@ public class RuleChecksTests
         // The day after, the rules' own buy starts the cooldown, but the signal's window stays open while the close is above the
         // step price it came from (or a Manual signal would read missed).
         var close = bars.ToDictionary(b => b.Date, b => b.Close);
-        foreach (var (signal, next) in days.Zip(days.Skip(1)).Where(p => p.First.Status == RuleStatus.BuySignal && Group(p.First, CheckGroup.Next).Any()))
+        // Every day after it, until the next signal: open only while each close since has stayed in that range.
+        for (var s = 0; s < days.Count; s++)
         {
-            var last = signal.Checks.Single(c => c.Key == "lastStep");
+            if (days[s].Status != RuleStatus.BuySignal || !Group(days[s], CheckGroup.Next).Any()) continue;
+            var last = days[s].Checks.Single(c => c.Key == "lastStep");
             var (from, upTo) = (last.Level!.Value, last.EndLevel!.Value);
-            Holds(next.WindowOpen == (close[next.Date] > from && close[next.Date] <= upTo), next,
-                $"the window after a step's signal follows the close vs {from} to {upTo}");
+            var held = true;
+            for (var k = s + 1; k < days.Count && days[k].Status != RuleStatus.BuySignal; k++)
+            {
+                // The check's levels are rounded to the cent, the engine's aren't: a close within half a cent of a bound can't tell.
+                var c = close[days[k].Date];
+                if (Math.Abs(c - from) <= 0.005m || Math.Abs(c - upTo) <= 0.005m) break;
+                held &= c > from && c <= upTo;
+                Holds(days[k].WindowOpen == held, days[k], $"the window after a step's signal follows the close vs {from} to {upTo}");
+            }
         }
         // Held: the turn, step 1, comes first, bought on its day.
         foreach (var day in days.Where(d => Group(d, CheckGroup.Next).Any()))

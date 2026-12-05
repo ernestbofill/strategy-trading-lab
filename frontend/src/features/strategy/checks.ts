@@ -68,6 +68,7 @@ export function fillCheck(text: string, raw: RuleCheck, currency: string): strin
     .replace(/\(– → –, /g, '(')
     .replace(/ \((?:up to |fins a )?–\)/g, '')
     .replace(/ to –\)/g, ')')
+    .replace(/, (?:up to|fins a) \+–%/g, '')
 }
 
 /**

@@ -276,6 +276,8 @@ public class ComebackRules : BuyRulesBase
             EndLevel: Math.Round(chaseLimit, 2)));
         if (RuleCheck.Cooldown(day, p.CooldownDays, CheckGroup.Next) is { } cooldown) checks.Add(cooldown);
         if (status == RuleStatus.BuySignal) pendingFrom = lastPrice;
-        return new RuleDecision(status, reason, facts, WindowOpen: inWindow || signalFrom is not null) { Checks = checks };
+        // Open on a signal, or while a bought step's signal window holds: during the cooldown the price can be in the new
+        // last step's range while the signal's own window has closed.
+        return new RuleDecision(status, reason, facts, WindowOpen: status == RuleStatus.BuySignal || signalFrom is not null) { Checks = checks };
     }
 }

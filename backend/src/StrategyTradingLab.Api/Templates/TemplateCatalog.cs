@@ -182,7 +182,8 @@ public static class TemplateCatalog
             new("volumeRatio", 0.1m, 1, 3, Group: "signal"),
             new("maxChasePct", 1, 2, 20, Group: "signal"),
             new("stepChasePct", 1, 1, 30, Group: "steps"),
-            new("cooldownDays", 1, 0, 30, Group: "pace"),
+            // The next trades' only pace: at 0 they could signal every other trading day.
+            new("cooldownDays", 1, 1, 30, Group: "pace"),
         ],
     };
 

@@ -23,8 +23,7 @@ From `research/backtest` (the app's `BacktestSimulator` and `TemplateRules`), se
     "lowDays": 90,
     "volumeRatio": 1.2,
     "maxChasePct": 12,
-    "stepEveryDays": 10,
-    "cooldownDays": 5
+    "cooldownDays": 10
   }
 }
 ```

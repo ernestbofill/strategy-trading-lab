@@ -43,15 +43,15 @@ def pts(x):
     return '–' if x is None else f'{x * 100:+.1f}'
 
 
-def draws_alone(every=9):
-    draft = json.loads((RESEARCH / 'data' / f'draft-6y-refresh{every}m.json').read_text(encoding='utf-8'))
-    fixed = json.loads((RESEARCH / 'data' / 'draft-6y.json').read_text(encoding='utf-8'))
+def draws_alone(every=9, base='6y', months=72):
+    draft = json.loads((RESEARCH / 'data' / f'draft-{base}-refresh{every}m.json').read_text(encoding='utf-8'))
+    fixed = json.loads((RESEARCH / 'data' / f'draft-{base}.json').read_text(encoding='utf-8'))
     last = prices('SPY')[0][-1]
     rows, windows = [], []
     for label, f in fixed.items():
         start = dt.date.fromisoformat(f['start'])
-        end = min(add_months(start, 72), last + dt.timedelta(days=1))
-        days = [add_months(start, every * k) for k in range(72 // every + 1) if add_months(start, every * k) < end]
+        end = min(add_months(start, months), last + dt.timedelta(days=1))
+        days = [add_months(start, every * k) for k in range(months // every + 1) if add_months(start, every * k) < end]
         start_list = [x['symbol'] for x in f['leaders']]
         lst, ref, spy = 1.0, 1.0, 1.0
         for k, day in enumerate(days):

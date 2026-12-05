@@ -92,6 +92,67 @@ def main():
            'the money in it no longer follows the draw.', '']
     (OUT / 'refresh-compare.md').write_text('\n'.join(md) + '\n', encoding='utf-8')
     print('Wrote research/out/refresh-compare.md')
+    starts()
+
+
+def starts():
+    """The 12 four-year periods starting every 18 months: the fixed list against one drawn again every 15 months."""
+    fixed_rows, _ = draws_alone(15, '18m', 48)
+    labels = [r['period'] for r in fixed_rows]
+    head = '| | ' + ' | '.join(l[2:] for l in labels) + ' | Average | Spread | Lowest |'
+    rule = '|---|' + '---|' * (len(labels) + 3)
+    md = ['# Refreshing the list on the 12 starts', '',
+          'The 12 four-year periods starting every 18 months (July 2006 to January 2023, `starts-18m.md`), 48,000 a period, 4,000 '
+          'a month at most. *Fixed*: the leaders drawn at the start. *Every 15 months*: drawn again at months 15, 30 and 45. A '
+          'stock off the list is kept but no longer watched. *Spread*: the standard deviation over the 12 periods; *Lowest*: '
+          'the worst period.', '',
+          '## The lists alone, against SPY', '', 'Each list held in equal parts until the next refresh, against SPY held over the '
+          'same days (a year, compounded), and the list bought monthly against SPY bought monthly (IRR), as in the runs.', '',
+          head, rule]
+    for name, key in (('Fixed − SPY, held', 'fixed'), ('Every 15 months − SPY, held', 'refreshed')):
+        v = [r[key] - r['spy'] for r in fixed_rows]
+        md.append(f'| {name} | ' + ' | '.join(pts(x) for x in v) + f' | {pts(st.mean(v))} | {sd(v)} | {pts(min(v))} |')
+    runs = {}
+    for strategy in ('comeback', 'dip'):
+        for kind, name in (('Fixed', f'{strategy}-leaders-18m'), ('Every 15 months', f'{strategy}-leaders-18m-refresh15m')):
+            runs[(strategy, kind)] = run(name)
+    for kind in ('Fixed', 'Every 15 months'):
+        lines, _ = runs[('dip', kind)]
+        v = [float(lines[LIST_LINE][l]['rate']) - float(lines[SPY_LINE][l]['rate']) for l in labels]
+        md.append(f'| {kind}: the list monthly − SPY monthly | ' + ' | '.join(pts(x) for x in v)
+                  + f' | {pts(st.mean(v))} | {sd(v)} | {pts(min(v))} |')
+    md += ['', '## The strategies', '', '| | IRR | Spread | Lowest | vs SPY monthly | Spread | Lowest | Own edge | Budget used | Unpaid | Gain |',
+           '|---|' + '---|' * 10]
+    for (strategy, kind), (lines, unpaid) in runs.items():
+        rate = lambda line, l: float(lines[line][l]['rate'])
+        s_ = [rate('Strategy', l) for l in labels]
+        g = [rate('Strategy', l) - rate(SPY_LINE, l) for l in labels]
+        own = [rate('Strategy', l) - rate(LIST_LINE, l) for l in labels]
+        inv = sum(float(lines['Strategy'][l]['invested']) for l in labels)
+        end = sum(float(lines['Strategy'][l]['end_value']) for l in labels)
+        budget = sum(float(lines[SPY_LINE][l]['invested']) for l in labels)
+        md.append(f'| {strategy.title()}, {kind.lower()} | {pct(st.mean(s_))} | {sd(s_)} | {pct(min(s_))} | {pts(st.mean(g))} | {sd(g)} | '
+                  f'{pts(min(g))} | {pts(st.mean(own))} | {inv / budget:.0%} | {unpaid:,} | {end - inv:,.0f} ({end / inv - 1:+.0%}) |')
+    md += ['', '### By period: the strategy minus SPY monthly, points a year', '', head.replace(' | Average | Spread | Lowest |', ' |'),
+           '|---|' + '---|' * len(labels)]
+    for (strategy, kind), (lines, _) in runs.items():
+        md.append(f'| {strategy.title()}, {kind.lower()} | ' + ' | '.join(
+            pts(float(lines['Strategy'][l]['rate']) - float(lines[SPY_LINE][l]['rate'])) for l in labels) + ' |')
+    md += ['', '## What it shows', '',
+           "1. **The refresh doesn't protect against a weak draw.** In the four periods with the weakest fixed draws (the list "
+           'monthly −0.6 to +0.9 over SPY: 2011–14, 2018–22, 2008–11, 2015–19), it lifts the strategies a little: the comeback '
+           '+0.6 and the dip +0.9 points a year over SPY on average. It costs more where the fixed draw was strong: 2006–10 '
+           '(−2.5 and −3.4) and 2012–16 (−6.7 and −2.7).',
+           '2. **Each refresh is another draw, with its own luck.** Held alone, the refreshed lists beat SPY by +1.2 a year '
+           'against +2.1 fixed, with a wider spread (2.5 against 2.0) and a worse lowest period (−2.9 against −1.2). Draws made '
+           'in 2008–09 picked on 12-month momentum just before the 2009 rebound turned (2006–10 −1.1, 2008–11 −2.9).',
+           '3. **The strategies come out a little lower and no steadier:** comeback +4.1 over SPY against +4.5 (spread 5.7 '
+           'against 4.9), dip +2.0 against +2.7 (4.9 against 5.2). Their worst period over SPY improves (comeback −1.5 against '
+           '−2.9, dip −4.1 against −4.6), but their lowest IRR falls (2006–10).',
+           '4. **The own edge is unchanged** (comeback +2.4, dip +0.3): the refresh changes which stocks they trade, not how '
+           'well they trade them. Both spend more of the budget (86% and 97%) and miss more signals.', '']
+    (OUT / 'refresh-compare-18m.md').write_text('\n'.join(md) + '\n', encoding='utf-8')
+    print('Wrote research/out/refresh-compare-18m.md')
 
 
 if __name__ == '__main__':

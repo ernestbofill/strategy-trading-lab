@@ -163,3 +163,14 @@ The 6-year periods, 60,000, the leaders drawn again every 9 months; a stock off 
   +15.8%), with no edge left over the list bought monthly. Their spread over the periods is the market's and doesn't shrink.
 - These 5 fixed draws had no unlucky one to rescue; the 18-month starts had (draws −0.6 to +0.7 over SPY), so a refresh test
   on those starts would show whether it protects against a bad draw.
+
+## Refreshing every 15 months on the 12 starts (2026-12-05)
+
+`refresh-compare-18m.md`: the 12 four-year starts, fixed list against one drawn again every 15 months.
+
+- **No protection against a weak draw:** in the four weakest fixed draws it lifts the strategies by +0.6 (comeback) and +0.9
+  (dip) points a year, but costs 2.5 to 6.7 where the fixed draw was strong.
+- **Each refresh is another draw with its own luck:** held alone, refreshed lists beat SPY by +1.2 a year against +2.1 fixed,
+  with a wider spread; the draws of 2008–09, on 12-month momentum, missed the 2009 rebound.
+- **The strategies:** a little lower (comeback +4.1 over SPY against +4.5, dip +2.0 against +2.7) and no steadier; their own
+  edge is unchanged. On this evidence the fixed list is as good as a refreshed one, and simpler.

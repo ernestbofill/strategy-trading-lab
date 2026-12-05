@@ -79,14 +79,14 @@ public static class StockStates
         var latestStatus = evaluation?.Status
             ?? (aiScores is null ? null : aiScores.ContainsKey(assetId) ? EvaluationStatus.Watching : EvaluationStatus.NotCandidate);
         var checks = evaluation is null ? [] : ChecksOf(evaluation.Facts);
-        // Manual: a buy signal skipped or missed whose window is still open. It still stands, so the day reads as a buy signal.
+        // Manual: a buy signal skipped or missed whose window is still open, until the next check signals it again: the day reads as a buy signal.
         var unbought = live ? own.Where(s => s.Side == TradeSide.Buy && s.Status is SignalStatus.Skipped or SignalStatus.Missed
             && (s.EndedOn is null || s.EndedOn > evaluation?.Date)).OrderBy(s => s.SignalDate).LastOrDefault() : null;
         var status = removed ? StockStatus.Removed : StrategyPage.WithCandidacy(
             StrategyPage.Status(strategy.Mode, latestStatus, waiting is not null, todays is not null, live ? steps : signalled, maxSteps, strategy.TemplateKey,
                 unboughtSignal: unbought is not null), checks);
         // Held back while the budget still has room for a step: only the monthly limit's room, on the day it was held, can have held
-        // it, as signals only add to what is used (ROADMAP item 57). Not today's room: a step held in August still stands in September.
+        // it, as signals only add to what is used (ROADMAP item 57). A held step isn't counted: it signals once the month has room.
         if (status == StockStatus.NoBudget && strategy.Budget is { MonthlyLimit: not null, Step: { } step } budget && used + step <= budget.Amount)
             status = StockStatus.MonthlyLimit;
         // The row names the signal it stands for: waiting for the user, today's, or one the user skipped (or missed) while its window is open.

@@ -128,4 +128,24 @@ public class BearRulesTests
 
         Assert.Equal([127, 133], days.Select((d, i) => (d, i)).Where(x => x.d.NewBuy).Select(x => x.i));
     }
+
+    [Theory]
+    [InlineData(40, 42, true)] // A further fall to 40 lowers the bounce line to 42: the step signals there.
+    [InlineData(100, 100, false)] // Back at the peak with nothing bought: the drop is over, no signal.
+    public void A_first_step_taken_back_follows_a_new_low_and_ends_at_the_peak(int dip, int recovery, bool signals)
+    {
+        // The first step signals on day 127 and isn't bought; then the price goes to `dip` for 5 days and to `recovery` after.
+        decimal[] closes = [.. Enumerable.Repeat(100m, 126), 75m, 80m, .. Enumerable.Repeat((decimal)dip, 5), .. Enumerable.Repeat((decimal)recovery, 5)];
+        var bars = closes.Select((c, i) => new PriceBar(new DateOnly(2024, 1, 1).AddDays(i), c, c, c, c, 0)).ToList();
+        var steps = RulesRunner.Steps(new BearRules(bars, new BearParams()), bars, new StepPlan(3));
+        var days = new List<DayEvaluation>();
+        while (steps.Next < bars.Count)
+        {
+            days.Add(steps.Step());
+            if (days.Count == 128) steps.Refuse();
+        }
+
+        Assert.Equal(signals ? [127, 133] : [127], days.Select((d, i) => (d, i)).Where(x => x.d.NewBuy).Select(x => x.i));
+        if (!signals) Assert.Equal(RuleStatus.NotCandidate, days[^1].Status);
+    }
 }

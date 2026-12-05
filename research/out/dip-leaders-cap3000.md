@@ -77,9 +77,9 @@ Money-weighted (IRR) on the money invested: idle cash is left out. *All* is the 
 
 ## Per period
 
-*Unpaid signal days*: a buy signal with no money that day. It isn't counted, so its window signals again the next day: one window can count several days.
+*Unpaid signals*: buy signals with no money that day, one a stock a day. Not counted, so a window still open signals again the next day and counts again.
 
-| Period | Stocks | Different stocks bought | Invested | End value | Unpaid signal days | Sat out |
+| Period | Stocks | Different stocks bought | Invested | End value | Unpaid signals | Sat out |
 |---|---|---|---|---|---|---|
 | 2011–14 | 45 | 30 | 39,500 | 59,126 | 156 | – |
 | 2015–18 | 45 | 26 | 29,000 | 35,488 | 0 | – |

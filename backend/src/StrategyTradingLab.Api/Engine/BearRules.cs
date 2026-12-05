@@ -150,12 +150,16 @@ public class BearRules : BuyRulesBase
         else if (phase == "accumulating")
         {
             var due = doneSteps == 0 || sinceLast >= p.StepEveryDays;
+            // The first step taken back: the drop's low still moves, so a further fall lowers the bounce line, as in the drawdown.
+            if (retrying && doneSteps == 0) low = Math.Min(low, price);
             var bounce = low * (1 + p.ReboundPct / 100);
             if (retrying && price >= peak)
             {
-                // Back at the drop's peak before the step taken back was bought: the drop is over, the cycle ends with the steps made.
-                phase = "done";
-                status = RuleStatus.Holding;
+                // Back at the drop's peak before the step taken back was bought: the drop is over. The cycle ends with the steps made,
+                // or, with none, it never began.
+                if (doneSteps == 0) { phase = "normal"; dropSince = null; status = RuleStatus.NotCandidate; }
+                else { phase = "done"; status = RuleStatus.Holding; }
+                retrying = false;
             }
             else if (due && retrying && price < bounce)
             {

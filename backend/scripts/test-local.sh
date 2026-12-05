@@ -23,7 +23,7 @@ for i in $(seq 1 30); do "${compose[@]}" exec -T postgres pg_isready -U stl -q &
 # The bucket neon.ts declares, made with the AWS CLI's image (no local install), emptied first.
 for i in $(seq 1 30); do curl -s -o /dev/null http://127.0.0.1:59000 && break; sleep 1; done
 aws() {
-  MSYS_NO_PATHCONV=1 docker run --rm -e AWS_ACCESS_KEY_ID=stl-ci -e AWS_SECRET_ACCESS_KEY=stl-ci-secret -e AWS_REGION=us-east-1 \
+  MSYS_NO_PATHCONV=1 docker run --rm --add-host=host.docker.internal:host-gateway -e AWS_ACCESS_KEY_ID=stl-ci -e AWS_SECRET_ACCESS_KEY=stl-ci-secret -e AWS_REGION=us-east-1 \
     amazon/aws-cli:2.27.50 --endpoint-url http://host.docker.internal:59000 "$@"
 }
 aws s3 rb s3://assets --force >/dev/null 2>&1 || true

@@ -129,8 +129,8 @@ foreach (var (label, of, allLine) in lines.Skip(1))
 md.AppendLine();
 
 md.AppendLine("## Per period").AppendLine();
-md.AppendLine("*Unpaid signal days*: a buy signal with no money that day. It isn't counted, so its window signals again the next day: one window can count several days.").AppendLine();
-md.AppendLine("| Period | Stocks | Different stocks bought | Invested | End value | Unpaid signal days | Sat out |");
+md.AppendLine("*Unpaid signals*: buy signals with no money that day, one a stock a day. Not counted, so a window still open signals again the next day and counts again.").AppendLine();
+md.AppendLine("| Period | Stocks | Different stocks bought | Invested | End value | Unpaid signals | Sat out |");
 md.AppendLine("|---|---|---|---|---|---|---|");
 foreach (var r in result.Periods)
     md.AppendLine($"| {r.Period.Label} | {r.Stocks} | {r.Trades.Select(t => t.Symbol).Distinct().Count()} | {Money(r.Strategy.Invested)} | {Money(r.Strategy.EndValue)} | {r.Unpaid} | {(r.SatOut.Count == 0 ? "–" : string.Join(", ", r.SatOut))} |");
@@ -146,8 +146,10 @@ foreach (var r in result.Periods)
     {
         var bars = pools.First(p => p.Period == r.Period).Stocks.First(a => a.Symbol == g.Key).Bars;
         var end = Bars.LastOnOrBefore(bars, r.Period.End)!.Close;
-        var invested = g.Sum(t => t.Amount);
-        var value = g.Sum(t => t.Shares) * end;
+        // Buys put money in; a sale takes its shares out and its proceeds count as value (Index trend sells).
+        var invested = g.Where(t => t.Side == TradeSide.Buy).Sum(t => t.Amount);
+        var held = g.Sum(t => t.Side == TradeSide.Buy ? t.Shares : -t.Shares);
+        var value = held * end + g.Where(t => t.Side == TradeSide.Sell).Sum(t => t.Amount);
         md.AppendLine($"| {r.Period.Label} | {g.Key} | {g.Count()} | {Money(invested)} | {Money(value)} | {Pct((double)(value / invested - 1))} |");
         perStock.AppendLine(string.Join(',', r.Period.Label, g.Key, g.Count(), invested.ToString("0.00", inv), value.ToString("0.00", inv), (value / invested - 1).ToString("0.0000", inv)));
     }

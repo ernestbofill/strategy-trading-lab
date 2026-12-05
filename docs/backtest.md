@@ -41,7 +41,7 @@ No currency fee. Taxes are not included.
 ## Money
 
 - The test account starts with the whole budget in cash. Every line, strategy and baselines, spends at most the monthly limit of new money in a calendar month.
-- **Unspent limit carries over in full** (Ernest, 2026-11-23: the simplest): by the end of month *m*, at most *m* × the limit is spent in total. A quiet stretch saves room for a busy one, up to the budget. Baselines 1 and 3 spend the limit every month anyway.
+- **Unspent limit carries over in full** (Ernest, 2026-11-23: the simplest): by the end of month *m*, at most *m* × the limit is spent in total. A quiet stretch saves room for a busy one, up to the budget. Baselines 1 and 3 spend an equal share of the budget every month of the period, at most the limit (Ernest, 2026-12-05: "every month" means a share of the budget; the limit is only a cap).
 - Sale proceeds are reinvested at once, outside the limit. Only *Index trend* sells: each month it buys with that month's limit plus any money left from sales.
 - When several signals on the same day need more money than is left, they are paid in a seeded random order (the same seed gives the same result, with no alphabetical bias). The ones that can't be paid follow the app's current rule (below).
 
@@ -55,11 +55,11 @@ Decided by Ernest on 2026-11-22. Every baseline pays the same fee and spread, ne
 | --- | --- | --- | --- |
 | 1 | **S&P 500, monthly** | Buys SPY with each month's limit until the budget is used. | Does the strategy beat the market? (The product rule's index fund.) |
 | 2 | **Same days, same money, same list** | Each time the strategy buys, the same amount goes into the whole pool that day, split evenly. | Does the strategy choose the right stocks in the list? Same days and money, so only the choice of stocks differs. |
-| 3 | **Same stocks, monthly** | Buys the whole pool with each month's limit, split evenly, until the budget is used. | Does the timing matter much? Read against baseline 2: both buy the whole pool, only the days differ. |
+| 3 | **Same stocks, monthly** | Buys the whole pool on each month's first trading day, the budget in equal parts over the period's months (at most the limit), split evenly. | Does the timing matter much? Read against baseline 2: both buy the whole pool, only the days differ. |
 
 So the gaps read as: strategy vs 1, against the market; strategy vs 2, the choice of stocks; 2 vs 3, the timing.
 
-- With the limit equal to the budget, baselines 1 and 3 buy everything on the first day.
+- Baselines 1 and 3 always spread the budget over the period's months, whatever the limit (until 2026-12-05 they spent the limit each month until the budget was used, so a limit equal to the budget bought everything on the first day). A partial period spreads it over its months to date.
 - Baseline 2 needs a pool of more than one: for one stock, and for *Bear markets* and *Index trend* (one fund), it is the strategy itself, so it isn't shown. For these two, baseline 3 is the same fund, monthly.
 
 ## Results
@@ -337,7 +337,7 @@ Assumptions made while building them (listed in its PR):
 
 ## The templates' figures (item 56)
 
-Run on production on 2026-11-25 (snapshot 2026-11, the defaults in use, in euro), through `POST /admin/backtest`; they replace the POC's in `TemplateCatalog` and *How we tested*. A year on average and the worst year, money-weighted; the index column is baseline 1 (*S&P 500, monthly*) for the stock templates, and the fund bought with the whole budget on day one (baseline 3 with no limit) for *Bear markets* and *Index trend*.
+Run on production on 2026-11-25 (snapshot 2026-11, the defaults in use, in euro), through `POST /admin/backtest`; they replace the POC's in `TemplateCatalog` and *How we tested*. A year on average and the worst year, money-weighted; the index column is baseline 1 (*S&P 500, monthly*) for the stock templates, and the fund bought with the whole budget on day one (baseline 3 with no limit) for *Bear markets* and *Index trend*. Measured before 2026-12-05, with the baselines' old schedule (the limit each month until the budget was used).
 
 | Template | 2011–14 | 2015–18 | 2019–22 | 2023–26 | All | Worst year |
 | --- | --- | --- | --- | --- | --- | --- |

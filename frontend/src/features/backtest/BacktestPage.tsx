@@ -41,7 +41,7 @@ const LINES: Record<LineRow['key'], { name: string; tip?: string }> = {
   strategy: { name: 'Your strategy' },
   index: {
     name: '1 S&P 500, monthly',
-    tip: "Buys an S&P 500 fund with each month's money until the budget is used. Does the strategy beat the market?",
+    tip: "Buys an S&P 500 fund every month, the budget in equal parts over the period. Does the strategy beat the market?",
   },
   sameDays: {
     name: '2 Same days, same list',
@@ -49,7 +49,7 @@ const LINES: Record<LineRow['key'], { name: string; tip?: string }> = {
   },
   sameStocks: {
     name: '3 Same stocks, monthly',
-    tip: "Buys all the stocks in the list with each month's money, split evenly. Does the timing matter? Compare it with 2: same stocks, other days.",
+    tip: "Buys all the stocks in the list every month, the budget in equal parts over the period, split evenly. Does the timing matter? Compare it with 2: same stocks, other days.",
   },
 }
 

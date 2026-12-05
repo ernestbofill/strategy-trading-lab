@@ -75,7 +75,7 @@ public class BacktestData(IMarketDataSource yahoo, BacktestStore store, Template
         var (indexBars, _, indexProblem) = await HistoryAsync(IndexSymbol, since, cancellationToken);
         if (indexBars.Count == 0) throw new BacktestDataException($"Yahoo gave no prices for {IndexSymbol}: {indexProblem}");
         var calendar = indexBars.Select(b => b.Date).ToList();
-        var buyDays = periods.ToDictionary(p => p.Start, p => SameStocksMonthly.BuyDays(calendar, p, Money));
+        var buyDays = periods.ToDictionary(p => p.Start, p => SameStocksMonthly.BuyDays(calendar, p));
 
         // Every member of every period's start, as the symbol Yahoo knows it by on that day.
         var entries = periods.SelectMany(p => membership.On(p.Start).Select(t => (Period: p, Ticker: t, Yahoo: membership.Resolve(t, p.Start)))).ToList();

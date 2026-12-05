@@ -192,13 +192,13 @@ public static class BacktestSimulator
     }
 
     /// <summary>
-    /// Baselines 1 and 3: on the first trading day of each month, the month's limit split over the stocks until the budget is used
+    /// Baselines 1 and 3: on the first trading day of each month of the period, an equal share of the budget split over the stocks
     /// (<see cref="SameStocksMonthly.Plan"/>); a stock that doesn't trade that day buys at its next open in the month.
     /// </summary>
     static BacktestLine Monthly(TestMoney money, FxRate fx, BacktestPeriod period, IReadOnlyList<DateOnly> days, IReadOnlyList<TestAsset> stocks)
     {
         var line = new BacktestLine(money, fx);
-        var buyDays = SameStocksMonthly.BuyDays(days, period, money);
+        var buyDays = SameStocksMonthly.BuyDays(days, period);
         var prices = stocks.Select(s => PeriodPrices.From(s.Bars, buyDays, period.End, sameMonth: true)).ToList();
         foreach (var (day, i, amount) in SameStocksMonthly.Plan(prices, buyDays, money).OrderBy(p => p.Day))
         {

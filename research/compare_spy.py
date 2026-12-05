@@ -5,7 +5,7 @@ Usage: python research/compare_spy.py   (after leaders_draft.py)
 Two ways to buy, both with the backtest's 0.1% fee and 0.1% spread, nothing sold, valued at the period's last close
 (a stock whose prices stop keeps its last value):
   - Lump sum: the budget in equal parts at the first open of the period. Rate: a year, compounded; worst calendar year.
-  - Monthly (the backtest's baseline 3 against baseline 1): budget / 15 each month at the month's first open, split evenly over
+  - Monthly (the backtest's baseline 3 against baseline 1): an equal share of the budget every month of the period, at the month's first open, split evenly over
     the pool's stocks trading that day. Rate: money-weighted (IRR), as the app shows.
 Lines: SPY, the leaders (45), the 35 group leaders without the momentum seats, the momentum seats, every drawable member
 (equal weight), and each group. Outputs research/out/leaders-vs-spy.csv and .md.
@@ -15,7 +15,7 @@ from collections import defaultdict
 from stl_data import CACHE, D, OUT, read_prices, write_csv, md_table
 
 FEE = SPREAD = 0.001
-BUDGET, MONTHS = 6000.0, 15
+BUDGET = 6000.0
 
 _cache = {}
 
@@ -66,17 +66,16 @@ def monthly(pool, start, end, cal):
     for d in cal:
         if start <= d <= end and (not firsts or d.month != firsts[-1].month):
             firsts.append(d)
-    firsts = firsts[:MONTHS]
     series = {s: {b['date']: b for b in prices(s) if b['date'] <= end} for s in pool}
     holdings, flows = defaultdict(float), []
     for d in firsts:
         live = [s for s in pool if d in series[s]]
         if not live:
             continue
-        part = BUDGET / MONTHS / len(live)
+        part = BUDGET / len(firsts) / len(live)
         for s in live:
             holdings[s] += part * (1 - FEE) / (series[s][d]['open'] * (1 + SPREAD))
-        flows.append((d, -BUDGET / MONTHS))
+        flows.append((d, -BUDGET / len(firsts)))
     last = max(d for d in cal if d <= end)
     value = sum(sh * series[s][max(x for x in series[s])]['adj'] for s, sh in holdings.items())
     flows.append((last, value))
@@ -131,7 +130,7 @@ def main():
           'From `research/compare_spy.py`: no strategy, the list bought and held. Fee 0.1% and spread 0.1% a trade, nothing sold. '
           '*All* is the average of the periods. ' + ' '.join(f"{l}{' (partial)' if draft[l]['partial'] else ''}" for l in labels) + '.', '']
     for k, title in [('lump_cagr', 'Lump sum at the start: a year, compounded'),
-                     ('monthly_irr', 'Monthly over 15 months: money-weighted (IRR), as the app'),
+                     ('monthly_irr', 'Monthly, an equal share every month of the period: money-weighted (IRR), as the app'),
                      ('lump_worst_year', 'Lump sum: worst calendar year')]:
         md += [f'## {title}', '']
         body = []

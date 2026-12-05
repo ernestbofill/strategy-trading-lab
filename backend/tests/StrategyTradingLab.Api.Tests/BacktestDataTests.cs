@@ -124,10 +124,10 @@ public class BacktestDataTests
         var period = BacktestPeriods.For(new DateOnly(2026, 11, 25))[0];
         var calendar = Enumerable.Range(0, 1461).Select(d => period.Start.AddDays(d)).Where(d => d.DayOfWeek is not (DayOfWeek.Saturday or DayOfWeek.Sunday)).ToList();
         var money = new TestMoney();
-        var days = SameStocksMonthly.BuyDays(calendar, period, money);
+        var days = SameStocksMonthly.BuyDays(calendar, period);
         var flat = PeriodPrices.From([.. calendar.Select(d => new PriceBar(d, 10, 10, 10, 10, 1))], days, period.End);
 
-        Assert.Equal(15, days.Count);
+        Assert.Equal(48, days.Count);
         // A flat price loses only the fee and the spread: about 0.2% of the money, spread over the time it was held.
         Assert.InRange(SameStocksMonthly.Rate([flat, flat], days, period, money)!.Value, -0.002, -0.0003);
     }

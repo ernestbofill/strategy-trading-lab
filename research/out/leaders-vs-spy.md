@@ -21,24 +21,24 @@ From `research/compare_spy.py`: no strategy, the list bought and held. Fee 0.1% 
 | Group: Internet and platforms | +23.5% | +13.5% | +4.0% | +4.7% | +21.7% | +13.5% |
 | Group: Momentum | -3.1% | +15.4% | +9.2% | +13.7% | +24.1% | +11.9% |
 
-## Monthly over 15 months: money-weighted (IRR), as the app
+## Monthly, an equal share every month of the period: money-weighted (IRR), as the app
 
 | Line | 2007–10 | 2011–14 | 2015–18 | 2019–22 | 2023–26 | All |
 |---|---|---|---|---|---|---|
-| SPY | -2.1% | +17.0% | +8.3% | +10.0% | +18.0% | +10.3% |
-| Leaders (all seats) | +4.0% | +15.5% | +11.2% | +12.9% | +23.3% | +13.4% |
-| Leaders without momentum seats | +5.8% | +15.4% | +11.7% | +13.5% | +22.7% | +13.8% |
-| All drawable members (equal weight) | +0.5% | +19.1% | +7.8% | +10.2% | +15.0% | +10.5% |
-| Group: Semiconductors | -6.5% | +18.3% | +19.0% | +15.1% | +33.0% | +15.8% |
-| Group: Software | +11.5% | +14.2% | +23.8% | +12.9% | +14.2% | +15.3% |
-| Group: Grid and power equipment | +14.0% | +13.8% | +10.8% | +15.8% | +22.9% | +15.5% |
-| Group: Utilities and renewables | -4.1% | +9.8% | +9.2% | +11.2% | +0.6% | +5.4% |
-| Group: Oil and gas | +8.8% | +5.5% | -0.2% | +19.2% | +8.7% | +8.4% |
-| Group: Banks | -16.4% | +17.8% | +1.5% | +4.2% | +27.3% | +6.9% |
-| Group: Big pharma | -4.2% | +21.1% | +6.7% | +24.5% | +27.3% | +15.1% |
-| Group: Hardware | +11.5% | +18.1% | +15.6% | +16.7% | +41.4% | +20.7% |
-| Group: Internet and platforms | +19.6% | +18.4% | +2.3% | -0.1% | +21.0% | +12.2% |
-| Group: Momentum | -3.2% | +15.9% | +9.3% | +10.4% | +25.2% | +11.5% |
+| SPY | +6.3% | +17.9% | +6.4% | +6.4% | +15.8% | +10.5% |
+| Leaders (all seats) | +15.4% | +17.3% | +9.2% | +11.7% | +22.7% | +15.2% |
+| Leaders without momentum seats | +15.4% | +17.4% | +9.3% | +12.4% | +21.2% | +15.2% |
+| All drawable members (equal weight) | +11.6% | +20.1% | +5.2% | +10.0% | +14.7% | +12.3% |
+| Group: Semiconductors | +9.4% | +21.6% | +16.0% | +8.5% | +29.7% | +17.0% |
+| Group: Software | +22.3% | +16.9% | +23.9% | +3.9% | +12.4% | +15.9% |
+| Group: Grid and power equipment | +28.0% | +14.3% | +6.5% | +14.1% | +19.9% | +16.6% |
+| Group: Utilities and renewables | -2.0% | +13.7% | +6.1% | +11.5% | -3.0% | +5.3% |
+| Group: Oil and gas | +12.1% | +4.4% | -0.1% | +39.1% | +12.8% | +13.7% |
+| Group: Banks | -4.1% | +19.9% | -2.6% | +5.8% | +23.0% | +8.4% |
+| Group: Big pharma | -0.6% | +20.9% | +7.2% | +27.4% | +29.7% | +16.9% |
+| Group: Hardware | +15.9% | +20.9% | +14.9% | +11.5% | +43.1% | +21.3% |
+| Group: Internet and platforms | +34.0% | +21.5% | -2.7% | -10.2% | +20.3% | +12.6% |
+| Group: Momentum | +15.2% | +16.6% | +8.7% | +9.1% | +27.6% | +15.4% |
 
 ## Lump sum: worst calendar year
 
@@ -64,8 +64,8 @@ From `research/compare_spy.py`: no strategy, the list bought and held. Fee 0.1% 
 | Line | 2007–10 | 2011–14 | 2015–18 | 2019–22 | 2023–26 | All |
 |---|---|---|---|---|---|---|
 | Leaders (all seats), lump sum | +7.3 | -1.9 | +1.9 | +2.6 | +4.7 | +2.9 |
-| Leaders (all seats), monthly | +6.1 | -1.5 | +2.8 | +2.8 | +5.2 | +3.1 |
+| Leaders (all seats), monthly | +9.1 | -0.6 | +2.8 | +5.3 | +6.9 | +4.7 |
 | Leaders without momentum seats, lump sum | +9.6 | -2.5 | +1.8 | +3.3 | +4.6 | +3.4 |
-| Leaders without momentum seats, monthly | +7.9 | -1.6 | +3.4 | +3.5 | +4.7 | +3.6 |
+| Leaders without momentum seats, monthly | +9.1 | -0.4 | +3.0 | +6.0 | +5.4 | +4.6 |
 | All drawable members (equal weight), lump sum | +2.7 | +1.7 | -0.4 | +0.0 | -3.9 | -0.0 |
-| All drawable members (equal weight), monthly | +2.6 | +2.1 | -0.6 | +0.2 | -3.1 | +0.3 |
+| All drawable members (equal weight), monthly | +5.2 | +2.3 | -1.1 | +3.6 | -1.1 | +1.8 |

@@ -12,7 +12,7 @@ SPY and the DAX include dividends; the other indexes are price only.
 import csv, datetime as dt, json, subprocess, sys
 from pathlib import Path
 
-from stl_data import ROOT, chart, write_prices
+from stl_data import ROOT, chart, periods as period_list, write_prices
 
 INDEXES = [  # (name, Yahoo symbol, currency)
     ('S&P 500 (SPY)', 'SPY', 'USD'),
@@ -105,11 +105,13 @@ def write(settings, conf, variants, rows, firsts, last):
     title = conf.get('title', conf['template'])
     get = {(r['symbol'], r['line'], r['period']): r for r in rows}
     budget = float(conf['budget'])
+    ends = {p['label']: p['end'] for p in period_list(last, conf.get('years', 20), conf['yearsAPeriod'], conf.get('periodStep'),
+                                                      conf.get('periodCount'), conf.get('periodStepMonths'))}
 
     def short(c):  # The strategy's money went in under SHORT_DAYS before the period's end.
         if not c['first_buy']:
             return False
-        end = min(dt.date(2000 + int(c['period'][-2:]), 12, 31), last)
+        end = min(ends.get(c['period'], dt.date(2000 + int(c['period'][-2:]), 12, 31)), last)
         return (end - dt.date.fromisoformat(c['first_buy'])).days < SHORT_DAYS
 
     def rate(c):  # Left out of every average and gap when short.

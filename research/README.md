@@ -12,6 +12,7 @@ Strategy tests outside the app: draw the stock lists, build the price dataset, r
 ```bash
 python research/leaders_draft.py
 python research/leaders_draft.py --length 6 --step 4 --count 5   # 6-year periods 2 years apart: leaders-draft-6y.*, data/draft-6y.json
+python research/leaders_draft.py --step-months 18 --count 12   # 4-year periods starting every 18 months: leaders-draft-18m.*, data/draft-18m.json
 python research/compare_spy.py
 python research/index_tests.py research/settings/bear-indexes.json
 dotnet run --project research/backtest -- research/settings/dip-leaders.json
@@ -44,4 +45,4 @@ Dollars, not euros: the tool runs with no exchange rate.
 - **Membership:** read from `backend/src/StrategyTradingLab.Api/Backtest/Data/`. `industries.csv` gives the industry of a member Yahoo's search no longer lists (the symbols of the backend's `sectors.csv`).
 - **Periods:** 20 years in 4-year periods back from the last price (the app uses 16; 2007–10 adds the financial crisis). Prices from 2005.
 
-**Overlapping periods:** a settings file with `"periodStep"` and `"periodCount"` runs that many periods of `yearsAPeriod` years, starting `periodStep` years apart, the last one ending at the last price; `"draft": "draft-6y.json"` picks their leaders (e.g. `settings/comeback-leaders-6y.json`).
+**Overlapping periods:** a settings file with `"periodStep"` and `"periodCount"` runs that many periods of `yearsAPeriod` years, starting `periodStep` years (or `"periodStepMonths"` months) apart, the last one starting in January and ending at the last price; `"draft": "draft-6y.json"` picks their leaders (e.g. `settings/comeback-leaders-6y.json`, or `-18m.json` for 12 starts every 18 months).

@@ -1,7 +1,7 @@
 """The leaders draft (ROADMAP item 59, docs/backtest.md *The leaders draft*), drawn outside the app.
 
-Usage: python research/leaders_draft.py [--length 6 --step 4 --count 5]
-  (default: 20 years in 4-year periods; with the options, `count` periods of `length` years, starting `step` years apart,
+Usage: python research/leaders_draft.py [--length 6 --step 4 --count 5 | --step-months 18 --count 12]
+  (default: 20 years in 4-year periods; with the options, `count` periods of `length` years, starting `step` years (or `step-months` months) apart,
   written to leaders-draft-<length>y.* and data/draft-<length>y.json)
 
 Fetches every S&P 500 member of each period's start from Yahoo (cached in research/data/yahoo, so a re-run is fast), writes the
@@ -48,8 +48,9 @@ def main():
     cal = [b['date'] for b in spy]
     args = dict(zip(sys.argv[1::2], map(int, sys.argv[2::2])))
     length = args.get('--length', 4)
-    P = periods(today=cal[-1], length=length, step=args.get('--step'), count=args.get('--count'))  # Back from the last price, as research/backtest does.
-    tag = '' if length == 4 else f'-{length}y'
+    P = periods(today=cal[-1], length=length, step=args.get('--step'), count=args.get('--count'),
+                step_months=args.get('--step-months'))  # Back from the last price, as research/backtest does.
+    tag = (f'-{length}y' if length != 4 else '') + (f"-{args['--step-months']}m" if '--step-months' in args else '')
     since = P[0]['warm']
 
     # Every member of every start, fetched once per Yahoo symbol.

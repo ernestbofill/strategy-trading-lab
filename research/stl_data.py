@@ -25,19 +25,21 @@ def day(s):
 
 # ---------- periods (BacktestPeriods.cs) ----------
 
-def periods(today=None, years=20, length=4, step=None, count=None):
-    """Periods of `length` years back from today: back to back over `years`, or `count` of them starting `step` years apart
-    (overlapping when step < length), the last one ending today."""
+def periods(today=None, years=20, length=4, step=None, count=None, step_months=None):
+    """Periods of `length` years back from today: back to back over `years`, or `count` of them starting `step` years (or
+    `step_months` months) apart (overlapping when shorter than the length), the last one ending this year."""
     today = today or D.today()
-    if step:
-        firsts = [today.year - length + 1 - step * (count - 1 - n) for n in range(count)]
+    last = D(today.year - length + 1, 1, 1)
+    if step or step_months:
+        months = step_months or step * 12
+        starts = [add_months(last, -months * (count - 1 - n)) for n in range(count)]
     else:
-        firsts = [today.year - years + 1 + n * length for n in range(years // length)]
+        starts = [D(today.year - years + 1 + n * length, 1, 1) for n in range(years // length)]
     out = []
-    for a in firsts:
-        b = a + length - 1
-        start, end = D(a, 1, 1), D(b, 12, 31)
-        out.append(dict(label=f'{a}–{b % 100:02d}', start=start, end=min(end, today), warm=add_months(start, -15), partial=end > today))
+    for start in starts:
+        end = add_months(start, length * 12) - dt.timedelta(days=1)
+        out.append(dict(label=f'{start.year}–{end.year % 100:02d}', start=start, end=min(end, today), warm=add_months(start, -15),
+                        partial=end > today))
     return out
 
 

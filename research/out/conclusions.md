@@ -113,3 +113,15 @@ Five 6-year periods overlapping by 2 years (2005–10 to 2021–26), budget +25%
 - **Conclusion 2 is stronger:** the dip barely moves (+16.0% to +15.8%).
 - **Conclusions 3 and 4 hold:** bear keeps +8 to +10 points a year over the index on Nasdaq, DAX 40 and KOSPI, and Index trend
   +3 to +4 with the same worst years (−10% to −17%).
+
+## Checked on 12 starts, every 18 months (2026-12-05)
+
+Twelve 4-year periods starting every 18 months (July 2006 to January 2023), at the 4-year budgets: `starts-18m.md`.
+
+- **Conclusion 1 holds on 4-year horizons:** the comeback (+16.4%) is ahead of the dip (+14.5%) in 10 of 12 starts. Its 6-year
+  drop comes from the period's length (one trade a stock, spent early), not from where the periods start.
+- **Conclusion 2, with a caveat:** the dip is only +0.3 over the list bought monthly (ahead in 5 of 12).
+- **Conclusion 3 holds:** bear keeps +7 to +10 points a year over the index on Nasdaq, DAX 40 and KOSPI (without 2017–20, whose
+  9 months of 2020 annualize to +57% to +97%), never behind there, but buys nothing in 4 to 6 of the 12 starts.
+- **Conclusion 4 changes:** Index trend's extra return was start bias. Over 12 starts it is +0.9 on Nasdaq, +1.0 on DAX 40 and
+  −2.0 on KOSPI. Its crash resistance holds (worst years −12% to −21% against −41% to −47%).

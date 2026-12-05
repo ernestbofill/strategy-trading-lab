@@ -61,15 +61,16 @@ TestAsset? Asset(string symbol)
 var spy = Asset("SPY") ?? throw new InvalidOperationException("No research/data/prices/SPY.csv: run research/leaders_draft.py first.");
 var today = spy.Bars[^1].Date;
 // Back-to-back periods over "years", as the app; or "periodCount" periods of "yearsAPeriod" years starting "periodStep" years
-// apart (overlapping when the step is shorter), the last one ending today. Their leaders come from "draft" (data/draft.json).
+// (or "periodStepMonths" months) apart, overlapping when the step is shorter, the last one starting in January and ending today.
+// Their leaders come from "draft" (data/draft.json).
 var length = (int)settings["yearsAPeriod"]!;
-IReadOnlyList<BacktestPeriod> periods = settings["periodStep"] is { } stepNode
+var stepMonths = settings["periodStepMonths"] is { } m ? (int)m : settings["periodStep"] is { } y ? (int)y * 12 : 0;
+IReadOnlyList<BacktestPeriod> periods = stepMonths > 0
     ? [.. Enumerable.Range(0, (int)settings["periodCount"]!).Select(n =>
     {
-        var from = today.Year - length + 1 - (int)stepNode * ((int)settings["periodCount"]! - 1 - n);
-        var start = new DateOnly(from, 1, 1);
-        var end = new DateOnly(from + length - 1, 12, 31);
-        return new BacktestPeriod(from, from + length - 1, start, end < today ? end : today, start.AddMonths(-BacktestPeriods.WarmUpMonths), end > today);
+        var start = new DateOnly(today.Year - length + 1, 1, 1).AddMonths(-stepMonths * ((int)settings["periodCount"]! - 1 - n));
+        var end = start.AddYears(length).AddDays(-1);
+        return new BacktestPeriod(start.Year, end.Year, start, end < today ? end : today, start.AddMonths(-BacktestPeriods.WarmUpMonths), end > today);
     })]
     : BacktestPeriods.For(today, (int)settings["years"]!, length);
 var draft = JsonNode.Parse(File.ReadAllText(Path.Combine(research, "data", (string?)settings["draft"] ?? "draft.json")))!.AsObject();

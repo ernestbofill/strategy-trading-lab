@@ -23,6 +23,10 @@ INDEXES = [  # (name, Yahoo symbol, currency)
     ('IBEX 35 (Spain)', '^IBEX', 'EUR'),
 ]
 STRATEGY, BASELINE = 'Strategy', '3 · The pool, monthly'
+# Periods left out of the results, with the reason (Ernest, 2026-12-05).
+EXCLUDED = {
+    ('^KS11', '2023–26'): "Yahoo's KOSPI prices for 2026 look wrong (4,300 to 8,800 and back to 5,300, a +18% day on 2026-07-31)",
+}
 
 
 def slug(symbol):
@@ -45,7 +49,7 @@ def main():
                         '--set', f'pool=["{symbol}"]', '--name', out], check=True, cwd=repo, stdout=subprocess.DEVNULL)
         with open(ROOT / 'out' / f'{out}-periods.csv', newline='', encoding='utf-8') as f:
             for r in csv.DictReader(f):
-                if r['line'] in (STRATEGY, BASELINE):
+                if r['line'] in (STRATEGY, BASELINE) and (symbol, r['period']) not in EXCLUDED:
                     rows.append(dict(index=name, symbol=symbol, currency=currency, **r))
     write(settings, rows, firsts)
 
@@ -69,8 +73,10 @@ def write(settings, rows, firsts):
           f'From `research/bear_indexes.py`: the app\'s *Bear markets* rules (`research/backtest`) on each index alone, settings '
           f'`research/settings/{settings.name}`. Baseline: the same index, an equal share of the budget every month of the period. '
           'Each index in its own currency (no exchange rate), price returns without dividends (the DAX includes them). '
-          'Money-weighted (IRR) on the money invested; *All* is the average of the periods.', '',
-          '```json', json.dumps(conf, indent=2), '```', '']
+          'Money-weighted (IRR) on the money invested: idle cash is left out; *All* is the average of the periods.', '']
+    md.extend(f'Left out: {dict((s, n) for n, s, _ in INDEXES)[sym]} {period}: {why}.' for (sym, period), why in EXCLUDED.items())
+    md.extend(['',
+          '```json', json.dumps(conf, indent=2), '```', ''])
 
     def avg(xs):
         xs = [float(x) for x in xs if x not in (None, '')]
@@ -86,9 +92,9 @@ def write(settings, rows, firsts):
                           + ' | '.join(cell(c) if c else '–' for c in cells) + f' | {all_cell([c for c in cells if c])} |')
         md.append('')
 
-    table('A year, on average', lambda c: pct(c['rate']), lambda cs: pct(avg(c['rate'] for c in cs)))
+    table('Money-weighted return (IRR), a year', lambda c: pct(c['rate']), lambda cs: pct(avg(c['rate'] for c in cs)))
 
-    md.extend(['## Bear minus monthly, points a year', '', 'All: the average over the periods where bear bought.', '', '| Index | ' + ' | '.join(periods) + ' | All |',
+    md.extend(['## Bear minus monthly: money-weighted (IRR), points a year', '', 'All: the average over the periods where bear bought.', '', '| Index | ' + ' | '.join(periods) + ' | All |',
                '|---|' + '---|' * (len(periods) + 1)])
     gaps_all = []
     for name, symbol, _ in INDEXES:

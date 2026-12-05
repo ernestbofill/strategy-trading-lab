@@ -427,6 +427,8 @@ Five templates. The first four exist in the POC; *Your AI's top picks* is new. U
 | Buy signal | "The first trade comes [n]% above the drop's lowest close." | 5% | 1 | 1–15 |
 | Pace | "Then one trade every [n] trading days." | 10 | 5 | 5–30 |
 
+A drop already under way on a strategy's start day (or a backtest's first day) counts its lowest close and its start from the closes since the recent high, not from the first day; the bounce is checked from the next day.
+
 *Index trend*:
 
 | Group | Sentence | Default | Step | Min–max |

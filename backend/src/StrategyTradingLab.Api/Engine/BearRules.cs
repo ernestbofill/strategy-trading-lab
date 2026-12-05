@@ -28,6 +28,7 @@ public class BearRules : BuyRulesBase
     DateOnly cycleStart;
     // The cycle before today's buy signal, to take it back when the buy isn't made (DayContext.NotBought); null on other days.
     (string Phase, int DoneSteps, int SinceLast)? beforeSignal;
+    int firstDecided = -1;
 
     public BearRules(IReadOnlyList<PriceBar> bars, BearParams parameters) : base(bars.Count)
     {
@@ -41,8 +42,30 @@ public class BearRules : BuyRulesBase
 
     public override int CooldownDays => 0;
 
+    /// <summary>
+    /// A drop already under way on the first day decided (a strategy's start day, a backtest's first day) keeps its low and start
+    /// from the closes since the recent high: "+20% above the drop's low", not "0%" off the first day's close. A drop entered on a
+    /// later day began during the run, so a run that saw the drop begin is unchanged. The bounce is still checked from the next
+    /// day, so a first day already checked gives no signal that the replay would hold without one.
+    /// </summary>
+    void SeedFromUncheckedDays(int i, decimal high)
+    {
+        if (i != firstDecided) return;
+        var threshold = high * (1 - p.DrawdownPct / 100);
+        for (var j = i - 1; j > i - p.HighDays && j >= 0 && close[j] < high; j--)
+        {
+            low = Math.Min(low, close[j]);
+            if (close[j] <= threshold)
+            {
+                dropSince = dates[j];
+                age = i - j;
+            }
+        }
+    }
+
     protected override RuleDecision DecideDay(int i, DayContext day)
     {
+        if (firstDecided < 0) firstDecided = i;
         if (recentHigh[i] is not { } high)
             return new RuleDecision(RuleStatus.NotEnoughData, $"Waiting for {p.HighDays} trading days of history.", new Dictionary<string, object>());
 
@@ -90,6 +113,7 @@ public class BearRules : BuyRulesBase
             dropSince = dates[i];
             age = 0;
             rearmed = false;
+            SeedFromUncheckedDays(i, high);
             reason = string.Create(CultureInfo.InvariantCulture,
                 $"Fell {p.DrawdownPct:0.##}% or more from its recent high ({high:N2}).");
         }

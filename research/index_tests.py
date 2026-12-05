@@ -1,11 +1,11 @@
-"""Bear markets on world indexes: each index its own test, against the same index bought monthly (baseline 3), with the
-settings' drop and a relaxed one.
+"""A template on world indexes: each index its own test, against the same index bought monthly (baseline 3).
 
-Usage: python research/bear_indexes.py [settings.json]   (default research/settings/bear-indexes.json)
+Usage: python research/index_tests.py research/settings/bear-indexes.json   (or trend-indexes.json)
 
-Fetches each index's daily prices from Yahoo (cached in research/data), runs research/backtest once per index and drop
-rule with "pool": [symbol], and writes one report, research/out/bear-indexes.md, with its data in bear-indexes.csv. Each
-run's own CSVs (periods, trades) stay in research/out/bear-runs/.
+The settings' "variants" are the strategy lines, each a label and the settings it changes ("set", as research/backtest's
+--set), e.g. Bear at -25% and -20%. Fetches each index's daily prices from Yahoo (cached in research/data), runs
+research/backtest once per index and variant with "pool": [symbol], and writes one report, research/out/<settings>.md, with
+its data in <settings>.csv. Each run's own CSVs (periods, trades) stay in research/out/<settings>-runs/.
 Each index is in its own currency, with no exchange rate: a return is in that currency, as an investor there would see it.
 SPY and the DAX include dividends; the other indexes are price only.
 """
@@ -25,14 +25,11 @@ INDEXES = [  # (name, Yahoo symbol, currency)
     ('NIFTY 50 (India)', '^NSEI', 'INR'),
     ('Bovespa (Brazil)', '^BVSP', 'BRL'),
 ]
-WITH_DIVIDENDS = {'SPY', '^GDAXI'}
-RELAXED_DROP = 20  # The relaxed rule's drop, % below the recent high (Ernest, 2026-12-05).
 STRATEGY, BASELINE = 'Strategy', '3 · The pool, monthly'
 # Periods left out of the results, with the reason (Ernest, 2026-12-05).
 EXCLUDED = {
     ('^KS11', '2023–26'): "Yahoo's KOSPI prices for 2026 look wrong (4,300 to 8,800 and back to 5,300, a +18% day on 2026-07-31)",
 }
-RUNS = ROOT / 'out' / 'bear-runs'
 SHORT_DAYS = 182  # Money in for less than this before the period's end: its IRR annualizes a few weeks' move.
 
 
@@ -41,11 +38,14 @@ def slug(symbol):
 
 
 def main():
-    settings = Path(sys.argv[1] if len(sys.argv) > 1 else ROOT / 'settings' / 'bear-indexes.json').resolve()
+    if len(sys.argv) < 2:
+        sys.exit('Usage: python research/index_tests.py <settings.json>')
+    settings = Path(sys.argv[1]).resolve()
     conf = json.loads(settings.read_text(encoding='utf-8'))
-    drops = [conf['rules']['drawdownPct'], RELAXED_DROP]
+    variants = conf.get('variants') or [dict(label=conf['template'], set={})]
     repo = ROOT.parent
-    RUNS.mkdir(parents=True, exist_ok=True)
+    runs = ROOT / 'out' / f'{settings.stem}-runs'
+    runs.mkdir(parents=True, exist_ok=True)
     rows, firsts = [], {}
     for name, symbol, currency in INDEXES:
         bars, _ = chart(symbol)
@@ -54,28 +54,29 @@ def main():
         write_prices(symbol, bars)
         firsts[symbol] = bars[0]['date']
         print(f'{name} ({symbol}): {len(bars)} days from {bars[0]["date"]}')
-        for drop in drops:
-            out = f'{slug(symbol)}-{drop}'
+        for n, variant in enumerate(variants):
+            out = f'{slug(symbol)}-{n + 1}'
+            sets = [a for k, v in variant['set'].items() for a in ('--set', f'{k}={json.dumps(v)}')]
             subprocess.run(['dotnet', 'run', '--project', str(repo / 'research' / 'backtest'), '--', str(settings),
-                            '--set', f'pool=["{symbol}"]', '--set', f'rules.drawdownPct={drop}', '--name', f'bear-runs/{out}'],
+                            '--set', f'pool=["{symbol}"]', *sets, '--name', f'{runs.name}/{out}'],
                            check=True, cwd=repo, stdout=subprocess.DEVNULL)
-            (RUNS / f'{out}.md').unlink()  # One report: bear-indexes.md.
-            with open(RUNS / f'{out}-trades.csv', newline='', encoding='utf-8') as f:
+            (runs / f'{out}.md').unlink()  # One report for every index.
+            with open(runs / f'{out}-trades.csv', newline='', encoding='utf-8') as f:
                 first_buy = {}
                 for t in csv.DictReader(f):
                     first_buy.setdefault(t['period'], t['date'])
-            with open(RUNS / f'{out}-periods.csv', newline='', encoding='utf-8') as f:
+            with open(runs / f'{out}-periods.csv', newline='', encoding='utf-8') as f:
                 for r in csv.DictReader(f):
                     if (symbol, r['period']) in EXCLUDED:
                         continue
-                    # The baseline doesn't depend on the drop: once, from the first run.
+                    # The baseline doesn't depend on the variant: once, from the first run.
                     if r['line'] == STRATEGY:
-                        rows.append(dict(index=name, symbol=symbol, currency=currency, line=f'Bear −{drop:g}%',
+                        rows.append(dict(index=name, symbol=symbol, currency=currency, line=variant['label'],
                                          **{k: v for k, v in r.items() if k != 'line'}, first_buy=first_buy.get(r['period'], '')))
-                    elif r['line'] == BASELINE and drop == drops[0]:
+                    elif r['line'] == BASELINE and n == 0:
                         rows.append(dict(index=name, symbol=symbol, currency=currency, line='Monthly',
                                          **{k: v for k, v in r.items() if k != 'line'}, first_buy=''))
-    write(settings, conf, drops, rows, firsts, chart('SPY')[0][-1]['date'])
+    write(settings, conf, variants, rows, firsts, chart('SPY')[0][-1]['date'])
 
 
 def num(x):
@@ -93,17 +94,18 @@ def avg(xs):
     return sum(xs) / len(xs) if xs else None
 
 
-def write(settings, conf, drops, rows, firsts, last):
-    with open(ROOT / 'out' / 'bear-indexes.csv', 'w', newline='', encoding='utf-8') as f:
+def write(settings, conf, variants, rows, firsts, last):
+    with open(ROOT / 'out' / f'{settings.stem}.csv', 'w', newline='', encoding='utf-8') as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0]))
         w.writeheader()
         w.writerows(rows)
     periods = list(dict.fromkeys(r['period'] for r in rows))
-    lines = [f'Bear −{d:g}%' for d in drops] + ['Monthly']
+    lines = [v['label'] for v in variants] + ['Monthly']
+    title = conf.get('title', conf['template'])
     get = {(r['symbol'], r['line'], r['period']): r for r in rows}
     budget = float(conf['budget'])
 
-    def short(c):  # Bear's money went in under SHORT_DAYS before the period's end.
+    def short(c):  # The strategy's money went in under SHORT_DAYS before the period's end.
         if not c['first_buy']:
             return False
         end = min(dt.date(2000 + int(c['period'][-2:]), 12, 31), last)
@@ -119,7 +121,7 @@ def write(settings, conf, drops, rows, firsts, last):
         s, b = get.get((symbol, line, p)), get.get((symbol, 'Monthly', p))
         return (rate(s) - rate(b)) * 100 if s and b and rate(s) is not None and rate(b) is not None else None
 
-    def all_gap(symbol, line):  # Over the periods where bear bought.
+    def all_gap(symbol, line):  # Over the periods where the strategy bought.
         return avg([gap(symbol, line, p) for p in periods])
 
     def used(cs):  # The budget used, over the periods: amount and share.
@@ -136,13 +138,14 @@ def write(settings, conf, drops, rows, firsts, last):
     def pts(g):
         return '–' if g is None else f'{g:+.1f}'
 
-    md = ['# Bear markets on world indexes', '',
-          f'From `research/bear_indexes.py`: the app\'s *Bear markets* rules (`research/backtest`) on each index alone, settings '
-          f'`research/settings/{settings.name}`, with the drop at {drops[0]:g}% and, relaxed, at {drops[1]:g}% below the recent high. '
+    md = [f'# {title} on world indexes', '',
+          f"From `research/index_tests.py`: the app's *{title}* rules (`research/backtest`) on each index alone, settings "
+          f'`research/settings/{settings.name}`. Lines: ' + '; '.join(f"*{v['label']}*" + (f": {v['note']}" if v.get('note') else '')
+                                                                  for v in variants) + '. '
           'Baseline: the same index, an equal share of the budget every month of the period (*Monthly*).', '',
           '- **Currency:** each index in its own, with no exchange rate (300 is 300 of that currency).',
           '- **Dividends:** included for SPY and the DAX (a total-return index); the other indexes are price only, so their '
-          'bear and monthly lines both leave dividends out.',
+          'strategy and monthly lines both leave dividends out.',
           '- **Money-weighted (IRR)** on the money invested: idle cash is left out. *Budget at work* and *Budget used* show how much of it was invested.']
     md += [f'- **Left out:** {dict((s, n) for n, s, _ in INDEXES)[sym]} {period}: {why}.' for (sym, period), why in EXCLUDED.items()]
     md += [f'- **Prices start late on Yahoo:** {n} from {firsts[s]}, so it sits out the periods before.'
@@ -151,8 +154,8 @@ def write(settings, conf, drops, rows, firsts, last):
 
     # ---------- summary ----------
     md += ['## Summary, all periods', '',
-           'IRR: a year, the average of the periods where the line bought (not those bought under 6 months before the end). Gap: bear minus monthly, the average over the periods '
-           "where bear bought. Budget at work: the share invested, on average over the days. Budget used: what was spent, of the periods' budgets.", '',
+           'IRR: a year, the average of the periods where the line bought (not those bought under 6 months before the end). Gap: the strategy minus monthly, the average over the periods '
+           "where it bought. Budget at work: the share invested, on average over the days. Budget used: what was spent, of the periods' budgets.", '',
            '| Index | ' + ' | '.join(f'IRR {l}' for l in lines) + ' | ' + ' | '.join(f'Gap {l}' for l in lines[:-1])
            + ' | ' + ' | '.join(f'At work {l}' for l in lines) + ' | ' + ' | '.join(f'Used {l}' for l in lines) + ' | ' + ' | '.join(f'Periods bought {l}' for l in lines[:-1]) + ' |',
            '|---|' + '---|' * (4 * len(lines) - 1 + len(lines) - 1)]
@@ -175,11 +178,11 @@ def write(settings, conf, drops, rows, firsts, last):
         md.append('')
 
     table('Money-weighted return (IRR), a year', shown, lambda cs: pct(avg(rate(c) for c in cs)),
-          note='– in a bear line: no fall big enough in that period, so nothing bought. In brackets: bought less than 6 months '
+          note='– in a strategy line: nothing bought in that period. In brackets: bought less than 6 months '
                "before the period's end,"
                ' so the rate annualizes a few weeks; left out of the averages and the gaps.')
 
-    md.extend(['## Bear minus monthly: money-weighted (IRR), points a year', '', 'All: the average over the periods where bear bought.', '',
+    md.extend(['## The strategy minus monthly: money-weighted (IRR), points a year', '', 'All: the average over the periods where it bought.', '',
                '| Index | Line | ' + ' | '.join(periods) + ' | All |', '|---|---|' + '---|' * (len(periods) + 1)])
     for name, symbol, _ in INDEXES:
         for line in lines[:-1]:
@@ -195,8 +198,8 @@ def write(settings, conf, drops, rows, firsts, last):
     table('Value at the end', lambda c: f"{float(c['end_value']):,.0f}", lambda cs: f"{sum(float(c['end_value']) for c in cs):,.0f}")
     table('Trades', lambda c: c['trades'], lambda cs: str(sum(int(c['trades']) for c in cs)), only=lines[:-1])
 
-    (ROOT / 'out' / 'bear-indexes.md').write_text('\n'.join(md), encoding='utf-8')
-    print('Wrote research/out/bear-indexes.md and .csv')
+    (ROOT / 'out' / f'{settings.stem}.md').write_text('\n'.join(md), encoding='utf-8')
+    print(f'Wrote research/out/{settings.stem}.md and .csv')
 
 
 if __name__ == '__main__':

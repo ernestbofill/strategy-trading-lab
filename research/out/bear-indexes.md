@@ -1,15 +1,16 @@
 # Bear markets on world indexes
 
-From `research/bear_indexes.py`: the app's *Bear markets* rules (`research/backtest`) on each index alone, settings `research/settings/bear-indexes.json`, with the drop at 25% and, relaxed, at 20% below the recent high. Baseline: the same index, an equal share of the budget every month of the period (*Monthly*).
+From `research/index_tests.py`: the app's *Bear markets* rules (`research/backtest`) on each index alone, settings `research/settings/bear-indexes.json`. Lines: *Bear −25%*: 25% below the recent high; *Bear −20%*: relaxed, 20% below the recent high. Baseline: the same index, an equal share of the budget every month of the period (*Monthly*).
 
 - **Currency:** each index in its own, with no exchange rate (300 is 300 of that currency).
-- **Dividends:** included for SPY and the DAX (a total-return index); the other indexes are price only, so their bear and monthly lines both leave dividends out.
+- **Dividends:** included for SPY and the DAX (a total-return index); the other indexes are price only, so their strategy and monthly lines both leave dividends out.
 - **Money-weighted (IRR)** on the money invested: idle cash is left out. *Budget at work* and *Budget used* show how much of it was invested.
 - **Left out:** KOSPI (Korea) 2023–26: Yahoo's KOSPI prices for 2026 look wrong (4,300 to 8,800 and back to 5,300, a +18% day on 2026-07-31).
 - **Prices start late on Yahoo:** NIFTY 50 (India) from 2007-09-17, so it sits out the periods before.
 
 ```json
 {
+  "title": "Bear markets",
   "template": "bear",
   "pool": [
     "^GSPC"
@@ -29,13 +30,27 @@ From `research/bear_indexes.py`: the app's *Bear markets* rules (`research/backt
     "reboundPct": 5,
     "stepEveryDays": 10,
     "rearm": true
-  }
+  },
+  "variants": [
+    {
+      "label": "Bear \u221225%",
+      "set": {},
+      "note": "25% below the recent high"
+    },
+    {
+      "label": "Bear \u221220%",
+      "set": {
+        "rules.drawdownPct": 20
+      },
+      "note": "relaxed, 20% below the recent high"
+    }
+  ]
 }
 ```
 
 ## Summary, all periods
 
-IRR: a year, the average of the periods where the line bought (not those bought under 6 months before the end). Gap: bear minus monthly, the average over the periods where bear bought. Budget at work: the share invested, on average over the days. Budget used: what was spent, of the periods' budgets.
+IRR: a year, the average of the periods where the line bought (not those bought under 6 months before the end). Gap: the strategy minus monthly, the average over the periods where it bought. Budget at work: the share invested, on average over the days. Budget used: what was spent, of the periods' budgets.
 
 | Index | IRR Bear −25% | IRR Bear −20% | IRR Monthly | Gap Bear −25% | Gap Bear −20% | At work Bear −25% | At work Bear −20% | At work Monthly | Used Bear −25% | Used Bear −20% | Used Monthly | Periods bought Bear −25% | Periods bought Bear −20% |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -51,7 +66,7 @@ IRR: a year, the average of the periods where the line bought (not those bought 
 
 ## Money-weighted return (IRR), a year
 
-– in a bear line: no fall big enough in that period, so nothing bought. In brackets: bought less than 6 months before the period's end, so the rate annualizes a few weeks; left out of the averages and the gaps.
+– in a strategy line: nothing bought in that period. In brackets: bought less than 6 months before the period's end, so the rate annualizes a few weeks; left out of the averages and the gaps.
 
 | Index | Line | 2007–10 | 2011–14 | 2015–18 | 2019–22 | 2023–26 | All |
 |---|---|---|---|---|---|---|---|
@@ -83,9 +98,9 @@ IRR: a year, the average of the periods where the line bought (not those bought 
 | Bovespa (Brazil) | Bear −20% | +11.5% | -2.1% | +15.6% | +12.8% | (-87.3%) | +9.4% |
 | Bovespa (Brazil) | Monthly | +11.6% | -6.0% | +19.5% | +2.5% | +12.0% | +7.9% |
 
-## Bear minus monthly: money-weighted (IRR), points a year
+## The strategy minus monthly: money-weighted (IRR), points a year
 
-All: the average over the periods where bear bought.
+All: the average over the periods where it bought.
 
 | Index | Line | 2007–10 | 2011–14 | 2015–18 | 2019–22 | 2023–26 | All |
 |---|---|---|---|---|---|---|---|

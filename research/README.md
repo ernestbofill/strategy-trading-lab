@@ -6,13 +6,13 @@ Strategy tests outside the app: draw the stock lists, build the price dataset, r
 | --- | --- | --- |
 | `leaders_draft.py` | Draws the leaders draft (`docs/backtest.md`, *The leaders draft*) at each period's start, and writes the price dataset | `out/leaders-draft.csv` (picks), `out/leaders-pools.csv` (every pool member), `out/leaders-draft.md`, and `data/draft.json` |
 | `compare_spy.py` | The leaders list bought and held against SPY, per period: lump sum and monthly (IRR) | `out/leaders-vs-spy.csv`, `out/leaders-vs-spy.md` |
-| `bear_indexes.py` | *Bear markets* on 8 world indexes, each alone, against the same index monthly (`settings/bear-indexes.json`) | `out/bear-indexes.{md,csv}`, `out/bear-<index>*` |
+| `index_tests.py` | A template on 9 world indexes, each alone, against the same index monthly; the settings list the lines (`settings/bear-indexes.json`, `settings/trend-indexes.json`) | `out/<settings>.{md,csv}`, runs in `out/<settings>-runs/` |
 | `backtest/` | A template's rules through the app's `BacktestSimulator` and `TemplateRules`, with the settings in a JSON file | `out/<name>.md`, `<name>-periods.csv`, `<name>-stocks.csv`, `<name>-trades.csv` |
 
 ```bash
 python research/leaders_draft.py
 python research/compare_spy.py
-python research/bear_indexes.py
+python research/index_tests.py research/settings/bear-indexes.json
 dotnet run --project research/backtest -- research/settings/dip-leaders.json
 ```
 

@@ -88,7 +88,7 @@ public static class RulesRunner
 
         /// <summary>
         /// The last day's new buy signal is not bought (no money for it): the rules don't count it, and a window still open the next
-        /// day gives the signal again, as for a signal nobody got. Bear markets' own cycle counter still moves on.
+        /// day gives the signal again, as for a signal nobody got. Bear markets takes its own step back (<see cref="DayContext.NotBought"/>).
         /// </summary>
         public void Refuse() => machine.Refuse();
     }

@@ -44,7 +44,7 @@ def lump(pool, start, end, cal):
         for i, d in enumerate(days):
             last = by.get(d, last)
             total[i] += shares * last
-    return days, [v / n * BUDGET for v in total], n
+    return days, [v / n * BUDGET for v in total] if n else None, n
 
 
 def cagr(days, values):
@@ -113,6 +113,8 @@ def main():
         lines.update({f'Group: {g}': s for g, s in groups.items()})
         for name, pool in lines.items():
             days, values, n = lump(pool, start, end, cal)
+            if values is None:
+                continue  # No stock of the pool could be bought.
             r = dict(period=label, line=name, stocks=n, lump_cagr=cagr(days, values), lump_worst_year=worst_year(days, values),
                      monthly_irr=monthly(pool, start, end, cal))
             rows.append(r)
@@ -122,7 +124,9 @@ def main():
                                                  monthly_irr=f"{r['monthly_irr']:.4f}") for r in rows],
               ['period', 'line', 'stocks', 'lump_cagr', 'lump_worst_year', 'monthly_irr'])
 
-    avg = lambda name, k: sum(by_line[name][l][k] for l in labels) / len(labels)
+    def avg(name, k):
+        xs = [by_line[name][l][k] for l in labels if l in by_line[name]]
+        return sum(xs) / len(xs)
     md = ['# The leaders draft against SPY', '',
           'From `research/compare_spy.py`: no strategy, the list bought and held. Fee 0.1% and spread 0.1% a trade, nothing sold. '
           '*All* is the average of the periods. ' + ' '.join(f"{l}{' (partial)' if draft[l]['partial'] else ''}" for l in labels) + '.', '']
@@ -132,8 +136,8 @@ def main():
         md += [f'## {title}', '']
         body = []
         for name in by_line:
-            cells = [pct(by_line[name][l][k]) for l in labels]
-            all_ = avg(name, k) if k != 'lump_worst_year' else min(by_line[name][l][k] for l in labels)
+            cells = [pct(by_line[name][l][k]) if l in by_line[name] else '–' for l in labels]
+            all_ = avg(name, k) if k != 'lump_worst_year' else min(by_line[name][l][k] for l in labels if l in by_line[name])
             body.append([name, *cells, pct(all_)])
         md += [md_table(['Line', *labels, 'All'], body), '']
     md += ['## Leaders minus SPY, points a year', '']

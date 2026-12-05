@@ -110,4 +110,22 @@ public class BearRulesTests
         var buys = days.Select((d, i) => (d, i)).Where(x => x.d.NewBuy).Select(x => (x.i, x.d.StepNo)).ToList();
         Assert.Equal([(127, 1), (128, 1), (138, 2), (148, 3)], buys);
     }
+
+    [Fact]
+    public void A_step_taken_back_waits_while_the_price_is_below_the_bounce_line()
+    {
+        // The first step signals on day 127 and isn't bought; the price then falls below the bounce line (78.75) for 5 days: no
+        // signal until it is back above it, on day 133.
+        decimal[] closes = [.. Enumerable.Repeat(100m, 126), 75m, 80m, .. Enumerable.Repeat(76m, 5), .. Enumerable.Repeat(80m, 5)];
+        var bars = closes.Select((c, i) => new PriceBar(new DateOnly(2024, 1, 1).AddDays(i), c, c, c, c, 0)).ToList();
+        var steps = RulesRunner.Steps(new BearRules(bars, new BearParams()), bars, new StepPlan(3));
+        var days = new List<DayEvaluation>();
+        while (steps.Next < bars.Count)
+        {
+            days.Add(steps.Step());
+            if (days.Count == 128) steps.Refuse();
+        }
+
+        Assert.Equal([127, 133], days.Select((d, i) => (d, i)).Where(x => x.d.NewBuy).Select(x => x.i));
+    }
 }

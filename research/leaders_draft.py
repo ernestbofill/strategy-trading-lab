@@ -41,10 +41,10 @@ def adj_on(bars_by_date, dates, d):
 
 def main():
     m = Membership()
-    P = periods()
     spy, _ = chart('SPY')
     write_prices('SPY', spy)
     cal = [b['date'] for b in spy]
+    P = periods(today=cal[-1])  # Back from the last price, as research/backtest does.
     since = P[0]['warm']
 
     # Every member of every start, fetched once per Yahoo symbol.

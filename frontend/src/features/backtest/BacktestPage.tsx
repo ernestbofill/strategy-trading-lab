@@ -420,7 +420,7 @@ function Results({ run, busy }: { run: BacktestRun; busy: boolean }) {
             {rows[0].trades} trades · {run.setup.stocks === 'draft' ? `test draft: ${stocks} stocks` : `${stocks} ${stocks === 1 ? 'stock' : 'stocks'}`}
             {tab === ALL && ` · average of ${periods.length} periods, each a fresh test`}
             {period?.period.partial && ' · runs to the last close'}
-            {period && period.unpaid > 0 && ` · ${period.unpaid} signals the money couldn't pay`}
+            {period && period.unpaid > 0 && ` · ${period.unpaid} ${period.unpaid === 1 ? 'day' : 'days'} a buy signal found no money`}
             {period && period.satOut.length > 0 && ` · sat out: ${period.satOut.join(', ')}`}
           </p>
           <p className={styles.caption}>Money-weighted returns (IRR) on the money invested: idle cash is left out.</p>

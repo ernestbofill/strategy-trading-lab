@@ -185,7 +185,7 @@ public class BacktestSimulatorTests(AccountsApi api) : IClassFixture<AccountsApi
         var (maxSteps, step) = template == "trend" ? (1, (decimal?)null) : (5, 100m);
         var rules = new TestRules(b => template switch
         {
-            "dip" => new DipRules(b, new DipParams { CooldownDays = 10 }, pocStack: true),
+            "dip" => new DipRules(b, new DipParams { CooldownDays = 10 }, poc: true),
             "comeback" => new ComebackRules(b, new ComebackParams { CooldownDays = 5 }, pocTurn: true),
             "bear" => new BearRules(b, new BearParams()),
             _ => new TrendRules(b, new TrendParams { MaxChasePct = null, CooldownDays = 5 }),

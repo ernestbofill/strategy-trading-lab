@@ -5,9 +5,10 @@ namespace StrategyTradingLab.Api.Engine;
 /// <summary>
 /// Winners at a discount (POC Leader pullback, <c>stage2_pullback</c>). A candidate is a proven leader: it rose at least
 /// <c>MinGainPct</c> from its low (the lowest close of the last <c>GainDays</c> up to the peak's day: a fall after the peak
-/// is no rise, from <c>LowBeforePeakFrom</c> on; the POC takes the window's low whatever the order; Ernest, 2026-11-16) and its averages are stacked (SMA 50 &gt; SMA 200) with the SMA 200 rising.
-/// The POC's stack has a middle average as well (SMA 50 &gt; SMA 150 &gt; SMA 200): STL dropped it to simplify (Ernest,
-/// 2026-11-21, <c>docs/dip-trend-rule-study.md</c>), and keeps it as an engine option for the golden tests.
+/// is no rise; Ernest, 2026-11-16) and its averages are stacked (SMA 50 &gt; SMA 200) with the SMA 200 rising.
+/// The POC differs in two rules, kept as an engine option for the golden tests: it takes the window's low whatever the order,
+/// and its stack has a middle average as well (SMA 50 &gt; SMA 150 &gt; SMA 200), which STL dropped to simplify (Ernest,
+/// 2026-11-21, <c>docs/dip-trend-rule-study.md</c>).
 /// The buy window is the discount zone, <c>ZoneStartPct</c>–<c>ZoneEndPct</c> below the recent peak and above the SMA 50.
 /// </summary>
 public class DipRules : BuyRulesBase
@@ -17,23 +18,21 @@ public class DipRules : BuyRulesBase
     readonly DipParams p;
     readonly IReadOnlyList<decimal> close;
     readonly decimal?[] floor, trend, low, high;
-    readonly decimal?[]? middle; // The POC's stack only.
+    readonly decimal?[]? middle; // The POC's only.
     readonly bool[] trendRising;
     readonly DateOnly?[] candidateSince;
     readonly BuyWindow window = new();
 
-    /// <param name="pocStack">The POC's stack of three averages (SMA 50 &gt; SMA 150 &gt; SMA 200), for the golden tests only: an
-    /// engine option, not a saved param.</param>
-    public DipRules(IReadOnlyList<PriceBar> bars, DipParams parameters, bool pocStack = false) : base(bars.Count)
+    /// <param name="poc">The POC's rules, for the golden tests only (an engine option, not a saved param): the window's low
+    /// whatever the order, and the stack of three averages (SMA 50 &gt; SMA 150 &gt; SMA 200).</param>
+    public DipRules(IReadOnlyList<PriceBar> bars, DipParams parameters, bool poc = false) : base(bars.Count)
     {
         p = parameters;
         close = [.. bars.Select(b => b.Close)];
         floor = Indicators.Sma(close, p.FloorDays);
-        middle = pocStack ? Indicators.Sma(close, MiddleDaysFor(p)) : null;
+        middle = poc ? Indicators.Sma(close, MiddleDaysFor(p)) : null;
         trend = Indicators.Sma(close, p.TrendDays);
-        var windowLow = Indicators.RollingLow(close, p.GainDays);
-        var lowBeforePeak = Indicators.LowBeforeHigh(close, p.GainDays, p.PeakDays);
-        low = [.. bars.Select((b, i) => b.Date < p.LowBeforePeakFrom ? windowLow[i] : lowBeforePeak[i])];
+        low = poc ? Indicators.RollingLow(close, p.GainDays) : Indicators.LowBeforeHigh(close, p.GainDays, p.PeakDays);
         high = Indicators.RollingHigh(close, p.PeakDays);
         trendRising = Indicators.Rising(trend, RisingDays);
         candidateSince = CandidateDates(bars);
@@ -56,7 +55,7 @@ public class DipRules : BuyRulesBase
         return result;
     }
 
-    /// <summary>The floor average above the long one; with the POC's stack, the middle one between them.</summary>
+    /// <summary>The floor average above the long one; with the POC's rules, the middle one between them.</summary>
     bool Stacked(int i, decimal sma50, decimal sma200) =>
         middle is null ? sma50 > sma200 : middle[i] is { } sma150 && sma50 > sma150 && sma150 > sma200;
 

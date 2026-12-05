@@ -139,7 +139,7 @@
       },
       {
         "marker": "02",
-        "text": "**Ha girat:** puja un `{aboveSma50Pct}%` per sobre del seu `mínim de {lowDays} dies` (el tancament més baix dels últims `{lowDays}` dies de mercat)."
+        "text": "**Ha girat:** puja un `{aboveLowPct}%` per sobre del seu `mínim de {lowDays} dies` (el tancament més baix dels últims `{lowDays}` dies de mercat)."
       },
       {
         "marker": "03",
@@ -167,7 +167,7 @@
         "value": "{n} dies de mercat",
         "help": "Més llarg: una recuperació més lenta encara pot donar senyal. Amb 0, ha de girar mentre encara està castigada."
       },
-      "aboveSma50Pct": {
+      "aboveLowPct": {
         "sentence": "La línia de compra és un {value} per sobre del mínim recent.",
         "value": "{n}%",
         "help": "Més alt: espera un moviment més fort i evita més rebots falsos, però compra més tard i més car."

@@ -16,7 +16,7 @@
     "drawdownPct": 30,
     "belowSma200": true,
     "candidateDays": 90,
-    "aboveSma50Pct": 10,
+    "aboveLowPct": 10,
     "lowDays": 90,
     "volumeRatio": 1.2,
     "maxChasePct": 12,

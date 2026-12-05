@@ -15,7 +15,6 @@
   "rules": {
     "minGainPct": 50,
     "gainDays": 168,
-    "lowBeforePeakFrom": "0001-01-01",
     "peakDays": 60,
     "zoneStartPct": 5,
     "zoneEndPct": 15,

@@ -138,8 +138,7 @@ public static class TemplateCatalog
             new("2023–26", 11.2m, 17.4m, -3.9m, 4.3m),
             new("All", 12.2m, 14.4m, -12.7m, -13.1m),
         ],
-        // STL's own low rule from a new strategy's first day (the params' default keeps the POC's).
-        new DipParams { LowBeforePeakFrom = DateOnly.MinValue })
+        new DipParams())
     {
         // The spec's (2b): the POC's tunable rules, plus the two averages the POC fixes at 200 and 50 days. Grouped by what they
         // decide: which stocks are candidates, when a candidate signals, and how often it may buy.
@@ -177,7 +176,7 @@ public static class TemplateCatalog
         [
             new("drawdownPct", 1, 10, 60, Group: "candidate"),
             new("candidateDays", 10, 0, 120, Group: "candidate"),
-            new("aboveSma50Pct", 1, 5, 30, Group: "signal"),
+            new("aboveLowPct", 1, 5, 30, Group: "signal"),
             new("lowDays", 5, 10, 120, Group: "signal"),
             new("volumeRatio", 0.1m, 1, 3, Group: "signal"),
             new("maxChasePct", 1, 2, 20, Group: "signal"),

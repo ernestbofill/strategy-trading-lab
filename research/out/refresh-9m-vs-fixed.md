@@ -115,3 +115,46 @@ At 80,000, SPY bought monthly gains 154,675 (+39%) and the refreshed list bought
 - **So:** with a refreshed list, 80,000 suits the comeback (one trade a stock, about 80 trades a period). The dip, with up to 3
   trades a stock over about 140 stocks, would need far more, or a smaller trade, and buying more of its signals doesn't make
   them better than buying the list.
+
+## The refreshed dip at 80,000, 300 a trade (2026-12-05)
+
+The dip on the refreshed list at 80,000 with trades of 300 instead of 500, so the budget pays for more of its signals
+(`dip-leaders-6y-refresh9m-80k-300.md`).
+
+| | Dip fixed, 60,000 × 500 | Dip refreshed, 60,000 × 500 | Dip refreshed, 80,000 × 500 | **Dip refreshed, 80,000 × 300** |
+|---|---|---|---|---|
+| IRR a year | **+15.8%** | +14.1% | +13.6% | +14.0% |
+| vs SPY monthly, points a year | **+5.3** | +3.6 | +3.1 | +3.5 |
+| vs the list monthly | **+1.5** | +0.6 | +0.1 | +0.5 |
+| vs the list, same days and money | **+1.5** | +0.8 | +0.1 | +0.5 |
+| Worst year (2008) | −53.8% | −52.0% | −52.3% | −51.9% |
+| Budget at work | 61% | 81% | 71% | 50% |
+| Budget used | 87% | 100% | 98% | 83% |
+| Trades | 519 | 600 | 787 | 1,104 |
+| Signals the budget couldn't pay | 481 | 5,895 | 3,945 | 569 |
+| Gain, 5 periods | 236,590 (+91%) | 280,562 (+94%) | **308,646** (+78%) | 226,673 (+68%) |
+
+- Smaller trades fix the money problem: the dip buys to the end of each period (last buys 2010-06, 2014-06, 2018-10,
+  2022-05, 2026-01) and unpaid signals fall to 569, 524 of them in 2021–26.
+- **The rate barely moves** (+14.0%) and stays +0.5 over the refreshed list. Paying more of its signals doesn't help: the dip
+  on the refreshed list is about as good as buying that list.
+
+## Is a fresher draw better?
+
+Not in this data. At each refresh (35 of them over the 5 periods), the next 9 months' return of the stocks the draw adds,
+the ones it drops, and the period's start list, on average:
+
+| | Next 9 months, average |
+|---|---|
+| Stocks added by the refresh | +9.7% |
+| Stocks dropped by the refresh | +9.8% |
+| The start-of-period list | +11.2% |
+| SPY | +8.2% |
+
+- **The draw picks good stocks** (start list +3.0 points over SPY a window), **but a refresh swaps like for like:** what it
+  adds does no better than what it drops. The leaders' edge doesn't fade within a period, so there is nothing to refresh.
+- The start list's lead over the newer draws (+1.5 points) may be chance; it is also the list drawn furthest from the market's
+  moves in the window, and the draw ranks on 12-month momentum, which adds stocks after a run.
+- So for the dip, the refreshed results aren't counterintuitive: the dip's edge comes from timing a pullback on a list it
+  knows, and a refresh only widens the list with stocks no better than the ones it already watches, while spreading the
+  budget thinner.

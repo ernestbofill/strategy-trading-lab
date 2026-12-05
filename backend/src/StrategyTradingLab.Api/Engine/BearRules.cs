@@ -41,14 +41,16 @@ public class BearRules : BuyRulesBase
     public override int CooldownDays => 0;
 
     /// <summary>
-    /// A drop that began before the first day decided (a strategy's start day, a backtest's first day) keeps its low and start
-    /// from the closes since the recent high: "+20% above the drop's low", not "0%" off the first day's close. Days already
-    /// decided are left out, so a run that saw the drop begin is unchanged. The bounce is still checked from the next day.
+    /// A drop already under way on the first day decided (a strategy's start day, a backtest's first day) keeps its low and start
+    /// from the closes since the recent high: "+20% above the drop's low", not "0%" off the first day's close. A drop entered on a
+    /// later day began during the run, so a run that saw the drop begin is unchanged. The bounce is still checked from the next
+    /// day, so a first day already checked gives no signal that the replay would hold without one.
     /// </summary>
     void SeedFromUncheckedDays(int i, decimal high)
     {
+        if (i != firstDecided) return;
         var threshold = high * (1 - p.DrawdownPct / 100);
-        for (var j = Math.Min(i, firstDecided) - 1; j > i - p.HighDays && j >= 0 && close[j] < high; j--)
+        for (var j = i - 1; j > i - p.HighDays && j >= 0 && close[j] < high; j--)
         {
             low = Math.Min(low, close[j]);
             if (close[j] <= threshold)

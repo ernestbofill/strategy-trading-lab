@@ -557,7 +557,9 @@ public class StrategyEvaluatorTests(AccountsApi api) : IClassFixture<AccountsApi
         var strategy = new Strategy
         {
             UserId = user.Id, TemplateKey = "trend", Name = $"Trend {tag}", Mode = StrategyMode.Simulation, Status = StrategyStatus.Running, StartedOn = start,
-            Currency = "USD", Budget = new Budget(1000, null, null), Params = TemplateCatalog.Trend.ParamsJson(),
+            Currency = "USD", Budget = new Budget(1000, null, null),
+            // The prices give the next buy 6 days after the sale: a 5-day cooldown (the default is 10).
+            Params = JsonSerializer.SerializeToDocument(new TrendParams { CooldownDays = 5 }, JsonSerializerOptions.Web),
             Assets = [new StrategyAsset { AssetId = asset.Id, Active = true, AddedAt = new DateTimeOffset(start.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero) }],
         };
         db.Strategies.Add(strategy);

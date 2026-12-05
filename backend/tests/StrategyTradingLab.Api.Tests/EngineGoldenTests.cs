@@ -65,7 +65,7 @@ public class EngineGoldenTests
 
         // The POC counts the volume whatever the price did, and the turn's chase limit from the buy line: STL's own first step
         // (on an up day, the limit from the low, a pullback from above without volume) is off here.
-        var days = RulesRunner.Run(new ComebackRules(bars, new ComebackParams(), pocTurn: true), bars, new StepPlan(5));
+        var days = RulesRunner.Run(new ComebackRules(bars, new ComebackParams { CooldownDays = 5 }, pocTurn: true), bars, new StepPlan(5));
 
         // Up to the first step held: the POC's later steps are milestones, which STL replaced with a pace (#268).
         var held = Array.FindIndex(golden.Status, s => s is "building" or "holding");
@@ -96,7 +96,7 @@ public class EngineGoldenTests
         var bars = Bars(golden);
 
         // The POC has no chase limit.
-        var days = RulesRunner.Run(new TrendRules(bars, new TrendParams { MaxChasePct = null }), bars, new StepPlan(1));
+        var days = RulesRunner.Run(new TrendRules(bars, new TrendParams { MaxChasePct = null, CooldownDays = 5 }), bars, new StepPlan(1));
 
         Matches(golden, days);
     }

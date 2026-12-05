@@ -26,6 +26,10 @@ public class BearRules : BuyRulesBase
     int doneSteps;
     bool rearmed;
     DateOnly cycleStart;
+    // The cycle before today's buy signal, to take it back when the buy isn't made (DayContext.NotBought); null on other days.
+    (string Phase, int DoneSteps, int SinceLast)? beforeSignal;
+    // A later step taken back is due again only while the buy window is open: from the bounce line up to the drop's peak.
+    bool retrying;
     int firstDecided = -1;
 
     public BearRules(IReadOnlyList<PriceBar> bars, BearParams parameters) : base(bars.Count)
@@ -66,6 +70,17 @@ public class BearRules : BuyRulesBase
         if (firstDecided < 0) firstDecided = i;
         if (recentHigh[i] is not { } high)
             return new RuleDecision(RuleStatus.NotEnoughData, $"Waiting for {p.HighDays} trading days of history.", new Dictionary<string, object>());
+
+        // Yesterday's step wasn't bought (no money, or a Manual one skipped or missed): it doesn't count, so it is due again, while
+        // the buy window is open.
+        if (day.NotBought && beforeSignal is { } undo)
+        {
+            (phase, doneSteps, sinceLast) = undo;
+            // The first step: the drop goes on, so its low still moves and a new bounce starts the cycle afresh. A later one waits.
+            if (doneSteps == 0) phase = "drawdown";
+            else retrying = true;
+        }
+        beforeSignal = null;
 
         var price = close[i];
         var count = Math.Max(1, day.MaxSteps);
@@ -111,6 +126,12 @@ public class BearRules : BuyRulesBase
             reason = string.Create(CultureInfo.InvariantCulture,
                 $"Fell {p.DrawdownPct:0.##}% or more from its recent high ({high:N2}).");
         }
+        else if (phase == "drawdown" && price >= peak)
+        {
+            // Back at the drop's peak with no step bought (its first step was taken back): the drop is over.
+            phase = "normal";
+            dropSince = null;
+        }
         else if (phase == "drawdown")
         {
             low = Math.Min(low, price);
@@ -118,6 +139,7 @@ public class BearRules : BuyRulesBase
             {
                 phase = "accumulating";
                 doneSteps = 0;
+                retrying = false;
                 sinceLast = 0;
                 cycleStart = day.Day;
             }
@@ -136,8 +158,22 @@ public class BearRules : BuyRulesBase
         else if (phase == "accumulating")
         {
             var due = doneSteps == 0 || sinceLast >= p.StepEveryDays;
-            if (due)
+            if (retrying && price >= peak)
             {
+                // Back at the drop's peak before the step taken back was bought: the drop is over, the cycle ends with the steps made.
+                phase = "done";
+                retrying = false;
+                status = RuleStatus.Holding;
+            }
+            else if (due && retrying && price < low * (1 + p.ReboundPct / 100))
+            {
+                // The step taken back waits for the price to come back above the bounce line.
+                status = RuleStatus.Building;
+            }
+            else if (due)
+            {
+                beforeSignal = (phase, doneSteps, sinceLast);
+                retrying = false;
                 doneSteps++;
                 sinceLast = 0;
                 stepNo = doneSteps <= count ? doneSteps : null;

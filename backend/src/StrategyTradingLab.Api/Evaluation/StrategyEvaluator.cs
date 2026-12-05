@@ -113,7 +113,7 @@ public class StrategyEvaluator(AppDbContext db, AdminAlerts alerts, TimeProvider
         var added = listed.ToDictionary(a => a.Key, a => DateOnly.FromDateTime(a.Value.UtcDateTime));
         var wanted = added.Keys.ToList();
         // The budget the signals so far use (confirmed ones, and those still waiting: a skipped or missed one uses none); new signals stop once the next step wouldn't fit (DATA-MODEL: strategies).
-        var (used, heldByBudget) = await BudgetHistoryAsync(db, strategy.Id, strategy.Budget, strategy.StartedOn, cancellationToken);
+        var used = await BudgetUsedAsync(db, strategy.Id, cancellationToken);
         var budget = new BudgetUse(used);
         var assets = await db.Assets.AsNoTracking().Where(a => a.Active && wanted.Contains(a.Id)).ToListAsync(cancellationToken);
         foreach (var asset in assets)
@@ -154,14 +154,29 @@ public class StrategyEvaluator(AppDbContext db, AdminAlerts alerts, TimeProvider
             var plan = new StepPlan(strategy.Budget.MaxSteps ?? 1);
             async Task<(IReadOnlyList<DayEvaluation> Days, IReadOnlyList<RuleCheck>? AfterBuy)> ReplayAsync()
             {
-                var past = await PastDaysAsync(db, strategy.Id, strategy.Mode, asset.Id, checkedUntil, heldByBudget, cancellationToken);
-                var days = RulesRunner.Run(TemplateRules.Create(strategy.TemplateKey, bars, strategy.Params), bars, plan, from, checkedDays: past);
+                var past = await PastDaysAsync(db, strategy.Id, strategy.Mode, asset.Id, checkedUntil, cancellationToken);
+                // The days not checked yet are decided as SyncAsync will signal them: a buy the budget (or the month's room) can't pay
+                // gets no signal, so the rules don't count it on the later days either, as the next run's replay won't (#299).
+                List<DayEvaluation> Replay(DateOnly? boughtBeforeLast = null)
+                {
+                    var steps = RulesRunner.Steps(TemplateRules.Create(strategy.TemplateKey, bars, strategy.Params), bars, plan, from, past);
+                    var result = new List<DayEvaluation>();
+                    var used = budget.Used;
+                    while (steps.Next < bars.Count)
+                    {
+                        var day = steps.Step(steps.Next == bars.Count - 1 ? boughtBeforeLast : null);
+                        result.Add(day);
+                        if (!day.NewBuy || (checkedUntil is { } until && day.Date <= until)) continue;
+                        var stepAmount = strategy.Budget.Step ?? 0;
+                        if (used + stepAmount > MonthlyLimit.Room(strategy.Budget, strategy.StartedOn, day.Date)) steps.Refuse();
+                        else used += stepAmount;
+                    }
+                    return result;
+                }
+                var days = Replay();
                 // A Manual buy signal today: also where the rules stand once its step is bought, for the stock page to show as soon as
                 // it's answered (a simulation's trade comes with the next check, which shows it anyway). Fresh rules: they keep state.
-                var afterBuy = strategy.Mode == StrategyMode.Live && days[^1].NewBuy
-                    ? RulesRunner.Run(TemplateRules.Create(strategy.TemplateKey, bars, strategy.Params), bars, plan, from,
-                        boughtBeforeLast: UsSession.After(days[^1].Date), checkedDays: past)[^1].Checks
-                    : null;
+                var afterBuy = strategy.Mode == StrategyMode.Live && days[^1].NewBuy ? Replay(UsSession.After(days[^1].Date))[^1].Checks : null;
                 return (days, afterBuy);
             }
             // Before the transaction, so the replay doesn't hold the strategy's lock.
@@ -177,7 +192,7 @@ public class StrategyEvaluator(AppDbContext db, AdminAlerts alerts, TimeProvider
             // time, or a signal over the budget.
             if (strategy.Mode == StrategyMode.Live && await LastAnswerAsync(db, strategy.Id, asset.Id, cancellationToken) != answered)
             {
-                (budget.Used, heldByBudget) = await BudgetHistoryAsync(db, strategy.Id, strategy.Budget, strategy.StartedOn, cancellationToken);
+                budget.Used = await BudgetUsedAsync(db, strategy.Id, cancellationToken);
                 (days, afterBuy) = await ReplayAsync();
             }
             var run = await SyncAsync(strategy, asset, bars, days, checkedUntil, now, rates, budget, afterBuy, price, cancellationToken);
@@ -234,16 +249,17 @@ public class StrategyEvaluator(AppDbContext db, AdminAlerts alerts, TimeProvider
     /// only on the signals the user did (<see cref="CheckedDays.Done"/>).
     /// </summary>
     internal static async Task<CheckedDays?> PastDaysAsync(AppDbContext db, Guid strategyId, StrategyMode mode, Guid assetId, DateOnly? until,
-        Func<DateOnly, bool> heldByBudget, CancellationToken cancellationToken)
+        CancellationToken cancellationToken)
     {
         if (until is not { } last) return null;
         var own = await db.Signals.Where(s => s.StrategyId == strategyId && s.AssetId == assetId && s.SignalDate <= last)
             .Select(s => new { s.SignalDate, s.Side, s.Status }).ToListAsync(cancellationToken);
-        HashSet<DateOnly> Days(TradeSide side, bool done = false) =>
-            [.. own.Where(s => s.Side == side && (!done || s.Status == SignalStatus.Confirmed)).Select(s => s.SignalDate)];
-        return new CheckedDays(last, Days(TradeSide.Buy), Days(TradeSide.Sell), heldByBudget)
+        HashSet<DateOnly> Days(TradeSide side, params SignalStatus[] statuses) =>
+            [.. own.Where(s => s.Side == side && (statuses.Length == 0 || statuses.Contains(s.Status))).Select(s => s.SignalDate)];
+        return new CheckedDays(last, Days(TradeSide.Buy), Days(TradeSide.Sell))
         {
-            Done = mode == StrategyMode.Live ? new UserDid(Days(TradeSide.Buy, done: true), Days(TradeSide.Sell, done: true)) : null,
+            DroppedBuys = Days(TradeSide.Buy, SignalStatus.Skipped, SignalStatus.Missed),
+            Done = mode == StrategyMode.Live ? new UserDid(Days(TradeSide.Buy, SignalStatus.Confirmed), Days(TradeSide.Sell, SignalStatus.Confirmed)) : null,
         };
     }
 
@@ -252,27 +268,11 @@ public class StrategyEvaluator(AppDbContext db, AdminAlerts alerts, TimeProvider
         db.Signals.Where(s => s.StrategyId == strategyId && s.AssetId == assetId).MaxAsync(s => s.AnsweredAt, cancellationToken);
 
     /// <summary>
-    /// What the strategy's signals use of its budget (<see cref="SignalBudget.UsingBudget"/>), and whether it had no room for one more
-    /// step on a day: the steps signalled up to that day, its own included (another stock's signal that day may have come first),
-    /// and one more step overran it, or the monthly limit's room that day (<see cref="MonthlyLimit"/>). So a stock reads as held only when the budget really was full that day. From today's statuses:
-    /// a signal skipped or missed since frees its step, and the stock then reads as free, as it now is. Loaded once per strategy.
+    /// What the strategy's signals use of its budget (<see cref="SignalBudget.UsingBudget"/>): a signal skipped or missed frees its step.
+    /// Loaded once per strategy.
     /// </summary>
-    internal static async Task<(decimal Used, Func<DateOnly, bool> HeldOn)> BudgetHistoryAsync(AppDbContext db, Guid strategyId, Budget budget,
-        DateOnly startedOn, CancellationToken cancellationToken)
-    {
-        var spent = await db.Signals.Where(s => s.StrategyId == strategyId && s.StepAmount != null).UsingBudget()
-            .GroupBy(s => s.SignalDate).OrderBy(g => g.Key)
-            .Select(g => new { Day = g.Key, Amount = g.Sum(s => s.StepAmount!.Value) }).ToListAsync(cancellationToken);
-        var days = spent.Select(s => s.Day).ToList();
-        var upTo = new decimal[spent.Count + 1]; // upTo[k]: the steps of the first k days.
-        for (var k = 0; k < spent.Count; k++) upTo[k + 1] = upTo[k] + spent[k].Amount;
-        var step = budget.Step ?? 0;
-        return (upTo[^1], day =>
-        {
-            var index = days.BinarySearch(day);
-            return upTo[index < 0 ? ~index : index + 1] + step > MonthlyLimit.Room(budget, startedOn, day);
-        });
-    }
+    internal static Task<decimal> BudgetUsedAsync(AppDbContext db, Guid strategyId, CancellationToken cancellationToken) =>
+        db.Signals.Where(s => s.StrategyId == strategyId && s.StepAmount != null).UsingBudget().SumAsync(s => s.StepAmount!.Value, cancellationToken);
 
     /// <param name="evaluatedUntil">The last day checked before (<see cref="CheckedDaysAsync"/>).</param>
     /// <param name="checksAfterBuy">The last day's checks once its Manual buy signal's step is bought (<see cref="RulesRunner.Run"/>), if it starts one.</param>

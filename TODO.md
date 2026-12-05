@@ -1,5 +1,6 @@
 
 ## Todos from Claude to Ernest
+- [ ] Backtest: once #299 is merged and deployed, decide whether to rerun the templates' tested figures under the new rule (only buys made count) on `/admin/backtest` and publish them; the live ones were measured under the old rule. Running strategies may also signal a step held back, skipped or missed on their next check. (#299)
 - [ ] Backtest: once #296 is merged and deployed, press *Draw the leaders draft* on `/admin/backtest-data` (about 15 minutes; the test draft doesn't change), and look at its report: each group's picks, open seats, and industries no group lists. Then Claude runs the stock templates' figures on it. (#296)
 - [x] Backtest: look at the templates' new tested figures on #289 (the numbers and the five points in its description, especially *Bear markets* and *Index trend*'s money: the template's budget with no monthly limit) and say whether they go live. The PR stays open until then. (#289) Done 2026-11-26: accepted.
 - [x] Backtest data: once #284 is merged and deployed, press *Draw again* on `/admin/backtest-data` (the symbol map and sectors changed, so the page asks for it), and look at the new report. (#284) Done 2026-11-25: second report reviewed in the chat, accepted.

@@ -1,0 +1,194 @@
+"""Shared data for the research scripts: the S&P 500 membership the backend uses, Yahoo prices and industries (cached), periods.
+
+Mirrors the backend's rules (backend/src/StrategyTradingLab.Api/Backtest): Sp500Membership.cs for symbols and names,
+BacktestData.cs for eligibility and traded value, BacktestPeriods.cs for the periods. A study, not the engine.
+"""
+import csv, datetime as dt, json, os, re, sys, time, unicodedata, urllib.error, urllib.request
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+REPO = ROOT.parent
+DATA = REPO / 'backend/src/StrategyTradingLab.Api/Backtest/Data'
+CACHE = ROOT / 'data'
+OUT = ROOT / 'out'
+D = dt.date
+
+
+def rows(name):
+    with open(DATA / name, newline='', encoding='utf-8') as f:
+        return list(csv.DictReader(f))
+
+
+def day(s):
+    return D.fromisoformat(s) if s else None
+
+
+# ---------- periods (BacktestPeriods.cs) ----------
+
+def periods(today=None, years=16, length=4):
+    today = today or D.today()
+    first = today.year - years + 1
+    out = []
+    for n in range(years // length):
+        a = first + n * length
+        b = a + length - 1
+        start, end = D(a, 1, 1), D(b, 12, 31)
+        out.append(dict(label=f'{a}–{b % 100:02d}', start=start, end=min(end, today), warm=add_months(start, -15), partial=end > today))
+    return out
+
+
+def add_months(d, m):
+    y, mo = divmod(d.month - 1 + m, 12)
+    return D(d.year + y, mo + 1, 1)
+
+
+# ---------- membership (Sp500Membership.cs) ----------
+
+class Membership:
+    def __init__(self):
+        self.intervals = [(r['ticker'], day(r['start']), day(r['end'])) for r in rows('sp500-membership.csv')]
+        self.current = {r['ticker']: r['name'] for r in rows('wikipedia-current.csv')}
+        self.changes = [(day(r['date']), r['added'] or None, r['added_name'] or None, r['removed'] or None, r['removed_name'] or None)
+                        for r in rows('wikipedia-changes.csv')]
+        self.map = [(r['ticker'], day(r['until']), r['yahoo'] or None, r['note']) for r in rows('symbol-map.csv')]
+        self.sectors = {r['symbol']: r['sector'] for r in rows('sectors.csv')}
+        with open(ROOT / 'industries.csv', newline='', encoding='utf-8') as f:
+            self.industries = {r['symbol']: r['industry'] for r in csv.DictReader(f)}
+
+    def on(self, date):
+        return sorted({t for t, s, e in self.intervals if s <= date and (e is None or date < e)})
+
+    def wikipedia_name(self, ticker, date):
+        removed = sorted((c for c in self.changes if c[3] == ticker and c[0] > date), key=lambda c: c[0])
+        if removed:
+            return removed[0][4]
+        if ticker in self.current:
+            return self.current[ticker]
+        added = sorted((c for c in self.changes if c[1] == ticker and c[0] <= date), key=lambda c: c[0], reverse=True)
+        return added[0][2] if added else None
+
+    def company(self, ticker, date):
+        name = self.wikipedia_name(ticker, date)
+        return re.sub(r'\s*\(Class [A-Z]\)', '', name, flags=re.I).strip().lower() if name else ticker
+
+    def resolve(self, ticker, date):
+        """(yahoo symbol or None, note or None)."""
+        hits = sorted((m for m in self.map if m[0] == ticker and (m[1] is None or date < m[1])), key=lambda m: m[1] or D.max)
+        return (ticker.replace('.', '-'), None) if not hits else (hits[0][2], hits[0][3])
+
+
+NOISE = {'inc', 'incorporated', 'corp', 'corporation', 'co', 'company', 'the', 'plc', 'ltd', 'limited', 'group', 'holdings', 'holding',
+         'class', 'sa', 'nv', 'and', 'com', 'trust'}
+
+
+def names_match(a, b):
+    def words(name):
+        out = []
+        for c in unicodedata.normalize('NFD', name).lower():
+            if c.isalnum():
+                out.append(c)
+            elif unicodedata.category(c) != 'Mn':
+                out.append(' and ' if c == '&' else '' if c == '.' else ' ')
+        return [w for w in ''.join(out).split() if w not in NOISE]
+    x, y = words(a), words(b)
+    if not x or not y:
+        return True
+    jx, jy = ''.join(x), ''.join(y)
+    key = lambda ws, j: ws[0] if len(ws[0]) >= 3 else j[:3]
+    return jx.startswith(key(y, jy)) or jy.startswith(key(x, jx))
+
+
+# ---------- Yahoo (cached under research/data/yahoo) ----------
+
+UA = {'User-Agent': 'Mozilla/5.0'}
+PAUSE = 0.25
+
+
+def _get(url, path):
+    """The JSON at url, cached in path. A 4xx other than 401/403/408/429 is Yahoo's answer about the symbol and is cached too."""
+    if path.exists():
+        return json.loads(path.read_text(encoding='utf-8'))
+    for attempt, wait in enumerate([0, 5, 30, 120]):
+        time.sleep(wait or PAUSE)
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=30) as r:
+                body = json.loads(r.read())
+            break
+        except urllib.error.HTTPError as e:
+            if e.code in (401, 403, 408, 429) or e.code >= 500:
+                print(f'  Yahoo {e.code} for {url}, retry {attempt + 1}', file=sys.stderr)
+                continue
+            body = {'error': e.code}
+            break
+        except (urllib.error.URLError, TimeoutError) as e:
+            print(f'  {e} for {url}, retry {attempt + 1}', file=sys.stderr)
+    else:
+        sys.exit(f'Yahoo kept failing at {url}; stopped. Run again later: the cache keeps what was fetched.')
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(body), encoding='utf-8')
+    return body
+
+
+def chart(symbol, since=D(2009, 1, 1)):
+    """Daily bars: list of dicts date, open, high, low, close (split-adjusted), adj (split- and dividend-adjusted close), volume; and the name."""
+    p1 = int(dt.datetime(since.year, since.month, since.day, tzinfo=dt.timezone.utc).timestamp())
+    url = f'https://query1.finance.yahoo.com/v8/finance/chart/{symbol}?period1={p1}&period2=9999999999&interval=1d&events=div%2Csplits'
+    j = _get(url, CACHE / 'yahoo/chart' / f'{symbol}.json')
+    try:
+        r = j['chart']['result'][0]
+        ts, q, adj = r['timestamp'], r['indicators']['quote'][0], r['indicators']['adjclose'][0]['adjclose']
+    except (KeyError, TypeError, IndexError):
+        return [], None
+    off = r['meta'].get('gmtoffset', 0)
+    name = r['meta'].get('longName') or r['meta'].get('shortName')
+    bars = []
+    for i, t in enumerate(ts):
+        c, a = q['close'][i], adj[i]
+        if not c or not a:
+            continue
+        f = a / c
+        bars.append(dict(date=dt.datetime.fromtimestamp(t + off, dt.timezone.utc).date(), open=(q['open'][i] or c) * f,
+                         high=(q['high'][i] or c) * f, low=(q['low'][i] or c) * f, close=c, adj=a,
+                         volume=q['volume'][i] or 0))
+    return bars, name
+
+
+def search(symbol):
+    """(sector, industry) from Yahoo's search, for the exact symbol; (None, None) without one."""
+    url = f'https://query1.finance.yahoo.com/v1/finance/search?q={symbol}&quotesCount=10&newsCount=0&listsCount=0'
+    j = _get(url, CACHE / 'yahoo/search' / f'{symbol}.json')
+    for q in j.get('quotes', []):
+        if q.get('symbol', '').upper() == symbol.upper():
+            return q.get('sector'), q.get('industry')
+    return None, None
+
+
+def write_prices(symbol, bars):
+    """The dataset: one CSV per symbol under research/data/prices (date,open,high,low,close,adj,volume; open, high and low are adjusted like adj)."""
+    p = CACHE / 'prices' / f'{symbol}.csv'
+    p.parent.mkdir(parents=True, exist_ok=True)
+    with open(p, 'w', newline='') as f:
+        w = csv.writer(f)
+        w.writerow(['date', 'open', 'high', 'low', 'close', 'adj', 'volume'])
+        for b in bars:
+            w.writerow([b['date'], f"{b['open']:.6f}", f"{b['high']:.6f}", f"{b['low']:.6f}", f"{b['close']:.6f}", f"{b['adj']:.6f}", b['volume']])
+
+
+def read_prices(symbol):
+    with open(CACHE / 'prices' / f'{symbol}.csv', newline='') as f:
+        return [dict(date=D.fromisoformat(r['date']), open=float(r['open']), close=float(r['close']), adj=float(r['adj']),
+                     volume=float(r['volume'])) for r in csv.DictReader(f)]
+
+
+# ---------- output ----------
+
+def write_csv(path, rows_, fields):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, 'w', newline='', encoding='utf-8') as f:
+        w = csv.DictWriter(f, fields, extrasaction='ignore')
+        w.writeheader()
+        w.writerows(rows_)
+
+
+def md_table(head, body):
+    return '\n'.join(['| ' + ' | '.join(head) + ' |', '|' + '---|' * len(head)] + ['| ' + ' | '.join(map(str, r)) + ' |' for r in body])

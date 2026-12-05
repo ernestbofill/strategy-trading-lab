@@ -33,6 +33,6 @@ public static class SignalBudget
     /// <summary>For signals already loaded.</summary>
     public static bool UsesBudget(this SignalStatus status) => status is SignalStatus.Confirmed or SignalStatus.Waiting;
 
-    /// <summary>What loaded signals use of the budget: their steps (as <c>StrategyEvaluator.BudgetHistoryAsync</c>'s <c>Used</c>).</summary>
+    /// <summary>What loaded signals use of the budget: their steps (as <c>StrategyEvaluator.BudgetUsedAsync</c>).</summary>
     public static decimal BudgetUsed(this IEnumerable<Signal> signals) => signals.Where(s => s.Status.UsesBudget()).Sum(s => s.StepAmount ?? 0);
 }

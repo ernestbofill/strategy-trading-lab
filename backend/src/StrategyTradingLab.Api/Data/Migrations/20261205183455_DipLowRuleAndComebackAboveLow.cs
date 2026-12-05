@@ -6,9 +6,9 @@ namespace StrategyTradingLab.Api.Data.Migrations
 {
     /// <summary>
     /// The comeback's buy line setting is <c>aboveLowPct</c>, was <c>aboveSma50Pct</c>: it is measured from the recent low since #234.
-    /// Additive, so the previous release still reads its params if the deploy falls back to it (the migrations stay applied):
-    /// the value is copied into the new key and the old one stays, as do the dip's <c>lowBeforePeakFrom</c> dates, which this
-    /// release ignores (#270). A settings save rewrites the params from the template's keys, which drops them; a later
+    /// Additive, so the previous release still reads the params stored before it if the deploy falls back to it (the migrations
+    /// stay applied): the value is copied into the new key and the old one stays, as do the dip's <c>lowBeforePeakFrom</c> dates,
+    /// which this release ignores (#270). Params this release writes have no old keys (accepted, <c>docs/decisions.md</c>). A settings save rewrites the params from the template's keys, which drops them; a later
     /// migration removes what's left. Down copies a value saved since back to the old key.
     /// </summary>
     public partial class DipLowRuleAndComebackAboveLow : Migration

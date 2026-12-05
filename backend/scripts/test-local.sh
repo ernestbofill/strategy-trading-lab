@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The backend tests on a local database, as CI runs them: PostgreSQL 16 and RustFS in Docker (backend/test-services.yml),
-# migrations.sql applied, the bucket made, then `dotnet test` with CI's variables and without .env.local (STL_NO_DOTENV).
+# migrations.sql applied, the bucket made, then `dotnet test`, which uses them (never .env.local's Neon branch).
 # Minutes instead of the half hour the [NeonFact] tests take against the Neon dev branch over the internet.
 #
 # Usage, from anywhere (Mac, Linux, Git Bash on Windows; Docker running):
@@ -22,16 +22,12 @@ for i in $(seq 1 30); do "${compose[@]}" exec -T postgres pg_isready -U stl -q &
 
 # The bucket neon.ts declares, made with the AWS CLI's image (no local install), emptied first.
 for i in $(seq 1 30); do curl -s -o /dev/null http://127.0.0.1:59000 && break; sleep 1; done
-aws() {
-  MSYS_NO_PATHCONV=1 docker run --rm --add-host=host.docker.internal:host-gateway -e AWS_ACCESS_KEY_ID=stl-ci -e AWS_SECRET_ACCESS_KEY=stl-ci-secret -e AWS_REGION=us-east-1 \
-    amazon/aws-cli:2.27.50 --endpoint-url http://host.docker.internal:59000 "$@"
+aws() {  # On the services' own network (compose project stl-test), so it reaches the storage on any OS.
+  MSYS_NO_PATHCONV=1 docker run --rm --network stl-test_default -e AWS_ACCESS_KEY_ID=stl-ci -e AWS_SECRET_ACCESS_KEY=stl-ci-secret     -e AWS_REGION=us-east-1 amazon/aws-cli:2.27.50 --endpoint-url http://storage:9000 "$@"
 }
 aws s3 rb s3://assets --force >/dev/null 2>&1 || true
 aws s3 mb s3://assets >/dev/null
 
-export STL_NO_DOTENV=true
-export ConnectionStrings__Default="Host=127.0.0.1;Port=55432;Database=stl_test;Username=stl;Password=stl"
-export DATABASE_URL="postgresql://stl:stl@127.0.0.1:55432/stl_test?sslmode=disable"
-export AWS_ENDPOINT_URL_S3=http://127.0.0.1:59000 AWS_REGION=us-east-1 AWS_ACCESS_KEY_ID=stl-ci AWS_SECRET_ACCESS_KEY=stl-ci-secret
+# The tests use these services by default and never .env.local (TestServices in NeonFactAttribute.cs).
 export NO_PROXY=localhost,127.0.0.1
 dotnet test "$@"

@@ -104,14 +104,16 @@ public class EngineTests
         // Manual: only the signals the user did are bought. One still waiting stands, so its window gives no second signal, and the
         // next window signals step 1 again. One skipped or missed doesn't count: its window, still open on a day not checked yet,
         // signals it again.
+        HashSet<DateOnly> Dates(int[] days) => [.. days.Select(i => Bars(10)[i].Date)];
         CheckedDays Manual(CheckedDays past, int[] did, int[]? dropped = null) =>
-            past with { Done = new(did.Select(i => Bars(10)[i].Date).ToHashSet(), new HashSet<DateOnly>(),
-                (dropped ?? []).Select(i => Bars(10)[i].Date).ToHashSet()) };
+            past with { Done = new(Dates(did), new HashSet<DateOnly>()), DroppedBuys = Dates(dropped ?? []) };
         var waiting = RulesRunner.Run(rules(), Bars(10), new StepPlan(3), checkedDays: Manual(Past([1]), []));
         Assert.Equal([1, 5], NewBuyDays(waiting));
         Assert.Equal(1, waiting[5].StepNo);
         Assert.Equal(2, RulesRunner.Run(rules(), Bars(10), new StepPlan(3), checkedDays: Manual(Past([1]), [1]))[5].StepNo);
         Assert.Equal([1, 2, 5], NewBuyDays(RulesRunner.Run(rules(), Bars(10), new StepPlan(3), checkedDays: Manual(Past([1], until: 1), [], [1]))));
+        // A simulation's buy missed (its stock removed before the trade) doesn't count either.
+        Assert.Equal([1, 2, 5], NewBuyDays(RulesRunner.Run(rules(), Bars(10), new StepPlan(3), checkedDays: Past([1], until: 1) with { DroppedBuys = Dates([1]) })));
         // A new signal on a day not checked yet waits for the user: nothing is bought.
         Assert.Equal(1, RulesRunner.Run(rules(), Bars(10), new StepPlan(3), checkedDays: Manual(Past([], until: 0), []))[5].StepNo);
     }

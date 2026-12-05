@@ -155,13 +155,28 @@ public class StrategyEvaluator(AppDbContext db, AdminAlerts alerts, TimeProvider
             async Task<(IReadOnlyList<DayEvaluation> Days, IReadOnlyList<RuleCheck>? AfterBuy)> ReplayAsync()
             {
                 var past = await PastDaysAsync(db, strategy.Id, strategy.Mode, asset.Id, checkedUntil, cancellationToken);
-                var days = RulesRunner.Run(TemplateRules.Create(strategy.TemplateKey, bars, strategy.Params), bars, plan, from, checkedDays: past);
+                // The days not checked yet are decided as SyncAsync will signal them: a buy the budget (or the month's room) can't pay
+                // gets no signal, so the rules don't count it on the later days either, as the next run's replay won't (#299).
+                List<DayEvaluation> Replay(DateOnly? boughtBeforeLast = null)
+                {
+                    var steps = RulesRunner.Steps(TemplateRules.Create(strategy.TemplateKey, bars, strategy.Params), bars, plan, from, past);
+                    var result = new List<DayEvaluation>();
+                    var used = budget.Used;
+                    while (steps.Next < bars.Count)
+                    {
+                        var day = steps.Step(steps.Next == bars.Count - 1 ? boughtBeforeLast : null);
+                        result.Add(day);
+                        if (!day.NewBuy || (checkedUntil is { } until && day.Date <= until)) continue;
+                        var stepAmount = strategy.Budget.Step ?? 0;
+                        if (used + stepAmount > MonthlyLimit.Room(strategy.Budget, strategy.StartedOn, day.Date)) steps.Refuse();
+                        else used += stepAmount;
+                    }
+                    return result;
+                }
+                var days = Replay();
                 // A Manual buy signal today: also where the rules stand once its step is bought, for the stock page to show as soon as
                 // it's answered (a simulation's trade comes with the next check, which shows it anyway). Fresh rules: they keep state.
-                var afterBuy = strategy.Mode == StrategyMode.Live && days[^1].NewBuy
-                    ? RulesRunner.Run(TemplateRules.Create(strategy.TemplateKey, bars, strategy.Params), bars, plan, from,
-                        boughtBeforeLast: UsSession.After(days[^1].Date), checkedDays: past)[^1].Checks
-                    : null;
+                var afterBuy = strategy.Mode == StrategyMode.Live && days[^1].NewBuy ? Replay(UsSession.After(days[^1].Date))[^1].Checks : null;
                 return (days, afterBuy);
             }
             // Before the transaction, so the replay doesn't hold the strategy's lock.
@@ -243,10 +258,8 @@ public class StrategyEvaluator(AppDbContext db, AdminAlerts alerts, TimeProvider
             [.. own.Where(s => s.Side == side && (statuses.Length == 0 || statuses.Contains(s.Status))).Select(s => s.SignalDate)];
         return new CheckedDays(last, Days(TradeSide.Buy), Days(TradeSide.Sell))
         {
-            Done = mode == StrategyMode.Live
-                ? new UserDid(Days(TradeSide.Buy, SignalStatus.Confirmed), Days(TradeSide.Sell, SignalStatus.Confirmed),
-                    Days(TradeSide.Buy, SignalStatus.Skipped, SignalStatus.Missed))
-                : null,
+            DroppedBuys = Days(TradeSide.Buy, SignalStatus.Skipped, SignalStatus.Missed),
+            Done = mode == StrategyMode.Live ? new UserDid(Days(TradeSide.Buy, SignalStatus.Confirmed), Days(TradeSide.Sell, SignalStatus.Confirmed)) : null,
         };
     }
 

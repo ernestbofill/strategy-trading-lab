@@ -32,9 +32,10 @@ for (var a = 1; a < args.Length; a++)
         var keys = path.Split('.');
         var target = settings;
         foreach (var k in keys[..^1]) target = target[k]!.AsObject();
-        // A number or true/false stays one; anything else is text.
-        target[keys[^1]] = raw.Length > 0 && (char.IsDigit(raw[0]) || raw[0] == '-' || raw is "true" or "false" || raw[0] is '[' or '{')
-            ? JsonNode.Parse(raw) : JsonValue.Create(raw);
+        // JSON when it reads as JSON (a number, true, false, null, a list); anything else is text.
+        JsonNode? value;
+        try { value = JsonNode.Parse(raw); } catch (JsonException) { value = JsonValue.Create(raw); }
+        target[keys[^1]] = value;
     }
 }
 

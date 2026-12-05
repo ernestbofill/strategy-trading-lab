@@ -28,7 +28,7 @@ public class BearRules : BuyRulesBase
     DateOnly cycleStart;
     // The cycle before today's buy signal, to take it back when the buy isn't made (DayContext.NotBought); null on other days.
     (string Phase, int DoneSteps, int SinceLast)? beforeSignal;
-    // A step taken back is due again only while the buy window is open: from the bounce line up to the drop's peak.
+    // A later step taken back is due again only while the buy window is open: from the bounce line up to the drop's peak.
     bool retrying;
     int firstDecided = -1;
 
@@ -76,7 +76,9 @@ public class BearRules : BuyRulesBase
         if (day.NotBought && beforeSignal is { } undo)
         {
             (phase, doneSteps, sinceLast) = undo;
-            retrying = true;
+            // The first step: the drop goes on, so its low still moves and a new bounce starts the cycle afresh. A later one waits.
+            if (doneSteps == 0) phase = "drawdown";
+            else retrying = true;
         }
         beforeSignal = null;
 
@@ -124,6 +126,12 @@ public class BearRules : BuyRulesBase
             reason = string.Create(CultureInfo.InvariantCulture,
                 $"Fell {p.DrawdownPct:0.##}% or more from its recent high ({high:N2}).");
         }
+        else if (phase == "drawdown" && price >= peak)
+        {
+            // Back at the drop's peak with no step bought (its first step was taken back): the drop is over.
+            phase = "normal";
+            dropSince = null;
+        }
         else if (phase == "drawdown")
         {
             low = Math.Min(low, price);
@@ -150,21 +158,17 @@ public class BearRules : BuyRulesBase
         else if (phase == "accumulating")
         {
             var due = doneSteps == 0 || sinceLast >= p.StepEveryDays;
-            // The first step taken back: the drop's low still moves, so a further fall lowers the bounce line, as in the drawdown.
-            if (retrying && doneSteps == 0) low = Math.Min(low, price);
-            var bounce = low * (1 + p.ReboundPct / 100);
             if (retrying && price >= peak)
             {
-                // Back at the drop's peak before the step taken back was bought: the drop is over. The cycle ends with the steps made,
-                // or, with none, it never began.
-                if (doneSteps == 0) { phase = "normal"; dropSince = null; status = RuleStatus.NotCandidate; }
-                else { phase = "done"; status = RuleStatus.Holding; }
+                // Back at the drop's peak before the step taken back was bought: the drop is over, the cycle ends with the steps made.
+                phase = "done";
                 retrying = false;
+                status = RuleStatus.Holding;
             }
-            else if (due && retrying && price < bounce)
+            else if (due && retrying && price < low * (1 + p.ReboundPct / 100))
             {
                 // The step taken back waits for the price to come back above the bounce line.
-                status = doneSteps == 0 ? RuleStatus.Watching : RuleStatus.Building;
+                status = RuleStatus.Building;
             }
             else if (due)
             {

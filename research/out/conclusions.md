@@ -1,0 +1,104 @@
+# Strategy tests: conclusions so far
+
+Ernest's conclusions of 2026-12-05, with the figures that support them and the caveats. All runs use the app's own rules
+(`research/backtest`), 20 years in five 4-year periods (2007–10 to 2023–26, the last one partial), fee 0.1% and spread 0.1% a
+trade. Rates are money-weighted (IRR), a year, on the money invested. *Monthly* baselines spread the budget evenly over every
+month of the period.
+
+## 1. The comeback is the better stock strategy; one trade a stock is enough
+
+Leaders list (45 stocks a period), 48,000 a period, 4,000 a month at most.
+
+| | Comeback, 1 × 1,000 | Comeback, 2 × 750 | Comeback, 3 × 500 | Dip, 3 × 500 |
+|---|---|---|---|---|
+| IRR a year, all periods | **+17.6%** | +17.2% | +17.2% | +16.0% |
+| vs SPY monthly, points a year | **+7.1** | +6.7 | +6.7 | +5.4 |
+| vs the list monthly | **+2.4** | +2.0 | +2.0 | +0.7 |
+| vs the list, same days and money | −0.5 | +0.2 | −0.1 | +1.6 |
+| Worst year (2008) | **−47.3%** | −50.0% | −48.0% | −52.3% |
+| Budget at work | 50% | 65% | 64% | 59% |
+| Budget used | 72% | 93% | 92% | 89% |
+| Trades | 172 | 297 | 442 | 427 |
+
+By period, IRR a year:
+
+| | 2007–10 | 2011–14 | 2015–18 | 2019–22 | 2023–26 |
+|---|---|---|---|---|---|
+| Comeback, 1 trade | +11.2% | +18.5% | +11.8% | +19.9% | +26.8% |
+| Dip | +16.1% | +14.3% | +8.8% | +14.7% | +25.9% |
+| SPY monthly | +6.3% | +17.9% | +6.3% | +6.4% | +15.7% |
+| The list monthly | +15.4% | +17.2% | +9.2% | +11.6% | +22.6% |
+
+- One trade has the best IRR and the mildest 2008. A 2nd or 3rd trade costs 0.4 points a year and puts more of the budget to
+  work (about 65% instead of 50%); the idle budget can fund the other strategies instead.
+- The monthly cap barely matters: one trade at 5,000 a month makes +17.7%, at 4,000 +17.6% (only 2023–26 moves; 9 unpaid
+  signals instead of 4). With one trade a stock the signals themselves spread the money: they come in bursts (2008, 2011,
+  2020), and a period spends at most 45 × 1,000.
+- Caveat: against the same list bought on the comeback's own days it is −0.5. Its edge over buying the list monthly is when
+  it buys, not which stocks. It also beats the dip in four of five periods, but not in 2007–10, where its 2008 turns were false
+  bottoms.
+
+## 2. The dip lags but works, and buys at other times than the comeback
+
+- +16.0% a year, +5.4 points over SPY monthly, but only +0.7 over the list bought monthly, and the worst 2008 (−52.3%).
+- It buys at different times: of the comeback's 172 buys, only 18 came within 90 days of a dip buy of the same stock (30 of
+  the dip's 427 the other way). The dip buys trending stocks after a pullback; the comeback buys beaten-down stocks as they turn:
+
+| Buys a year | 2007 | 2008 | 2009 | 2011 | 2016 | 2020 | 2021 | 2023 |
+|---|---|---|---|---|---|---|---|---|
+| Comeback (1 trade) | 9 | 34 | 2 | 22 | 12 | 27 | 0 | 18 |
+| Dip | 45 | 5 | 46 | 45 | 7 | 44 | 24 | 53 |
+
+- Both draw from the same 45 stocks (22–36 stocks a period bought by both), so as a combination they would share one list; a
+  test of both together, on one budget, would show whether they compete for money.
+
+## 3. Bear markets: good when it signals; Nasdaq, DAX 40 and KOSPI fit best
+
+Each index alone, in its own currency, 1,500 a period in 5 trades of 300, a drop of 25% below the recent high. The gap is the
+average over the periods where bear bought.
+
+| | Nasdaq Composite | DAX 40 | KOSPI |
+|---|---|---|---|
+| IRR, bear | +17.8% | +17.1% | +11.3% |
+| IRR, the index monthly | +10.6% | +6.5% | +1.5% |
+| Gap, points a year | **+12.9** | **+9.8** | **+8.4** |
+| Periods it bought | 2 of 5 | 3 of 5 | 3 of 4 |
+| Budget at work / used | 24% / 40% | 41% / 60% | 51% / 75% |
+| Worst year | −33.1% (2022) | −12.3% (2022) | −24.9% (2022) |
+
+- Bear beats the index monthly on all 9 indexes over the periods it bought (S&P 500 +10.6, FTSE +9.2, Bovespa +8.1, NIFTY
+  +15.0 on one period; IBEX +5.2 and Nikkei +3.3 are the weakest). In 2008 it had bought nothing yet, then bought near the bottom.
+- Relaxing the drop to 20% buys more often but worse: on Nasdaq +11.7%, DAX +8.5%, KOSPI +5.8%. 25% stays.
+- Caveats: few signals (2–3 periods each, mostly 2008–09, 2020 and 2022). KOSPI's 2023–26 is left out (Yahoo's 2026 prices look
+  wrong). Nasdaq and KOSPI are price indexes (no dividends); the DAX includes them. The fund bought would differ: QQQ tracks the
+  Nasdaq-100, not the Composite; EWY is MSCI Korea in dollars.
+
+## 4. Index trend: the counterpart to bear, resisting crashes
+
+Defaults: all in 3% above the SMA 200 (up to 10% above it), all out 3% below, 10-day cooldown. Same money as bear.
+
+| | Nasdaq Composite | DAX 40 | KOSPI | S&P 500 (SPY) |
+|---|---|---|---|---|
+| IRR, trend | +14.1% | +8.9% | +4.4% | +11.0% |
+| IRR, the index monthly | +10.6% | +6.5% | +1.5% | +10.5% |
+| Gap, points a year | **+3.5** | **+2.5** | **+2.9** | +0.4 |
+| Worst year, trend | −10.4% (2022) | −11.5% (2020) | −16.8% (2008) | −20.8% (2022) |
+| Worst year, monthly | −43.0% (2008) | −40.5% (2008) | −42.3% (2008) | −39.6% (2008) |
+| Budget at work | 73% | 69% | 51% | 74% |
+
+- It resists crashes on every index: its worst year is −10% to −23%, against −27% to −45% for buying monthly.
+- It beats the index on 4 of 9; on choppy markets it is whipsawed and trails: FTSE −4.9, IBEX −2.5, Nikkei −5.4, NIFTY −6.3,
+  Bovespa −8.6 (54 trades).
+- It is bear's counterpart: bear buys while trend is out of the market (Nasdaq 8 of bear's 10 buys, DAX 15 of 15, KOSPI 15 of 20).
+- Caveat: KOSPI's trend is uneven: −17.9% in 2011–14 (monthly −1.6%), +16.4% and +15.5% in other periods.
+
+## Caveats for every conclusion
+
+- **In-sample:** the settings were chosen after seeing these years; there is no out-of-sample check yet.
+- **Survivorship:** the leaders list can only draw companies with prices on Yahoo; in 2007, 147 S&P members had none
+  (Lehman, WaMu…), so 2007–10 flatters the stock strategies.
+- **One seed** decides which signals a short budget pays on a busy day.
+- **Past results don't promise future ones.**
+
+Sources: `dip-leaders.md`, `comeback-leaders-cap4000.md`, `comeback-leaders-2trades.md`, `comeback-leaders-3trades.md`,
+`bear-indexes.md`, `trend-indexes.md` in `research/out/`.

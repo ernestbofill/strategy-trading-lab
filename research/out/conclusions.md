@@ -125,3 +125,14 @@ Twelve 4-year periods starting every 18 months (July 2006 to January 2023), at t
   9 months of 2020 annualize to +57% to +97%), never behind there, but buys nothing in 4 to 6 of the 12 starts.
 - **Conclusion 4 changes:** Index trend's extra return was start bias. Over 12 starts it is +0.9 on Nasdaq, +1.0 on DAX 40 and
   −2.0 on KOSPI. Its crash resistance holds (worst years −12% to −21% against −41% to −47%).
+
+## Checked with the list refreshed every 9 months (2026-12-05)
+
+The 6-year periods, 60,000, the leaders drawn again every 9 months; a stock off the list is kept but no longer watched:
+`refresh-9m-vs-fixed.md`.
+
+- **The budget becomes the limit:** about 140 stocks watched a period instead of 45, so the comeback spends 95% of the budget
+  (63% fixed) and the dip all of it, often within 2 years.
+- **IRR a little lower, money made higher:** comeback +15.4% → +14.9%, dip +15.8% → +14.1%; gain +33% and +19% higher in money.
+- **The comeback picks better from a wider list** (vs the same days on the list: −0.5 → +0.3); the dip spends early and worse
+  (+1.5 → +0.8). The refreshed list bought monthly is 0.8 points a year worse than the start-of-period list.

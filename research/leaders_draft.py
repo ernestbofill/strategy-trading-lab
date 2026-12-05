@@ -1,8 +1,9 @@
 """The leaders draft (ROADMAP item 59, docs/backtest.md *The leaders draft*), drawn outside the app.
 
-Usage: python research/leaders_draft.py [--length 6 --step 4 --count 5 | --step-months 18 --count 12]
+Usage: python research/leaders_draft.py [--length 6 --step 4 --count 5 | --step-months 18 --count 12] [--refresh-months 9]
   (default: 20 years in 4-year periods; with the options, `count` periods of `length` years, starting `step` years (or `step-months` months) apart,
-  written to leaders-draft-<length>y.* and data/draft-<length>y.json)
+  written to leaders-draft-<length>y.* and data/draft-<length>y.json; --refresh-months draws the list again every N months of
+  each period, keyed by the refresh day, in *-refresh<N>m files)
 
 Fetches every S&P 500 member of each period's start from Yahoo (cached in research/data/yahoo, so a re-run is fast), writes the
 price dataset (research/data/prices/SYMBOL.csv for every drawable member and SPY), and draws, per period:
@@ -13,7 +14,7 @@ leaders-draft.md (the report); research/data/draft.json (picks and all drawable 
 """
 import json, sys
 from collections import defaultdict
-from stl_data import CACHE, D, Membership, periods, chart, search, write_prices, write_csv, md_table, names_match, OUT
+from stl_data import CACHE, D, Membership, add_months, periods, chart, search, write_prices, write_csv, md_table, names_match, OUT
 
 GROUPS = [  # name, seats, Yahoo industries (docs/backtest.md, *The groups*)
     ('Semiconductors', 5, ['Semiconductors', 'Semiconductor Equipment & Materials']),
@@ -51,6 +52,13 @@ def main():
     P = periods(today=cal[-1], length=length, step=args.get('--step'), count=args.get('--count'),
                 step_months=args.get('--step-months'))  # Back from the last price, as research/backtest does.
     tag = (f'-{length}y' if length != 4 else '') + (f"-{args['--step-months']}m" if '--step-months' in args else '')
+    if '--refresh-months' in args:
+        # The list drawn again every N months of each period: one draw per refresh day, keyed by that day.
+        n = args['--refresh-months']
+        days = sorted({add_months(p['start'], n * k) for p in P for k in range(12 * length // n + 1)
+                       if add_months(p['start'], n * k) <= p['end']})
+        P = [dict(label=str(d), start=d, end=d, warm=add_months(d, -15), partial=False) for d in days]
+        tag += f'-refresh{n}m'
     since = P[0]['warm']
 
     # Every member of every start, fetched once per Yahoo symbol.

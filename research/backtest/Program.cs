@@ -48,6 +48,7 @@ var rules = TestRules.For(template, rulesJson, new Budget(money.Budget, perTrade
 var seed = settings["seed"] is { } s ? (ulong)s : DraftDraw.DefaultSeed;
 
 var cache = new Dictionary<string, TestAsset?>();
+var symbolOf = new Dictionary<PriceBar, string>(ReferenceEqualityComparer.Instance);
 TestAsset? Asset(string symbol)
 {
     if (cache.TryGetValue(symbol, out var known)) return known;
@@ -55,6 +56,7 @@ TestAsset? Asset(string symbol)
     if (!File.Exists(file)) return cache[symbol] = null;
     var bars = File.ReadLines(file).Skip(1).Select(l => l.Split(',')).Select(f => new PriceBar(DateOnly.Parse(f[0], inv),
         decimal.Parse(f[1], inv), decimal.Parse(f[2], inv), decimal.Parse(f[3], inv), decimal.Parse(f[5], inv), (long)double.Parse(f[6], inv))).ToList();
+    if (bars.Count > 0) symbolOf[bars[0]] = symbol;
     return cache[symbol] = new TestAsset(symbol, "USD", bars);
 }
 
@@ -76,12 +78,23 @@ IReadOnlyList<BacktestPeriod> periods = stepMonths > 0
 var draft = JsonNode.Parse(File.ReadAllText(Path.Combine(research, "data", (string?)settings["draft"] ?? "draft.json")))!.AsObject();
 
 // The pool: "leaders" (45), "groups" (the 35 group leaders, without the momentum seats), "all" (every drawable member), or a list of symbols.
+// "refreshMonths": the list is drawn again every N months of a period ("draft" keyed by the refresh day, leaders_draft.py
+// --refresh-months). A stock is watched only while it is on the list: off it, its rules give no signal and what it holds stays to
+// the period's end. The period's pool is every stock on any of its lists.
+var refreshMonths = settings["refreshMonths"] is { } rm ? (int)rm : 0;
+IReadOnlyList<(DateOnly From, IReadOnlyList<string> List)> ListsOf(BacktestPeriod period) =>
+    [.. Enumerable.Range(0, 1000).Select(k => period.Start.AddMonths(refreshMonths * k)).TakeWhile(d => d <= period.End)
+        .Select(d => (d, ListOn(draft[d.ToString("yyyy-MM-dd", inv)] ?? throw new InvalidOperationException($"The draft has no {d:yyyy-MM-dd}."))))];
 IReadOnlyList<string> PoolOf(BacktestPeriod period)
 {
     var pool = settings["pool"]!;
     if (pool is JsonArray list) return [.. list.Select(x => (string)x!)];
-    var drawn = draft[period.Label] ?? throw new InvalidOperationException($"draft.json has no {period.Label}: run research/leaders_draft.py again.");
-    return (string)pool! switch
+    if (refreshMonths > 0) return [.. ListsOf(period).SelectMany(l => l.List).Distinct()];
+    return ListOn(draft[period.Label] ?? throw new InvalidOperationException($"draft.json has no {period.Label}: run research/leaders_draft.py again."));
+}
+IReadOnlyList<string> ListOn(JsonNode drawn)
+{
+    return (string)settings["pool"]! switch
     {
         "leaders" => [.. drawn["leaders"]!.AsArray().Select(x => (string)x!["symbol"]!)],
         "groups" => [.. drawn["leaders"]!.AsArray().Where(x => (string)x!["group"]! != "Momentum").Select(x => (string)x!["symbol"]!)],
@@ -92,7 +105,45 @@ IReadOnlyList<string> PoolOf(BacktestPeriod period)
 
 var missing = new SortedSet<string>();
 var pools = periods.Select(p => new PeriodPool(p, [.. PoolOf(p).Select(sym => Asset(sym) ?? (missing.Add(sym) ? null : null)).OfType<TestAsset>()])).ToList();
-var result = BacktestSimulator.Run(rules, money, pools, spy, (_, _) => 1m, seed);
+BacktestResult result;
+if (refreshMonths == 0) result = BacktestSimulator.Run(rules, money, pools, spy, (_, _) => 1m, seed);
+else
+{
+    // One period at a time, so the rules know which period's lists to watch by; baselines 2 and 3 buy the list of the day.
+    var runs = new List<BacktestPeriodResult>();
+    foreach (var pool in pools)
+    {
+        var lists = ListsOf(pool.Period);
+        bool OnList(string symbol, DateOnly day) => day < pool.Period.Start || lists.Last(l => l.From <= day).List.Contains(symbol);
+        var watched = rules with { Create = bars => new Watched(rules.Create(bars), bars, day => OnList(symbolOf[bars[0]], day)) };
+        var r = BacktestSimulator.Run(watched, money, [pool], spy, (_, _) => 1m, seed).Periods[0];
+        var period = r.Period;
+        var stocks = pool.Stocks.Where(a => !r.SatOut.Contains(a.Symbol)).Select(a => a with { Bars = [.. a.Bars.Where(b => b.Date <= period.End)] }).ToList();
+        List<(TestAsset Stock, PriceBar Bar)> Listed(DateOnly day, bool sameMonth) => [.. stocks.Where(a => OnList(a.Symbol, day)).Select(a =>
+        {
+            var i = Bars.FirstOnOrAfter(a.Bars, day);
+            return (a, i < a.Bars.Count && (sameMonth ? a.Bars[i].Date.Month == day.Month && a.Bars[i].Date.Year == day.Year : a.Bars[i].Date == day) ? a.Bars[i] : null);
+        }).Where(x => x.Item2 is not null).Select(x => (x.a, x.Item2!))];
+        var days = spy.Bars.Where(b => b.Date >= period.Start && b.Date <= period.End).Select(b => b.Date).ToList();
+        var sameDays = new BacktestLine(money, (_, _) => 1m);
+        foreach (var buy in r.Trades.Where(t => t.Side == TradeSide.Buy))
+        {
+            var priced = Listed(buy.Date, false);
+            foreach (var (stock, bar) in priced) sameDays.Buy(stock, bar, buy.Amount / priced.Count);
+        }
+        var monthly = new BacktestLine(money, (_, _) => 1m);
+        var buyDays = SameStocksMonthly.BuyDays(days, period);
+        var each = Math.Min(money.MonthlyLimit, money.Budget / buyDays.Count);
+        foreach (var day in buyDays)
+        {
+            var priced = Listed(day, true);
+            foreach (var (stock, bar) in priced.OrderBy(x => x.Item2.Date)) monthly.Buy(stock, bar, each / priced.Count);
+        }
+        runs.Add(r with { SameDays = sameDays.Result(period, days), SameStocks = monthly.Result(period, days) });
+    }
+    result = new BacktestResult(runs, AllLine.Of([.. runs.Select(r => r.Strategy)])!, AllLine.Of([.. runs.Select(r => r.Index)])!,
+        AllLine.Of([.. runs.Select(r => r.SameDays)]), AllLine.Of([.. runs.Select(r => r.SameStocks)])!);
+}
 
 // ---------- output ----------
 var outDir = Path.Combine(research, "out");
@@ -204,3 +255,18 @@ File.WriteAllText(Path.Combine(outDir, $"{name}-stocks.csv"), perStock.ToString(
 File.WriteAllText(Path.Combine(outDir, $"{name}-trades.csv"), tradesCsv.ToString());
 Console.WriteLine(md.ToString());
 return 0;
+
+/// <summary>A stock's rules, silenced on the days it is off the list: no buy or sell signal, so it is neither bought nor sold.</summary>
+sealed class Watched(IBuyRules inner, IReadOnlyList<PriceBar> bars, Func<DateOnly, bool> onList) : IBuyRules
+{
+    public int MinHistory => inner.MinHistory;
+    public int CooldownDays => inner.CooldownDays;
+    public int Length => inner.Length;
+
+    public RuleDecision Decide(int i, DayContext context)
+    {
+        var decision = inner.Decide(i, context);
+        if (onList(bars[i].Date) || decision.Status is not (RuleStatus.BuySignal or RuleStatus.SellSignal)) return decision;
+        return decision with { Status = context.HasPosition ? RuleStatus.Holding : RuleStatus.Watching, WindowOpen = false };
+    }
+}

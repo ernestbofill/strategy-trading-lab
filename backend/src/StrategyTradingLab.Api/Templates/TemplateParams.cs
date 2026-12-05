@@ -95,7 +95,7 @@ public record ComebackParams
     /// Calendar days after a step before the next buy signal: the next steps' only pace, so at least 1 (no comeback in
     /// production stored 0 when this changed, 2026-12-05).
     /// </summary>
-    [Range(1, 120)] public int CooldownDays { get; init; } = 5;
+    [Range(1, 120)] public int CooldownDays { get; init; } = 10;
 }
 
 /// <summary>Bear markets (POC Bear-market accumulation, <c>bear_accumulation</c>).</summary>
@@ -135,8 +135,8 @@ public record TrendParams : IValidatableObject
     /// </summary>
     [Range(1, 40)] public decimal? MaxChasePct { get; init; } = 10;
 
-    /// <summary>Calendar days after a signal before the next one.</summary>
-    [Range(0, 120)] public int CooldownDays { get; init; } = 5;
+    /// <summary>Calendar days after a signal before the next one (10 for every template, Ernest, 2026-12-05; the POC's 5).</summary>
+    [Range(0, 120)] public int CooldownDays { get; init; } = 10;
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {

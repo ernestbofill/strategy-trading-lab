@@ -123,7 +123,7 @@ Five templates. The first four exist in the POC; *Your AI's top picks* is new. U
 - Candidate (beaten down): at least 30% below its 52-week high, and below the SMA 200.
 - Signal: the close is at least 10% above the recent low (lowest close of the last 50 trading days by default), and above the last close (heavy volume on a falling price is selling, not a turn: Ernest, 2026-11-16, then 2026-11-22 for the last close instead of the one 5 trading days before; STL's own rule, not the POC's). Coming up from below, the 5-day average volume must also be at least 20% above the 50-day average. A price that comes back into the buy area from above (the last close outside the +10% to +18% window was above it) needs no volume, only the up day: trading is usually light on a pullback, and the turn already ran (Ernest, 2026-11-22). The stock page then shows a *Back from above the buy area* line in place of the volume one, and the alert says "back from above the buy area" instead of "on rising volume". A stock with no volume data gets neither.
 - Signal ends: the close drops back under the signal line, or the price is more than 8% further above the recent low (the window is +10% to +18% above the low by default; Ernest, 2026-11-17, STL's own rule: the POC's limit was 8% above the line, +18.8%. On for every strategy: the replay follows recorded signals on checked days, #261).
-- Later steps: while the close is above the last step's price (the open it was bought at), so a step is only added while the turn is working, and at most 10% above it (`stepChasePct`, the chase limit; further above it waits for a pullback). The cooldown sets the pace (STL's own rule, Ernest 2026-11-21; the chase limit replaced the 10-trading-day timer, Ernest 2026-12-05). The POC earns them by milestones instead (back above the SMA 200, golden cross, within 15% of the 52-week high, a breakout after an 8% pullback, each within 8% above its level); STL removed them (#268). Cooldown 5 days.
+- Later steps: while the close is above the last step's price (the open it was bought at), so a step is only added while the turn is working, and at most 10% above it (`stepChasePct`, the chase limit; further above it waits for a pullback). The cooldown sets the pace (STL's own rule, Ernest 2026-11-21; the chase limit replaced the 10-trading-day timer, Ernest 2026-12-05). The POC earns them by milestones instead (back above the SMA 200, golden cross, within 15% of the 52-week high, a breakout after an 8% pullback, each within 8% above its level); STL removed them (#268). Cooldown 10 calendar days (the POC's 5; Ernest, 2026-12-05).
 
 **Bear markets (Bear-market accumulation)**
 - Normal → Drawdown (−20% from the high of the last 6 months) → track the new low → Signal (+5% above the lowest low; first step) → Accumulating (one step every 2 weeks, 5 steps by default) → Done.
@@ -133,7 +133,7 @@ Five templates. The first four exist in the POC; *Your AI's top picks* is new. U
 - Buy signal: the close is more than 3% above the SMA 200. Sell signal: the close is more than 3% below it. In between, the trend stays what it was.
 - Chase limit (STL's own, not the POC's; Ernest, 2026-11-24): the buy only up to 10% above the SMA 200 (+3% to +10%). Higher, the price got too expensive: no buy signal until it pulls back into that range. A held position is not affected.
 - Buy signal ends: the close drops back to or below the buy line (+3% above the SMA 200), or rises past the chase limit ("too late to chase"). A Simulation buys it, so a pullback brings no second buy signal; a Manual signal that ends this way is missed and isn't held (#282), so a pullback into the buy range signals the buy again.
-- All in, all out: one buy of the whole budget; after a sale, the next buy reinvests what the sale returned. Cooldown 5 days. One buy signal per uptrend.
+- All in, all out: one buy of the whole budget; after a sale, the next buy reinvests what the sale returned. Cooldown 10 calendar days (the POC's 5; Ernest, 2026-12-05). One buy signal per uptrend.
 - No stop-loss: the sell line is the stop.
 
 **Your AI's top picks (new)** (built)
@@ -416,7 +416,7 @@ Five templates. The first four exist in the POC; *Your AI's top picks* is new. U
 | Buy signal | "The 5-day average volume is at least [n]× the 50-day. Not needed when the price comes back into the buy area from above." | 1.2× | 0.1 | 1–3 |
 | Buy signal | "Buy area: the first trade up to [n]% more above the recent low than the buy line." | 8% | 1 | 2–20 |
 | Next trades | "Next trades up to [n]% above the last trade's price." | 10% | 1 | 1–30 |
-| Pace | "After a trade, wait [n] calendar days before the next buy signal." | 5 | 1 | 1–30 (the only pace of the next trades) |
+| Pace | "After a trade, wait [n] calendar days before the next buy signal." | 10 | 1 | 1–30 (the only pace of the next trades) |
 
 *Bear markets*:
 
@@ -436,7 +436,7 @@ A drop already under way on a strategy's start day (or a backtest's first day) c
 | Buy and sell signals | "The trend line is the SMA over [n] days." | 200 | 10 | 50–300 |
 | Buy and sell signals | "The buy and sell lines are [n]% above and below the trend line." | 3% | 1 | 0–10 |
 | Buy and sell signals | "Buy only up to [n]% above the trend line." (above the buy and sell lines' %) | 10% | 1 | 4–30 |
-| Pace | "After a sale, wait [n] calendar days before the next buy signal." (a sell is never delayed) | 5 | 1 | 0–30 |
+| Pace | "After a sale, wait [n] calendar days before the next buy signal." (a sell is never delayed) | 10 | 1 | 0–30 |
 
 The settings are available when starting a strategy and on a running one (Tune the settings).
 

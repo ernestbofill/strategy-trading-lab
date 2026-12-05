@@ -17,6 +17,23 @@ public class BearRulesTests
     }
 
     [Fact]
+    public void A_drop_that_began_before_the_first_day_keeps_its_low_and_bounces_the_next_day()
+    {
+        // 200 at the high, down to 120 (-40%) before the first day, 150 on the first day: +25% off the low.
+        decimal[] closes = [.. Enumerable.Repeat(200m, 130), 170m, 150m, 120m, 135m, 150m, 150m];
+        var bars = closes.Select((c, i) => new PriceBar(new DateOnly(2020, 1, 1).AddDays(i), c, c, c, c, 0)).ToList();
+        var first = closes.Length - 2;
+        var days = RulesRunner.Run(new BearRules(bars, new BearParams()), bars, new StepPlan(3), first);
+
+        var bounce = days[0].Checks!.Single(c => c.Key == "bounce");
+        Assert.Equal(RuleStatus.Watching, days[0].Status);
+        Assert.Equal(120m, bounce.EndLevel);
+        Assert.Equal(25m, bounce.Value);
+        Assert.Equal(bars[131].Date.ToString("yyyy-MM-dd"), days[0].Facts["candidateSince"]);
+        Assert.Equal(RuleStatus.BuySignal, days[1].Status);
+    }
+
+    [Fact]
     public void Rules_that_were_already_run_are_refused_a_second_time()
     {
         var bars = Rising(300);

@@ -2,6 +2,27 @@
 
 Drawn by `research/leaders_draft.py` (docs/backtest.md, *The leaders draft*). Pools: the 2 × seats largest members by traded value (60 trading days before the start); seats: best 12-1 momentum. Momentum seats: the best 12-1 of the members left, at most 3 per sector.
 
+## 2007–10 (start 2007-01-01)
+
+497 members, 295 drawable, 45 leaders. Open seats: none.
+
+| Group | Leaders (12-1 momentum) |
+|---|---|
+| Semiconductors | NVDA (+102%), MU (+10%), KLAC (+6%), TER (+2%), AMAT (+1%) |
+| Software | ORCL (+56%), NTAP (+45%), GEN (+21%), VRSN (+19%), INTU (+18%) |
+| Grid and power equipment | CMI (+35%), PH (+28%), DOV (+26%), EMR (+19%), ETN (+17%) |
+| Utilities and renewables | ETR (+37%), NEE (+33%), DUK (+21%), EXC (+18%) |
+| Oil and gas | XOM (+39%), CVX (+32%), OXY (+28%) |
+| Banks | GS (+54%), MS (+36%), BAC (+22%) |
+| Big pharma | MRK (+44%), GILD (+25%), PFE (+22%) |
+| Hardware | CSCO (+57%), HPQ (+39%), AAPL (+28%) |
+| Internet and platforms | DIS (+38%), GOOGL (+17%), F (+9%), AMZN (-14%) |
+| Momentum | ATI (+150%), TEX (+89%), NUE (+85%), CBRE (+68%), CTSH (+62%), BXP (+61%), AIV (+58%), CMCSA (+56%), T (+48%), CME (+46%) |
+
+Not drawable: name differs 5; no Yahoo symbol 19; no prices 147; no prices over the warm-up 24; no sector 6; other share class 0.
+
+Industries in no group: Advertising Agencies, Aerospace & Defense, Airlines, Apparel Manufacturing, Apparel Retail, Asset Management, Auto & Truck Dealerships, Auto Parts, Banks—Regional, Beverages—Brewers, Beverages—Non-Alcoholic, Beverages—Wineries & Distilleries, Broadcasting, Building Materials, Building Products & Equipment, Business Equipment & Supplies, Confectioners, Conglomerates, Consulting Services, Copper, Credit Services, Department Stores, Diagnostics & Research, Discount Stores, Drug Manufacturers—Specialty & Generic, Farm & Heavy Construction Machinery, Farm Products, Financial Data & Stock Exchanges, Food Distribution, Footwear & Accessories, Furnishings, Fixtures & Appliances, Gold, Grocery Stores, Healthcare Plans, Home Improvement Retail, Household & Personal Products, Industrial Distribution, Information Technology Services, Insurance Brokers, Insurance—Diversified, Insurance—Life, Insurance—Property & Casualty, Insurance—Specialty, Integrated Freight & Logistics, Leisure, Lodging, Luxury Goods, Medical Care Facilities, Medical Devices, Medical Distribution, Medical Instruments & Supplies, Metal Fabrication, Mortgage Finance, Oil & Gas Drilling, Oil & Gas Equipment & Services, Oil & Gas Refining & Marketing, Packaged Foods, Packaging & Containers, Personal Services, Publishing, REIT—Diversified, REIT—Industrial, REIT—Office, REIT—Residential, REIT—Retail, REIT—Specialty, Railroads, Real Estate Services, Recreational Vehicles, Rental & Leasing Services, Residential Construction, Restaurants, Specialty Business Services, Specialty Chemicals, Specialty Retail, Staffing & Employment Services, Steel, Telecom Services, Tobacco, Tools & Accessories, Travel Services, Waste Management.
+
 ## 2011–14 (start 2011-01-01)
 
 497 members, 344 drawable, 45 leaders. Open seats: none.

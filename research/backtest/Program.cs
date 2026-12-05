@@ -117,6 +117,25 @@ Table("Worst calendar year", l => Worst(l.Worst), a => Worst(a.Worst));
 Table("Budget at work", l => $"{l.BudgetAtWork * 100:0}%", a => $"{a.BudgetAtWork * 100:0}%");
 Table("Trades", l => l.Trades.ToString(inv), a => a.Trades.ToString(inv));
 
+// Money spent and what it became: each period has its own budget, so All adds the periods up.
+void MoneyTable(string title, Func<LineResult, string> cell, Func<IReadOnlyList<LineResult>, string> all)
+{
+    md.AppendLine($"## {title}").AppendLine();
+    md.AppendLine("| Line | " + string.Join(" | ", periods.Select(p => p.Label + (p.Partial ? " (partial)" : ""))) + " | All |");
+    md.AppendLine("|---|" + string.Concat(Enumerable.Repeat("---|", periods.Count + 1)));
+    foreach (var (label, of, _) in lines)
+    {
+        var each = result.Periods.Select(of).ToList();
+        md.AppendLine($"| {label} | " + string.Join(" | ", each.Select(l => l is null ? "–" : cell(l)))
+            + $" | {(each.Any(l => l is null) ? "–" : all([.. each.Select(l => l!)]))} |");
+    }
+    md.AppendLine();
+}
+var budget = (decimal)settings["budget"]!;
+MoneyTable($"Spent (of {Money(budget)} a period)", l => $"{Money(l.Invested)} ({l.Invested / budget * 100:0}%)",
+    ls => $"{Money(ls.Sum(l => l.Invested))} ({ls.Sum(l => l.Invested) / (budget * ls.Count) * 100:0}%)");
+MoneyTable("Value at the end", l => Money(l.EndValue), ls => Money(ls.Sum(l => l.EndValue)));
+
 md.AppendLine("## Strategy minus SPY, points a year").AppendLine();
 md.AppendLine("| | " + string.Join(" | ", periods.Select(p => p.Label)) + " | All |");
 md.AppendLine("|---|" + string.Concat(Enumerable.Repeat("---|", periods.Count + 1)));

@@ -26,7 +26,7 @@ dotnet run --project research/backtest -- research/settings/dip-leaders.json --s
 | --- | --- | --- |
 | `template` | `dip`, `comeback`, `bear`, `trend` | The template |
 | `pool` | `leaders` (45), `groups` (the 35 group leaders, no momentum seats), `all` (every drawable member), or a list of symbols in `data/prices` | Stocks |
-| `years`, `yearsAPeriod` | 16 and 4: 2011–14 to 2023–26 | Years, Years a period |
+| `years`, `yearsAPeriod` | 20 and 4: 2007–10 to 2023–26 | Years, Years a period |
 | `budget`, `perTrade`, `tradesAStock`, `monthlyLimit` | The money; `perTrade` null for all in (*Index trend*) | Budget, Per trade, Trades a stock, Each month at most |
 | `feePct`, `spreadPct` | Costs of each trade | Fee %, Spread % |
 | `seed` | Orders a day's signals when money is short | The draw's seed |
@@ -39,4 +39,4 @@ Dollars, not euros: the tool runs with no exchange rate.
 - `data/` (gitignored). `data/yahoo/` caches Yahoo's answers (chart and search, one file per symbol), so only the first run downloads (about 1,400 requests, roughly 30 minutes); delete a file to fetch it again.
 - `data/prices/SYMBOL.csv` is the dataset: every member drawable at a period's start, and SPY (`date,open,high,low,close,adj,volume`; `adj` is adjusted for splits and dividends, `open`, `high` and `low` by the same factor, `close` for splits only). The backtest reads `adj` as the close, as the app does.
 - **Membership:** read from `backend/src/StrategyTradingLab.Api/Backtest/Data/`. `industries.csv` gives the industry of a member Yahoo's search no longer lists (the symbols of the backend's `sectors.csv`).
-- **Periods:** 16 years in 4-year periods back from the last price, as the app.
+- **Periods:** 20 years in 4-year periods back from the last price (the app uses 16; 2007–10 adds the financial crisis). Prices from 2005.

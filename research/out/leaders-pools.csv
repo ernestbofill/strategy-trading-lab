@@ -1,4 +1,70 @@
 period,group,size_rank,symbol,ticker,name,sector,industry,traded_musd,momentum_pct,picked
+2007–10,Semiconductors,1,INTC,INTC,Intel Corporation,Technology,Semiconductors,1221.2,-12.5,False
+2007–10,Semiconductors,2,QCOM,QCOM,QUALCOMM Incorporated,Technology,Semiconductors,656.8,-14.4,False
+2007–10,Semiconductors,3,TXN,TXN,Texas Instruments Incorporated,Technology,Semiconductors,522.0,-7.5,False
+2007–10,Semiconductors,4,AMD,AMD,"Advanced Micro Devices, Inc.",Technology,Semiconductors,507.1,-29.5,False
+2007–10,Semiconductors,5,AMAT,AMAT,"Applied Materials, Inc.",Technology,Semiconductor Equipment & Materials,454.8,1.4,True
+2007–10,Semiconductors,6,NVDA,NVDA,NVIDIA Corporation,Technology,Semiconductors,328.2,102.4,True
+2007–10,Semiconductors,7,MU,MU,"Micron Technology, Inc.",Technology,Semiconductors,199.7,9.7,True
+2007–10,Semiconductors,8,KLAC,KLAC,KLA Corporation,Technology,Semiconductor Equipment & Materials,183.4,5.8,True
+2007–10,Semiconductors,9,ADI,ADI,"Analog Devices, Inc.",Technology,Semiconductors,118.2,-7.6,False
+2007–10,Semiconductors,10,TER,TER,"Teradyne, Inc.",Technology,Semiconductor Equipment & Materials,46.0,2.3,True
+2007–10,Software,1,MSFT,MSFT,Microsoft Corporation,Technology,Software—Infrastructure,1692.7,13.9,False
+2007–10,Software,2,ORCL,ORCL,Oracle Corporation,Technology,Software—Infrastructure,665.2,56.0,True
+2007–10,Software,3,GEN,SYMC,Gen Digital Inc.,Technology,Software—Infrastructure,287.4,21.3,True
+2007–10,Software,4,ADBE,ADBE,Adobe Inc.,Technology,Software—Application,195.8,8.7,False
+2007–10,Software,5,NTAP,NTAP,"NetApp, Inc.",Technology,Software—Infrastructure,130.4,45.5,True
+2007–10,Software,6,ADSK,ADSK,"Autodesk, Inc.",Technology,Software—Application,106.1,-4.1,False
+2007–10,Software,7,INTU,INTU,Intuit Inc.,Technology,Software—Application,88.2,18.3,True
+2007–10,Software,8,ADP,ADP,"Automatic Data Processing, Inc.",Technology,Software—Application,87.6,6.3,False
+2007–10,Software,9,PAYX,PAYX,"Paychex, Inc.",Technology,Software—Application,73.2,5.3,False
+2007–10,Software,10,VRSN,VRSN,"VeriSign, Inc.",Technology,Software—Infrastructure,68.8,19.1,True
+2007–10,Grid and power equipment,1,CMI,CMI,Cummins Inc.,Industrials,Specialty Industrial Machinery,135.5,35.2,True
+2007–10,Grid and power equipment,2,EMR,EMR,Emerson Electric Co.,Industrials,Specialty Industrial Machinery,130.9,18.6,True
+2007–10,Grid and power equipment,3,ITW,ITW,Illinois Tool Works Inc.,Industrials,Specialty Industrial Machinery,128.2,8.9,False
+2007–10,Grid and power equipment,4,PH,PH,Parker-Hannifin Corporation,Industrials,Specialty Industrial Machinery,89.5,28.1,True
+2007–10,Grid and power equipment,5,ROK,ROK,"Rockwell Automation, Inc.",Industrials,Specialty Industrial Machinery,81.2,11.6,False
+2007–10,Grid and power equipment,6,FLR,FLR,Fluor Corporation,Industrials,Engineering & Construction,73.8,13.5,False
+2007–10,Grid and power equipment,7,ETN,ETN,Eaton Corporation plc,Industrials,Specialty Industrial Machinery,72.9,17.4,True
+2007–10,Grid and power equipment,8,ITT,ITT,ITT Inc.,Industrials,Specialty Industrial Machinery,55.4,5.8,False
+2007–10,Grid and power equipment,9,DOV,DOV,Dover Corporation,Industrials,Specialty Industrial Machinery,52.0,26.1,True
+2007–10,Utilities and renewables,1,EXC,EXC,Exelon Corporation,Utilities,Utilities—Regulated Electric,207.9,17.5,True
+2007–10,Utilities and renewables,2,NEE,NEE,"NextEra Energy, Inc.",Utilities,Utilities—Regulated Electric,131.2,32.7,True
+2007–10,Utilities and renewables,3,DUK,DUK,Duke Energy Corporation,Utilities,Utilities—Regulated Electric,129.7,20.6,True
+2007–10,Utilities and renewables,4,D,D,"Dominion Energy, Inc.",Utilities,Utilities—Regulated Electric,120.1,8.4,False
+2007–10,Utilities and renewables,5,ETR,ETR,Entergy Corporation,Utilities,Utilities—Regulated Electric,101.8,36.9,True
+2007–10,Utilities and renewables,6,AEP,AEP,"American Electric Power Company, Inc.",Utilities,Utilities—Regulated Electric,79.2,16.6,False
+2007–10,Utilities and renewables,7,SO,SO,The Southern Company,Utilities,Utilities—Regulated Electric,78.6,9.8,False
+2007–10,Utilities and renewables,8,PEG,PEG,Public Service Enterprise Group Incorporated,Utilities,Utilities—Regulated Electric,78.1,6.1,False
+2007–10,Oil and gas,1,XOM,XOM,ExxonMobil Holdings Corporation,Energy,Oil & Gas Integrated,1444.3,39.4,True
+2007–10,Oil and gas,2,COP,COP,ConocoPhillips,Energy,Oil & Gas E&P,699.1,18.4,False
+2007–10,Oil and gas,3,CVX,CVX,Chevron Corporation,Energy,Oil & Gas Integrated,584.6,31.5,True
+2007–10,Oil and gas,4,DVN,DVN,Devon Energy Corporation,Energy,Oil & Gas E&P,300.7,18.0,False
+2007–10,Oil and gas,5,OXY,OXY,Occidental Petroleum Corporation,Energy,Oil & Gas E&P,239.6,27.6,True
+2007–10,Oil and gas,6,APA,APA,APA Corporation,Energy,Oil & Gas E&P,220.0,2.7,False
+2007–10,Banks,1,C,C,Citigroup Inc.,Financial Services,Banks—Diversified,919.6,6.4,False
+2007–10,Banks,2,GS,GS,"The Goldman Sachs Group, Inc.",Financial Services,Capital Markets,916.9,53.8,True
+2007–10,Banks,3,BAC,BAC,Bank of America Corporation,Financial Services,Banks—Diversified,634.9,21.7,True
+2007–10,Banks,4,JPM,JPM,JPMorgan Chase & Co.,Financial Services,Banks—Diversified,471.6,20.4,False
+2007–10,Banks,5,MS,MS,Morgan Stanley,Financial Services,Capital Markets,297.8,36.5,True
+2007–10,Banks,6,WFC,WFC,Wells Fargo & Company,Financial Services,Banks—Diversified,266.9,15.8,False
+2007–10,Big pharma,1,PFE,PFE,Pfizer Inc.,Healthcare,Drug Manufacturers—General,1143.2,22.3,True
+2007–10,Big pharma,2,JNJ,JNJ,Johnson & Johnson,Healthcare,Drug Manufacturers—General,582.3,12.2,False
+2007–10,Big pharma,3,AMGN,AMGN,Amgen Inc.,Healthcare,Drug Manufacturers—General,557.7,-9.9,False
+2007–10,Big pharma,4,MRK,MRK,"Merck & Co., Inc.",Healthcare,Drug Manufacturers—General,482.5,44.4,True
+2007–10,Big pharma,5,LLY,LLY,Eli Lilly and Company,Healthcare,Drug Manufacturers—General,270.9,-2.5,False
+2007–10,Big pharma,6,GILD,GILD,"Gilead Sciences, Inc.",Healthcare,Drug Manufacturers—General,231.9,25.5,True
+2007–10,Hardware,1,AAPL,AAPL,Apple Inc.,Technology,Consumer Electronics,2131.3,27.5,True
+2007–10,Hardware,2,CSCO,CSCO,"Cisco Systems, Inc.",Technology,Communication Equipment,1250.1,57.2,True
+2007–10,Hardware,3,MSI,MSI,"Motorola Solutions, Inc.",Technology,Communication Equipment,533.7,-1.2,False
+2007–10,Hardware,4,HPQ,HPQ,HP Inc.,Technology,Computer Hardware,527.3,38.8,True
+2007–10,Hardware,5,GLW,GLW,Corning Incorporated,Technology,Electronic Components,339.3,9.7,False
+2007–10,Hardware,6,VIAV,VIAV,Viavi Solutions Inc.,Technology,Communication Equipment,81.2,-2.1,False
+2007–10,Internet and platforms,1,GOOGL,GOOGL,Alphabet Inc.,Communication Services,Internet Content & Information,2752.9,16.9,True
+2007–10,Internet and platforms,2,EBAY,EBAY,eBay Inc.,Consumer Cyclical,Internet Retail,464.6,-25.2,False
+2007–10,Internet and platforms,3,F,F,Ford Motor Company,Consumer Cyclical,Auto Manufacturers,358.8,8.8,True
+2007–10,Internet and platforms,4,AMZN,AMZN,"Amazon.com, Inc.",Consumer Cyclical,Internet Retail,289.1,-14.4,True
+2007–10,Internet and platforms,5,DIS,DIS,The Walt Disney Company,Communication Services,Entertainment,280.0,37.9,True
 2011–14,Semiconductors,1,INTC,INTC,Intel Corporation,Technology,Semiconductors,1109.5,7.1,True
 2011–14,Semiconductors,2,QCOM,QCOM,QUALCOMM Incorporated,Technology,Semiconductors,662.7,5.3,False
 2011–14,Semiconductors,3,TXN,TXN,Texas Instruments Incorporated,Technology,Semiconductors,362.4,28.7,True
@@ -16,7 +82,7 @@ period,group,size_rank,symbol,ticker,name,sector,industry,traded_musd,momentum_p
 2011–14,Software,5,NTAP,NTAP,"NetApp, Inc.",Technology,Software—Infrastructure,301.7,57.5,True
 2011–14,Software,6,ADBE,ADBE,Adobe Inc.,Technology,Software—Application,265.6,-21.5,False
 2011–14,Software,7,AKAM,AKAM,"Akamai Technologies, Inc.",Technology,Software—Infrastructure,219.5,102.4,True
-2011–14,Software,8,GEN,SYMC,Gen Digital Inc.,Technology,Software—Infrastructure,153.0,-6.2,False
+2011–14,Software,8,GEN,SYMC,Gen Digital Inc.,Technology,Software—Infrastructure,153.0,-6.3,False
 2011–14,Software,9,INTU,INTU,Intuit Inc.,Technology,Software—Application,147.2,50.7,True
 2011–14,Software,10,ADP,ADP,"Automatic Data Processing, Inc.",Technology,Software—Application,120.3,11.7,False
 2011–14,Grid and power equipment,1,CMI,CMI,Cummins Inc.,Industrials,Specialty Industrial Machinery,195.9,124.1,True

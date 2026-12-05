@@ -1,4 +1,18 @@
 period,line,stocks,lump_cagr,lump_worst_year,monthly_irr
+2007–10,SPY,1,-0.0102,-0.3680,-0.0209
+2007–10,Leaders (all seats),45,0.0630,-0.4082,0.0400
+2007–10,Leaders without momentum seats,35,0.0857,-0.3915,0.0585
+2007–10,All drawable members (equal weight),295,0.0166,-0.3643,0.0053
+2007–10,Group: Semiconductors,5,-0.0675,-0.6003,-0.0653
+2007–10,Group: Software,5,0.0916,-0.3219,0.1153
+2007–10,Group: Grid and power equipment,5,0.1884,-0.4413,0.1397
+2007–10,Group: Utilities and renewables,4,-0.0101,-0.2609,-0.0406
+2007–10,Group: Oil and gas,3,0.1146,-0.1766,0.0880
+2007–10,Group: Banks,3,-0.1480,-0.6371,-0.1640
+2007–10,Group: Big pharma,3,-0.0090,-0.1668,-0.0417
+2007–10,Group: Hardware,3,0.1651,-0.4514,0.1153
+2007–10,Group: Internet and platforms,4,0.2352,-0.4807,0.1960
+2007–10,Group: Momentum,10,-0.0307,-0.4840,-0.0317
 2011–14,SPY,1,0.1517,0.0092,0.1700
 2011–14,Leaders (all seats),45,0.1328,-0.0486,0.1552
 2011–14,Leaders without momentum seats,35,0.1265,-0.0579,0.1541

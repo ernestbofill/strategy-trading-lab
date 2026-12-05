@@ -25,7 +25,7 @@ def day(s):
 
 # ---------- periods (BacktestPeriods.cs) ----------
 
-def periods(today=None, years=16, length=4):
+def periods(today=None, years=20, length=4):
     today = today or D.today()
     first = today.year - years + 1
     out = []
@@ -104,10 +104,13 @@ UA = {'User-Agent': 'Mozilla/5.0'}
 PAUSE = 0.25
 
 
-def _get(url, path):
-    """The JSON at url, cached in path. A 4xx other than 401/403/408/429 is Yahoo's answer about the symbol and is cached too."""
+def _get(url, path, stale=lambda body: False):
+    """The JSON at url, cached in path (fetched again when stale(cached) says so). A 4xx other than 401/403/408/429 is Yahoo's
+    answer about the symbol and is cached too."""
     if path.exists():
-        return json.loads(path.read_text(encoding='utf-8'))
+        body = json.loads(path.read_text(encoding='utf-8'))
+        if not stale(body):
+            return body
     for attempt, wait in enumerate([0, 5, 30, 120]):
         time.sleep(wait or PAUSE)
         try:
@@ -129,11 +132,26 @@ def _get(url, path):
     return body
 
 
-def chart(symbol, since=D(2009, 1, 1)):
+SINCE = D(2005, 1, 1)  # The 2007–10 period's warm-up starts 2005-10.
+
+
+def _starts_late(p1):
+    """A cached chart fetched from a later date than p1 while Yahoo has earlier prices (caches made before 2007–10 was added)."""
+    def late(body):
+        try:
+            r = body['chart']['result'][0]
+            first, listed = r['timestamp'][0], r['meta'].get('firstTradeDate')
+        except (KeyError, TypeError, IndexError):
+            return False
+        return first > p1 + 10 * 86400 and listed is not None and listed < first - 10 * 86400
+    return late
+
+
+def chart(symbol, since=SINCE):
     """Daily bars: list of dicts date, open, high, low, close (split-adjusted), adj (split- and dividend-adjusted close), volume; and the name."""
     p1 = int(dt.datetime(since.year, since.month, since.day, tzinfo=dt.timezone.utc).timestamp())
     url = f'https://query1.finance.yahoo.com/v8/finance/chart/{symbol}?period1={p1}&period2=9999999999&interval=1d&events=div%2Csplits'
-    j = _get(url, CACHE / 'yahoo/chart' / f'{symbol}.json')
+    j = _get(url, CACHE / 'yahoo/chart' / f'{symbol}.json', _starts_late(p1))
     try:
         r = j['chart']['result'][0]
         ts, q, adj = r['timestamp'], r['indicators']['quote'][0], r['indicators']['adjclose'][0]['adjclose']

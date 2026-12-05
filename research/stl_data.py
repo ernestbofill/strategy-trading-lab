@@ -147,7 +147,8 @@ def chart(symbol, since=D(2009, 1, 1)):
         if not c or not a:
             continue
         f = a / c
-        bars.append(dict(date=dt.datetime.fromtimestamp(t + off, dt.timezone.utc).date(), open=(q['open'][i] or c) * f, close=c, adj=a,
+        bars.append(dict(date=dt.datetime.fromtimestamp(t + off, dt.timezone.utc).date(), open=(q['open'][i] or c) * f,
+                         high=(q['high'][i] or c) * f, low=(q['low'][i] or c) * f, close=c, adj=a,
                          volume=q['volume'][i] or 0))
     return bars, name
 
@@ -163,14 +164,14 @@ def search(symbol):
 
 
 def write_prices(symbol, bars):
-    """The dataset: one CSV per symbol under research/data/prices (date,open,close,adj,volume; open is adjusted like adj)."""
+    """The dataset: one CSV per symbol under research/data/prices (date,open,high,low,close,adj,volume; open, high and low are adjusted like adj)."""
     p = CACHE / 'prices' / f'{symbol}.csv'
     p.parent.mkdir(parents=True, exist_ok=True)
     with open(p, 'w', newline='') as f:
         w = csv.writer(f)
-        w.writerow(['date', 'open', 'close', 'adj', 'volume'])
+        w.writerow(['date', 'open', 'high', 'low', 'close', 'adj', 'volume'])
         for b in bars:
-            w.writerow([b['date'], f"{b['open']:.6f}", f"{b['close']:.6f}", f"{b['adj']:.6f}", b['volume']])
+            w.writerow([b['date'], f"{b['open']:.6f}", f"{b['high']:.6f}", f"{b['low']:.6f}", f"{b['close']:.6f}", f"{b['adj']:.6f}", b['volume']])
 
 
 def read_prices(symbol):

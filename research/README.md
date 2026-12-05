@@ -1,17 +1,42 @@
 # Research scripts
 
-Strategy tests outside the app: draw the stock lists, build the price dataset, and compare, with CSV and Markdown outputs. Python 3, standard library only (`python3` on the Mac). They follow the backend's rules (membership, symbol map, eligibility, periods) but are studies, not the engine.
+Strategy tests outside the app: draw the stock lists, build the price dataset, run the strategies, with CSV and Markdown outputs in `out/`. The data scripts are Python 3, standard library only (`python3` on the Mac). The strategy tests run the app's own engine and backtest (.NET 10), so they can't drift from it.
 
-| Script | What | Outputs |
+| Tool | What | Outputs |
 | --- | --- | --- |
-| `leaders_draft.py` | Draws the leaders draft (`docs/backtest.md`, *The leaders draft*) at each period's start, and writes the price dataset | `out/leaders-draft.csv` (picks), `out/leaders-pools.csv` (every pool member), `out/leaders-draft.md`, and `data/draft.json` for the comparison |
+| `leaders_draft.py` | Draws the leaders draft (`docs/backtest.md`, *The leaders draft*) at each period's start, and writes the price dataset | `out/leaders-draft.csv` (picks), `out/leaders-pools.csv` (every pool member), `out/leaders-draft.md`, and `data/draft.json` |
 | `compare_spy.py` | The leaders list bought and held against SPY, per period: lump sum and monthly (IRR) | `out/leaders-vs-spy.csv`, `out/leaders-vs-spy.md` |
+| `backtest/` | A template's rules through the app's `BacktestSimulator` and `TemplateRules`, with the settings in a JSON file | `out/<name>.md`, `<name>-periods.csv`, `<name>-stocks.csv`, `<name>-trades.csv` |
 
 ```bash
 python research/leaders_draft.py
 python research/compare_spy.py
+dotnet run --project research/backtest -- research/settings/dip-leaders.json
 ```
 
-- **Data:** `data/` (gitignored). `data/yahoo/` caches Yahoo's answers (chart and search, one file per symbol), so only the first run downloads (about 1,400 requests, roughly 30 minutes); delete a file to fetch it again. `data/prices/SYMBOL.csv` is the dataset: every member drawable at a period's start, and SPY (`date,open,close,adj,volume`; `adj` is adjusted for splits and dividends, `open` by the same factor, `close` for splits only).
-- **Membership:** read from `backend/src/StrategyTradingLab.Api/Backtest/Data/`. `research/industries.csv` gives the industry of a member Yahoo's search no longer lists (the symbols of the backend's `sectors.csv`).
-- **Periods:** 16 years in 4-year periods back from today, as the app.
+## Settings
+
+One JSON file per test in `settings/`; the output takes the file's name. Copy one to keep a variant, or change a value for one run:
+
+```bash
+dotnet run --project research/backtest -- research/settings/dip-leaders.json --set budget=60000 --set rules.zoneEndPct=20 --name dip-zone20
+```
+
+| Key | Means | In the app |
+| --- | --- | --- |
+| `template` | `dip`, `comeback`, `bear`, `trend` | The template |
+| `pool` | `leaders` (45), `groups` (the 35 group leaders, no momentum seats), `all` (every drawable member), or a list of symbols in `data/prices` | Stocks |
+| `years`, `yearsAPeriod` | 16 and 4: 2011–14 to 2023–26 | Years, Years a period |
+| `budget`, `perTrade`, `tradesAStock`, `monthlyLimit` | The money; `perTrade` null for all in (*Index trend*) | Budget, Per trade, Trades a stock, Each month at most |
+| `feePct`, `spreadPct` | Costs of each trade | Fee %, Spread % |
+| `seed` | Orders a day's signals when money is short | The draw's seed |
+| `rules` | The template's params, as stored on a strategy (`backend/.../Templates/TemplateParams.cs`); a missing one takes the engine's default | Advanced settings |
+
+Dollars, not euros: the tool runs with no exchange rate.
+
+## Data
+
+- `data/` (gitignored). `data/yahoo/` caches Yahoo's answers (chart and search, one file per symbol), so only the first run downloads (about 1,400 requests, roughly 30 minutes); delete a file to fetch it again.
+- `data/prices/SYMBOL.csv` is the dataset: every member drawable at a period's start, and SPY (`date,open,high,low,close,adj,volume`; `adj` is adjusted for splits and dividends, `open`, `high` and `low` by the same factor, `close` for splits only). The backtest reads `adj` as the close, as the app does.
+- **Membership:** read from `backend/src/StrategyTradingLab.Api/Backtest/Data/`. `industries.csv` gives the industry of a member Yahoo's search no longer lists (the symbols of the backend's `sectors.csv`).
+- **Periods:** 16 years in 4-year periods back from the last price, as the app.

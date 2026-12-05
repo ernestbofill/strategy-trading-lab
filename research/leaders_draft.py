@@ -4,7 +4,7 @@ Usage: python research/leaders_draft.py
 
 Fetches every S&P 500 member of each period's start from Yahoo (cached in research/data/yahoo, so a re-run is fast), writes the
 price dataset (research/data/prices/SYMBOL.csv for every drawable member and SPY), and draws, per period:
-  - up to 45 leaders in 9 industry groups: a pool of the 2 x seats largest members by traded value, seats to the best 12-1 momentum;
+  - 35 leaders in 9 industry groups: a pool of the 2 x seats largest members by traded value, seats to the best 12-1 momentum;
   - 10 momentum seats from the members left, at most 3 per Yahoo sector.
 Outputs in research/out: leaders-draft.csv (the picks), leaders-pools.csv (every pool member, picked or not),
 leaders-draft.md (the report); research/data/draft.json (picks and all drawable members per period, read by compare_spy.py).

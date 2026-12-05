@@ -7,7 +7,7 @@ Two ways to buy, both with the backtest's 0.1% fee and 0.1% spread, nothing sold
   - Lump sum: the budget in equal parts at the first open of the period. Rate: a year, compounded; worst calendar year.
   - Monthly (the backtest's baseline 3 against baseline 1): budget / 15 each month at the month's first open, split evenly over
     the pool's stocks trading that day. Rate: money-weighted (IRR), as the app shows.
-Lines: SPY, the leaders (55), the 45 group leaders without the momentum seats, the momentum seats, every drawable member
+Lines: SPY, the leaders (45), the 35 group leaders without the momentum seats, the momentum seats, every drawable member
 (equal weight), and each group. Outputs research/out/leaders-vs-spy.csv and .md.
 """
 import json

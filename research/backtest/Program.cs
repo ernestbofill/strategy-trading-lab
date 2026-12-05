@@ -1,0 +1,171 @@
+// Runs a template's rules through the app's own backtest (BacktestSimulator, TemplateRules) on the research dataset, with the
+// settings in a JSON file, so a test needs no app or database. Usage (from the repo root):
+//   dotnet run --project research/backtest -- research/settings/dip-leaders.json [--set key=value ...] [--name output-name]
+// e.g. --set budget=60000 --set rules.zoneEndPct=20. Writes research/out/<name>.md, <name>-periods.csv and <name>-trades.csv.
+using System.Globalization;
+using System.Text;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using StrategyTradingLab.Api.Backtest;
+using StrategyTradingLab.Api.Data.Entities;
+using StrategyTradingLab.Api.Engine;
+using StrategyTradingLab.Api.Evaluation;
+
+var inv = CultureInfo.InvariantCulture;
+if (args.Length == 0 || args[0].StartsWith("--"))
+{
+    Console.Error.WriteLine("Usage: dotnet run --project research/backtest -- <settings.json> [--set key=value ...] [--name output-name]");
+    return 1;
+}
+var settingsPath = Path.GetFullPath(args[0]);
+var research = Path.GetDirectoryName(Path.GetDirectoryName(settingsPath))!;
+var settings = JsonNode.Parse(File.ReadAllText(settingsPath))!.AsObject();
+var name = Path.GetFileNameWithoutExtension(settingsPath);
+var overrides = new List<string>();
+for (var a = 1; a < args.Length; a++)
+{
+    if (args[a] == "--name") name = args[++a];
+    else if (args[a] == "--set")
+    {
+        var (path, raw) = (args[++a].Split('=', 2)[0], args[a].Split('=', 2)[1]);
+        overrides.Add(args[a]);
+        var keys = path.Split('.');
+        var target = settings;
+        foreach (var k in keys[..^1]) target = target[k]!.AsObject();
+        // A number or true/false stays one; anything else is text.
+        target[keys[^1]] = raw.Length > 0 && (char.IsDigit(raw[0]) || raw[0] == '-' || raw is "true" or "false" || raw[0] is '[' or '{')
+            ? JsonNode.Parse(raw) : JsonValue.Create(raw);
+    }
+}
+
+string template = (string)settings["template"]!;
+var money = new TestMoney((decimal)settings["budget"]!, (decimal)settings["monthlyLimit"]!, (decimal)settings["feePct"]!, (decimal)settings["spreadPct"]!);
+var perTrade = settings["perTrade"] is { } pt ? (decimal?)(decimal)pt : null; // null: all in (Index trend)
+var maxSteps = settings["tradesAStock"] is { } ts ? (int)ts : 1;
+var rulesJson = JsonDocument.Parse(settings["rules"]?.ToJsonString() ?? "{}");
+var rules = TestRules.For(template, rulesJson, new Budget(money.Budget, perTrade, maxSteps, money.MonthlyLimit));
+var seed = settings["seed"] is { } s ? (ulong)s : DraftDraw.DefaultSeed;
+
+var cache = new Dictionary<string, TestAsset?>();
+TestAsset? Asset(string symbol)
+{
+    if (cache.TryGetValue(symbol, out var known)) return known;
+    var file = Path.Combine(research, "data", "prices", $"{symbol}.csv");
+    if (!File.Exists(file)) return cache[symbol] = null;
+    var bars = File.ReadLines(file).Skip(1).Select(l => l.Split(',')).Select(f => new PriceBar(DateOnly.Parse(f[0], inv),
+        decimal.Parse(f[1], inv), decimal.Parse(f[2], inv), decimal.Parse(f[3], inv), decimal.Parse(f[5], inv), (long)double.Parse(f[6], inv))).ToList();
+    return cache[symbol] = new TestAsset(symbol, "USD", bars);
+}
+
+var spy = Asset("SPY") ?? throw new InvalidOperationException("No research/data/prices/SPY.csv: run research/leaders_draft.py first.");
+var today = spy.Bars[^1].Date;
+var periods = BacktestPeriods.For(today, (int)settings["years"]!, (int)settings["yearsAPeriod"]!);
+var draft = JsonNode.Parse(File.ReadAllText(Path.Combine(research, "data", "draft.json")))!.AsObject();
+
+// The pool: "leaders" (45), "groups" (the 35 group leaders, without the momentum seats), "all" (every drawable member), or a list of symbols.
+IReadOnlyList<string> PoolOf(BacktestPeriod period)
+{
+    var pool = settings["pool"]!;
+    if (pool is JsonArray list) return [.. list.Select(x => (string)x!)];
+    var drawn = draft[period.Label] ?? throw new InvalidOperationException($"draft.json has no {period.Label}: run research/leaders_draft.py again.");
+    return (string)pool! switch
+    {
+        "leaders" => [.. drawn["leaders"]!.AsArray().Select(x => (string)x!["symbol"]!)],
+        "groups" => [.. drawn["leaders"]!.AsArray().Where(x => (string)x!["group"]! != "Momentum").Select(x => (string)x!["symbol"]!)],
+        "all" => [.. drawn["eligible"]!.AsArray().Select(x => (string)x!["symbol"]!)],
+        var other => throw new InvalidOperationException($"Unknown pool '{other}'."),
+    };
+}
+
+var missing = new SortedSet<string>();
+var pools = periods.Select(p => new PeriodPool(p, [.. PoolOf(p).Select(sym => Asset(sym) ?? (missing.Add(sym) ? null : null)).OfType<TestAsset>()])).ToList();
+var result = BacktestSimulator.Run(rules, money, pools, spy, (_, _) => 1m, seed);
+
+// ---------- output ----------
+var outDir = Path.Combine(research, "out");
+Directory.CreateDirectory(outDir);
+static string Pct(double? x) => x is { } v ? (v * 100).ToString("+0.0;-0.0", CultureInfo.InvariantCulture) + "%" : "–";
+string Worst(YearReturn? w) => w is null ? "–" : $"{Pct(w.Return)} ({w.Year})";
+string Money(decimal x) => x.ToString("#,0", inv);
+
+var lines = new (string Label, Func<BacktestPeriodResult, LineResult?> Of, AllLine? All)[]
+{
+    ("Strategy", r => r.Strategy, result.Strategy),
+    ("1 · S&P 500 (SPY), monthly", r => r.Index, result.Index),
+    ("2 · Same days, same money, the pool", r => r.SameDays, result.SameDays),
+    ("3 · The pool, monthly", r => r.SameStocks, result.SameStocks),
+};
+var md = new StringBuilder();
+md.AppendLine($"# {name}").AppendLine();
+md.AppendLine($"From `research/backtest` (the app's `BacktestSimulator` and `TemplateRules`), settings `{Path.GetRelativePath(Path.GetDirectoryName(research)!, settingsPath).Replace('\\', '/')}`"
+    + (overrides.Count > 0 ? $" with {string.Join(", ", overrides.Select(o => $"`{o}`"))}" : "") + $". Prices to {today:yyyy-MM-dd}, in dollars.").AppendLine();
+md.AppendLine("```json").AppendLine(settings.ToJsonString(new JsonSerializerOptions { WriteIndented = true })).AppendLine("```").AppendLine();
+md.AppendLine("Money-weighted (IRR) on the money invested: idle cash is left out. *All* is the average of the periods' rates, the worst year of any.").AppendLine();
+
+void Table(string title, Func<LineResult, string> cell, Func<AllLine, string> all)
+{
+    md.AppendLine($"## {title}").AppendLine();
+    md.AppendLine("| Line | " + string.Join(" | ", periods.Select(p => p.Label + (p.Partial ? " (partial)" : ""))) + " | All |");
+    md.AppendLine("|---|" + string.Concat(Enumerable.Repeat("---|", periods.Count + 1)));
+    foreach (var (label, of, allLine) in lines)
+        md.AppendLine($"| {label} | " + string.Join(" | ", result.Periods.Select(r => of(r) is { } l ? cell(l) : "–")) + $" | {(allLine is null ? "–" : all(allLine))} |");
+    md.AppendLine();
+}
+Table("A year, on average", l => Pct(l.Rate), a => Pct(a.Rate));
+Table("Worst calendar year", l => Worst(l.Worst), a => Worst(a.Worst));
+Table("Budget at work", l => $"{l.BudgetAtWork * 100:0}%", a => $"{a.BudgetAtWork * 100:0}%");
+Table("Trades", l => l.Trades.ToString(inv), a => a.Trades.ToString(inv));
+
+md.AppendLine("## Strategy minus SPY, points a year").AppendLine();
+md.AppendLine("| | " + string.Join(" | ", periods.Select(p => p.Label)) + " | All |");
+md.AppendLine("|---|" + string.Concat(Enumerable.Repeat("---|", periods.Count + 1)));
+foreach (var (label, of, allLine) in lines.Skip(1))
+{
+    double? Gap(LineResult? a, LineResult? b) => a?.Rate is { } x && b?.Rate is { } y ? (x - y) * 100 : null;
+    string Fmt(double? g) => g is { } v ? v.ToString("+0.0;-0.0", inv) : "–";
+    var allGap = result.Strategy.Rate is { } sr && allLine?.Rate is { } lr ? (sr - lr) * 100 : (double?)null;
+    md.AppendLine($"| Strategy vs {label} | " + string.Join(" | ", result.Periods.Select(r => Fmt(Gap(r.Strategy, of(r))))) + $" | {Fmt(allGap)} |");
+}
+md.AppendLine();
+
+md.AppendLine("## Per period").AppendLine();
+md.AppendLine("| Period | Stocks | Different stocks bought | Invested | End value | Unpaid signals | Sat out |");
+md.AppendLine("|---|---|---|---|---|---|---|");
+foreach (var r in result.Periods)
+    md.AppendLine($"| {r.Period.Label} | {r.Stocks} | {r.Trades.Select(t => t.Symbol).Distinct().Count()} | {Money(r.Strategy.Invested)} | {Money(r.Strategy.EndValue)} | {r.Unpaid} | {(r.SatOut.Count == 0 ? "–" : string.Join(", ", r.SatOut))} |");
+md.AppendLine();
+if (missing.Count > 0) md.AppendLine($"No prices in the dataset (left out): {string.Join(", ", missing)}.").AppendLine();
+
+md.AppendLine("## Per stock, the strategy's trades").AppendLine();
+md.AppendLine("| Period | Stock | Trades | Invested | Value at the end | Return |");
+md.AppendLine("|---|---|---|---|---|---|");
+var perStock = new StringBuilder("period,symbol,trades,invested,end_value,return\n");
+foreach (var r in result.Periods)
+    foreach (var g in r.Trades.GroupBy(t => t.Symbol).OrderBy(g => g.Key, StringComparer.Ordinal))
+    {
+        var bars = pools.First(p => p.Period == r.Period).Stocks.First(a => a.Symbol == g.Key).Bars;
+        var end = Bars.LastOnOrBefore(bars, r.Period.End)!.Close;
+        var invested = g.Sum(t => t.Amount);
+        var value = g.Sum(t => t.Shares) * end;
+        md.AppendLine($"| {r.Period.Label} | {g.Key} | {g.Count()} | {Money(invested)} | {Money(value)} | {Pct((double)(value / invested - 1))} |");
+        perStock.AppendLine(string.Join(',', r.Period.Label, g.Key, g.Count(), invested.ToString("0.00", inv), value.ToString("0.00", inv), (value / invested - 1).ToString("0.0000", inv)));
+    }
+
+var periodsCsv = new StringBuilder("period,line,rate,worst_year,worst_return,budget_at_work,trades,invested,end_value\n");
+foreach (var r in result.Periods)
+    foreach (var (label, of, _) in lines)
+        if (of(r) is { } l)
+            periodsCsv.AppendLine(string.Join(',', r.Period.Label, $"\"{label}\"", l.Rate?.ToString("0.0000", inv), l.Worst?.Year, l.Worst?.Return.ToString("0.0000", inv),
+                l.BudgetAtWork.ToString("0.0000", inv), l.Trades, l.Invested.ToString("0.00", inv), l.EndValue.ToString("0.00", inv)));
+var tradesCsv = new StringBuilder("period,signal_date,date,symbol,side,trade_no,price,shares,amount,costs\n");
+foreach (var r in result.Periods)
+    foreach (var t in r.Trades)
+        tradesCsv.AppendLine(string.Join(',', r.Period.Label, t.SignalDate?.ToString("yyyy-MM-dd"), t.Date.ToString("yyyy-MM-dd"), t.Symbol, t.Side, t.StepNo,
+            t.Price.ToString("0.0000", inv), t.Shares.ToString("0.000000", inv), t.Amount.ToString("0.00", inv), t.Costs.ToString("0.00", inv)));
+
+File.WriteAllText(Path.Combine(outDir, $"{name}.md"), md.ToString());
+File.WriteAllText(Path.Combine(outDir, $"{name}-periods.csv"), periodsCsv.ToString());
+File.WriteAllText(Path.Combine(outDir, $"{name}-stocks.csv"), perStock.ToString());
+File.WriteAllText(Path.Combine(outDir, $"{name}-trades.csv"), tradesCsv.ToString());
+Console.WriteLine(md.ToString());
+return 0;

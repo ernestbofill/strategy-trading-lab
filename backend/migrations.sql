@@ -2550,13 +2550,9 @@ START TRANSACTION;
 DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261205183455_DipLowRuleAndComebackAboveLow') THEN
-    UPDATE strategies SET params = params - 'lowBeforePeakFrom' WHERE template_key = 'dip' AND params ? 'lowBeforePeakFrom';
-    UPDATE strategies SET params = params - 'volumeOnRiseFrom' WHERE template_key = 'comeback' AND params ? 'volumeOnRiseFrom';
-    UPDATE strategies
-    SET params = (params - 'aboveSma50Pct') || jsonb_build_object('aboveLowPct', params->'aboveSma50Pct')
+    UPDATE strategies SET params = params || jsonb_build_object('aboveLowPct', params->'aboveSma50Pct')
     WHERE template_key = 'comeback' AND params ? 'aboveSma50Pct';
-    UPDATE template_versions
-    SET defaults = (defaults - 'aboveSma50Pct') || jsonb_build_object('aboveLowPct', defaults->'aboveSma50Pct')
+    UPDATE template_versions SET defaults = defaults || jsonb_build_object('aboveLowPct', defaults->'aboveSma50Pct')
     WHERE template_key = 'comeback' AND defaults ? 'aboveSma50Pct';
     END IF;
 END $EF$;

@@ -11,20 +11,11 @@ namespace StrategyTradingLab.Api.Templates;
 /// <summary>Winners at a discount (POC Leader pullback, <c>stage2_pullback</c>).</summary>
 public record DipParams : IValidatableObject
 {
-    /// <summary>Proven growth: rose at least this % from its low.</summary>
+    /// <summary>Proven growth: rose at least this % from its low (the lowest close up to the peak's day).</summary>
     [Range(10, 500)] public decimal MinGainPct { get; init; } = 50;
 
     /// <summary>The low is measured over this many days (~8 months).</summary>
     [Range(60, 252)] public int GainDays { get; init; } = 168;
-
-    /// <summary>
-    /// From this day on the low is the lowest close up to the peak's day, so a fall after the peak is no rise; earlier days keep
-    /// the POC's rule (the window's low, whatever the order). A strategy that ran before the rule existed has the day it came
-    /// (set by migration), so the daily replay of its past, which rebuilds the steps it holds, reads as it did. Params stored
-    /// without it keep the POC's rule for good (the default): a lost date must never rewrite a strategy's past. The template
-    /// turns the rule on for new strategies (<c>TemplateCatalog.Dip</c>).
-    /// </summary>
-    public DateOnly LowBeforePeakFrom { get; init; } = DateOnly.MaxValue;
 
     /// <summary>Recent peak: the highest close of this many days.</summary>
     [Range(10, 120)] public int PeakDays { get; init; } = 60;
@@ -72,7 +63,7 @@ public record ComebackParams
     [Range(0, 250)] public int CandidateDays { get; init; } = 60;
 
     /// <summary>The signal line: this % above the recent low.</summary>
-    [Range(0, 50)] public decimal AboveSma50Pct { get; init; } = 10;
+    [Range(0, 50)] public decimal AboveLowPct { get; init; } = 10;
 
     /// <summary>The low the buy line is measured from: the lowest close of this many trading days.</summary>
     [Range(10, 250)] public int LowDays { get; init; } = 50;
@@ -81,7 +72,7 @@ public record ComebackParams
     [Range(1, 5)] public decimal VolumeRatio { get; init; } = 1.2m;
 
     /// <summary>
-    /// The first step only up to <c>AboveSma50Pct + MaxChasePct</c> above the recent low (+10% to +18% by default).
+    /// The first step only up to <c>AboveLowPct + MaxChasePct</c> above the recent low (+10% to +18% by default).
     /// </summary>
     [Range(0, 30)] public decimal MaxChasePct { get; init; } = 8;
 

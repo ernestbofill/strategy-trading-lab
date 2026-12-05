@@ -45,8 +45,8 @@ public class EngineGoldenTests
         var golden = Load(name);
         var bars = Bars(golden);
 
-        // The POC stacks three averages: STL's two are off here.
-        var days = RulesRunner.Run(new DipRules(bars, new DipParams { CooldownDays = 10 }, pocStack: true), bars, new StepPlan(5));
+        // The POC's low (anywhere in the window) and stack of three averages: STL's own rules are off here.
+        var days = RulesRunner.Run(new DipRules(bars, new DipParams { CooldownDays = 10 }, poc: true), bars, new StepPlan(5));
 
         Matches(golden, days);
     }

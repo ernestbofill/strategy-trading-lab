@@ -1,0 +1,27 @@
+{
+  "template": "comeback",
+  "pool": "leaders",
+  "years": 20,
+  "yearsAPeriod": 8,
+  "periodStep": 4,
+  "periodCount": 4,
+  "budget": 96000,
+  "perTrade": 1000,
+  "tradesAStock": 1,
+  "monthlyLimit": 4000,
+  "feePct": 0.1,
+  "spreadPct": 0.1,
+  "seed": 20261125,
+  "rules": {
+    "drawdownPct": 30,
+    "belowSma200": true,
+    "candidateDays": 90,
+    "aboveSma50Pct": 10,
+    "lowDays": 90,
+    "volumeRatio": 1.2,
+    "maxChasePct": 12,
+    "cooldownDays": 10
+  },
+  "draft": "draft-8y-refresh27m.json",
+  "refreshMonths": 27
+}

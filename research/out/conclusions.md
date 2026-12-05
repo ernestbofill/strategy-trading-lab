@@ -181,3 +181,15 @@ The 6-year periods, 60,000, the leaders drawn again every 9 months; a stock off 
 +15.4%), dip +14.9% (fixed +15.8%); over SPY +4.6 and +4.4 against +4.8 and +5.2. The strategies' rates spread least, but their
 lead over SPY spreads more than fixed, and its lists alone are the weakest of all (+3.0 over SPY, one period behind it). Across
 9, 15 and 27 months, no refresh beats the fixed list.
+
+## Refreshing every 27 months on 8-year periods (2026-12-05)
+
+`refresh-compare-8y.md`: four 8-year periods 4 years apart (2007–14 to 2019–26), 96,000 a period.
+
+- **Over 8 years the refresh evens out the draw:** the refreshed lists beat SPY by +2.6 a year against +2.1 fixed, with a
+  narrower spread (1.2 against 1.9).
+- **The comeback:** the same rate (+16.1% against +16.2%, +4.2 over SPY both) but steadier (spread 1.8 against 3.2, worst
+  period +1.6 against −0.4), and it spends 80% of the budget instead of 43%.
+- **The dip:** still a little lower refreshed (+14.3% against +15.0%).
+- So a refresh pays off over long runs, and for the comeback: on 8-year periods every 27 months is worth it; on 4 to 6 years
+  it isn't. Only 4 periods, overlapping by half.

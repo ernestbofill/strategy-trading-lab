@@ -29,15 +29,15 @@ public class NotificationTests(AccountsApi api) : IClassFixture<AccountsApi>
     }
 
     [Fact]
-    public void A_comeback_alert_names_the_pace_for_later_steps_and_the_line_for_the_first()
+    public void A_comeback_alert_names_the_last_trade_for_later_steps_and_the_line_for_the_first()
     {
         var first = Dip("""{"aboveBuyLinePct":2.4}""") with { TemplateKey = "comeback" };
-        var later = Dip("""{"aboveBuyLinePct":30.1,"sinceLastDays":10,"aboveLastStepPct":6.25}""") with { TemplateKey = "comeback" };
+        var later = Dip("""{"aboveBuyLinePct":30.1,"aboveLastStepPct":6.25}""") with { TemplateKey = "comeback" };
 
         Assert.Contains("2.4% above its buy line, on rising volume", EmailTexts.SignalText(first));
         var pullback = Dip("""{"aboveBuyLinePct":5.1,"turn":"pullback"}""") with { TemplateKey = "comeback" };
         Assert.Contains("5.1% above its buy line, back from above the buy area", EmailTexts.SignalText(pullback));
-        Assert.Contains("10 trading days after its last trade, 6.3% above that trade's price", EmailTexts.SignalText(later));
+        Assert.Contains("6.3% above its last trade's price", EmailTexts.SignalText(later));
     }
 
     [Fact]

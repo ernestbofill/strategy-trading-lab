@@ -89,7 +89,7 @@ public class TemplateSettingsTests
         Assert.Equal(150, stored!.RootElement.GetProperty("smaDays").GetInt32());
         Assert.Equal(4, stored.RootElement.GetProperty("bandPct").GetDecimal());
         Assert.Equal(10, stored.RootElement.GetProperty("maxChasePct").GetDecimal());
-        Assert.Equal(5, stored.RootElement.GetProperty("cooldownDays").GetInt32());
+        Assert.Equal(10, stored.RootElement.GetProperty("cooldownDays").GetInt32());
     }
 
     [Fact]
@@ -163,7 +163,7 @@ public class TemplateSettingsTests
     [Fact]
     public void The_comeback_and_the_big_market_drop_expose_their_numeric_rules()
     {
-        Assert.Equal(["drawdownPct", "candidateDays", "aboveSma50Pct", "lowDays", "volumeRatio", "maxChasePct", "stepEveryDays", "cooldownDays"],
+        Assert.Equal(["drawdownPct", "candidateDays", "aboveSma50Pct", "lowDays", "volumeRatio", "maxChasePct", "stepChasePct", "cooldownDays"],
             TemplateCatalog.Comeback.Settings.Select(s => s.Key));
         Assert.Equal(["drawdownPct", "highDays", "reboundPct", "stepEveryDays"], TemplateCatalog.Bear.Settings.Select(s => s.Key));
 

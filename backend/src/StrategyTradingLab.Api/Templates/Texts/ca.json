@@ -187,15 +187,15 @@
         "value": "{n}%",
         "help": "Més alt: encara compra un gir que ha anat molt per sobre de la línia de compra. Més baix: deixa passar els girs massa ràpids."
       },
-      "stepEveryDays": {
-        "sentence": "Després, una operació més cada {value}, mentre el tancament estigui per sobre del preu de l'última operació.",
-        "value": "{n} dies de mercat",
-        "help": "10 dies de mercat són unes 2 setmanes. Més curt: el pressupost entra més de pressa. Més llarg: reparteix les compres en més part de la recuperació."
+      "stepChasePct": {
+        "sentence": "Operacions següents fins a un {value} per sobre del preu de l'última operació.",
+        "value": "{n}%",
+        "help": "Més alt: encara afegeix una operació després d'una pujada ràpida. Més baix: espera que el preu torni més a prop de l'última operació."
       },
       "cooldownDays": {
         "sentence": "Després d'una operació, espera {value} abans del següent senyal de compra.",
         "value": "{n} dies naturals",
-        "help": "Es compta des de l'última compra, en dies naturals. Més llarg: les operacions s'espaien més que només amb el ritme."
+        "help": "Es compta des de l'última compra, en dies naturals. També marca el ritme de les operacions següents: més llarg les reparteix en més part de la recuperació."
       }
     },
     "settingGroups": {
@@ -209,7 +209,7 @@
       },
       "steps": {
         "title": "3 · Operacions següents: mentre el gir aguanta",
-        "lead": "Després del gir, una operació més cada pocs dies de mercat, però només mentre el tancament estigui per sobre del preu al qual es va comprar l'última operació, de manera que només s'afegeix una operació mentre el gir funciona. Fins a comprar les operacions del teu pressupost."
+        "lead": "Després del gir, una operació més mentre el tancament estigui per sobre del preu al qual es va comprar l'última operació, de manera que només s'afegeix mentre el gir funciona, però no més enllà del límit per sobre d'aquest preu. L'espera marca el ritme. Fins a comprar les operacions del teu pressupost."
       },
       "pace": {
         "title": "4 · Ritme: cada quan compra",
@@ -270,18 +270,14 @@
         "short": "espera, falten {value} dies",
         "info": "Després de cada compra o venda, les regles esperen {min} dies naturals abans del senyal de compra següent."
       },
-      "pace": {
-        "label": "Operació següent",
-        "detail": "{value} de {min} dies de mercat des de l'última operació.",
-        "none": "Després del gir, una operació més cada {min} dies de mercat, mentre el tancament estigui per sobre del preu de l'última operació.",
-        "short": "{value} de {min} dies per a l'operació següent",
-        "info": "Reparteix les operacions següents al llarg de la recuperació: una cada {min} dies de mercat."
-      },
       "lastStep": {
         "label": "Per sobre de l'última operació",
-        "detail": "{+value}% respecte al preu de l'última operació ({level}); cal que estigui per sobre.",
+        "detail": "{+value}% respecte al preu de l'última operació ({level}): cal per sobre, fins a +{max}% ({endLevel}).",
+        "past": "{+value}% respecte al preu de l'última operació ({level}): passa de +{max}% ({endLevel}), massa tard.",
+        "none": "Després del gir, una operació més quan acabi l'espera, mentre el tancament estigui per sobre del preu de l'última operació, fins a +{max}%.",
         "short": "{+value}% respecte a l'última operació (cal per sobre)",
-        "info": "Només s'afegeix una operació mentre el gir funciona: el tancament ha d'estar per sobre del preu al qual es va comprar l'última operació."
+        "pastShort": "{+value}% respecte a l'última operació (passa de +{max}%)",
+        "info": "Només s'afegeix una operació mentre el gir funciona: el tancament ha d'estar per sobre del preu al qual es va comprar l'última operació. Més de +{max}% per sobre ({endLevel}) és massa tard."
       }
     }
   },

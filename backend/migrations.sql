@@ -2525,3 +2525,23 @@ BEGIN
 END $EF$;
 COMMIT;
 
+START TRANSACTION;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261205142102_CooldownTenDaysDefault') THEN
+    UPDATE template_versions
+    SET defaults = jsonb_set(defaults, '{cooldownDays}', '10')
+    WHERE template_key IN ('comeback', 'trend') AND (defaults->>'cooldownDays')::int = 5;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261205142102_CooldownTenDaysDefault') THEN
+    INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
+    VALUES ('20261205142102_CooldownTenDaysDefault', '10.0.4');
+    END IF;
+END $EF$;
+COMMIT;
+

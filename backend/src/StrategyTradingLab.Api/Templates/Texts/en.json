@@ -187,15 +187,15 @@
         "value": "{n}%",
         "help": "Higher: still buys a turn that ran well past the buy line. Lower: skips turns that move too fast."
       },
-      "stepEveryDays": {
-        "sentence": "Then one more trade every {value}, while the close is above the last trade's price.",
-        "value": "{n} trading days",
-        "help": "10 trading days is about 2 weeks. Shorter: the budget goes in faster. Longer: spreads the buys over more of the recovery."
+      "stepChasePct": {
+        "sentence": "Next trades up to {value} above the last trade's price.",
+        "value": "{n}%",
+        "help": "Higher: still adds a trade after a fast rise. Lower: waits for the price to come back nearer the last trade."
       },
       "cooldownDays": {
         "sentence": "After a trade, wait {value} before the next buy signal.",
         "value": "{n} calendar days",
-        "help": "Counted from the last buy, in calendar days. Longer: trades spread out more than the pace alone."
+        "help": "Counted from the last buy, in calendar days. It also sets the pace of the next trades: longer spreads them over more of the recovery."
       }
     },
     "settingGroups": {
@@ -209,7 +209,7 @@
       },
       "steps": {
         "title": "3 · Next trades: while the turn holds",
-        "lead": "After the turn, one more trade every few trading days, but only while the close is above the price the last trade was bought at, so a trade is added only while the turn is working. Until your budget's trades are bought."
+        "lead": "After the turn, one more trade while the close is above the price the last trade was bought at, so a trade is added only while the turn is working, but not more than the chase limit above it. The cooldown sets the pace. Until your budget's trades are bought."
       },
       "pace": {
         "title": "4 · Pace: how often it buys",
@@ -270,18 +270,14 @@
         "short": "cooldown, {value} days left",
         "info": "After each buy or sale the rules wait {min} calendar days before the next buy signal."
       },
-      "pace": {
-        "label": "Next trade",
-        "detail": "{value} of {min} trading days since the last trade.",
-        "none": "After the turn, one more trade every {min} trading days, while the close is above the last trade's price.",
-        "short": "{value} of {min} days to the next trade",
-        "info": "Spreads the next trades over the recovery: one every {min} trading days."
-      },
       "lastStep": {
         "label": "Above the last trade",
-        "detail": "{+value}% vs the last trade's price ({level}); needs above.",
+        "detail": "{+value}% vs the last trade's price ({level}): needs above, up to +{max}% ({endLevel}).",
+        "past": "{+value}% vs the last trade's price ({level}): past +{max}% ({endLevel}), too late to chase.",
+        "none": "After the turn, one more trade once the cooldown is over, while the close is above the last trade's price, up to +{max}%.",
         "short": "{+value}% vs the last trade (needs above)",
-        "info": "A trade is added only while the turn is working: the close must be above the price the last trade was bought at."
+        "pastShort": "{+value}% vs the last trade (past +{max}%)",
+        "info": "A trade is added only while the turn is working: the close must be above the price the last trade was bought at. More than +{max}% above it ({endLevel}) is too late to chase."
       }
     }
   },

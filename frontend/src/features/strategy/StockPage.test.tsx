@@ -23,7 +23,7 @@ const zs: StockRow = {
     }),
     check({ key: 'buyLine', group: 'buy', met: true, value: 16.8, subValue: 50, endValue: 8, min: 15, max: 24.2, level: 233.9, midLevel: 203.39, endLevel: 252.61 }),
     check({ key: 'volume', group: 'buy', met: false, value: 0.84, min: 1.1, progress: 0.76, subValue: -2.1 }),
-    check({ key: 'pace', group: 'next', met: false, min: 10, preview: true }),
+    check({ key: 'lastStep', group: 'next', met: false, min: 0, max: 10, preview: true }),
   ],
 }
 
@@ -50,11 +50,11 @@ const strategy = (stocks: StockRow[]): StrategyDetail => ({
       info: 'The recent low is the lowest close of the last {subValue} trading days ({midLevel}). The buy line is +{min}% above it ({level}): the stock has turned. More than +{max}% above the low ({endLevel}) is too late to chase.',
     },
     volume: { label: 'Volume: 5-day vs 50-day average', detail: '{value}× its 50-day average (needs {min}×). Price: {+subValue}% over those 5 days (needs a rise).', short: 'volume {value}× (needs {min}×)' },
-    pace: {
-      label: 'Next step',
-      detail: '{value} of {min} trading days since the last step.',
-      none: 'After the turn, one more step every {min} trading days, while the close is above the last step\'s price.',
-      short: '{value} of {min} days to the next step',
+    lastStep: {
+      label: 'Above the last trade',
+      detail: '{+value}% vs the last trade\'s price ({level}): needs above, up to +{max}% ({endLevel}).',
+      none: 'After the turn, one more trade once the cooldown is over, while the close is above the last trade\'s price, up to +{max}%.',
+      short: '{+value}% vs the last trade (needs above)',
     },
     gain: { label: 'Proven growth', detail: 'Rose {value}% from its low (needs {min}%).', short: 'rose {value}% (needs {min}%)' },
     stacked: {
@@ -117,7 +117,7 @@ describe('StockPage', () => {
     expect(screen.getByText('0.84× its 50-day average (needs 1.1×). Price: −2.1% over those 5 days (needs a rise).')).toBeTruthy()
     expect(screen.getByText('76%')).toBeTruthy()
     expect(screen.getAllByText('Met')).toHaveLength(2)
-    // The volume, and the next steps' pace in preview.
+    // The volume, and the next trades' rule in preview.
     expect(screen.getAllByText('Not met')).toHaveLength(2)
     expect(screen.getByText('Show next trades')).toBeTruthy()
     expect(screen.getByRole('button', { name: 'About Price vs the buy line' })).toBeTruthy()

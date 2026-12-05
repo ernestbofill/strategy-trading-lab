@@ -43,12 +43,11 @@ describe('chartMarks', () => {
     expect(chartMarks(checks, false)).toEqual([])
   })
 
-  it("shows a held comeback stock the last step's price", () => {
+  it("shows a held comeback stock the last step's price up to its chase limit", () => {
     const paced = chartMarks([
-      check({ key: 'pace', group: 'next', met: false, value: 4, min: 10 }),
-      check({ key: 'lastStep', group: 'next', met: true, value: 3.2, min: 0, level: 151.5 }),
+      check({ key: 'lastStep', group: 'next', met: true, value: 3.2, min: 0, max: 10, level: 151.5, endLevel: 166.65 }),
     ])
-    expect(paced).toEqual([{ id: 'lastStep', label: 'stock.chart.lastStep', tone: 'buy', from: 151.5 }])
+    expect(paced).toEqual([{ id: 'lastStep', label: 'stock.chart.lastStep', tone: 'buy', from: 151.5, to: 166.65 }])
   })
 
   it("shows the index trend's buy and sell lines", () => {

@@ -49,7 +49,7 @@ public static class EmailTexts
     static readonly Message TrendAboveSma = new("the market closed {0}% above its 200-day average", "el mercat ha tancat un {0}% per sobre de la seva mitjana de 200 dies");
     static readonly Message BearDrop = new("down {0}% from its 6-month high and {1}% above its low", "un {0}% per sota del seu màxim de 6 mesos i un {1}% per sobre del seu mínim");
     static readonly Message DipBelowPeak = new("{0}% below its recent peak, still above its 50-day average", "{0}% per sota del seu màxim recent, encara per sobre de la mitjana de 50 dies");
-    static readonly Message PacedStep = new("{0} trading days after its last trade, {1}% above that trade's price", "{0} dies de mercat després de l'última operació, un {1}% per sobre del preu d'aquella operació");
+    static readonly Message NextStep = new("{0}% above its last trade's price", "un {0}% per sobre del preu de l'última operació");
     static readonly Message AboveBuyLine = new("{0}% above its buy line, on rising volume", "{0}% per sobre de la línia de compra, amb volum creixent");
     static readonly Message BelowBuyLine = new("{0}% below its buy line, on rising volume", "{0}% per sota de la línia de compra, amb volum creixent");
     static readonly Message PullbackBuyLine = new("{0}% above its buy line, back from above the buy area", "{0}% per sobre de la línia de compra, tornant des de dalt de la zona de compra");
@@ -153,9 +153,9 @@ public static class EmailTexts
             var below = s.Facts.Number("belowPeakPct");
             return below is null ? RulesMet.In(locale) : DipBelowPeak.In(locale, Pct(below.Value));
         }
-        // A later step at the comeback's pace (its first step has neither fact).
-        if (s.Facts.Number("sinceLastDays") is { } since && s.Facts.Number("aboveLastStepPct") is { } aboveLast)
-            return PacedStep.In(locale, since, Pct(aboveLast));
+        // A later step of the comeback (its first step has no such fact).
+        if (s.Facts.Number("aboveLastStepPct") is { } aboveLast)
+            return NextStep.In(locale, Pct(aboveLast));
         var aboveBuyLine = s.Facts.Number("aboveBuyLinePct");
         // A pullback from above the buy area needs no volume (ComebackRules.FromAbove), so its words don't claim any.
         var message = s.Facts.Text("turn") == "pullback" ? PullbackBuyLine : aboveBuyLine >= 0 ? AboveBuyLine : BelowBuyLine;

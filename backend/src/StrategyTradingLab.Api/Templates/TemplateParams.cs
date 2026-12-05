@@ -85,10 +85,13 @@ public record ComebackParams
     /// </summary>
     [Range(0, 30)] public decimal MaxChasePct { get; init; } = 8;
 
-    /// <summary>After the first step, one more every this many trading days, while the close is above the last step's price.</summary>
-    [Range(1, 60)] public int StepEveryDays { get; init; } = 10;
+    /// <summary>
+    /// After the first step, one more while the close is above the last step's price, but at most this % above it: further
+    /// above, it waits for a pullback (Ernest, 2026-12-05). The cooldown sets the pace.
+    /// </summary>
+    [Range(1, 50)] public decimal StepChasePct { get; init; } = 10;
 
-    /// <summary>Calendar days after a step before the next buy signal.</summary>
+    /// <summary>Calendar days after a step before the next buy signal: the pace of the next steps too.</summary>
     [Range(0, 120)] public int CooldownDays { get; init; } = 5;
 }
 

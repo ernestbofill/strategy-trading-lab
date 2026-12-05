@@ -61,17 +61,23 @@ public class RuleChecksTests
             if (beaten.Met == false) Holds(day.Status is RuleStatus.NotCandidate or RuleStatus.SignalEnded, day, "not beaten down lately is no candidate");
             if (day.Status == RuleStatus.BuySignal) Holds(AllMet(day, CheckGroup.Candidate) && AllMet(day, CheckGroup.Buy), day, "a signal meets every check");
         }
-        // Holding a position: a step's signal is due by the pace, above the last step's price.
+        // Holding a position: a step's signal is above the last step's price, up to the chase limit, past the cooldown.
         foreach (var day in days.Where(d => d.Status == RuleStatus.BuySignal && Group(d, CheckGroup.Next).Any()))
-            Holds(Group(day, CheckGroup.Next).Where(c => c.Key is "pace" or "lastStep").Count(c => c.Met == true) == 2, day, "a step's signal is due and above the last step");
+        {
+            var last = day.Checks.Single(c => c.Key == "lastStep");
+            Holds(last.Met == true && last.Value <= last.Max && !day.Checks.Any(c => c.Key == "cooldown"), day,
+                "a step's signal is above the last step, within the chase limit, and not cooling");
+        }
         Assert.Contains(days, d => d.Status == RuleStatus.BuySignal && Group(d, CheckGroup.Next).Any());
-        // The day after, the rules' own buy restarts the pace, but the signal's window stays open while the close is above the
+        // The day after, the rules' own buy starts the cooldown, but the signal's window stays open while the close is above the
         // step price it came from (or a Manual signal would read missed).
         var close = bars.ToDictionary(b => b.Date, b => b.Close);
         foreach (var (signal, next) in days.Zip(days.Skip(1)).Where(p => p.First.Status == RuleStatus.BuySignal && Group(p.First, CheckGroup.Next).Any()))
         {
-            var from = signal.Checks.Single(c => c.Key == "lastStep").Level!.Value;
-            Holds(next.WindowOpen == close[next.Date] > from, next, $"the window after a step's signal follows the close vs {from}");
+            var last = signal.Checks.Single(c => c.Key == "lastStep");
+            var (from, upTo) = (last.Level!.Value, last.EndLevel!.Value);
+            Holds(next.WindowOpen == (close[next.Date] > from && close[next.Date] <= upTo), next,
+                $"the window after a step's signal follows the close vs {from} to {upTo}");
         }
         // Held: the turn, step 1, comes first, bought on its day.
         foreach (var day in days.Where(d => Group(d, CheckGroup.Next).Any()))
@@ -94,10 +100,9 @@ public class RuleChecksTests
 
         var after = RulesRunner.Run(new ComebackRules(bars, new ComebackParams()), bars, new StepPlan(5), 0, boughtBeforeLast: buyDay)[^1].Checks;
 
-        // The pace counts from the buy, no longer in preview, and the cooldown holds the next step back, all of it to wait.
+        // The last step is the buy, no longer in preview, and the cooldown holds the next step back, all of it to wait.
         Assert.DoesNotContain(after, c => c.Group is CheckGroup.Candidate or CheckGroup.Buy);
         Assert.All(after.Where(c => c.Group == CheckGroup.Next), c => Assert.Null(c.Preview));
-        Assert.Equal(0m, Assert.Single(after, c => c.Key == "pace").Value);
         Assert.False(Assert.Single(after, c => c.Key == "lastStep").Met);
         var cooldown = Assert.Single(after, c => c.Key == "cooldown");
         Assert.Equal(CheckGroup.Next, cooldown.Group);
@@ -118,7 +123,7 @@ public class RuleChecksTests
         Assert.All(watched.Values, checks => Assert.Contains(checks, c => c.Key == "beaten"));
         // With the next steps' preview.
         Assert.All(watched.Values.SelectMany(c => c), c => Assert.True(c.Group == CheckGroup.Candidate || c.Preview == true));
-        Assert.All(watched.Values, checks => Assert.Contains(checks, c => c.Key == "pace" && c.Preview == true));
+        Assert.All(watched.Values, checks => Assert.Contains(checks, c => c.Key == "lastStep" && c.Preview == true));
     }
 
     [Theory]

@@ -7,9 +7,10 @@ namespace StrategyTradingLab.Api.Engine;
 /// below its 52-week high, and below the SMA 200) at some point in the last <c>CandidateDays</c> days. The first step is the
 /// turn: the close at least <c>AboveSma50Pct</c> above the <c>LowDays</c>-day low on heavier volume, but not more than <c>MaxChasePct</c> further
 /// above the low (Ernest, 2026-11-17; the POC: <c>MaxChasePct</c> above that line), on a close above the last one. A price back in
-/// that window from above the chase limit needs no volume, only the up day (Ernest, 2026-11-22). Later steps come at
-/// a pace: one every <c>StepEveryDays</c> trading days, while the close is above the last step's price (its open), so a step
-/// is only added while the turn is working (Ernest, 2026-11-21; the POC earns them by milestones, removed in #268).
+/// that window from above the chase limit needs no volume, only the up day (Ernest, 2026-11-22). A later step comes while
+/// the close is above the last step's price (its open), so a step is only added while the turn is working (Ernest, 2026-11-21;
+/// the POC earns them by milestones, removed in #268), and at most <c>StepChasePct</c> above it; the cooldown sets the pace
+/// (Ernest, 2026-12-05: its own timer of <c>StepEveryDays</c> trading days is gone).
 /// Keeps state between days (the turn's day, a signal's window): one instance per run.
 /// </summary>
 public class ComebackRules : BuyRulesBase
@@ -30,7 +31,8 @@ public class ComebackRules : BuyRulesBase
     DateOnly? turnOn;
     // The price a bought step's signal window follows: it stays open while the close is above it (see Paced). A later step's
     // signal sets `pendingFrom`, which only becomes the window's price once its step is bought (the replay can drop a signal).
-    decimal? signalFrom, pendingFrom;
+    // `signalUpTo`: a later step's chase limit, which also ends its window (the turn's has none).
+    decimal? signalFrom, pendingFrom, signalUpTo;
 
     /// <param name="pocTurn">The POC's first step, for the golden tests only (an engine option, not a saved param): its chase limit
     /// <c>MaxChasePct</c> above the buy line, and the volume on any price, never an up day or a pullback from above.</param>
@@ -155,6 +157,7 @@ public class ComebackRules : BuyRulesBase
             turnOn = null;
             signalFrom = null;
             pendingFrom = null;
+            signalUpTo = null;
             var limit = TurnLimit(lowest, buyLine);
             var fromAbove = FromAbove(i, lowest, buyLine, limit);
             // Past the chase limit the window can't open anyway: the up day only opens it, so a down day up there keeps the
@@ -221,53 +224,58 @@ public class ComebackRules : BuyRulesBase
                 Progress: RuleCheck.ProgressOf(ratio, p.VolumeRatio) is { } done && !volumeOk ? Math.Min(done, 0.99m) : RuleCheck.ProgressOf(ratio, p.VolumeRatio),
                 SubValue: move));
         }
-        checks.Add(new("pace", CheckGroup.Next, false, null, p.StepEveryDays, Preview: true));
+        checks.Add(new("lastStep", CheckGroup.Next, false, null, 0, p.StepChasePct, Preview: true));
         return checks;
     }
 
     /// <summary>
-    /// The latest step, by the runner's <c>LastBuyDay</c>: trading days since its signal (the bar before its buy, as <i>Bear
-    /// markets</i> counts, so steps come exactly <c>StepEveryDays</c> apart) and its price, the open it was bought at. A step
-    /// bought after the last bar (a Manual buy answered before tomorrow's open) was signalled today, at today's close.
+    /// The latest step's price, by the runner's <c>LastBuyDay</c>: the open it was bought at. A step bought after the last bar
+    /// (a Manual buy answered before tomorrow's open) was signalled today, at today's close.
     /// </summary>
-    (int Since, decimal Price) LastStep(int i, DayContext day)
+    decimal LastStepPrice(int i, DayContext day)
     {
         var k = Array.BinarySearch(dates, day.LastBuyDay);
         if (k < 0) k = ~k; // No bar on that day (a revised history): the next one.
-        return k > i ? (0, close[i]) : (i - k + 1, opens[k]);
+        return k > i ? close[i] : opens[k];
     }
 
-    /// <summary>A held position's next steps: one every <c>StepEveryDays</c> trading days, while the close is above the last step's price.</summary>
+    /// <summary>
+    /// A held position's next steps: while the close is above the last step's price and at most <c>StepChasePct</c> above it,
+    /// once the cooldown is over.
+    /// </summary>
     RuleDecision Paced(int i, decimal price, DayContext day, Dictionary<string, object> facts)
     {
         turnOn ??= day.LastBuyDay; // The first day held: the turn's step was bought on it.
         // A bought step's signal window stays open while the close is above the price it came from: the rules' own buy at the
-        // next open restarts the pace, which must not close it (a Manual signal would read missed the next day). A paced step
-        // follows the step price its signal came from; the turn, its own buy price.
-        if (day.ActedNow) signalFrom = pendingFrom ?? LastStep(i, day).Price;
+        // next open starts the cooldown, which must not close it (a Manual signal would read missed the next day). A later step
+        // follows the step price its signal came from, up to its chase limit; the turn, its own buy price, with no limit.
+        if (day.ActedNow)
+        {
+            signalFrom = pendingFrom ?? LastStepPrice(i, day);
+            signalUpTo = pendingFrom is { } stepFrom ? stepFrom * (1 + p.StepChasePct / 100) : null;
+        }
         pendingFrom = null;
-        var windowClosed = signalFrom is { } from && price <= from;
-        if (windowClosed) signalFrom = null;
-        var closedReason = windowClosed ? "The price fell back, so the signal window closed." : null;
+        var fellBack = signalFrom is { } from && price <= from;
+        var ranAway = signalFrom is not null && signalUpTo is { } upTo && price > upTo;
+        if (fellBack || ranAway) (signalFrom, signalUpTo) = (null, null);
+        var closedReason = fellBack ? "The price fell back, so the signal window closed."
+            : ranAway ? $"Price is more than {p.StepChasePct:0.##}% above the last trade: too late to chase." : null;
         List<RuleCheck> checks = [new("turn", CheckGroup.Next, true, Used: true, Date: turnOn)];
         // Every step bought: the pace has nothing left to earn, so it has no row (a used row would read as a step it bought).
         if (day.Full) return new RuleDecision(RuleStatus.Holding, closedReason, facts, WindowOpen: signalFrom is not null) { Checks = checks };
 
-        var (since, lastPrice) = LastStep(i, day);
-        var due = since >= p.StepEveryDays;
+        var lastPrice = LastStepPrice(i, day);
+        var chaseLimit = lastPrice * (1 + p.StepChasePct / 100);
         var abovePct = Indicators.PctFrom(price, lastPrice);
-        var above = price > lastPrice;
-        facts["sinceLastDays"] = since;
+        var inWindow = price > lastPrice && price <= chaseLimit;
         facts["aboveLastStepPct"] = Math.Round(abovePct, 2);
-        var status = !day.ActedNow && !day.Cooling && due && above ? RuleStatus.BuySignal : RuleStatus.Building;
-        // A signal's window closed: the price fell back to the step price it came from.
+        var status = !day.ActedNow && !day.Cooling && inWindow ? RuleStatus.BuySignal : RuleStatus.Building;
+        // A signal's window closed: the price fell back to the step price it came from, or ran past its chase limit.
         var reason = status == RuleStatus.BuySignal ? null : closedReason;
-        // Once due, the pace reads due (not "45 of 10"): the last-step row says what it waits for.
-        var shownDays = Math.Min(since, p.StepEveryDays);
-        checks.Add(new("pace", CheckGroup.Next, due, shownDays, p.StepEveryDays, Progress: RuleCheck.ProgressOf(shownDays, p.StepEveryDays)));
-        checks.Add(new("lastStep", CheckGroup.Next, above, Shown(abovePct), 0, Level: Math.Round(lastPrice, 2)));
+        checks.Add(new("lastStep", CheckGroup.Next, inWindow, Shown(abovePct), 0, p.StepChasePct, Level: Math.Round(lastPrice, 2),
+            EndLevel: Math.Round(chaseLimit, 2)));
         if (RuleCheck.Cooldown(day, p.CooldownDays, CheckGroup.Next) is { } cooldown) checks.Add(cooldown);
         if (status == RuleStatus.BuySignal) pendingFrom = lastPrice;
-        return new RuleDecision(status, reason, facts, WindowOpen: (due && above) || signalFrom is not null) { Checks = checks };
+        return new RuleDecision(status, reason, facts, WindowOpen: inWindow || signalFrom is not null) { Checks = checks };
     }
 }

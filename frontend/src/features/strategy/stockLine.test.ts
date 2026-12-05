@@ -111,7 +111,7 @@ describe('stockLine', () => {
       checks: [
         check('gain', 'candidate', true, 80, 50),
         check('zone', 'buy', false, 26.7, 5, 15),
-        { ...check('pace', 'next' as 'buy', false, 0, 10), preview: true },
+        { ...check('lastStep', 'next' as 'buy', false, 0, 0, 10), preview: true },
       ],
     })
     expect(stockLine(pastZone, 'live', 'EUR', words, pastTexts).detail).toBe('26.7% below peak (past 15% zone)')

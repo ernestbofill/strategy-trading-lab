@@ -71,9 +71,9 @@ export function chartMarks(checks: RuleCheck[], isCandidate = isCandidateOn(chec
       case 'vsSma200':
         if (!isCandidate && c.level !== null) marks.push({ id: 'sma200', label: 'stock.chart.sma200', tone: 'long', from: c.level })
         break
-      // The comeback's next step needs the close above the last step's price.
+      // The comeback's next step: the close above the last step's price, up to its chase limit.
       case 'lastStep':
-        if (c.level !== null) marks.push({ id: 'lastStep', label: 'stock.chart.lastStep', tone: 'buy', from: c.level })
+        if (c.level !== null) marks.push({ id: 'lastStep', label: 'stock.chart.lastStep', tone: 'buy', from: c.level, to: c.endLevel ?? undefined })
         break
       // Only once a drop started: before, there is no low to bounce off.
       case 'bounce':

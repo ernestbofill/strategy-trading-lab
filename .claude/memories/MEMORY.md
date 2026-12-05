@@ -10,3 +10,4 @@ Loaded into every Claude Code session through `CLAUDE.md`. One line per memory, 
 - [A test's setting loses to .env.local](test-settings-vs-env-local.md) — `UseSetting` is overridden locally by `.env.local`; add test config with `ConfigureAppConfiguration` instead
 - [Browser checks in a cloud session](cloud-browser-check.md) — headless Playwright with mocked `/api` replies, since the local API can't reach the dev database
 - [What a cloud session reaches](cloud-network-reach.md) — Yahoo varies (429 on 11-25, fine on 11-29: test with one `curl`), raw GitHub yes, Wikipedia via `rest.php` with retries
+- [Docker Desktop's stale sockets](docker-desktop-stale-sockets.md) — on the Windows PC it fails on old `.sock` files; quit, delete them (or restart), start again

@@ -89,10 +89,13 @@ public record ComebackParams
     /// After the first step, one more while the close is above the last step's price, but at most this % above it: further
     /// above, it waits for a pullback (Ernest, 2026-12-05). The cooldown sets the pace.
     /// </summary>
-    [Range(1, 50)] public decimal StepChasePct { get; init; } = 10;
+    [Range(1, 30)] public decimal StepChasePct { get; init; } = 10;
 
-    /// <summary>Calendar days after a step before the next buy signal: the pace of the next steps too.</summary>
-    [Range(0, 120)] public int CooldownDays { get; init; } = 5;
+    /// <summary>
+    /// Calendar days after a step before the next buy signal: the next steps' only pace, so at least 1 (no comeback in
+    /// production stored 0 when this changed, 2026-12-05).
+    /// </summary>
+    [Range(1, 120)] public int CooldownDays { get; init; } = 5;
 }
 
 /// <summary>Bear markets (POC Bear-market accumulation, <c>bear_accumulation</c>).</summary>

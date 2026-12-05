@@ -69,6 +69,7 @@ export function fillCheck(text: string, raw: RuleCheck, currency: string): strin
     .replace(/ \((?:up to |fins a )?–\)/g, '')
     .replace(/ to –\)/g, ')')
     .replace(/, (?:up to|fins a) \+–%/g, '')
+    .replace(/ (?:More than|Més de) \+–%[^.]*\./g, '')
 }
 
 /**

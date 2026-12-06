@@ -654,3 +654,11 @@ dip and the comeback from SPY first. New money still pays any bear buy the budge
 - **So the cash reserve buys less protection than its cost,** about like Index trend: 2 to 3 points off a 2008-like year for
   about 3,200 a period. Its other value, money ready without selling SPY at a low, is real but the new money for the bear
   already covers that case.
+
+## Decided: 3,000 to start, the free money all in SPY (2026-12-06)
+
+Ernest chose `combined-3000-500-bear400-index10-100-spy-topup`: 3,000 to start and 500 a month, the free money all in SPY,
+10% of the money put in kept for the bear (in SPY), new money when a bear buy finds too little. No Index trend, no cash
+reserve: both cost more profit than the 2 to 3 points they take off a 2008-like year. Recorded in `docs/decisions.md`, with
+the bear's sale at the old high; the shared budget is a ROADMAP idea.
+

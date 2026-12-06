@@ -201,6 +201,8 @@ Roughly in the order they become useful (was *After launch*):
 - **Saved tests in the backtest** (Ernest, 2026-11-23: not in v1): keep test results to compare strategies side by side on the same draft.
 - **Dividends after tax in the backtest** (pending, 2026-11-20): adjusted prices reinvest dividends before tax; the 15% US withholding tax isn't deducted.
 
+- **One budget for several strategies, and the bear's sale** (Ernest, 2026-12-06; research, `research/combined.py`; docs/decisions.md). The setup Ernest chose runs the dip, the comeback and *Bear markets* on one budget with monthly deposits, each capped at 50% of the money put in, the free money in SPY, 10% kept for the bear, and new money when the bear finds too little. The app has one budget per strategy and nothing in between: it would need a shared budget (or a portfolio over strategies), a cap per strategy, a reserve only one strategy can use, and an alert asking for new money when a bear buy can't be paid. *Bear markets* would also sell at the drop's old high (today it holds). High risk (budget calculations).
+
 - **A catch-up check pays by date** (found building item 53, #286). The daily check pays a run's new signals stock by stock, so a run that covers several days (the server down for a few days) spends the budget in the stocks' order, not by date as a day-by-day run and the backtest do. Rare; worth fixing with item 57, which changes how the budget is spent.
 
 ## Open decisions (Ernest)

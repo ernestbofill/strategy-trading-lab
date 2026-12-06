@@ -966,3 +966,37 @@ next deposit.
   buy (0.7% of 150).
 - **Not modelled:** the 0.75% EUR to USD conversion, which applies to SPY the same way (about 3.75 on a 500 deposit; none
   with a recurring investment), and the $1 opening fee a recurring-investment buy doesn't pay.
+
+### Is it the sectors? The list without one group at a time
+
+`python research/list_sell.py --refresh 12 --after 12 --length 6 --step 4 --count 5 --min-trade 200 --exclude <group>`
+(`out/list-sell-6y-min200-fee1-no-*.md`; `--exclude-industry Semiconductor` also drops semiconductor stocks among the
+momentum seats). The chosen setting with eToro's costs; a group's stocks are left out of every draw, the rest of the list
+keeps its picks (so the list is shorter, not refilled). SPY on the same deposits: 10.9% a year on average.
+
+| Left out | Seats | Profit, 5 periods | IRR (average) | IRR by period | Worst year (2008) |
+|---|---|---|---|---|---|
+| Nothing (45 stocks) | – | 124,486 | 14.7% | 11.4 / 18.4 / 12.8 / 9.3 / 21.8% | −41.2% |
+| Semiconductors | 5 | 114,412 | 13.9% | 12.7 / 18.5 / 11.7 / 9.5 / 17.3% | −39.8% |
+| … and semiconductors among the momentum seats | 5+ | 114,048 | 13.9% | 12.7 / 18.5 / 11.7 / 9.3 / 17.3% | −39.8% |
+| Hardware | 3 | 112,668 | 13.7% | 10.3 / 17.1 / 12.6 / 10.0 / 18.6% | −39.8% |
+| Internet and platforms | 4 | 119,805 | 14.2% | 9.0 / 17.0 / 10.5 / 11.9 / 22.6% | −41.6% |
+| Big pharma | 3 | 121,982 | 14.6% | 11.7 / 18.3 / 12.9 / 9.5 / 20.5% | −43.3% |
+| Grid and power equipment | 5 | 122,605 | 14.6% | 10.5 / 18.7 / 13.2 / 9.9 / 20.8% | −42.2% |
+| Oil and gas | 3 | 123,845 | 14.7% | 10.3 / 18.6 / 13.5 / 9.1 / 21.8% | −43.9% |
+| Banks | 3 | 125,055 | 14.9% | 11.5 / 18.7 / 12.9 / 10.3 / 20.9% | −41.7% |
+| Software | 5 | 126,059 | 14.8% | 11.5 / 19.3 / 10.5 / 10.4 / 22.5% | −43.4% |
+| Utilities and renewables | 4 | 133,879 | 15.5% | 12.0 / 19.2 / 12.5 / 9.9 / 24.0% | −42.6% |
+| Momentum seats | 10 | 137,005 | 15.9% | 11.8 / 18.9 / 13.2 / 11.1 / 24.2% | −38.1% |
+| **All 4 tech groups** (semis, software, hardware, internet) | 17 | 92,448 | 11.6% | 9.6 / 14.9 / 5.8 / 12.4 / 15.2% | −37.0% |
+
+- **The semiconductors add about 10,000** (0.8 points a year), almost all of it in 2021–26 (21.8% against 17.3%); in
+  2005–10 the list does better without them. Without them the list still beats SPY in all 5 periods (13.9% against 10.9%).
+- **Hardware adds as much with 3 seats** (12,000, 1.0 point): the tech groups carry the most.
+- **Without all 4 tech groups the edge almost goes:** 11.6% against SPY's 10.9%, behind SPY in 2009–14 and 2013–18. So
+  much of the list's lead over SPY comes from its tech seats, which did well over 2005–2026.
+- **Two groups cost money:** without the 10 momentum seats the list makes 12,500 more (and its 2008 is 3 points milder);
+  without utilities and renewables 9,400 more. Single-group results move by about as much as the draw dates do, so they
+  are hints, not settings: dropping the momentum seats would be the next thing to test.
+- **Caveat:** 2005–2026 rewarded US tech. The list's lead depends on the next 20 years doing the same, and the draft picks
+  the largest names by traded value, so it holds the winners that grew into the largest.

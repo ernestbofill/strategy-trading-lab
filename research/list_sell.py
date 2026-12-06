@@ -122,6 +122,8 @@ def main():
     ap.add_argument('--fee', type=float, default=1, help='with --min-trade: fixed fee a buy or sale')
     ap.add_argument('--spread', type=float, default=0.05, help='with --min-trade: %% lost to the spread a buy or sale')
     ap.add_argument('--length', type=int, default=8, help='period length in years (draft-<length>y-refresh<N>m.json)')
+    ap.add_argument('--exclude', default='', help='leave out the stocks of these groups (comma-separated, e.g. Semiconductors)')
+    ap.add_argument('--exclude-industry', default='', help='and of every Yahoo industry containing this text (e.g. Semiconductor)')
     ap.add_argument('--step', type=int, default=4)
     ap.add_argument('--count', type=int, default=4)
     a = ap.parse_args()
@@ -133,9 +135,15 @@ def main():
     rows = []
     for refresh in (int(r) for r in a.refresh.split(',')):
         draft = json.loads((RESEARCH / 'data' / f'draft-{a.length}y-refresh{refresh}m.json').read_text(encoding='utf-8'))
+        industry = {r['symbol']: r['industry'] for r in csv.DictReader(open(
+            OUT / f'leaders-draft-{a.length}y-refresh{refresh}m.csv', encoding='utf-8', newline=''))}
+        groups = set(filter(None, a.exclude.split(',')))
+
+        def keep(x):
+            return x['group'] not in groups and not (a.exclude_industry and a.exclude_industry in industry.get(x['symbol'], ''))
         for p in P:
             keys = [add_months(p['start'], refresh * k) for k in range(a.length * 12 // refresh + 1)]
-            lists = {sd[bisect.bisect_left(sd, r)]: {x['symbol'] for x in draft[str(r)]['leaders']} for r in keys if r <= p['end']}
+            lists = {sd[bisect.bisect_left(sd, r)]: {x['symbol'] for x in draft[str(r)]['leaders'] if keep(x)} for r in keys if r <= p['end']}
             extra = defaultdict(float)
             if p['label'] in bear:
                 signal_days = [t['day'] for t in bear[p['label']] if t['symbol'] == '^IXIC']
@@ -157,7 +165,8 @@ def main():
                                  irr=round(xirr(flows + [(p['end'], r['account'])]), 4), worst=round(worst[1], 4),
                                  worst_year=worst[0], fall=round(drawdown(rets)[0], 4), sold=r['sold'], held=r['held'],
                                  trades=r['trades'], fees=round(r['fees'])))
-    out = 'list-sell' + ('' if a.length == 8 else f'-{a.length}y') + (f'-min{a.min_trade:g}-fee{a.fee:g}' if a.min_trade else '')
+    out = ('list-sell' + ('' if a.length == 8 else f'-{a.length}y') + (f'-min{a.min_trade:g}-fee{a.fee:g}' if a.min_trade else '')
+           + ''.join('-no-' + g.lower().replace(' ', '-') for g in sorted(groups)) + (f'-no-{a.exclude_industry.lower()}' if a.exclude_industry else ''))
     with open(OUT / f'{out}.csv', 'w', newline='', encoding='utf-8') as f:
         w = csv.DictWriter(f, list(rows[0]))
         w.writeheader()

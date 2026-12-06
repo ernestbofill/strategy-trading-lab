@@ -88,6 +88,9 @@ its worst years are 2008 (−40.9%, SPY −34.3%) and 2022 (−21.9%, SPY −18.
 **With eToro's costs** ($1 a buy or sale, 0.05% spread; `out/list-sell-6y-min200-fee1.md`): trades of at least 200 (a 500
 deposit buys 2 stocks), each deposit to the next stocks of the list in turn. 124,486 of profit against 124,513 with the 0.2%
 used before; about 50 to 60 trades and 50 to 70 of costs a year.
+**Sectors** (`out/list-sell-6y-min200-fee1-no-*.md`): without the 5 semiconductor seats the list makes 10,000 less (13.9%
+against 14.7% a year) and still beats SPY in every period; without all 4 tech groups only 11.6% against SPY's 10.9%.
+Without the 10 momentum seats it makes 12,500 more: to test.
 
 Profit above the same deposits in SPY, the 4 periods added: 43,801 (bear 4 units), 42,229 (the plan), 41,470 (the plan with
 waiting buys). The plan's worst years (2008, 2011, 2018, 2022): −45.1, −10.7, −8.8, −21.3%; SPY −34.3, −0.1, −5.1, −19.0%.

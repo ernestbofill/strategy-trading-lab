@@ -381,6 +381,6 @@ holding in money.
 - **Selling after one missed refresh, or at −50%, lowers the IRR and sets the highest bars** (14–23%): it sells the
   leaders that were only resting.
 - **The 6-year 28-month sale lowers the IRR** (−2.5 and −0.5 points): only stocks dropped at month 27 are sold, at month
-  55, and the run's last 17 months were strong for them (2025–26 for 2021–26). On 8 years, with two sale dates, it gains.
+  55, with about 17 months left, and held they did better over those months. On 8 years, with two sale dates, it gains.
 - **Caveat:** the IRR leaves out what the freed money earns. Here it counts as 0 while free and drops out of the
   pool; the break-even is the bar for whatever trade gets it.

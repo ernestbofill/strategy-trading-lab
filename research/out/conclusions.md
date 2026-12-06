@@ -578,7 +578,7 @@ time-weighted return a year (deposits are not gain), its worst full year and its
   of fall, most in 2008 (−38.5% against −44.5%), when it was out of the market by September and held a quarter of the
   account as cash.
 - **It costs in the rebounds:** 2019 +29.9% against +41.6% (still out after the late-2018 fall), 2012 −4.3 points, 2015 −3.9
-  and −5.4. It gains in 2020 (+37.0% against +32.2%): out in March, the cash bought nothing at the bottom but lost nothing.
+  and −5.4. It gains in 2020 (+37.0% against +32.2%): out of the market from early March, its share missed most of the fall.
 - **It can only protect its own share:** before each crash the index funds are 18% to 50% of the account; the dip and the
   comeback stocks are the rest, and they fall harder than the indexes (2008: the account −44.5% always in, SPY −34.3%). The
   account's worst years stay deeper than SPY's in every period.

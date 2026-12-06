@@ -344,7 +344,7 @@ out for its prices).
 | High: sold at the peak | **+33.9%** | 10 of 11 | 29,711 (−9,339) |
 | SMA 200 +3% | +28.9% | 8 of 11 | 33,042 (−6,008) |
 
-- **Money-weighted, selling wins:** the bear buys make most of their gain on the way back to the peak (+25% to +65% in 3 to
+- **Money-weighted, selling wins:** the bear buys make most of their gain on the way back to the peak (+20% to +65% in 3 to
   50 months), then earn the index's pace. Selling at the peak keeps the fast part: SPY 2017–22 +95% a year against +15% held,
   KOSPI 2009–14 +84% against +9%.
 - **In money, holding wins:** the sale gives up 9,339 (High) or 6,008 (SMA) by the periods' ends. The two agree only if the

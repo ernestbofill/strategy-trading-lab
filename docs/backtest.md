@@ -413,7 +413,7 @@ Before building, Yahoo's search was asked for the industry of every member at th
 - **In a test:** *Leaders draft* next to *Test draft* in the stocks choice, on every screen that offers the test draft. The baselines are the same three, with the leaders draft as the pool. A snapshot without a leaders draft answers "Draw the leaders draft first".
 - Then a draw on production (Ernest) and the stock templates' figures on it next to the test draft's (item 56).
 
-### Refreshing the list (decided 2026-12-06, not built)
+### Refreshing the list and selling what leaves it (decided 2026-12-06, not built)
 
 The leaders are drawn again every 27 months (Ernest): often enough that one unlucky draw doesn't decide a long run, rarely enough that each list has more than two years to work and the budget isn't spread over too many stocks. Tested outside the app with the app's rules (`research/out/refresh-compare.md`, `refresh-compare-18m.md`, `refresh-compare-8y.md`):
 
@@ -426,8 +426,24 @@ The leaders are drawn again every 27 months (Ernest): often enough that one unlu
 
 - **Over 8 years it pays:** the lists alone beat SPY by +2.6 points a year against +2.1 fixed, more evenly. *The comeback* keeps its rate with a steadier lead over SPY (spread 1.8 against 3.2 points, worst period +1.6 against −0.4) and spends 80% of the budget instead of 43%. *Winners at a discount* gives up 0.7 points a year: its results follow the draw more than its timing (`research/out/draw-vs-strategy.md`).
 - **Over 4 to 6 years no refresh beat the fixed list,** so a run that short gains little from it; 27 months comes closest.
-- **How a refresh works:** a stock that leaves the list is kept, not sold, and no longer watched; a stock back on the list is watched again. Each refresh changes 25 to 35 of the 45, so an 8-year run watches 110 to 123 stocks and needs a budget to match.
+- **How a refresh works:** a stock that leaves the list is no longer watched and is kept until the sell rule below; a stock back on the list is watched again. Each refresh changes 25 to 35 of the 45, so an 8-year run watches 110 to 123 stocks and needs a budget to match.
 - **Caveats:** four 8-year periods overlapping by half; one seed; survivorship in the early draws.
+
+**Selling a stock that left the list (Ernest, 2026-12-06):** a stock still off the list 28 months after it left is sold at the next open, just after the next refresh; one back on the list first is kept, and its timer starts again if it leaves again. The money goes back to the strategy's budget. A stock dropped at the last refresh of a run reaches 28 months after the run ends and is held. The exits tested on a held stock that left the list, the sale money put into SPY against holding to the period's end (`research/out/sell-on-leave*.md`):
+
+| Exit | Periods | Comeback | Dip |
+| --- | --- | --- | --- |
+| +30% / −10% from the day it left | 5 × 6 years, every 27 months | −23,962 | −24,685 |
+| Lower highs (40-day high below the 110-day high) | 5 × 6 years, every 27 months | −22,557 | −21,580 |
+| +100% / −50% | 5 × 6 years, every 27 months | −15,563 | −16,613 |
+| 28 months off the list | 5 × 6 years, every 27 months | −3,962 | +1,415 |
+| **28 months off the list** | 4 × 8 years, every 27 months | **+4,658** | **+14,368** |
+| 16 months off the list | 4 × 8 years, every 15 months | −31,501 | −20,107 |
+| 31 months off the list | 4 × 8 years, every 15 months | +6 | +5,305 |
+
+- **Price exits cost money:** a leader that leaves the list does about as well as SPY or better, and they sell the ones that go on to run (NVDA, AMD, PWR sold, then +295% to +402% held).
+- **Time off the list works once two refreshes have passed:** a stock dropped once is often only resting (a sale after one missed refresh lost on AMD, AVGO and STX); one still off the list after more than two years has mostly stopped leading, and selling it costs nothing or gains a little (1% and 4% of the 8-year runs' gain).
+- **Caveats:** the sale money is put into SPY in the test, not into the strategy's own unpaid signals; a sold stock isn't bought back in the test; the dip's 8-year gain rests on 2015–22 (+11,152 of +14,368).
 
 ## Biases
 

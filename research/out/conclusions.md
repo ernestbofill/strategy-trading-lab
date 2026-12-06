@@ -196,7 +196,7 @@ lead over SPY spreads more than fixed, and its lists alone are the weakest of al
 
 ## Decided: refresh the list every 27 months (2026-12-06)
 
-Ernest's choice, from the refresh tests above: a list drawn again every 27 months strikes the balance between a fixed list, where one unlucky draw decides a long run, and a frequent refresh (9 or 15 months), which swaps like for like, spreads the budget over too many stocks and cost both strategies rate on 4 and 6 years. Every 27 months came closest to the fixed list on 6 years and, on 8 years, evened out the draw at the comeback's same rate. The dip still prefers a fixed list (−0.7 a year on 8 years). Recorded in `docs/decisions.md` and `docs/backtest.md`, *Refreshing the list*.
+Ernest's choice, from the refresh tests above: a list drawn again every 27 months strikes the balance between a fixed list, where one unlucky draw decides a long run, and a frequent refresh (9 or 15 months), which swaps like for like, spreads the budget over too many stocks and cost both strategies rate on 4 and 6 years. Every 27 months came closest to the fixed list on 6 years and, on 8 years, evened out the draw at the comeback's same rate. The dip still prefers a fixed list (−0.7 a year on 8 years). Recorded in `docs/decisions.md` and `docs/backtest.md`, *Refreshing the list and selling what leaves it*.
 
 ## Selling a stock that leaves the list: +30% / −10% (2026-12-06)
 
@@ -296,4 +296,13 @@ every 15 months (`comeback-leaders-8y-refresh15m.md`, `dip-leaders-8y-refresh15m
   months, which stays the best: the 15-month list costs the comeback 1.1 points a year before any sale.
 - **The timer:** a stock that has stayed off the list through more than two years of refreshes can be sold without a cost;
   sooner, it costs money.
+
+## Decided: sell a stock still off the list 28 months after it left (2026-12-06)
+
+Ernest's choice, with the 27-month refresh: a stock held when it leaves the list stops being watched, is kept while the next
+refresh may take it back, and is sold if it is still off the list 28 months later, its money back to the strategy's budget.
+Of the seven exits tested it is the one that doesn't cost money: +4,658 (comeback) and +14,368 (dip) against holding on the
+8-year periods, about even on 6 years. Price exits (+30% / −10%, +100% / −50%, lower highs) and a sale after one missed
+refresh all cost money, because a dropped leader keeps pace with SPY or better until it has stayed off the list for more than
+two years. Recorded in `docs/decisions.md` and `docs/backtest.md`, *Refreshing the list and selling what leaves it*.
 

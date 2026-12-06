@@ -1069,3 +1069,23 @@ SPY.
 - **But it leans more on hindsight:** the momentum seats are the only part of the list not tied to a sector chosen in 2026;
   the 9 groups were picked knowing which sectors led. Dropping momentum makes the list fully the groups, so its better
   result is the part least likely to repeat. The 6-year test without the 4 tech groups (edge 0.7 points) is the warning.
+
+### Are the momentum seats better than SPY or random picks?
+
+`python research/momentum_seats.py --base 6y-refresh12m --hold 12` and `--base 8y-refresh27m --hold 27`
+(`out/momentum-seats-*.md`): each draw's 10 momentum seats held in equal parts until the next draw, against SPY, the 35 group
+seats, every drawable member in equal parts, and 2,000 random sets of 10 from the same members (not in a group seat, with a
+12-1 momentum, at most 3 per sector).
+
+| Draw | Draws | Momentum | Random | Groups (35) | All | SPY | Momentum beats random |
+|---|---|---|---|---|---|---|---|
+| Every January, held 12 months | 22 | +11.1% | +11.7% | +16.9% | +12.0% | +11.4% | 11 of 22, rank 49% |
+| Every 27 months, held 27 months | 16 | +10.1% | +11.8% | +15.1% | +12.1% | +11.8% | 5 of 16, rank 41% |
+
+- **The momentum seats are no better than chance:** they rank at the middle of the random draws, and trail SPY by 0.3 and
+  1.8 points a year. The 12-1 rank adds nothing over drawing 10 of the same stocks at random.
+- **They swing more:** 2008 −63.9% (random −34.6%), 2009 +0.3% (random +38.6%): momentum stocks before a turn are the ones
+  that fall hardest and recover last, the known momentum crash.
+- **The list's edge is the groups:** +16.9% and +15.1% a year against SPY's +11.4% and +11.8%; an equal-weight S&P 500
+  (*All*) adds only about 0.5 points. This matches the list without momentum doing better, and puts all of the edge on
+  the 9 groups chosen in 2026 (*Hindsight in the groups*).

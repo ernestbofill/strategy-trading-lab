@@ -130,6 +130,25 @@ FINDINGS = {'': ['## What it shows', '',
             "end stands in for that.",
             "- **One pair of exits:** +30% / −10% from the last close before the refresh, as asked; not tuned.",
             "- **Same periods, one seed, survivorship** in the early draws, as for every run here. 2021–26 ends on 2026-12-04.", ''],
+            '-100-50': ['## What it shows', '',
+            "1. **A third of the dropped stocks are sold, after more than a year:** 66 of 191 (comeback) and 68 of 180 (dip), a "
+            "median of 16 months after the refresh; 117 and 101 are held to the end, and 8 and 11 come back on the list first.",
+            "2. **It costs less in total, only because it sells less:** put into SPY, the sales end −15,563 (comeback) and −16,613 "
+            "(dip) below holding over the 5 periods, against about −22,000 to −25,000 for +30% / −10% and lower highs. Per stock sold "
+            "it is worse: −11.6% and −9.1% (+30% / −10%: −7.4% and −6.3%).",
+            "3. **The −50% stop loss sells at the bottom:** −38.1% and −26.7% against holding, and only 7 of 28 and 9 of 32 stop-loss "
+            "sales beat it. A leader down 50% is most often in a crash (FCX in March 2020, then +207% held; PHM in 2011), which it "
+            "recovers from.",
+            "4. **The +100% take profit still trails holding** (−3.7% and −3.4%, half the sales better): it sells the winners that "
+            "keep going (NVDA, AMD and PWR sold at about +100%, then +295% to +402% held) and gains on those that stall (NOW, STZ, "
+            "MAS, WYNN).",
+            "5. **Selling helps in 2 of 9 period runs** with a sale (the comeback in 2021–26, the dip in 2013–18; the comeback sells "
+            "nothing in 2013–18). Three exits tested, none beats holding a dropped leader.", '',
+            '## Caveats', '',
+            "- **The sale money isn't reinvested by the strategy** (SPY to the period's end stands in for it).",
+            "- **Late leavers have little time:** a stock dropped at month 54 has 18 months left in its period, so it rarely reaches "
+            "+100% or −50%.",
+            "- **Same periods, one seed, survivorship**, as for every run here.", ''],
             '-lower-highs-40-110': ['## What it shows', '',
             "1. **It sells every stock that leaves the list, most within days:** all 191 comeback and 180 dip positions, 90 and 85 "
             "on the first day (median 7 and 13 days). A stock usually leaves the list because its momentum faded, so its 110-day "

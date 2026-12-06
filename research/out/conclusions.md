@@ -223,3 +223,20 @@ sold at +30% or −10% from its last close before the refresh, against holding i
   over the 5 periods. Half the sales beat holding; the misses are the same leaders (PWR, NVDA, AMD, GILD).
 - With both exits, keeping a dropped leader beats selling it.
 
+## Selling at +100% / −50% (2026-12-06)
+
+`sell-on-leave-100-50.md`: the same test with wider exits. The three exits compared over every dropped position (the sale
+money into SPY, against holding to the period's end):
+
+| Exit | Comeback: sold of 191, cost | Dip: sold of 180, cost |
+|---|---|---|
+| +30% / −10% | 184, −23,962 | 172, −24,685 |
+| Lower highs, 40 / 110 days | 191, −22,557 | 180, −21,580 |
+| +100% / −50% | 66, −15,563 | 68, −16,613 |
+
+- **Wider exits cost less only because they sell less** (a third of the stocks, after a median of 16 months). Per stock sold
+  they do worse (−11.6% and −9.1%).
+- **The −50% stop loss sells at crash bottoms** (−38% and −27% against holding); the +100% take profit sells winners that keep
+  going (NVDA, AMD, PWR).
+- **No exit tested beats holding a dropped leader;** the less a rule sells, the less it costs.
+

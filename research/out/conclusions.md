@@ -790,13 +790,13 @@ trade on the lists.
 Profit, the 4 periods added, on 211,625 put in: plan 194,463, SPY 152,234, list held 197,613, **list refreshed 207,222**.
 
 - **Holding the list does as well as the plan or better, with milder bad years.** Refreshed, it beats the plan in 3 of 4
-  periods and by 12,759 in total; its worst year is 5 to 10 points milder (2008: −38.0% against −45.9%; 2022: −10.9%
-  against −21.0%).
+  periods and by 12,759 in total; its worst year is 6 to 10 points milder in 3 periods (2008: −38.0% against −45.9%;
+  2022: −10.9% against −21.0%) and about the same in 2018.
 - **So the plan's edge over SPY comes from the list, not from the timing.** The dip and the comeback buy only list stocks,
   only on their signals, and leave half the money in SPY; buying the whole list with every deposit gets the list's return
   on all the money from day one.
-- **The plan's deeper falls** come from its buys bunching in crashes (the dip and the comeback signal on falls, the bear on
-  25% drops) on top of the money already invested; the list held is spread over 45 stocks at all times.
+- **The plan's deeper falls** likely come from its buys bunching in crashes (the dip and the comeback signal on falls, the bear on
+  25% drops) on top of the money already invested (not traced); the list held is spread over 45 stocks at all times.
 - **Caveat:** the list's quality is what's being tested. The draw is point-in-time (members and prices up to each refresh),
   but a member Yahoo has no prices for is left out of the draw, so stocks that failed may be missing. That favours both the
   list and the strategies on it, the list more, as it holds every member.

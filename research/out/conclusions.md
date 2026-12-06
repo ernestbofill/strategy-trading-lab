@@ -935,3 +935,137 @@ Profit, the 5 periods added: chosen 124,513, never 120,460, rebalance 124,513 (t
   month). `research/combined_years.py` still leaves the last year out, so the earlier worst-year tables miss 2022 in
   2015–22 and 2010 in 6-year periods; the 8-year sell grid above is rerun (its profits are unchanged; its worst years now
   include 2022, down to −25.3%).
+
+### The chosen list setting with eToro's costs
+
+eToro's fees (etoro.com/trading/fees, read 2026-12-06): real stocks $1 or $2 a buy and a sale depending on the country
+($1 for Ernest); none on ETFs; none on opening a recurring-investment buy; no markup on the market spread; 0.75% to convert
+between a EUR account and USD (20% to 80% less with Club tiers; free on recurring-investment deposits). The spread of large
+US stocks isn't published: 0.05% a side is assumed here.
+
+`python research/list_sell.py --refresh 12 --after 12 --length 6 --step 4 --count 5 --min-trade 150|200`
+(`out/list-sell-6y-min150-fee1.md`, `-min200-fee1.md`): the chosen setting on 6-year periods, with trades of at least 150 or
+200 (a 500 deposit makes 3 trades of 167 or 2 of 250), each to the next stock of the list in turn (alphabetical,
+continuing across draws) instead of split equally over 45; $1 and 0.05% a buy or sale. Money below the minimum waits for the
+next deposit.
+
+| | 0.2% a trade, split equally | Min 150, $1 | Min 200, $1 |
+|---|---|---|---|
+| Profit, 5 periods | 124,513 | 123,066 | 124,486 |
+| IRR (average) | 14.77% | 14.68% | 14.74% |
+| IRR by period | 10.9 / 17.6 / 12.9 / 10.4 / 21.9% | 11.8 / 18.0 / 12.3 / 10.5 / 20.8% | 11.4 / 18.4 / 12.8 / 9.3 / 21.8% |
+| Trades a period (6 years) | – | 390 to 520 | 281 to 375 |
+| Costs a period | – | 426 to 573 | 317 to 427 |
+| Worst year (2008) | −40.9% | −42.0% | −41.2% |
+
+- **The costs are small:** about 300 to 600 per 6-year period, 0.8% to 1.3% of the money put in over the 6 years; the 0.2% used
+  so far was about right.
+- **Buying in turn instead of all 45 at once changes little:** the totals end within 1,500 of each other; single periods move
+  by up to 1.1 points, from which stocks happen to be bought when, not from the costs.
+- **200 is the better minimum:** a quarter fewer trades and costs, the same result. With $1 a trade the fee is 0.4% of a 250
+  buy (0.7% of 150).
+- **Not modelled:** the 0.75% EUR to USD conversion, which applies to SPY the same way (about 3.75 on a 500 deposit; none
+  with a recurring investment), and the $1 opening fee a recurring-investment buy doesn't pay.
+
+### Is it the sectors? The list without one group at a time
+
+`python research/list_sell.py --refresh 12 --after 12 --length 6 --step 4 --count 5 --min-trade 200 --exclude <group>`
+(`out/list-sell-6y-min200-fee1-no-*.md`; `--exclude-industry Semiconductor` also drops semiconductor stocks among the
+momentum seats). The chosen setting with eToro's costs; a group's stocks are left out of every draw, the rest of the list
+keeps its picks (so the list is shorter, not refilled). SPY on the same deposits: 10.9% a year on average.
+
+| Left out | Seats | Profit, 5 periods | IRR (average) | IRR by period | Worst year (2008) |
+|---|---|---|---|---|---|
+| Nothing (45 stocks) | – | 124,486 | 14.7% | 11.4 / 18.4 / 12.8 / 9.3 / 21.8% | −41.2% |
+| Semiconductors | 5 | 114,412 | 13.9% | 12.7 / 18.5 / 11.7 / 9.5 / 17.3% | −39.8% |
+| … and semiconductors among the momentum seats | 5+ | 114,048 | 13.9% | 12.7 / 18.5 / 11.7 / 9.3 / 17.3% | −39.8% |
+| Hardware | 3 | 112,668 | 13.7% | 10.3 / 17.1 / 12.6 / 10.0 / 18.6% | −39.8% |
+| Internet and platforms | 4 | 119,805 | 14.2% | 9.0 / 17.0 / 10.5 / 11.9 / 22.6% | −41.6% |
+| Big pharma | 3 | 121,982 | 14.6% | 11.7 / 18.3 / 12.9 / 9.5 / 20.5% | −43.3% |
+| Grid and power equipment | 5 | 122,605 | 14.6% | 10.5 / 18.7 / 13.2 / 9.9 / 20.8% | −42.2% |
+| Oil and gas | 3 | 123,845 | 14.7% | 10.3 / 18.6 / 13.5 / 9.1 / 21.8% | −43.9% |
+| Banks | 3 | 125,055 | 14.9% | 11.5 / 18.7 / 12.9 / 10.3 / 20.9% | −41.7% |
+| Software | 5 | 126,059 | 14.8% | 11.5 / 19.3 / 10.5 / 10.4 / 22.5% | −43.4% |
+| Utilities and renewables | 4 | 133,879 | 15.5% | 12.0 / 19.2 / 12.5 / 9.9 / 24.0% | −42.6% |
+| Momentum seats | 10 | 137,005 | 15.9% | 11.8 / 18.9 / 13.2 / 11.1 / 24.2% | −38.1% |
+| **All 4 tech groups** (semis, software, hardware, internet) | 17 | 92,448 | 11.6% | 9.6 / 14.9 / 5.8 / 12.4 / 15.2% | −37.0% |
+
+- **The semiconductors add about 10,000** (0.8 points a year), almost all of it in 2021–26 (21.8% against 17.3%); in
+  2005–10 the list does better without them. Without them the list still beats SPY in all 5 periods (13.9% against 10.9%).
+- **Hardware adds as much with 3 seats** (12,000, 1.0 point): the tech groups carry the most.
+- **Without all 4 tech groups the edge almost goes:** 11.6% against SPY's 10.9%, behind SPY in 2009–14 and 2013–18. So
+  much of the list's lead over SPY comes from its tech seats, which did well over 2005–2026.
+- **Two groups cost money:** without the 10 momentum seats the list makes 12,500 more (and its 2008 is 3 points milder);
+  without utilities and renewables 9,400 more. Single-group results move by about as much as the draw dates do, so they
+  are hints, not settings: dropping the momentum seats would be the next thing to test.
+- **Caveat:** 2005–2026 rewarded US tech. The list's lead depends on the next 20 years doing the same. (The draw itself
+  looks only at data up to each draw date, so it doesn't pick later winners.)
+
+### How solid is the edge? The chosen setting as one account, 2005 to today
+
+`python research/list_edge.py` (`out/list-edge.md`): the chosen setting (yearly draw, sold off two draws in a row, Nasdaq
+signal, trades of 200 in turn at $1 + 0.05%) as one account from January 2005 to December 2026, against the same deposits in
+SPY.
+
+- **Over these 22 years the edge is large and steady:** 16.3% a year time-weighted against 10.5% (IRR 18.2% against 12.6%);
+  the list beats SPY in 18 of 22 years; mean yearly excess +7.0% (median +6.2%), t = 3.4; a bootstrap of the years puts the
+  mean excess between +3.7% and +10.3% (90%).
+- **Part of it is more market, not skill:** beta 1.18 to SPY. The monthly regression leaves an alpha of +3.9% a year.
+- **The costs don't matter:** 5,819 over 22 years, 0.08 points of IRR.
+- **The risk is larger:** 2008 −41.2% (SPY −34.3%), 2022 −32.2% (SPY −19.0%), 2011 −4.9% (SPY +2.5%); tracking error 8.5%
+  a year, so a year 10 points behind SPY is normal.
+- **Survivorship:** in the 2005 draw only 274 of 495 members had Yahoo prices (55%); by 2020 over 90%. Missing members are
+  delisted firms, failures among them, so the early years are flattered. The edge is larger in 2016–2026 (+9.0% a year on
+  average) than in 2005–2015 (+5.1%), so survivorship isn't its main source.
+- **Hindsight in the groups:** the stocks are drawn with data up to each draw, but the 9 groups (semiconductors, grid and
+  power, internet and platforms…) were chosen in 2026. Without the 4 tech groups the 6-year tests' edge falls from 3.9 to
+  0.7 points a year. This bias can't be measured from inside the data.
+
+### With Spanish tax on the stocks sold
+
+`python research/list_edge.py`, its last section: the same account with each year's gains less losses on the stocks sold
+(losses carried 4 years) taxed at the Spanish savings rates (19% to 30%, 2025–2026 brackets for every year) and paid on
+1 July of the next year from outside money. SPY is never sold, so it pays only if sold at the end. Dividends, EUR/USD and the
+2-month wash-sale rule left out.
+
+- **Tax paid on the way: 112,239 over 22 years,** small until 2020 (under 3,000 a year), then 7,000 to 18,500 a year and
+  56,470 for 2025, as the account grew and the sold stocks carried large gains.
+- **Held, the tax costs 0.9 points of IRR:** 17.26% against 18.15% untaxed and SPY's 12.56% (untaxed, as it is never sold).
+  The edge falls from 5.6 to 4.7 points.
+- **Sold at the end, the gap narrows less:** the list's 15.93% after all tax against SPY's 10.81%, an edge of 5.1 points.
+  SPY's deferral is worth about 0.5 points a year over the list's yearly sales; selling everything in one year puts most of
+  the gain in the 30% bracket (243,960 for the list, 148,121 for SPY).
+- **Approximations:** one year's sale at the end overstates the final tax (selling over several years uses the lower
+  brackets); today's brackets applied to 2005–2024 slightly overstate the early tax; dividends, taxed every year for both,
+  would narrow SPY's deferral advantage.
+
+### Without the momentum seats, and without the Nasdaq extra buys
+
+`python research/list_edge.py [--exclude Momentum] [--extra 0]` (`out/list-edge-no-momentum*.md`, `-no-bear.md`) and
+`python research/list_sell.py --length 6 --step 4 --count 5 --refresh 12 --after 12 --min-trade 200 [--exclude Momentum]
+--extra 0` (`out/list-sell-6y-min200-fee1-no-*bear.md`). The chosen setting with eToro's costs; the momentum seats are the
+10 of 45 drawn on 12-month momentum from any sector; without them the list keeps its 35 group seats.
+
+| One account 2005–2026 | Put in | Account | IRR | SPY | Edge | After all tax | SPY after tax | Worst year |
+|---|---|---|---|---|---|---|---|---|
+| Chosen setting | 142,000 | 1,527,870 | 18.15% | 12.56% | 5.6 | 15.93% | 10.81% | −41.2% |
+| Without momentum | 142,000 | 1,731,462 | 19.02% | 12.56% | 6.5 | 16.77% | 10.81% | −38.1% |
+| Without the bear buys | 134,500 | 1,449,133 | 18.07% | 12.46% | 5.6 | 15.87% | 10.74% | −41.0% |
+| Without both | 134,500 | 1,655,740 | 19.00% | 12.46% | 6.5 | 16.77% | 10.74% | −38.0% |
+
+| 6-year periods (5) | Put in | Profit | IRR | SPY | Edge | Worst year |
+|---|---|---|---|---|---|---|
+| Chosen setting | 202,500 | 124,486 | 14.74% | 10.86% | 3.9 | −41.2% |
+| Without momentum | 202,500 | 137,005 | 15.85% | 10.86% | 5.0 | −38.1% |
+| Without the bear buys | 192,500 | 117,627 | 14.55% | 10.65% | 3.9 | −41.0% |
+| Without both | 192,500 | 128,958 | 15.64% | 10.65% | 5.0 | −38.0% |
+
+- **The bear buys change nothing but the amount:** the edge over SPY is the same to 0.1 point with or without them. The 15
+  extra 500s (7,500) end as 78,737 in the list, and the IRR barely moves (18.07% to 18.15%): they earn what the other deposits earn.
+  They are a habit for adding money in a crash, not a source of edge.
+- **Without the momentum seats the list does better:** +0.9 points of IRR on one account, +1.1 on the 6-year periods, ahead
+  of the chosen setting in all 5 periods, a milder worst year (−38% against −41%), and 1,100 fewer trades. It beats SPY in
+  17 of 22 years instead of 18.
+- **But it leans more on hindsight:** the momentum seats are the only part of the list not tied to a sector chosen in 2026;
+  the 9 groups were picked knowing which sectors led. Dropping momentum makes the list fully the groups, so its better
+  result is the part least likely to repeat. The 6-year test without the 4 tech groups (edge 0.7 points) is the warning.

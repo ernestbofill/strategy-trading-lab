@@ -85,6 +85,20 @@ months and selling a stock off two draws in a row made 211,473, about 10,000 abo
 **Chosen (2026-12-06):** that rule, with 500 extra on each Nasdaq bear buy. On 6-year periods with 2 years overlap
 (`out/list-sell-6y.md`) it beats SPY in all 5 periods (14.8% against 10.9% a year on average) and never selling in 3 of 5;
 its worst years are 2008 (−40.9%, SPY −34.3%) and 2022 (−21.9%, SPY −18.6%).
+**With eToro's costs** ($1 a buy or sale, 0.05% spread; `out/list-sell-6y-min200-fee1.md`): trades of at least 200 (a 500
+deposit buys 2 stocks), each deposit to the next stocks of the list in turn. 124,486 of profit against 124,513 with the 0.2%
+used before; about 50 to 60 trades and 50 to 70 of costs a year.
+**Sectors** (`out/list-sell-6y-min200-fee1-no-*.md`): without the 5 semiconductor seats the list makes 10,000 less (13.9%
+against 14.7% a year) and still beats SPY in every period; without all 4 tech groups only 11.6% against SPY's 10.9%.
+Without the 10 momentum seats it makes 12,500 more (tested below).
+**As one account 2005–2026** (`out/list-edge.md`): 16.3% a year against SPY's 10.5%, ahead in 18 of 22 years, beta 1.18,
+alpha +3.9% a year, costs 0.08 points. Much of it is the tech groups chosen in 2026 with hindsight; the early years are
+flattered by delisted members missing from the draw.
+**With Spanish tax** on the stocks sold (`out/list-edge.md`): 112,239 paid over 22 years, 0.9 points of IRR (17.3% against
+SPY's 12.6% held); after selling everything and all tax, 15.9% against 10.8%. The edge falls from 5.6 to 4.7–5.1 points.
+**Without the momentum seats** (`out/list-edge-no-momentum*.md`): 19.0% against 18.2%, worst year −38% against −41%, but
+the list is then only the groups chosen in 2026 with hindsight. **Without the Nasdaq extra buys**: the same edge to 0.1
+point; the extra 500s earn what any deposit earns, so the signal is optional.
 
 Profit above the same deposits in SPY, the 4 periods added: 43,801 (bear 4 units), 42,229 (the plan), 41,470 (the plan with
 waiting buys). The plan's worst years (2008, 2011, 2018, 2022): −45.1, −10.7, −8.8, −21.3%; SPY −34.3, −0.1, −5.1, −19.0%.

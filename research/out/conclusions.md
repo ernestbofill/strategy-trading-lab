@@ -1038,3 +1038,34 @@ SPY.
 - **Approximations:** one year's sale at the end overstates the final tax (selling over several years uses the lower
   brackets); today's brackets applied to 2005–2024 slightly overstate the early tax; dividends, taxed every year for both,
   would narrow SPY's deferral advantage.
+
+### Without the momentum seats, and without the Nasdaq extra buys
+
+`python research/list_edge.py [--exclude Momentum] [--extra 0]` (`out/list-edge-no-momentum*.md`, `-no-bear.md`) and
+`python research/list_sell.py --length 6 --step 4 --count 5 --refresh 12 --after 12 --min-trade 200 [--exclude Momentum]
+--extra 0` (`out/list-sell-6y-min200-fee1-no-*bear.md`). The chosen setting with eToro's costs; the momentum seats are the
+10 of 45 drawn on 12-month momentum from any sector; without them the list keeps its 35 group seats.
+
+| One account 2005–2026 | Put in | Account | IRR | SPY | Edge | After all tax | SPY after tax | Worst year |
+|---|---|---|---|---|---|---|---|---|
+| Chosen setting | 142,000 | 1,527,870 | 18.15% | 12.56% | 5.6 | 15.93% | 10.81% | −41.2% |
+| Without momentum | 142,000 | 1,731,462 | 19.02% | 12.56% | 6.5 | 16.77% | 10.81% | −38.1% |
+| Without the bear buys | 134,500 | 1,449,133 | 18.07% | 12.46% | 5.6 | 15.87% | 10.74% | −41.0% |
+| Without both | 134,500 | 1,655,740 | 19.00% | 12.46% | 6.5 | 16.77% | 10.74% | −38.0% |
+
+| 6-year periods (5) | Put in | Profit | IRR | SPY | Edge | Worst year |
+|---|---|---|---|---|---|---|
+| Chosen setting | 202,500 | 124,486 | 14.74% | 10.86% | 3.9 | −41.2% |
+| Without momentum | 202,500 | 137,005 | 15.85% | 10.86% | 5.0 | −38.1% |
+| Without the bear buys | 192,500 | 117,627 | 14.55% | 10.65% | 3.9 | −41.0% |
+| Without both | 192,500 | 128,958 | 15.64% | 10.65% | 5.0 | −38.0% |
+
+- **The bear buys change nothing but the amount:** the edge over SPY is the same to 0.1 point with or without them. The 15
+  extra 500s (7,500) end as 78,737 in the list, and the IRR barely moves (18.07% to 18.15%): they earn what the other deposits earn.
+  They are a habit for adding money in a crash, not a source of edge.
+- **Without the momentum seats the list does better:** +0.9 points of IRR on one account, +1.1 on the 6-year periods, ahead
+  of the chosen setting in all 5 periods, a milder worst year (−38% against −41%), and 1,100 fewer trades. It beats SPY in
+  17 of 22 years instead of 18.
+- **But it leans more on hindsight:** the momentum seats are the only part of the list not tied to a sector chosen in 2026;
+  the 9 groups were picked knowing which sectors led. Dropping momentum makes the list fully the groups, so its better
+  result is the part least likely to repeat. The 6-year test without the 4 tech groups (edge 0.7 points) is the warning.

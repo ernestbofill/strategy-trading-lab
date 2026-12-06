@@ -1,6 +1,6 @@
 """How solid is the list's edge over SPY? The chosen setting as one account, 2005 to today.
 
-Usage: python research/list_edge.py [--min-trade 200] [--fee 1] [--spread 0.05]
+Usage: python research/list_edge.py [--min-trade 200] [--fee 1] [--spread 0.05] [--exclude Momentum] [--extra 0]
 
 The chosen setting (research/STL2.md): 3,000 at the start and 500 a month, 500 more on each Nasdaq bear buy, all bought in
 the 45 leaders drawn every January (data/draft-6y-refresh12m.json), trades of at least `min-trade` to the stocks in turn at
@@ -12,7 +12,7 @@ the mean excess, its standard error and t-statistic over the full years; how oft
 (10,000 draws) for the chance the mean excess is above 0; beta and tracking error against SPY; the largest fall; the
 money-weighted IRR and profit of both; and the same run with no costs, for what the costs take.
 
-Writes research/out/list-edge.md.
+Writes research/out/list-edge[-no-<group>][-no-bear].md.
 """
 import argparse, bisect, json, random, statistics
 from types import SimpleNamespace
@@ -29,15 +29,19 @@ def main():
     ap.add_argument('--min-trade', type=float, default=200)
     ap.add_argument('--fee', type=float, default=1)
     ap.add_argument('--spread', type=float, default=0.05)
+    ap.add_argument('--exclude', default='', help='leave out the stocks of these groups (comma-separated, e.g. Momentum)')
+    ap.add_argument('--extra', type=float, default=500, help='the extra money a Nasdaq bear buy puts in (0: none)')
     a = ap.parse_args()
+    groups = set(filter(None, a.exclude.split(',')))
+    report = 'list-edge' + ''.join('-no-' + g.lower().replace(' ', '-') for g in sorted(groups)) + ('' if a.extra else '-no-bear')
     p = periods(length=22, step=1, count=1)[0]
     draft = json.loads((RESEARCH / 'data' / 'draft-6y-refresh12m.json').read_text(encoding='utf-8'))
     sd = prices('SPY')[0]
-    lists = {sd[bisect.bisect_left(sd, __import__('datetime').date.fromisoformat(k))]: {x['symbol'] for x in v['leaders']}
+    lists = {sd[bisect.bisect_left(sd, __import__('datetime').date.fromisoformat(k))]: {x['symbol'] for x in v['leaders'] if x['group'] not in groups}
              for k, v in draft.items() if k[:2] == '20'}
     nasdaq = sorted({t['day'] for ts in read_trades('bear').values() for t in ts if t['symbol'] == '^IXIC'})
-    extra = {d: 500.0 for d in nasdaq if p['start'] <= d <= p['end']}
-    base = dict(initial=3000, monthly=500, extra=500)
+    extra = {d: a.extra for d in nasdaq if p['start'] <= d <= p['end'] and a.extra}
+    base = dict(initial=3000, monthly=500, extra=a.extra)
     res = {}
     for name, cost in (('costs', dict(min_trade=a.min_trade, fee=a.fee, spread=a.spread)),
                        ('no costs', dict(min_trade=a.min_trade, fee=0, spread=0)),
@@ -74,7 +78,8 @@ def main():
     tw_l, tw_s = g_l ** (1 / n_years) - 1, g_s ** (1 / n_years) - 1
     md = ['# How solid is the list\'s edge over SPY?', '',
           f'From `research/list_edge.py`: the chosen setting as one account from {p["start"]} to {p["end"]} ({n_years:.1f} years): '
-          '3,000 + 500 a month and 500 on each Nasdaq bear buy, the 45 leaders drawn every January, a stock off two draws in a '
+          f'3,000 + 500 a month and {a.extra:,.0f} on each Nasdaq bear buy, the leaders drawn every January'
+          + (f' without {", ".join(sorted(groups))}' if groups else '') + ', a stock off two draws in a '
           f'row sold, trades of at least {a.min_trade:,.0f} in turn at {a.fee:g} + {a.spread:g}%. Against the same deposits in SPY '
           '(no cost). Returns time-weighted (deposits taken out), month-start values; full calendar years only.', '',
           '## Each year', '', '| Year | List | SPY | Excess |', '|---|---|---|---|']
@@ -126,8 +131,8 @@ def main():
            f'| Profit after all tax (less the tax paid on the way) | {t["after_tax"] - t["put_in"] - sum(t["tax_paid"].values()):,.0f} | {spy_after - t["put_in"]:,.0f} |',
            f'| IRR after all tax | {t_irr_after:.2%} | {spy_irr_after:.2%} |',
            '', 'Tax by year (list; the last is the sale of everything): ' + ', '.join(f'{y}: {v:,.0f}' for y, v in sorted(years_tax.items())) + '.']
-    (OUT / 'list-edge.md').write_text('\n'.join(md) + '\n', encoding='utf-8')
-    print('Wrote research/out/list-edge.md')
+    (OUT / f'{report}.md').write_text('\n'.join(md) + '\n', encoding='utf-8')
+    print(f'Wrote research/out/{report}.md')
 
 
 if __name__ == '__main__':

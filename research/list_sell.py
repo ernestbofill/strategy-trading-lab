@@ -220,7 +220,8 @@ def main():
                                  worst_year=worst[0], fall=round(drawdown(rets)[0], 4), sold=r['sold'], held=r['held'],
                                  trades=r['trades'], fees=round(r['fees'])))
     out = ('list-sell' + ('' if a.length == 8 else f'-{a.length}y') + (f'-min{a.min_trade:g}-fee{a.fee:g}' if a.min_trade else '')
-           + ''.join('-no-' + g.lower().replace(' ', '-') for g in sorted(groups)) + (f'-no-{a.exclude_industry.lower()}' if a.exclude_industry else ''))
+           + ''.join('-no-' + g.lower().replace(' ', '-') for g in sorted(groups)) + (f'-no-{a.exclude_industry.lower()}' if a.exclude_industry else '')
+           + ('' if a.extra else '-no-bear'))
     with open(OUT / f'{out}.csv', 'w', newline='', encoding='utf-8') as f:
         w = csv.DictWriter(f, list(rows[0]))
         w.writeheader()

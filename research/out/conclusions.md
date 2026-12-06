@@ -689,3 +689,26 @@ a cycle) and the comeback may hold 70% of the money put in; the dip stays at 50%
 - **The extra profit is about the extra money:** +6,606 of profit on +5,305 more put in, almost all of it at crash lows.
   The average IRR stays at 14.7%; 2019–26 loses 0.6 points, not traced; a likely cause is the comeback buying more in 2021, before the 2022 fall.
 - **The bad years don't change** (within 0.7 points): the bear is still a small part of the account.
+
+### The dip at most 40%
+
+`python research/combined.py --initial 3000 --bear-trade 500 --cap-comeback 70 --cap-dip 40 --index-max 100 --index-min 10
+--index-funds SPY --bear-topup`, bad years from `out/combined-years-dip40.md`. As the run above (bear 500, comeback 70%), with
+the dip capped at 40% of the money put in (`--cap-dip`, new).
+
+| | Dip 50% | Dip 40% |
+|---|---|---|
+| Paid: dip / comeback / bear | 739 / 227 / 65 | 705 / 229 / 65 |
+| Dip refused: budget / cap | 38 / 87 | 38 / 121 |
+| Dip IRR | 14.8% | 15.2% |
+| New money for the bear | 11,435 | 11,561 |
+| Profit, 4 periods added | 196,723 | 196,723 |
+| Account IRR by period | 15.0 / 12.6 / 13.2 / 18.0% | 14.9 / 12.5 / 13.1 / 18.2% |
+| Worst full year by period | −45.9 / −10.1 / −8.0 / −21.3% | −48.4 / −9.1 / −8.6 / −20.6% |
+
+- **It changes almost nothing:** 34 fewer dips (4%), the money goes to SPY instead, and the profit ends the same (to the
+  unit, by chance of rounding). The dip's 14.8% and SPY's 11.3% are close enough that moving 34 trades of 100 between them
+  hardly shows.
+- **The cap bites late in a period** (65 of the 121 in 2019–26, 38 in 2011–18), when the dip has grown into its share;
+  the comeback doesn't pick up the money (2 more), as it is limited by its signals and the crash budget, not by its cap.
+- **The bad years move both ways** (−2.5 to +1.0 points), not traced; no sign that a lower dip share protects the account.

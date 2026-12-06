@@ -193,3 +193,7 @@ lead over SPY spreads more than fixed, and its lists alone are the weakest of al
 - **The dip:** still a little lower refreshed (+14.3% against +15.0%).
 - So a refresh pays off over long runs, and for the comeback: on 8-year periods every 27 months is worth it; on 4 to 6 years
   it isn't. Only 4 periods, overlapping by half.
+
+## Decided: refresh the list every 27 months (2026-12-06)
+
+Ernest's choice, from the refresh tests above: a list drawn again every 27 months strikes the balance between a fixed list, where one unlucky draw decides a long run, and a frequent refresh (9 or 15 months), which swaps like for like, spreads the budget over too many stocks and cost both strategies rate on 4 and 6 years. Every 27 months came closest to the fixed list on 6 years and, on 8 years, evened out the draw at the comeback's same rate. The dip still prefers a fixed list (−0.7 a year on 8 years). Recorded in `docs/decisions.md` and `docs/backtest.md`, *Refreshing the list*.

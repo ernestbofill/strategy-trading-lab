@@ -413,6 +413,22 @@ Before building, Yahoo's search was asked for the industry of every member at th
 - **In a test:** *Leaders draft* next to *Test draft* in the stocks choice, on every screen that offers the test draft. The baselines are the same three, with the leaders draft as the pool. A snapshot without a leaders draft answers "Draw the leaders draft first".
 - Then a draw on production (Ernest) and the stock templates' figures on it next to the test draft's (item 56).
 
+### Refreshing the list (decided 2026-12-06, not built)
+
+The leaders are drawn again every 27 months (Ernest): often enough that one unlucky draw doesn't decide a long run, rarely enough that each list has more than two years to work and the budget isn't spread over too many stocks. Tested outside the app with the app's rules (`research/out/refresh-compare.md`, `refresh-compare-18m.md`, `refresh-compare-8y.md`):
+
+| Refresh | Periods | Comeback, IRR (fixed list) | Dip, IRR (fixed list) | The lists alone vs SPY, spread (fixed) |
+| --- | --- | --- | --- | --- |
+| Every 9 months | 5 × 6 years, 60,000 | +14.9% (+15.4%) | +14.1% (+15.8%) | 0.8 (2.4) |
+| Every 15 months | 5 × 6 years, 60,000 | +13.9% (+15.4%) | +13.5% (+15.8%) | 2.0 (2.4) |
+| Every 27 months | 5 × 6 years, 60,000 | +15.1% (+15.4%) | +14.9% (+15.8%) | 2.9 (2.4) |
+| **Every 27 months** | 4 × 8 years, 96,000 | **+16.1% (+16.2%)** | +14.3% (+15.0%) | **1.2 (1.9)** |
+
+- **Over 8 years it pays:** the lists alone beat SPY by +2.6 points a year against +2.1 fixed, more evenly. *The comeback* keeps its rate with a steadier lead over SPY (spread 1.8 against 3.2 points, worst period +1.6 against −0.4) and spends 80% of the budget instead of 43%. *Winners at a discount* gives up 0.7 points a year: its results follow the draw more than its timing (`research/out/draw-vs-strategy.md`).
+- **Over 4 to 6 years no refresh beat the fixed list,** so a run that short gains little from it; 27 months comes closest.
+- **How a refresh works:** a stock that leaves the list is kept, not sold, and no longer watched; a stock back on the list is watched again. Each refresh changes 25 to 35 of the 45, so an 8-year run watches 110 to 123 stocks and needs a budget to match.
+- **Caveats:** four 8-year periods overlapping by half; one seed; survivorship in the early draws.
+
 ## Biases
 
 | Bias | How the backtest handles it |

@@ -998,5 +998,5 @@ keeps its picks (so the list is shorter, not refilled). SPY on the same deposits
 - **Two groups cost money:** without the 10 momentum seats the list makes 12,500 more (and its 2008 is 3 points milder);
   without utilities and renewables 9,400 more. Single-group results move by about as much as the draw dates do, so they
   are hints, not settings: dropping the momentum seats would be the next thing to test.
-- **Caveat:** 2005–2026 rewarded US tech. The list's lead depends on the next 20 years doing the same, and the draft picks
-  the largest names by traded value, so it holds the winners that grew into the largest.
+- **Caveat:** 2005–2026 rewarded US tech. The list's lead depends on the next 20 years doing the same. (The draw itself
+  looks only at data up to each draw date, so it doesn't pick later winners.)

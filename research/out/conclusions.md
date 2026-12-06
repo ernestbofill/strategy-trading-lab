@@ -906,3 +906,32 @@ Profit, the 4 periods added (on 202,000 + 12,500 of Nasdaq extra money):
   (220,606), sells 3 months before the next draw, which has no reason to work better than 2 draws in a row.
 - **Caveat:** the differences between neighbouring settings (5,000 to 15,000 over 4 periods, about 0.3 to 1 point of IRR)
   are within what the draw dates alone move; only *sell rather than never* holds across the board.
+
+### The chosen list setting on 6-year periods
+
+Chosen (Ernest, 2026-12-06): the list drawn every 12 months; a stock off it at two draws in a row (12 months) is sold; 500
+extra on each Nasdaq bear buy. `python research/list_sell.py --refresh 12 --after 12 --length 6 --step 4 --count 5`
+(`out/list-sell-6y.md`; new draft `data/draft-6y-refresh12m.json`): 5 periods of 6 years, 2 years overlap (2005–10 to
+2021–26, the last to today). The Nasdaq buys are the 8-year bear runs' that fall in each period (none in 2005–07).
+
+| Period | Put in | IRR: chosen | Never sell | Rebalance | SPY, same deposits | Worst year: chosen | SPY |
+|---|---|---|---|---|---|---|---|
+| 2005–10 | 41,000 | 10.9% | 10.7% | 6.9% | 4.5% | −40.9% (2008) | −34.3% |
+| 2009–14 | 38,500 | 17.6% | 18.3% | 19.4% | 17.5% | −4.1% (2011) | +2.5% |
+| 2013–18 | 38,500 | 12.9% | 12.0% | 11.0% | 8.7% | −1.7% (2018) | −5.2% |
+| 2017–22 | 43,500 | 10.4% | 11.5% | 15.0% | 9.2% | −21.9% (2022) | −18.6% |
+| 2021–26 | 41,000 | 21.9% | 19.7% | 20.9% | 14.4% | −18.9% (2022) | −19.0% |
+
+Profit, the 5 periods added: chosen 124,513, never 120,460, rebalance 124,513 (the same total by chance; the periods differ).
+
+- **The list beats SPY in all 5 periods,** by 3.9 points a year on average (14.8% against 10.9%), but only by 0.1 in
+  2009–14.
+- **The chosen rule beats never selling in 3 of 5 periods** and by 4,053 in total, a smaller edge than on 8 years.
+- **It matches rebalancing in total and is steadier:** rebalancing ranges from 6.9% to 19.4%, the chosen rule from 10.4%
+  to 21.9%.
+- **The bad years are worse than SPY's** in 2008 (−40.9% against −34.3%) and 2022 in 2017–22 (−21.9% against −18.6%), about
+  the same in 2021–26. The list holds 45 growth-tilted stocks; it falls harder in a broad crash.
+- **Fixed in `list_sell.py`:** a period's last year now counts in the worst year (the period's last day closes its last
+  month). `research/combined_years.py` still leaves the last year out, so the earlier worst-year tables miss 2022 in
+  2015–22 and 2010 in 6-year periods; the 8-year sell grid above is rerun (its profits are unchanged; its worst years now
+  include 2022, down to −25.0%).

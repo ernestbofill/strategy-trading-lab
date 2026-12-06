@@ -14,7 +14,8 @@ list in force. Variants:
 - *rebalance*: on each refresh everything is sold and bought again equally in the new list.
 
 0.2% a trade. IRR on all the deposits and the value at the period's end; worst year and largest fall time-weighted on
-month-start values (research/combined_years.py). 4 periods of 8 years, 4 years apart.
+month-start values (research/combined_years.py). 4 periods of 8 years, 4 years apart (--length, --step, --count; a
+period outside the 8-year bear runs takes their Nasdaq buys that fall in it).
 
 Writes research/out/list-sell.md and list-sell.csv.
 """
@@ -22,8 +23,8 @@ import argparse, bisect, csv, json, statistics
 from collections import defaultdict
 
 from bear_sell import xirr
-from combined import COST, OUT, RESEARCH, last_close, prices, read_trades
-from combined_years import by_year, drawdown, returns
+from combined import COST, OUT, RESEARCH, last_close, prices, read_trades, spy_only
+from combined_years import by_year, drawdown, reference, returns
 from stl_data import add_months, periods
 
 
@@ -80,6 +81,9 @@ def run(p, lists, extra, a, after, rebalance=False):
     dep = dict(deposits)
     for k, v in extra.items():
         dep[k] = dep.get(k, 0) + v
+    last = days[-1]
+    if monthly[-1][0] != last:  # The period's last day closes its last month, so its last year counts in full.
+        monthly.append((last, value(last), put_in))
     return dict(account=value(end), put_in=put_in, monthly=monthly, deposits=dep, sold=sold, held=len(units))
 
 
@@ -90,32 +94,43 @@ def main():
     ap.add_argument('--extra', type=float, default=500, help='the extra money a Nasdaq bear buy puts in (0: none)')
     ap.add_argument('--refresh', default='27')
     ap.add_argument('--after', default='12,15,18,21,24,28')
+    ap.add_argument('--length', type=int, default=8, help='period length in years (draft-<length>y-refresh<N>m.json)')
+    ap.add_argument('--step', type=int, default=4)
+    ap.add_argument('--count', type=int, default=4)
     a = ap.parse_args()
-    P = periods(length=8, step=4, count=4)
+    P = periods(length=a.length, step=a.step, count=a.count)
     bear = read_trades('bear')
+    nasdaq = sorted({t['day'] for ts in bear.values() for t in ts if t['symbol'] == '^IXIC'})  # for periods not in the bear runs
     sd = prices('SPY')[0]
     variants = [(f'after {n}', int(n), False) for n in a.after.split(',')] + [('never', None, False), ('rebalance', None, True)]
     rows = []
     for refresh in (int(r) for r in a.refresh.split(',')):
-        draft = json.loads((RESEARCH / 'data' / f'draft-8y-refresh{refresh}m.json').read_text(encoding='utf-8'))
+        draft = json.loads((RESEARCH / 'data' / f'draft-{a.length}y-refresh{refresh}m.json').read_text(encoding='utf-8'))
         for p in P:
-            keys = [add_months(p['start'], refresh * k) for k in range(8 * 12 // refresh + 1)]
+            keys = [add_months(p['start'], refresh * k) for k in range(a.length * 12 // refresh + 1)]
             lists = {sd[bisect.bisect_left(sd, r)]: {x['symbol'] for x in draft[str(r)]['leaders']} for r in keys if r <= p['end']}
             extra = defaultdict(float)
-            for t in bear[p['label']] if a.extra else []:
-                if t['symbol'] == '^IXIC':
-                    extra[t['day']] += a.extra
+            if p['label'] in bear:
+                signal_days = [t['day'] for t in bear[p['label']] if t['symbol'] == '^IXIC']
+            else:  # The 8-year bear runs' Nasdaq buys that fall in the period.
+                signal_days = [d for d in nasdaq if p['start'] <= d <= p['end']]
+            for d in signal_days if a.extra else []:
+                extra[d] += a.extra
             for name, after, reb in variants:
                 r = run(p, lists, dict(extra), a, after, reb)
                 flows = sorted((k, -x) for k, x in r['deposits'].items())
                 rets = returns(r['monthly'])
                 full = [(y, g) for y, (g, c) in by_year(rets).items() if c == 12]
                 worst = min(full, key=lambda x: x[1])
+                spy_irr = xirr(flows + [(p['end'], spy_only(r['deposits'], p['end']))])
+                spy_full = [g for _, (g, c) in by_year(reference([d for d, _, _ in r['monthly']], ['SPY'])).items() if c == 12]
                 rows.append(dict(refresh=refresh, sell=name, period=p['label'], put_in=round(r['put_in']),
+                                 spy_irr=round(spy_irr, 4), spy_worst=round(min(spy_full), 4),
                                  account=round(r['account']), profit=round(r['account'] - r['put_in']),
                                  irr=round(xirr(flows + [(p['end'], r['account'])]), 4), worst=round(worst[1], 4),
                                  worst_year=worst[0], fall=round(drawdown(rets)[0], 4), sold=r['sold'], held=r['held']))
-    with open(OUT / 'list-sell.csv', 'w', newline='', encoding='utf-8') as f:
+    out = 'list-sell' + ('' if a.length == 8 else f'-{a.length}y')
+    with open(OUT / f'{out}.csv', 'w', newline='', encoding='utf-8') as f:
         w = csv.DictWriter(f, list(rows[0]))
         w.writeheader()
         w.writerows(rows)
@@ -124,8 +139,8 @@ def main():
           'Nasdaq bear buy, each bought equally in the 45 leaders of the list in force; never rebalanced. *After N*: a stock '
           'off the list at a refresh is sold N months later unless a later refresh puts it back; *never*: held to the end; '
           '*rebalance*: everything sold and bought again equally at each refresh. A sale\'s money goes into the list in force. '
-          '0.2% a trade. Profit and sales: the 4 periods added; IRR: their average; worst year and largest fall: the worst of '
-          'the 4 periods (2008), time-weighted on month-start values.', '',
+          f'0.2% a trade. {len(P)} periods of {a.length} years, {a.step} apart. Profit and sales: the periods added; IRR: their '
+          'average; worst year and largest fall: the worst of the periods, time-weighted on month-start values.', '',
           '| Refresh (months) | Sell | Profit | IRR (average) | IRR by period | Worst year | Largest fall | Sales | Held at the end (average) |',
           '|---|---|---|---|---|---|---|---|---|']
     for refresh in dict.fromkeys(r['refresh'] for r in rows):
@@ -134,8 +149,13 @@ def main():
             md.append(f"| {refresh} | {name} | {sum(r['profit'] for r in rs):,} | {statistics.mean(r['irr'] for r in rs):.2%} | "
                       + ' / '.join(f"{r['irr']:.1%}" for r in rs) + f" | {min(r['worst'] for r in rs):+.1%} | "
                       f"{min(r['fall'] for r in rs):+.1%} | {sum(r['sold'] for r in rs)} | {statistics.mean(r['held'] for r in rs):.0f} |")
-    (OUT / 'list-sell.md').write_text('\n'.join(md) + '\n', encoding='utf-8')
-    print('Wrote research/out/list-sell.md')
+    md += ['', '**By period** (worst full year time-weighted):', '',
+           '| Refresh | Sell | Period | Put in | Profit | IRR | SPY, same deposits | Worst year | SPY |', '|---|---|---|---|---|---|---|---|---|']
+    for r in rows:
+        md.append(f"| {r['refresh']} | {r['sell']} | {r['period']} | {r['put_in']:,} | {r['profit']:,} | {r['irr']:.1%} | "
+                  f"{r['spy_irr']:.1%} | {r['worst']:+.1%} ({r['worst_year']}) | {r['spy_worst']:+.1%} |")
+    (OUT / f'{out}.md').write_text('\n'.join(md) + '\n', encoding='utf-8')
+    print(f'Wrote research/out/{out}.md')
 
 
 if __name__ == '__main__':

@@ -82,6 +82,9 @@ Used as that signal (`out/leaders-bear-signals.md`), each bear buy an extra 500 
 On the list as the account (`out/list-sell.md`): selling a stock that left the list beats never selling in 33 of 36 runs;
 how long to wait (12 to 28 months) and how often to draw the list (9 to 27 months) show no clear best. Drawing it every 12
 months and selling a stock off two draws in a row made 211,473, about 10,000 above the 27 / 28 months used so far.
+**Chosen (2026-12-06):** that rule, with 500 extra on each Nasdaq bear buy. On 6-year periods with 2 years overlap
+(`out/list-sell-6y.md`) it beats SPY in all 5 periods (14.8% against 10.9% a year on average) and never selling in 3 of 5;
+its worst years are 2008 (−40.9%, SPY −34.3%) and 2022 (−21.9%, SPY −18.6%).
 
 Profit above the same deposits in SPY, the 4 periods added: 43,801 (bear 4 units), 42,229 (the plan), 41,470 (the plan with
 waiting buys). The plan's worst years (2008, 2011, 2018, 2022): −45.1, −10.7, −8.8, −21.3%; SPY −34.3, −0.1, −5.1, −19.0%.

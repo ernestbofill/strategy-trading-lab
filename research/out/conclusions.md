@@ -650,7 +650,7 @@ dip and the comeback from SPY first. New money still pays any bear buy the budge
 - **It softens the bad years little:** the worst year by −0.1 to +2.5 points and the largest fall by 0.8 to 2.9 points. The
   account's falls come from the stocks, as with Index trend; 10% in cash can only cushion 10%.
 - **It doesn't save new money either:** the bear still needs 6,015 (against 6,130), because a full bear cycle is 6,000
-  and 10% of the money put in by 2008 or 2020 is 1,100 to 1,300.
+  and 10% of the money put in by late 2008 or spring 2020 was 1,050 to 1,400.
 - **So the cash reserve buys less protection than its cost,** about like Index trend: 2 to 3 points off a 2008-like year for
   about 3,200 a period. Its other value, money ready without selling SPY at a low, is real but the new money for the bear
   already covers that case.

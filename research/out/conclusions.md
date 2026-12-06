@@ -584,3 +584,33 @@ time-weighted return a year (deposits are not gain), its worst full year and its
   account's worst years stay deeper than SPY's in every period.
 - **So Index trend trims the bad years by about 2 to 6 points for about 1,200 less a period** (355,758 against 360,614 over
   the 4 periods). Protecting the account more would mean protecting the stock strategies, which hold most of it in a crash.
+
+## Decided: no Index trend; the free money in SPY, 10% kept for the bear, new money when the bear needs it (2026-12-06)
+
+Ernest: Index trend trims the bad years too little to be worth it. The free money goes into SPY (always in), 10% of the money
+put in is kept for the bear, and when a bear signal finds too little money he puts new money in to pay it.
+
+`python research/combined.py --initial 2000 --bear-trade 400 --index-max 100 --index-min 10 --index-funds SPY
+[--bear-topup]`: 2,000 to start and 500 a month, dip 100 × 3, comeback 400 × 1, bear 400 × 5 on SPY, the Nasdaq and the DAX,
+50% cap each, the decided sells.
+
+| | Free money in SPY, no reserve | SPY, 10% for the bear | SPY, 10% + new money for the bear |
+|---|---|---|---|
+| Signals paid: dip / comeback / bear | 712 / 201 / 47 | 710 / 195 / 47 | 727 / 199 / **65 of 65** |
+| Three strategies: IRR / gain | 16.7% / 131,786 | 16.5% / 125,874 | 16.8% / 132,918 |
+| Bear gain | 6,110 | 5,773 | 8,749 |
+| SPY (the index strategy): IRR / gain | – | 10.8% / 45,300 | 11.3% / 51,759 |
+| New money for the bear | – | – | 6,571 |
+| Account at the end, 4 periods added | 370,087 | 369,172 | 389,248 |
+| Account against the same deposits in SPY (IRR points a year) | +2.2 to +3.1 | +2.2 to +3.0 | +2.0 to +3.1 |
+
+- **The 10% alone doesn't change the bear:** 47 of 65 either way; it pays about one round of bear buys (1,200), then the
+  money runs out in November 2008 and April 2020 as before.
+- **The new money is small and rare:** 2,992 on 4 days in October–December 2008, 111 once in September 2011, none in
+  2015–22, 3,468 on 6 days in March–May 2020. With it the bear is paid every signal (24.4% IRR).
+- **It pays well, being put in at the bottom:** the account ends 5,211 above the run without it on 2,992 new money in
+  2007–14 and 7,992 above on 3,468 in 2019–26 (net of the new money). The bear makes 2,976 of that; the rest comes from
+  the dip and comeback (their caps and the reserve grow with the money put in) and the money in SPY.
+- **The account beats the same deposits in SPY in all 4 periods** by 2.0 to 3.1 points a year.
+- **What it asks of you:** up to about 3,500 of new money within two to three months of a crash, at a time when the
+  account is down 40% to 50% (2008) or 25% to 30% (2020).

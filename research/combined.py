@@ -25,7 +25,8 @@ cash, then sells index funds pro rata, instantly and at no cost. The dip and the
 `index-min`% of the money put in (10%): that part is kept for the bear. Sales go to cash until the next month.
 With --index-trend, each fund follows the Index trend rules (runs combined-runs/trend-<index>, research/README.md): a fund
 out of its trend holds its share as cash; it is sold at the trend's sell and bought back with its share at the trend's buy,
-at those days' opens, still at no cost. --cash-rate: the cash outside the index funds earns this % a year (with --index-max).
+at those days' opens, still at no cost. --index-funds SPY: the index strategy holds SPY only. --bear-topup: a bear buy the
+budget can't pay is paid with new money put in that day (counted as put in, and in the SPY comparison). --cash-rate: the cash outside the index funds earns this % a year (with --index-max).
 
 Money-weighted: each strategy's IRR on its buys, sales and the value held at the period's end. The idle budget is assumed to
 sit in SPY (the index strategy), so the shared run's whole account (positions + idle money in SPY) is compared with putting
@@ -161,8 +162,10 @@ def simulate(p, trades, lists, refresh_days, a, shared, trend=None):
     put_in = 0.0
     cash = 0.0  # The budget not in a position (in SPY for the account view; with --index-max, cash outside the index).
     use_idx = shared and a.index_max is not None
-    idx = dict.fromkeys(IDX, 0.0)  # units of each index fund
-    in_trend = {sym: trend is None for sym in IDX}
+    funds = tuple(a.index_funds.split(','))
+    idx = dict.fromkeys(funds, 0.0)  # units of each index fund
+    in_trend = {sym: trend is None for sym in funds}
+    topups = defaultdict(float)  # --bear-topup: new money put in to pay a bear buy the budget can't
     idx_flows = []  # the index strategy's money: moved in (negative), drawn out (positive)
 
     def idx_value(day):
@@ -225,7 +228,7 @@ def simulate(p, trades, lists, refresh_days, a, shared, trend=None):
                 idx_flows.append((today, idx[sym] * price))
                 idx[sym] = 0.0
             elif side == 'Buy':
-                share = min(cash, min(cash + idx_value(today), put_in * a.index_max / 100) / len(IDX))
+                share = min(cash, min(cash + idx_value(today), put_in * a.index_max / 100) / len(funds))
                 if share > 0.005:
                     idx[sym] = share / price
                     cash -= share
@@ -249,6 +252,13 @@ def simulate(p, trades, lists, refresh_days, a, shared, trend=None):
                     reason = 'reserve'
                 elif sum(cost[s].values()) + b['amount'] > put_in * a.caps[s] / 100 + 0.005:
                     reason = 'cap'
+                if reason == 'budget' and s == 'bear' and a.bear_topup:
+                    extra = b['amount'] - free
+                    topups[today] += extra
+                    put_in += extra
+                    cash += extra
+                    spy_units += extra / spy
+                    reason = None
             if reason:
                 refused.append(dict(period=p['label'], strategy=s, symbol=b['symbol'], day=today, amount=b['amount'],
                                     reason=reason, cash=round(cash, 2), free=round(free, 2), put_in=put_in))
@@ -268,7 +278,7 @@ def simulate(p, trades, lists, refresh_days, a, shared, trend=None):
             v = idx_value(today)
             target = min(cash + v, put_in * a.index_max / 100)
             for sym in idx:  # A fund out of its trend keeps its share as cash.
-                idx[sym] = target / len(IDX) / last_close(sym, today) if in_trend[sym] else 0.0
+                idx[sym] = target / len(funds) / last_close(sym, today) if in_trend[sym] else 0.0
             invested = idx_value(today)
             if abs(invested - v) > 0.005:
                 idx_flows.append((today, v - invested))
@@ -298,7 +308,8 @@ def simulate(p, trades, lists, refresh_days, a, shared, trend=None):
     else:
         account = sum(endv.values()) + spy_units * last_close('SPY', end)
     return dict(flows=flows, endv=endv, end=last, refused=refused, sales=sales, trace=trace, monthly=monthly, paid=paid, put_in=put_in,
-                deposits=deposits, account=account, cash=cash)
+                deposits={k: deposits.get(k, 0) + topups.get(k, 0) for k in sorted(set(deposits) | set(topups))},
+                topups=dict(topups), account=account, cash=cash)
 
 
 def spy_only(deposits, end):
@@ -322,6 +333,8 @@ def main():
     ap.add_argument('--index-min', type=float, default=10, help='%% of the money put in that only the bear may draw from the index')
     ap.add_argument('--index-trend', action='store_true', help='each index fund follows the Index trend rules')
     ap.add_argument('--cash-rate', type=float, default=0, help='%% a year the cash outside the index funds earns')
+    ap.add_argument('--index-funds', default=','.join(IDX), help='funds of the index strategy, comma-separated')
+    ap.add_argument('--bear-topup', action='store_true', help='a bear buy the budget cannot pay is paid with new money')
     ap.add_argument('--seed', default='20261125')
     a = ap.parse_args()
     a.caps = {s: a.cap for s in STRATS} | {'comeback': a.cap_comeback or a.cap}
@@ -398,7 +411,9 @@ def write(a, P, rows, refused, results, trades):
            + ('' if a.cap == 50 else f'-cap{a.cap:g}') + ('' if a.caps['comeback'] == a.cap else f'-comeback{a.caps["comeback"]:g}')
            + ('' if a.bear_trade == 100 else f'-bear{a.bear_trade:g}')
            + ('' if a.index_max is None else f'-index{a.index_min:g}-{a.index_max:g}') + ('-trend' if a.index_trend else '')
-           + (f'-cash{a.cash_rate:g}' if a.cash_rate and a.index_max is not None else ''))
+           + (f'-cash{a.cash_rate:g}' if a.cash_rate and a.index_max is not None else '')
+           + ('' if a.index_funds == ','.join(IDX) or a.index_max is None else '-' + '-'.join(f.lstrip('^').lower() for f in a.index_funds.split(',')))
+           + ('-topup' if a.bear_topup else ''))
     with open(OUT / f'{tag}.csv', 'w', newline='', encoding='utf-8') as f:
         w = csv.DictWriter(f, list(rows[0]))
         w.writeheader()
@@ -480,6 +495,12 @@ def write(a, P, rows, refused, results, trades):
         md.append(f"| {p['label']} | {sum(1 for r in rf if r['reason'] in ('budget', 'reserve'))} | {sum(1 for r in rf if r['reason'] == 'cap')} | "
                   f"{by} | {len(low)} of {len(tr)} | {sum(1 for t in tr if t[1] < 400)} | {low[0][0] if low else '—'} | "
                   f"{max(t[1] for t in tr):,.0f} |")
+    if a.bear_topup:
+        md += ['', '**New money put in for the bear** (for bear buys the budget could not pay):', '']
+        for p in P:
+            t = results[p['label'], 'shared']['topups']
+            md.append(f"- {p['label']}: " + (f"{sum(t.values()):,.0f} on {len(t)} day{'s' if len(t) > 1 else ''} ("
+                      + ', '.join(f'{k}: {v:,.0f}' for k, v in sorted(t.items())) + ')' if t else 'none'))
     md += ['', '**Refused by year** (budget / cap):', '', '| Period | ' + ' | '.join(str(y) for y in range(2007, 2027)) + ' |',
            '|---|' + '---|' * 20]
     for p in P:

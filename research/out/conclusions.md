@@ -452,3 +452,25 @@ DAX); no strategy above 50% of the money put in so far; the decided sells (28 mo
   with less money the budget runs out before the cap.
 - **The IRR barely moves** (16.2% against 16.6%) and the account still beats SPY in every period. Less money means less
   invested and less gain, not worse trades; a third to 60% of the deposits still sits idle at the end.
+
+### The bear at 400 a trade (1,000 plus 500 a month)
+
+`out/combined-bear400.md` (`python research/combined.py --bear-trade 400`): 5 trades of 400 a cycle, 2,000 an index, at most
+6,000 on the three.
+
+| | Bear 100 a trade | Bear 400 a trade |
+|---|---|---|
+| Bear signals paid | 65 of 65 | 48 of 65 (74%) |
+| Bear gain over the 4 periods | 2,188 | 6,225 (8,749 if every signal paid) |
+| All three: IRR pooled / gain | 16.6% / 125,954 | 16.8% / 126,057 |
+| Refused: budget / cap | 0 / 268 | 56 / 246 |
+| Account against every deposit in SPY | +2.0 to +3.6 points a year | +2.2 to +3.3 points a year |
+
+- **The bear's buys come when everything else buys:** its 17 refusals are all for lack of money, in November 2008–2009,
+  2011 and April–May 2020, after the dip and the comeback had taken it. In 2019–26 it is paid 10 of 20 (51.1% IRR against
+  65.7% with every signal paid).
+- **The money now runs out** for 58 days in 2007–14 (from 2008-11-11), 11 in 2011–18 and 33 in 2019–26 (from 2020-04-07).
+- **The bear gains 4,000 more, the total doesn't move:** the bear's extra buys take crash money from the dip and the
+  comeback, which earn about as much from the same crash. The bear is still 5% of the gain.
+- **So a bigger bear only adds if its crash money is kept for it:** a reserve or priority for the bear in a crash, or more
+  money than 1,000 + 500 a month gives in the first years.

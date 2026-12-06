@@ -1,6 +1,6 @@
 """The dip, the comeback and the bear on one shared budget with monthly deposits, against every signal paid.
 
-Usage: python research/combined.py [--initial 1000] [--monthly 500] [--cap 50] [--cap-comeback 60] [--seed 20261125]
+Usage: python research/combined.py [--initial 1000] [--monthly 500] [--cap 50] [--cap-comeback 60] [--bear-trade 400] [--seed 20261125]
 
 Reads three runs of research/backtest with an unlimited budget, so their trades are every signal the rules give
 (research/out/combined-runs/, see research/README.md): the dip (100 a trade, 3 a stock) and the comeback (400, 1 a stock) on
@@ -23,7 +23,7 @@ Money-weighted: each strategy's IRR on its buys, sales and the value held at the
 sit in SPY (the index strategy), so the shared run's whole account (positions + idle money in SPY) is compared with putting
 every deposit into SPY. Costs 0.2% a trade on the strategies, none on the SPY moves.
 
-Writes research/out/combined[-<initial>-<monthly>][-cap<n>][-comeback<n>].md and .csv (one line per period, run and
+Writes research/out/combined[-<initial>-<monthly>][-cap<n>][-comeback<n>][-bear<n>].md and .csv (one line per period, run and
 strategy) -refused.csv and -at-work.csv (the shared run's
 money each month: put in, idle, each strategy at cost and at value).
 """
@@ -247,6 +247,7 @@ def main():
     ap.add_argument('--monthly', type=float, default=500)
     ap.add_argument('--cap', type=float, default=50)
     ap.add_argument('--cap-comeback', type=float, help='the comeback cap (default: --cap)')
+    ap.add_argument('--bear-trade', type=float, default=100, help='the bear amount a trade (the run 100, scaled)')
     ap.add_argument('--seed', default='20261125')
     a = ap.parse_args()
     a.caps = {s: a.cap for s in STRATS} | {'comeback': a.cap_comeback or a.cap}
@@ -254,6 +255,9 @@ def main():
     draft = json.loads((RESEARCH / 'data' / conf['draft']).read_text(encoding='utf-8'))
     P = periods(length=conf['yearsAPeriod'], step=conf['periodStep'], count=conf['periodCount'])
     trades = {s: read_trades(s) for s in STRATS}
+    for t in (t for ts in trades['bear'].values() for t in ts):  # The signals don't depend on the amount: scale it.
+        t['shares'] *= a.bear_trade / t['amount']
+        t['amount'] = a.bear_trade
     rows, refused_all, results = [], [], {}
     for p in P:
         refresh_days = [add_months(p['start'], REFRESH * k) for k in range(conf['yearsAPeriod'] * 12 // REFRESH + 1)]
@@ -313,7 +317,8 @@ FINDINGS = ['', '## What it shows', '',
 
 def write(a, P, rows, refused, results, trades):
     tag = ('combined' + ('' if (a.initial, a.monthly) == (1000, 500) else f'-{a.initial:g}-{a.monthly:g}')
-           + ('' if a.cap == 50 else f'-cap{a.cap:g}') + ('' if a.caps['comeback'] == a.cap else f'-comeback{a.caps["comeback"]:g}'))
+           + ('' if a.cap == 50 else f'-cap{a.cap:g}') + ('' if a.caps['comeback'] == a.cap else f'-comeback{a.caps["comeback"]:g}')
+           + ('' if a.bear_trade == 100 else f'-bear{a.bear_trade:g}'))
     with open(OUT / f'{tag}.csv', 'w', newline='', encoding='utf-8') as f:
         w = csv.DictWriter(f, list(rows[0]))
         w.writeheader()
@@ -331,7 +336,7 @@ def write(a, P, rows, refused, results, trades):
     md = ['# The dip, the comeback and the bear on one budget', '',
           f'From `research/combined.py`. {a.initial:,.0f} at the start and {a.monthly:,.0f} on each month\'s first trading day; '
           f'no strategy holds more than {a.cap:g}% of the money put in so far (at cost)' + (f', the comeback {a.caps["comeback"]:g}%' if a.caps['comeback'] != a.cap else '') + '. ' + f'Dip 100 a trade (3 a stock), comeback '
-          '400 (1 a stock), both on the leaders list drawn again every 27 months; bear 100 a trade (5 a cycle) on SPY, the '
+          f'400 (1 a stock), both on the leaders list drawn again every 27 months; bear {a.bear_trade:,.0f} a trade (5 a cycle) on SPY, the '
           'Nasdaq and the DAX. Sells: dip and comeback 28 months after leaving the list, bear at the drop\'s old high. 8-year '
           'periods, 4 years apart. *Unlimited*: every signal paid. IRR on each strategy\'s buys, sales and the value held at '
           'the end; the idle budget is assumed in SPY.', '',

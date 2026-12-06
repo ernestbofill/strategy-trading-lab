@@ -406,3 +406,27 @@ What both depend on:
 - **Small samples:** the bear result rests on 11 recoveries, mostly 2009 and 2020; the 28-month rule gains on 8 years and
   loses a little IRR on 6 (−2.5 and −0.5 points), so it is close to neutral and its main use is freeing money from stocks
   the list no longer follows.
+
+## The dip, the comeback and the bear on one budget (2026-12-06)
+
+`out/combined.md`, from `research/combined.py`. Ernest's scenario: 1,000 at the start plus 500 a month, one budget shared by
+the dip (100 a trade, 3 a stock), the comeback (400, 1 a stock) and the bear (100, 5 a cycle, on SPY, the Nasdaq and the
+DAX); no strategy above 50% of the money put in so far; the decided sells (28 months off the list, the bear's old high);
+8-year periods, 4 years apart; idle money in SPY. Against every signal paid:
+
+| | Shared budget | Every signal paid |
+|---|---|---|
+| Signals paid | 969 of 1,237 (78%): bear 100%, dip 82%, comeback 64% | all |
+| IRR pooled (dip / comeback / bear) | 16.6% (15.6 / 17.2 / 24.4) | 15.9% (15.0 / 16.2 / 24.4) |
+| Gain over the 4 periods | 125,954 on 156,300 bought | 202,006 on 216,100 bought |
+
+- **No bottleneck from the money:** the budget never ran out and was below 400 on 39 days in 8,000. All 268 refusals came
+  from the 50% cap, in each period's first year or two (when the cap is a few thousand) and in 2020–22.
+- **The cap doesn't cost IRR,** except the comeback in the 2020 crash (2019–26: 17.7% against 21.1%). It costs gain in
+  money only because less is invested.
+- **Half the deposits stay idle:** at most 18,600 to 37,000 at cost in the strategies against 48,500 put in, 22,000 to
+  35,000 idle at the end. The index strategy holds about half the account.
+- **The account beats every deposit in SPY in all 4 periods,** by 2.0 to 3.6 points of IRR a year (7,265 to 14,358 more on
+  48,500).
+- **Caveats:** a refused buy is lost here (the app retries it while its window is open); SPY moves have no costs; the bear
+  mixes currencies; same draws and survivorship as every run.

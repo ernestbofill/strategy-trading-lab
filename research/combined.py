@@ -1,0 +1,390 @@
+"""The dip, the comeback and the bear on one shared budget with monthly deposits, against every signal paid.
+
+Usage: python research/combined.py [--initial 1000] [--monthly 500] [--cap 50] [--seed 20261125]
+
+Reads three runs of research/backtest with an unlimited budget, so their trades are every signal the rules give
+(research/out/combined-runs/, see research/README.md): the dip (100 a trade, 3 a stock) and the comeback (400, 1 a stock) on
+the leaders list of the 8-year periods drawn again every 27 months, and the bear (100, 5 a cycle) on SPY, the Nasdaq and the
+DAX. The sell rules decided in research/out/conclusions.md apply:
+
+- Dip and comeback: a stock still off the list 28 months after a refresh dropped it is sold at the next open.
+- Bear: a cycle's buys are sold at the next open after the index closes back at the drop's peak (the highest close of the
+  126 trading days before the index closed 25% below it).
+
+Two runs per period:
+
+- Shared: the budget is `initial` at the start plus `monthly` on each month's first trading day. A buy is paid when the
+  budget not in a position covers it and its strategy's positions (at cost) stay at most `cap`% of the money put in so far;
+  otherwise it is refused and lost (the app would retry it while its window is open, so this undercounts what a short
+  budget buys late). Sales give their money back to the budget. A day's buys are paid in a seeded order.
+- Unlimited: every signal paid.
+
+Money-weighted: each strategy's IRR on its buys, sales and the value held at the period's end. The idle budget is assumed to
+sit in SPY (the index strategy), so the shared run's whole account (positions + idle money in SPY) is compared with putting
+every deposit into SPY. Costs 0.2% a trade on the strategies, none on the SPY moves.
+
+Writes research/out/combined.md and combined.csv (one line per period, run and strategy) and combined-refused.csv.
+"""
+import argparse, bisect, csv, datetime as dt, json, random
+from collections import defaultdict
+from pathlib import Path
+
+from bear_sell import xirr
+from stl_data import add_months, periods
+
+RESEARCH = Path(__file__).resolve().parent
+OUT = RESEARCH / 'out'
+RUNS = OUT / 'combined-runs'
+COST = 0.002
+REFRESH, AFTER = 27, 28
+BEAR = dict(drawdown=0.25, high_days=126)
+STRATS = ('dip', 'comeback', 'bear')
+_px = {}
+
+
+def prices(symbol):
+    if symbol not in _px:
+        rows = list(csv.DictReader(open(RESEARCH / 'data' / 'prices' / f'{symbol}.csv', encoding='utf-8')))
+        _px[symbol] = ([dt.date.fromisoformat(r['date']) for r in rows], [float(r['open']) for r in rows],
+                       [float(r['adj']) for r in rows])
+    return _px[symbol]
+
+
+def last_close(symbol, day):
+    d, _, c = prices(symbol)
+    return c[bisect.bisect_right(d, day) - 1]
+
+
+def next_open(symbol, day, end):
+    """The first open on or after `day` within the period, with its date; None after the period's end."""
+    d, o, _ = prices(symbol)
+    j = bisect.bisect_left(d, day)
+    return (d[j], o[j]) if j < len(d) and d[j] <= end else None
+
+
+def read_trades(name):
+    out = defaultdict(list)
+    for t in csv.DictReader(open(RUNS / f'{name}-unlimited-trades.csv', encoding='utf-8', newline='')):
+        out[t['period']].append(dict(strategy=name, symbol=t['symbol'], signal=dt.date.fromisoformat(t['signal_date']),
+                                     day=dt.date.fromisoformat(t['date']), no=int(t['trade_no']), amount=float(t['amount']),
+                                     shares=float(t['shares'])))
+    return out
+
+
+def bear_cycles(buys, start):
+    """Each bear cycle's buys and the drop's peak, replaying the Bear rules' phases (with the rearm) from the period's start."""
+    out = []
+    for symbol in sorted({b['symbol'] for b in buys}):
+        mine = sorted((b for b in buys if b['symbol'] == symbol), key=lambda b: b['day'])
+        cycles = []
+        for b in mine:
+            if b['no'] == 1 or not cycles:
+                cycles.append([])
+            cycles[-1].append(b)
+        d, _, c = prices(symbol)
+        phase, peak, age, rearmed_at = 'normal', None, 0, None
+        i = bisect.bisect_left(d, start)
+        for cyc in cycles:
+            first, last = cyc[0]['signal'], cyc[-1]['signal']
+            while d[i] <= first:
+                high = max(c[max(0, i - BEAR['high_days'] + 1):i + 1])
+                rearm_today = False
+                if phase != 'normal':
+                    age += 1
+                if phase in ('drawdown', 'done') and c[i] >= peak:
+                    phase = 'normal'
+                elif phase == 'done' and age >= BEAR['high_days']:
+                    phase, rearm_today = 'normal', True
+                if phase == 'normal' and not rearm_today and c[i] <= high * (1 - BEAR['drawdown']):
+                    phase, peak, age = 'drawdown', high, 0
+                i += 1
+            out.append(dict(symbol=symbol, buys=cyc, peak=peak))
+            # The cycle's buys run to its last signal: then it is done (5 buys) until the peak or the rearm.
+            while d[i] <= last:
+                age += 1
+                i += 1
+            phase = 'done'
+    return out
+
+
+def bear_sales(cycles, end):
+    """The day and price each cycle is sold: the next open after the first close at or above its peak."""
+    for cyc in cycles:
+        d, o, c = prices(cyc['symbol'])
+        i = bisect.bisect_left(d, cyc['buys'][0]['day'])
+        k = next((k for k in range(i, bisect.bisect_right(d, end)) if c[k] >= cyc['peak']), None)
+        cyc['sale'] = next_open(cyc['symbol'], d[k] + dt.timedelta(days=1), end) if k is not None else None
+
+
+def simulate(p, trades, lists, refresh_days, a, shared):
+    """One period: returns per-strategy flows and stats, refused buys and the account's daily trace."""
+    start, end = p['start'], p['end']
+    cycles = bear_cycles(trades['bear'], start)
+    bear_sales(cycles, end)
+    cycle_of = {id(b): n for n, cyc in enumerate(cycles) for b in cyc['buys']}
+    # Events by day: deposits, refreshes (they schedule the dip and comeback sales), bear sales, buys.
+    sd, so, sc = prices('SPY')
+    period_days = [x for x in sd if start <= x <= end]
+    deposits = {period_days[0]: a.initial}
+    for prev, x in zip(period_days, period_days[1:]):
+        if x.month != prev.month:
+            deposits[x] = a.monthly
+    buys = sorted((b for s in STRATS for b in trades[s]), key=lambda b: b['day'])
+    rng = random.Random(f'{a.seed}-{p["label"]}')
+    by_day = defaultdict(list)
+    for b in buys:
+        by_day[b['day']].append(b)
+    for k in by_day:
+        by_day[k].sort(key=lambda b: (b['strategy'], b['symbol']))
+        rng.shuffle(by_day[k])
+    bear_sale_days = defaultdict(list)
+    for n, cyc in enumerate(cycles):
+        if cyc['sale']:
+            bear_sale_days[cyc['sale'][0]].append(n)
+    days = sorted(set(deposits) | set(by_day) | set(bear_sale_days) | {r for r in refresh_days if start < r <= end}
+                  | set(period_days))
+
+    put_in = 0.0
+    cash = 0.0  # The budget not in a position (in SPY for the account view).
+    spy_units = 0.0
+    hold = {s: defaultdict(float) for s in STRATS}  # shares per symbol (dip, comeback) or per cycle (bear)
+    cost = {s: defaultdict(float) for s in STRATS}
+    flows = {s: [] for s in STRATS}
+    refused, sales = [], []
+    pending = {}  # (strategy, symbol) -> sale day, for the dip and comeback
+    trace = []
+    paid = {s: 0 for s in STRATS}
+    for today in days:
+        spy = last_close('SPY', today)
+        # Sales first, at today's open.
+        for n in bear_sale_days.get(today, []):
+            sh = hold['bear'].pop(n, 0)
+            if sh:
+                money = sh * cycles[n]['sale'][1] * (1 - COST)
+                cash += money
+                spy_units += money / spy
+                flows['bear'].append((today, money))
+                cost['bear'].pop(n, None)
+                sales.append(dict(strategy='bear', symbol=cycles[n]['symbol'], day=today, cash=round(money, 2)))
+        for key, when in list(pending.items()):
+            if when[0] == today:
+                s, sym = key
+                sh = hold[s].pop(sym, 0)
+                money = sh * when[1] * (1 - COST)
+                cash += money
+                spy_units += money / spy
+                flows[s].append((today, money))
+                cost[s].pop(sym, None)
+                sales.append(dict(strategy=s, symbol=sym, day=today, cash=round(money, 2)))
+                del pending[key]
+        # A refresh: a held stock off the new list is sold 28 months later unless it is back on the list first.
+        if today in refresh_days:
+            for s in ('dip', 'comeback'):
+                for sym in list(hold[s]):
+                    if sym in lists[today]:
+                        pending.pop((s, sym), None)
+                    elif (s, sym) not in pending:
+                        sale = next_open(sym, add_months(today, AFTER), end)
+                        if sale:
+                            pending[(s, sym)] = sale
+        if today in deposits:
+            put_in += deposits[today]
+            cash += deposits[today]
+            spy_units += deposits[today] / spy
+        for b in by_day.get(today, []):
+            s = b['strategy']
+            if s != 'bear' and (s, b['symbol']) in pending:
+                continue  # Off the list: not watched (can't happen in the runs, kept as a guard).
+            reason = None
+            if shared:
+                if b['amount'] > cash + 0.005:
+                    reason = 'budget'
+                elif sum(cost[s].values()) + b['amount'] > put_in * a.cap / 100 + 0.005:
+                    reason = 'cap'
+            if reason:
+                refused.append(dict(period=p['label'], strategy=s, symbol=b['symbol'], day=today, amount=b['amount'],
+                                    reason=reason, cash=round(cash, 2), put_in=put_in))
+                continue
+            key = cycle_of[id(b)] if s == 'bear' else b['symbol']
+            hold[s][key] += b['shares']
+            cost[s][key] += b['amount']
+            cash -= b['amount']
+            spy_units -= b['amount'] / spy
+            flows[s].append((today, -b['amount']))
+            paid[s] += 1
+        if today in sd and sd[bisect.bisect_left(sd, today)] == today:
+            trace.append((today, cash, put_in, {s: sum(cost[s].values()) for s in STRATS}))
+
+    # The period's end: what is held, at the last close.
+    endv = {}
+    for s in STRATS:
+        v = 0.0
+        for key, sh in hold[s].items():
+            sym = cycles[key]['symbol'] if s == 'bear' else key
+            v += sh * last_close(sym, end)
+        endv[s] = v
+    last = trace[-1][0]
+    account = sum(endv.values()) + spy_units * last_close('SPY', end)
+    return dict(flows=flows, endv=endv, end=last, refused=refused, sales=sales, trace=trace, paid=paid, put_in=put_in,
+                deposits=deposits, account=account, cash=cash)
+
+
+def spy_only(deposits, end):
+    units = sum(v / last_close('SPY', k) for k, v in deposits.items())
+    return units * last_close('SPY', end)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--initial', type=float, default=1000)
+    ap.add_argument('--monthly', type=float, default=500)
+    ap.add_argument('--cap', type=float, default=50)
+    ap.add_argument('--seed', default='20261125')
+    a = ap.parse_args()
+    conf = json.loads((RESEARCH / 'settings' / 'dip-leaders-8y-refresh27m.json').read_text(encoding='utf-8'))
+    draft = json.loads((RESEARCH / 'data' / conf['draft']).read_text(encoding='utf-8'))
+    P = periods(length=conf['yearsAPeriod'], step=conf['periodStep'], count=conf['periodCount'])
+    trades = {s: read_trades(s) for s in STRATS}
+    rows, refused_all, results = [], [], {}
+    for p in P:
+        refresh_days = [add_months(p['start'], REFRESH * k) for k in range(conf['yearsAPeriod'] * 12 // REFRESH + 1)]
+        refresh_days = [r for r in refresh_days if r <= p['end']]
+        # A refresh day may not trade: the list applies from the first trading day on or after it.
+        sd = prices('SPY')[0]
+        lists = {}
+        for r in refresh_days:
+            day = sd[bisect.bisect_left(sd, r)]
+            lists[day] = {x['symbol'] for x in draft[str(r)]['leaders']}
+        per = {s: trades[s][p['label']] for s in STRATS}
+        for run, shared in (('shared', True), ('unlimited', False)):
+            res = simulate(p, per, lists, set(lists), a, shared)
+            results[p['label'], run] = res
+            for s in STRATS + ('all',):
+                fl = [f for x in (STRATS if s == 'all' else (s,)) for f in res['flows'][x]]
+                ev = sum(res['endv'].values()) if s == 'all' else res['endv'][s]
+                if not fl:
+                    continue
+                spent = -sum(v for _, v in fl if v < 0)
+                got = sum(v for _, v in fl if v > 0)
+                rows.append(dict(period=p['label'], run=run, strategy=s,
+                                 signals=sum(len(per[x]) for x in (STRATS if s == 'all' else (s,))),
+                                 paid=sum(res['paid'][x] for x in (STRATS if s == 'all' else (s,))),
+                                 spent=round(spent), sales=round(got), held=round(ev),
+                                 gain=round(got + ev - spent), irr=round(xirr(fl + [(res['end'], ev)]), 4),
+                                 peak_at_cost=round(max(sum(t[3][x] for x in (STRATS if s == 'all' else (s,))) for t in res['trace']))))
+            refused_all += res['refused']
+    write(a, P, rows, refused_all, results, trades)
+
+
+FINDINGS = ['', '## What it shows', '',
+    "1. **The budget never runs out; the 50% cap is the only limit.** On no day of the 4 periods is the money not in a "
+    "position below 100, and it is below 400 (a comeback) on 39 days. All 268 buys refused are refused by the cap.",
+    "2. **The cap bites early and in crashes:** in each period's first year or two, when 50% of the money put in is a few "
+    "thousand (dip 2007, 2011, 2015; comeback 2008, 2011), and in 2020–22 (comeback 2020, dip 2021: 75 refused). The bear is "
+    "never refused: 500 a cycle, at most 1,500 at cost.",
+    "3. **It pays 78% of the signals** (969 of 1,237): the bear 100%, the dip 82%, the comeback 64% (a 400 trade hits the cap "
+    "first).",
+    "4. **The IRR is no worse than with every signal paid:** 16.6% against 15.9% pooled, and the three together within 1.2 "
+    "points in each period. The exception is "
+    "the comeback in the crashes: 17.7% against 21.1% in 2019–26 (23 comebacks refused in 2020) and 17.5% against 18.2% in "
+    "2015–22. The cap costs gain in money because less is invested: 125,954 against 202,006 over the 4 periods, on 156,300 "
+    "bought against 216,100.",
+    "5. **Half the deposits stay idle.** The three strategies hold 18,600 to 37,000 at cost at most, against 48,500 put in; "
+    "22,298 to 35,034 is idle at each period's end. So the index strategy is not a side detail: it holds about half the "
+    "account.",
+    "6. **The whole account beats putting every deposit into SPY in all 4 periods,** by 2.0 to 3.6 points of IRR a year "
+    "(12.7–18.4% against 9.9–14.8%), 7,265 to 14,358 more at the end on 48,500 put in.", '',
+    '## Caveats', '',
+    "- **A refused buy is lost here.** The app retries it while its window is open, so with the cap a little more would be "
+    "bought later; the shared run undercounts the paid signals in the crash months.",
+    "- **The idle money moves into and out of SPY at no cost,** and the 50% cap counts positions at cost, not at value.",
+    "- **The bear mixes currencies** (the DAX in euros, with no exchange rate); KOSPI is left out for its 2026 prices.",
+    "- **Same leaders draws, seed and survivorship** as every run here; 2019–26 ends on 2026-12-04.", '']
+
+
+def write(a, P, rows, refused, results, trades):
+    with open(OUT / 'combined.csv', 'w', newline='', encoding='utf-8') as f:
+        w = csv.DictWriter(f, list(rows[0]))
+        w.writeheader()
+        w.writerows(rows)
+    with open(OUT / 'combined-refused.csv', 'w', newline='', encoding='utf-8') as f:
+        w = csv.DictWriter(f, list(refused[0]) if refused else ['period'])
+        w.writeheader()
+        w.writerows(refused)
+    R = {(r['period'], r['run'], r['strategy']): r for r in rows}
+    md = ['# The dip, the comeback and the bear on one budget', '',
+          f'From `research/combined.py`. {a.initial:,.0f} at the start and {a.monthly:,.0f} on each month\'s first trading day; '
+          f'no strategy holds more than {a.cap:g}% of the money put in so far (at cost). Dip 100 a trade (3 a stock), comeback '
+          '400 (1 a stock), both on the leaders list drawn again every 27 months; bear 100 a trade (5 a cycle) on SPY, the '
+          'Nasdaq and the DAX. Sells: dip and comeback 28 months after leaving the list, bear at the drop\'s old high. 8-year '
+          'periods, 4 years apart. *Unlimited*: every signal paid. IRR on each strategy\'s buys, sales and the value held at '
+          'the end; the idle budget is assumed in SPY.', '',
+          '## Money-weighted, by period', '',
+          '| Period | Strategy | Signals | Paid (shared) | IRR shared | IRR unlimited | Gain shared | Gain unlimited | Most at cost shared | Most at cost unlimited |',
+          '|---|---|---|---|---|---|---|---|---|---|']
+    for p in P:
+        for s in STRATS + ('all',):
+            sh, un = R.get((p['label'], 'shared', s)), R.get((p['label'], 'unlimited', s))
+            if not un:
+                continue
+            md.append(f"| {p['label']} | {s.title() if s != 'all' else '**All three**'} | {un['signals']} | "
+                      f"{sh['paid'] if sh else 0} | {sh['irr']:+.1%} | {un['irr']:+.1%} | "
+                      f"{sh['gain']:,} | {un['gain']:,} | {sh['peak_at_cost']:,} | {un['peak_at_cost']:,} |"
+                      if sh else f"| {p['label']} | {s.title()} | {un['signals']} | 0 | – | {un['irr']:+.1%} | – | {un['gain']:,} | – | {un['peak_at_cost']:,} |")
+    # Pooled over the periods.
+    md += ['', '## Pooled over the 4 periods', '', '| Strategy | Signals | Paid (shared) | IRR shared | IRR unlimited |', '|---|---|---|---|---|']
+    for s in STRATS + ('all',):
+        out = []
+        for run in ('shared', 'unlimited'):
+            fl = []
+            for p in P:
+                res = results[p['label'], run]
+                ss = STRATS if s == 'all' else (s,)
+                f = [x for y in ss for x in res['flows'][y]]
+                if f:
+                    fl += f + [(res['end'], sum(res['endv'][y] for y in ss))]
+            out.append(xirr(fl) if fl else None)
+        sig = sum(R[(p['label'], 'unlimited', s)]['signals'] for p in P if (p['label'], 'unlimited', s) in R)
+        pd = sum(R[(p['label'], 'shared', s)]['paid'] for p in P if (p['label'], 'shared', s) in R)
+        md.append(f"| {s.title() if s != 'all' else '**All three**'} | {sig} | {pd} ({pd / sig:.0%}) | {out[0]:+.1%} | {out[1]:+.1%} |")
+    # The account: positions + idle money in SPY, against every deposit in SPY.
+    md += ['', '## The whole account (shared run, idle money in SPY) against every deposit in SPY', '',
+           '| Period | Put in | Account at the end | IRR | All in SPY | IRR SPY | Idle at the end |', '|---|---|---|---|---|---|---|']
+    for p in P:
+        res = results[p['label'], 'shared']
+        dep = [(k, -v) for k, v in res['deposits'].items()]
+        spy = spy_only(res['deposits'], p['end'])
+        md.append(f"| {p['label']} | {res['put_in']:,.0f} | {res['account']:,.0f} | {xirr(dep + [(res['end'], res['account'])]):+.1%} | "
+                  f"{spy:,.0f} | {xirr(dep + [(res['end'], spy)]):+.1%} | {res['cash']:,.0f} |")
+    # Bottlenecks.
+    md += ['', '## Bottlenecks (shared run)', '',
+           '| Period | Refused: budget | Refused: 50% cap | By strategy (budget / cap) | Days the budget was below 100 | Below 400 | First day below 100 | Most idle |',
+           '|---|---|---|---|---|---|---|---|']
+    for p in P:
+        res = results[p['label'], 'shared']
+        rf = [r for r in refused if r['period'] == p['label']]
+        by = ', '.join(f"{s} {sum(1 for r in rf if r['strategy'] == s and r['reason'] == 'budget')} / "
+                       f"{sum(1 for r in rf if r['strategy'] == s and r['reason'] == 'cap')}" for s in STRATS)
+        tr = res['trace']
+        low = [t for t in tr if t[1] < 100]
+        md.append(f"| {p['label']} | {sum(1 for r in rf if r['reason'] == 'budget')} | {sum(1 for r in rf if r['reason'] == 'cap')} | "
+                  f"{by} | {len(low)} of {len(tr)} | {sum(1 for t in tr if t[1] < 400)} | {low[0][0] if low else '—'} | "
+                  f"{max(t[1] for t in tr):,.0f} |")
+    md += ['', '**Refused by year** (budget / cap):', '', '| Period | ' + ' | '.join(str(y) for y in range(2007, 2027)) + ' |',
+           '|---|' + '---|' * 20]
+    for p in P:
+        rf = [r for r in refused if r['period'] == p['label']]
+        cells = []
+        for y in range(2007, 2027):
+            b = sum(1 for r in rf if r['day'].year == y and r['reason'] == 'budget')
+            c = sum(1 for r in rf if r['day'].year == y and r['reason'] == 'cap')
+            cells.append(f'{b} / {c}' if b or c else ('' if not p['start'].year <= y <= p['end'].year else '0'))
+        md.append(f"| {p['label']} | " + ' | '.join(cells) + ' |')
+    if (a.initial, a.monthly, a.cap) == (1000, 500, 50):
+        md += FINDINGS
+    (OUT / 'combined.md').write_text('\n'.join(md) + '\n', encoding='utf-8')
+    print('Wrote research/out/combined.md')
+
+
+if __name__ == '__main__':
+    main()

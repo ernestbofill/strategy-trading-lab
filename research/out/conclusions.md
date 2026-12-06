@@ -508,3 +508,33 @@ and the comeback can't take the free money below it. Against the same run with t
 - **The account still beats every deposit in SPY in all 4 periods,** by 5,156 to 10,233.
 - **So, for the bear reserve to work it has to be sized to the bear:** 6,000 (5 trades × 400 × 3 indexes) or the bear's
   cap, not 10% of the money put in. In the first years that is most of the budget.
+
+### The index on the Index trend rules, 20% kept for the bear (1,000 plus 500, bear 400)
+
+`out/combined-bear400-index20-80-trend.md` (`python research/combined.py --bear-trade 400 --index-max 80 --index-min 20
+--index-trend`): each of the three funds follows the Index trend rules (all in 3% above the SMA 200, all out 3% below; runs
+`combined-runs/trend-*`), its share kept as cash while out. Against the always-in index with 10% and 20% kept for the bear:
+
+| | Always in, 10% | Always in, 20% | Index trend, 20% |
+|---|---|---|---|
+| Three strategies: IRR / gain | 16.5% / 117,605 | 16.6% / 113,838 | 16.2% / 112,910 |
+| Bear paid / refused (free under 400) | 47 / 18 | 51 / 14 | 51 / 14 |
+| Dip and comeback refused for the reserve | 85 | 138 | 128 |
+| Index strategy: IRR / gain | 9.2% / 34,516 | 9.8% / 39,062 | 10.4% / 32,830 |
+| Account at the end, 4 periods added | 346,121 | 346,900 | 339,739 |
+| Account against every deposit in SPY (IRR points a year) | +1.5 to +2.6 | +1.3 to +3.3 | +0.4 to +2.6 |
+
+(Free money all in SPY, no index strategy: 357,771.)
+
+- **The trend loses money here in 3 of 4 periods:** −3,201 (2007–14), −2,429 (2011–18) and −4,642 (2019–26) against the
+  always-in index, +3,111 in 2015–22 (out for the 2022 fall). Out of the market it holds 2,200 to 5,000 cash on average,
+  which earns nothing, and it buys back later than the rebound (the DAX in June 2009). Its higher IRR (10.4%) counts only
+  the money while invested.
+- **The trend keeps the cash, but not for the bear:** the dip and the comeback spend what is above the reserve, so in
+  November 2008 and April 2020 the bear still finds under 400 free. The bear's money is the reserve, whatever the index does.
+- **20% instead of 10% buys the bear 4 more trades** (51 against 47) and costs the dip and the comeback 53 more refusals;
+  the account ends about the same (+779 over the 4 periods).
+- **Every variant still beats every deposit in SPY in all 4 periods,** but the best account is the simplest: the free money
+  in SPY (357,771), then the always-in index (about 346,500), then the trend (339,739).
+- **So on this data, Index trend as the cash allocation costs more than it saves.** Its crash protection matters for the
+  money held in it, not for funding the other strategies, and the reserve, not the trend, decides what the bear can buy.

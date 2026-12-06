@@ -23,6 +23,9 @@ With --index-max, the index strategy is the cash allocation: each month it holds
 `index-max`% of the money put in, split equally over SPY, the Nasdaq and the DAX; the rest stays cash. A buy draws on the
 cash, then sells index funds pro rata, instantly and at no cost. The dip and the comeback may not take the free money below
 `index-min`% of the money put in (10%): that part is kept for the bear. Sales go to cash until the next month.
+With --index-trend, each fund follows the Index trend rules (runs combined-runs/trend-<index>, research/README.md): a fund
+out of its trend holds its share as cash; it is sold at the trend's sell and bought back with its share at the trend's buy,
+at those days' opens, still at no cost.
 
 Money-weighted: each strategy's IRR on its buys, sales and the value held at the period's end. The idle budget is assumed to
 sit in SPY (the index strategy), so the shared run's whole account (positions + idle money in SPY) is compared with putting
@@ -124,7 +127,7 @@ def bear_sales(cycles, end):
         cyc['sale'] = next_open(cyc['symbol'], d[k] + dt.timedelta(days=1), end) if k is not None else None
 
 
-def simulate(p, trades, lists, refresh_days, a, shared):
+def simulate(p, trades, lists, refresh_days, a, shared, trend=None):
     """One period: returns per-strategy flows and stats, refused buys and the account's daily trace."""
     start, end = p['start'], p['end']
     cycles = bear_cycles(trades['bear'], start)
@@ -149,13 +152,17 @@ def simulate(p, trades, lists, refresh_days, a, shared):
     for n, cyc in enumerate(cycles):
         if cyc['sale']:
             bear_sale_days[cyc['sale'][0]].append(n)
+    switches = defaultdict(list)  # Index trend: day -> (fund, 'Buy' or 'Sell', price)
+    for t in trend or []:
+        switches[t[0]].append(t[1:])
     days = sorted(set(deposits) | set(by_day) | set(bear_sale_days) | {r for r in refresh_days if start < r <= end}
-                  | set(period_days))
+                  | set(period_days) | set(switches))
 
     put_in = 0.0
     cash = 0.0  # The budget not in a position (in SPY for the account view; with --index-max, cash outside the index).
     use_idx = shared and a.index_max is not None
     idx = dict.fromkeys(IDX, 0.0)  # units of each index fund
+    in_trend = {sym: trend is None for sym in IDX}
     idx_flows = []  # the index strategy's money: moved in (negative), drawn out (positive)
 
     def idx_value(day):
@@ -165,7 +172,7 @@ def simulate(p, trades, lists, refresh_days, a, shared):
         """Sells index funds pro rata, at no cost, for a buy the cash doesn't cover."""
         v = idx_value(day)
         for sym in idx:
-            idx[sym] *= 1 - need / v
+            idx[sym] *= 1 - need / v if v else 0
         idx_flows.append((day, need))
     spy_units = 0.0
     hold = {s: defaultdict(float) for s in STRATS}  # shares per symbol (dip, comeback) or per cycle (bear)
@@ -208,6 +215,18 @@ def simulate(p, trades, lists, refresh_days, a, shared):
                         sale = next_open(sym, add_months(today, AFTER), end)
                         if sale:
                             pending[(s, sym)] = sale
+        for sym, side, price in switches.get(today, []) if use_idx else []:
+            if side == 'Sell' and idx[sym]:
+                cash += idx[sym] * price
+                idx_flows.append((today, idx[sym] * price))
+                idx[sym] = 0.0
+            elif side == 'Buy':
+                share = min(cash, min(cash + idx_value(today), put_in * a.index_max / 100) / len(IDX))
+                if share > 0.005:
+                    idx[sym] = share / price
+                    cash -= share
+                    idx_flows.append((today, -share))
+            in_trend[sym] = side == 'Buy'
         if today in deposits:
             put_in += deposits[today]
             cash += deposits[today]
@@ -244,11 +263,12 @@ def simulate(p, trades, lists, refresh_days, a, shared):
             # Each month the index takes the free money, up to `index_max`% of the money put in, split equally.
             v = idx_value(today)
             target = min(cash + v, put_in * a.index_max / 100)
-            for sym in idx:
-                idx[sym] = target / len(IDX) / last_close(sym, today)
-            if abs(target - v) > 0.005:
-                idx_flows.append((today, v - target))
-            cash += v - target
+            for sym in idx:  # A fund out of its trend keeps its share as cash.
+                idx[sym] = target / len(IDX) / last_close(sym, today) if in_trend[sym] else 0.0
+            invested = idx_value(today)
+            if abs(invested - v) > 0.005:
+                idx_flows.append((today, v - invested))
+            cash += v - invested
         if today in sd and sd[bisect.bisect_left(sd, today)] == today:
             iv = idx_value(today) if use_idx else 0
             trace.append((today, cash + iv, put_in, {s: sum(cost[s].values()) for s in STRATS} | {'index': iv}))
@@ -296,6 +316,7 @@ def main():
     ap.add_argument('--bear-trade', type=float, default=100, help='the bear amount a trade (the run 100, scaled)')
     ap.add_argument('--index-max', type=float, help='the index strategy holds the free money up to this %% of the money put in')
     ap.add_argument('--index-min', type=float, default=10, help='%% of the money put in that only the bear may draw from the index')
+    ap.add_argument('--index-trend', action='store_true', help='each index fund follows the Index trend rules')
     ap.add_argument('--seed', default='20261125')
     a = ap.parse_args()
     a.caps = {s: a.cap for s in STRATS} | {'comeback': a.cap_comeback or a.cap}
@@ -306,6 +327,10 @@ def main():
     for t in (t for ts in trades['bear'].values() for t in ts):  # The signals don't depend on the amount: scale it.
         t['shares'] *= a.bear_trade / t['amount']
         t['amount'] = a.bear_trade
+    trend = defaultdict(list)
+    for sym in IDX if a.index_trend else ():
+        for t in csv.DictReader(open(RUNS / f'trend-{sym.lstrip("^").lower()}-trades.csv', encoding='utf-8', newline='')):
+            trend[t['period']].append((dt.date.fromisoformat(t['date']), sym, t['side'], float(t['price'])))
     rows, refused_all, results = [], [], {}
     for p in P:
         refresh_days = [add_months(p['start'], REFRESH * k) for k in range(conf['yearsAPeriod'] * 12 // REFRESH + 1)]
@@ -318,7 +343,7 @@ def main():
             lists[day] = {x['symbol'] for x in draft[str(r)]['leaders']}
         per = {s: trades[s][p['label']] for s in STRATS}
         for run, shared in (('shared', True), ('unlimited', False)):
-            res = simulate(p, per, lists, set(lists), a, shared)
+            res = simulate(p, per, lists, set(lists), a, shared, trend[p['label']] if a.index_trend else None)
             results[p['label'], run] = res
             for s in STRATS + (('index',) if 'index' in res['flows'] else ()) + ('all',):
                 fl = [f for x in (STRATS if s == 'all' else (s,)) for f in res['flows'][x]]
@@ -367,7 +392,7 @@ def write(a, P, rows, refused, results, trades):
     tag = ('combined' + ('' if (a.initial, a.monthly) == (1000, 500) else f'-{a.initial:g}-{a.monthly:g}')
            + ('' if a.cap == 50 else f'-cap{a.cap:g}') + ('' if a.caps['comeback'] == a.cap else f'-comeback{a.caps["comeback"]:g}')
            + ('' if a.bear_trade == 100 else f'-bear{a.bear_trade:g}')
-           + ('' if a.index_max is None else f'-index{a.index_min:g}-{a.index_max:g}'))
+           + ('' if a.index_max is None else f'-index{a.index_min:g}-{a.index_max:g}') + ('-trend' if a.index_trend else ''))
     with open(OUT / f'{tag}.csv', 'w', newline='', encoding='utf-8') as f:
         w = csv.DictWriter(f, list(rows[0]))
         w.writeheader()
@@ -423,7 +448,7 @@ def write(a, P, rows, refused, results, trades):
         pd = sum(R[(p['label'], 'shared', s)]['paid'] for p in P if (p['label'], 'shared', s) in R)
         md.append(f"| {s.title() if s != 'all' else '**All three**'} | {sig} | {pd} ({pd / sig:.0%}) | {out[0]:+.1%} | {out[1]:+.1%} |")
     # The account: positions + idle money in SPY, against every deposit in SPY.
-    idle = ('in the index strategy, up to {a.index_max:g}%' if a.index_max is not None else 'in SPY').format(a=a)
+    idle = ('in the index strategy, up to {a.index_max:g}%' if a.index_max is not None else 'in SPY').format(a=a) + (', following the Index trend rules' if a.index_trend else '')
     md += ['', f'## The whole account (shared run, idle money {idle}) against every deposit in SPY or in the 3 indexes', '',
            '| Period | Put in | Account at the end | IRR | All in SPY | IRR SPY | All in the 3 indexes | IRR 3 indexes | Free at the end |',
            '|---|---|---|---|---|---|---|---|---|']

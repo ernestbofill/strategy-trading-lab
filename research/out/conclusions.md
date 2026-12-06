@@ -354,3 +354,33 @@ out for its prices).
   bear, the stock strategies at 14–16% IRR), it clears the break-even.
 - **High against SMA:** High has the better IRR and SMA loses less money; the SMA sells 1 to 17 months later and was
   never sold in 2 of 11 (Nasdaq and KOSPI 2005–10, still above the line at the period's end).
+
+## Selling what leaves the list, money-weighted (2026-12-06)
+
+`sell-on-leave-irr.md` (`research/sell_irr.py`): the seven exits again, by IRR. Only the stocks sold: their buys before they
+left the list and the sale, or their value at the period's end if held, pooled per strategy and exit. The freed money is
+left out, as if it went to other trades. *Break-even*: what the freed money must earn a year to the period's end to match
+holding in money.
+
+| Exit | Comeback: IRR held → sold | Break-even | Dip: IRR held → sold | Break-even |
+|---|---|---|---|---|
+| +30% / −10%, 6 years | 14.1% → 12.7% | 14.7% | 12.3% → **13.3%** | 12.6% |
+| Lower highs 40 / 110, 6 years | 14.1% → 13.5% | 13.9% | 12.3% → **14.3%** | 11.8% |
+| +100% / −50%, 6 years | 16.8% → 12.3% | 23.1% | 13.3% → 12.1% | 15.8% |
+| 28 months off, 6 years | 11.0% → 8.5% | 13.8% | 9.1% → 8.6% | 8.7% |
+| **28 months off, 8 years** | 10.8% → **11.1%** | **9.7%** | 9.7% → **11.1%** | **6.4%** |
+| 16 months off, 8 years (15-month list) | 11.8% → 9.5% | 15.3% | 11.0% → 9.4% | 13.8% |
+| 31 months off, 8 years (15-month list) | 9.4% → 7.4% | 14.6% | 8.9% → 7.6% | 11.8% |
+
+- **The decided rule holds up:** the 28-month sale on 8-year periods is the only exit that raises the IRR for both
+  strategies, and the freed money has the lowest bar to clear (9.7% and 6.4% a year, below SPY's long-run pace and the
+  runs' 14–16%).
+- **The dip's quick exits also raise its IRR** (+1.0 and +2.0 points for +30% / −10% and lower highs): they sell most
+  stocks within weeks of leaving, so they free a lot of money early. But it has to earn 12–13% a year to match holding,
+  about what the dip's own trades make, so it is a wash in practice. For the comeback they lower the IRR.
+- **Selling after one missed refresh, or at −50%, lowers the IRR and sets the highest bars** (14–23%): it sells the
+  leaders that were only resting.
+- **The 6-year 28-month sale lowers the IRR** (−2.5 and −0.5 points): only stocks dropped at month 27 are sold, at month
+  55, and the run's last 17 months were strong for them (2025–26 for 2021–26). On 8 years, with two sale dates, it gains.
+- **Caveat:** the IRR leaves out what the freed money earns. Here it counts as 0 while free and drops out of the
+  pool; the break-even is the bar for whatever trade gets it.

@@ -431,18 +431,21 @@ The leaders are drawn again every 27 months (Ernest): often enough that one unlu
 
 **Selling a stock that left the list (Ernest, 2026-12-06):** a stock still off the list 28 months after it left is sold at the next open, just after the next refresh; one back on the list first is kept, and its timer starts again if it leaves again. The money goes back to the strategy's budget. A stock dropped at the last refresh of a run reaches 28 months after the run ends and is held. The exits tested on a held stock that left the list, the sale money put into SPY against holding to the period's end (`research/out/sell-on-leave*.md`):
 
-| Exit | Periods | Comeback | Dip |
-| --- | --- | --- | --- |
-| +30% / −10% from the day it left | 5 × 6 years, every 27 months | −23,962 | −24,685 |
-| Lower highs (40-day high below the 110-day high) | 5 × 6 years, every 27 months | −22,557 | −21,580 |
-| +100% / −50% | 5 × 6 years, every 27 months | −15,563 | −16,613 |
-| 28 months off the list | 5 × 6 years, every 27 months | −3,962 | +1,415 |
-| **28 months off the list** | 4 × 8 years, every 27 months | **+4,658** | **+14,368** |
-| 16 months off the list | 4 × 8 years, every 15 months | −31,501 | −20,107 |
-| 31 months off the list | 4 × 8 years, every 15 months | +6 | +5,305 |
+| Exit | Periods | Comeback, into SPY − held | Dip, into SPY − held | Comeback, IRR sold − held (break-even) | Dip, IRR sold − held (break-even) |
+| --- | --- | --- | --- | --- | --- |
+| +30% / −10% from the day it left | 5 × 6 years, every 27 months | −23,962 | −24,685 | −1.4 (14.7%) | +1.0 (12.6%) |
+| Lower highs (40-day high below the 110-day high) | 5 × 6 years, every 27 months | −22,557 | −21,580 | −0.7 (13.9%) | +2.0 (11.8%) |
+| +100% / −50% | 5 × 6 years, every 27 months | −15,563 | −16,613 | −4.4 (23.1%) | −1.2 (15.8%) |
+| 28 months off the list | 5 × 6 years, every 27 months | −3,962 | +1,415 | −2.5 (13.8%) | −0.5 (8.7%) |
+| **28 months off the list** | 4 × 8 years, every 27 months | **+4,658** | **+14,368** | **+0.3 (9.7%)** | **+1.4 (6.4%)** |
+| 16 months off the list | 4 × 8 years, every 15 months | −31,501 | −20,107 | −2.3 (15.3%) | −1.6 (13.8%) |
+| 31 months off the list | 4 × 8 years, every 15 months | +6 | +5,305 | −2.1 (14.6%) | −1.3 (11.8%) |
+
+*IRR sold − held* is money-weighted (`research/out/sell-on-leave-irr.md`): the IRR of the stocks sold, their buys and the sale, against holding them, in points a year; the freed money is left out. *Break-even*: the rate a year the freed money must earn to the period's end to match holding in money.
 
 - **Price exits cost money:** a leader that leaves the list does about as well as SPY or better, and they sell the ones that go on to run (NVDA, AMD, PWR sold, then +295% to +402% held).
 - **Time off the list works once two refreshes have passed:** a stock dropped once is often only resting (a sale after one missed refresh lost on AMD, AVGO and STX); one still off the list after more than two years has mostly stopped leading, and selling it costs nothing or gains a little (1% and 4% of the 8-year runs' gain).
+- **Money-weighted, the 28-month sale on 8 years is the only exit that raises the IRR for both** and needs the least from the freed money (9.7% and 6.4% a year, below the runs' 14–16%). The dip's price exits raise its IRR too (+1.0 and +2.0 points) but need 12–13% a year from the freed money.
 - **Caveats:** the sale money is put into SPY in the test, not into the strategy's own unpaid signals; a sold stock isn't bought back in the test; the dip's 8-year gain rests on 2015–22 (+11,152 of +14,368).
 
 ## Biases

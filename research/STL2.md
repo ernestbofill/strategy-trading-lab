@@ -91,6 +91,9 @@ used before; about 50 to 60 trades and 50 to 70 of costs a year.
 **Sectors** (`out/list-sell-6y-min200-fee1-no-*.md`): without the 5 semiconductor seats the list makes 10,000 less (13.9%
 against 14.7% a year) and still beats SPY in every period; without all 4 tech groups only 11.6% against SPY's 10.9%.
 Without the 10 momentum seats it makes 12,500 more: to test.
+**As one account 2005–2026** (`out/list-edge.md`): 16.3% a year against SPY's 10.5%, ahead in 18 of 22 years, beta 1.18,
+alpha +3.9% a year, costs 0.08 points. Much of it is the tech groups chosen in 2026 with hindsight; the early years are
+flattered by delisted members missing from the draw.
 
 Profit above the same deposits in SPY, the 4 periods added: 43,801 (bear 4 units), 42,229 (the plan), 41,470 (the plan with
 waiting buys). The plan's worst years (2008, 2011, 2018, 2022): −45.1, −10.7, −8.8, −21.3%; SPY −34.3, −0.1, −5.1, −19.0%.

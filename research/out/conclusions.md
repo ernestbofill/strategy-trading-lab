@@ -1000,3 +1000,23 @@ keeps its picks (so the list is shorter, not refilled). SPY on the same deposits
   are hints, not settings: dropping the momentum seats would be the next thing to test.
 - **Caveat:** 2005–2026 rewarded US tech. The list's lead depends on the next 20 years doing the same. (The draw itself
   looks only at data up to each draw date, so it doesn't pick later winners.)
+
+### How solid is the edge? The chosen setting as one account, 2005 to today
+
+`python research/list_edge.py` (`out/list-edge.md`): the chosen setting (yearly draw, sold off two draws in a row, Nasdaq
+signal, trades of 200 in turn at $1 + 0.05%) as one account from January 2005 to December 2026, against the same deposits in
+SPY.
+
+- **Over these 22 years the edge is large and steady:** 16.3% a year time-weighted against 10.5% (IRR 18.2% against 12.6%);
+  the list beats SPY in 18 of 22 years; mean yearly excess +7.0% (median +6.2%), t = 3.4; a bootstrap of the years puts the
+  mean excess between +3.7% and +10.3% (90%).
+- **Part of it is more market, not skill:** beta 1.18 to SPY. The monthly regression leaves an alpha of +3.9% a year.
+- **The costs don't matter:** 5,819 over 22 years, 0.08 points of IRR.
+- **The risk is larger:** 2008 −41.2% (SPY −34.3%), 2022 −32.2% (SPY −19.0%), 2011 −4.9% (SPY +2.5%); tracking error 8.5%
+  a year, so a year 10 points behind SPY is normal.
+- **Survivorship:** in the 2005 draw only 274 of 495 members had Yahoo prices (55%); by 2020 over 90%. Missing members are
+  delisted firms, failures among them, so the early years are flattered. The edge is larger in 2016–2026 (+9.0% a year on
+  average) than in 2005–2015 (+5.1%), so survivorship isn't its main source.
+- **Hindsight in the groups:** the stocks are drawn with data up to each draw, but the 9 groups (semiconductors, grid and
+  power, internet and platforms…) were chosen in 2026. Without the 4 tech groups the 6-year tests' edge falls from 3.9 to
+  0.7 points a year. This bias can't be measured from inside the data.

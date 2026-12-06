@@ -99,6 +99,8 @@ SPY's 12.6% held); after selling everything and all tax, 15.9% against 10.8%. Th
 **Without the momentum seats** (`out/list-edge-no-momentum*.md`): 19.0% against 18.2%, worst year −38% against −41%, but
 the list is then only the groups chosen in 2026 with hindsight. **Without the Nasdaq extra buys**: the same edge to 0.1
 point; the extra 500s earn what any deposit earns, so the signal is optional.
+**A cheap trailing P/E list** (`out/pe-list.md`, 2011–2026): the 10 cheapest leaders made 10.5% a year against SPY's
+14.0% and the 45's 19.9%; the 10 dearest 20.1%. No case for P/E seats from this test.
 
 Profit above the same deposits in SPY, the 4 periods added: 43,801 (bear 4 units), 42,229 (the plan), 41,470 (the plan with
 waiting buys). The plan's worst years (2008, 2011, 2018, 2022): −45.1, −10.7, −8.8, −21.3%; SPY −34.3, −0.1, −5.1, −19.0%.

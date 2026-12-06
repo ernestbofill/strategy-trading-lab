@@ -26,7 +26,9 @@ cash, then sells index funds pro rata, instantly and at no cost. The dip and the
 With --index-trend, each fund follows the Index trend rules (runs combined-runs/trend-<index>, research/README.md): a fund
 out of its trend holds its share as cash; it is sold at the trend's sell and bought back with its share at the trend's buy,
 at those days' opens, still at no cost. --index-funds SPY: the index strategy holds SPY only. --bear-topup: a bear buy the
-budget can't pay is paid with new money put in that day (counted as put in, and in the SPY comparison). --cash-rate: the cash outside the index funds earns this % a year (with --index-max).
+budget can't pay is paid with new money put in that day (counted as put in, and in the SPY comparison).
+--cash-reserve 10: each month 10% of the money put in is kept as cash (earning --cash-rate) instead of in the funds; the
+bear pays from the cash first, the dip and the comeback from the funds first. --cash-rate: the cash outside the index funds earns this % a year (with --index-max).
 
 Money-weighted: each strategy's IRR on its buys, sales and the value held at the period's end. The idle budget is assumed to
 sit in SPY (the index strategy), so the shared run's whole account (positions + idle money in SPY) is compared with putting
@@ -266,6 +268,11 @@ def simulate(p, trades, lists, refresh_days, a, shared, trend=None):
             key = cycle_of[id(b)] if s == 'bear' else b['symbol']
             hold[s][key] += b['shares']
             cost[s][key] += b['amount']
+            if use_idx and a.cash_reserve and s != 'bear':  # The cash is the bear's: the others sell index funds first.
+                take = min(b['amount'], idx_value(today))
+                if take > 0.005:
+                    draw(take, today)
+                    cash += take
             cash -= b['amount']
             spy_units -= b['amount'] / spy
             if use_idx and cash < 0:
@@ -277,6 +284,8 @@ def simulate(p, trades, lists, refresh_days, a, shared, trend=None):
             # Each month the index takes the free money, up to `index_max`% of the money put in, split equally.
             v = idx_value(today)
             target = min(cash + v, put_in * a.index_max / 100)
+            if a.cash_reserve:  # Keep `cash_reserve`% of the money put in as cash, the rest in the funds.
+                target = max(0.0, cash + v - put_in * a.cash_reserve / 100)
             for sym in idx:  # A fund out of its trend keeps its share as cash.
                 idx[sym] = target / len(funds) / last_close(sym, today) if in_trend[sym] else 0.0
             invested = idx_value(today)
@@ -335,6 +344,7 @@ def main():
     ap.add_argument('--cash-rate', type=float, default=0, help='%% a year the cash outside the index funds earns')
     ap.add_argument('--index-funds', default=','.join(IDX), help='funds of the index strategy, comma-separated')
     ap.add_argument('--bear-topup', action='store_true', help='a bear buy the budget cannot pay is paid with new money')
+    ap.add_argument('--cash-reserve', type=float, default=0, help='%% of the money put in kept as cash for the bear (with --index-max)')
     ap.add_argument('--seed', default='20261125')
     a = ap.parse_args()
     a.caps = {s: a.cap for s in STRATS} | {'comeback': a.cap_comeback or a.cap}
@@ -413,6 +423,7 @@ def write(a, P, rows, refused, results, trades):
            + ('' if a.index_max is None else f'-index{a.index_min:g}-{a.index_max:g}') + ('-trend' if a.index_trend else '')
            + (f'-cash{a.cash_rate:g}' if a.cash_rate and a.index_max is not None else '')
            + ('' if a.index_funds == ','.join(IDX) or a.index_max is None else '-' + '-'.join(f.lstrip('^').lower() for f in a.index_funds.split(',')))
+           + (f'-cashres{a.cash_reserve:g}' if a.cash_reserve and a.index_max is not None else '')
            + ('-topup' if a.bear_topup else ''))
     with open(OUT / f'{tag}.csv', 'w', newline='', encoding='utf-8') as f:
         w = csv.DictWriter(f, list(rows[0]))

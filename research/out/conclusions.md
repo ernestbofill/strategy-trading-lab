@@ -614,3 +614,43 @@ put in is kept for the bear, and when a bear signal finds too little money he pu
 - **The account beats the same deposits in SPY in all 4 periods** by 2.0 to 3.1 points a year.
 - **What it asks of you:** up to about 3,500 of new money within two to three months of a crash, at a time when the
   account is falling too (in 2008–09 it fell 59.9% from its high, month-start values, against 52.9% for SPY).
+
+### 3,000 to start, and 10% kept as cash for the bear (cash at 3%)
+
+`python research/combined.py --initial 3000 --bear-trade 400 --index-max 100 --index-min 10 --index-funds SPY --bear-topup
+[--cash-reserve 10 --cash-rate 3]`, bad years from `out/combined-years-cash-reserve.md` (`research/combined_years.py`). With
+`--cash-reserve 10`, 10% of the money put in is kept as cash at 3% a year instead of in SPY; the bear pays from it first, the
+dip and the comeback from SPY first. New money still pays any bear buy the budget can't.
+
+**Profit**, the 4 periods added:
+
+| | 2,000, all in SPY | 3,000, all in SPY | 3,000, 10% cash |
+|---|---|---|---|
+| Paid: dip / comeback / bear | 727 / 199 / 65 | 741 / 205 / 65 | 741 / 204 / 65 |
+| Put in (with the new money for the bear) | 204,571 | 208,130 | 208,015 |
+| New money for the bear | 6,571 | 6,130 | 6,015 |
+| Account at the end | 389,248 | 398,247 | 385,259 |
+| **Profit (account − put in)** | 184,677 | **190,117** | 177,244 |
+| Account IRR against the same deposits in SPY | +2.0 to +3.1 points | +1.9 to +3.5 | +0.9 to +2.6 |
+
+**Bad years**, the account time-weighted (month-start values):
+
+| Period | Worst year: 3,000 all in SPY | 3,000, 10% cash | Largest fall: all in SPY | 10% cash | A year: all in SPY | 10% cash |
+|---|---|---|---|---|---|---|
+| 2007–14 | −46.6% (2008) | −44.1% | −60.9% | −58.0% | +9.4% | +8.9% |
+| 2011–18 | −10.4% (2011) | −10.5% | −29.8% | −28.8% | +13.5% | +12.9% |
+| 2015–22 | −8.4% (2018) | −7.8% | −27.8% | −26.8% | +14.1% | +13.6% |
+| 2019–26 | −21.3% (2022) | −20.5% | −24.1% | −23.3% | +20.9% | +20.0% |
+
+(SPY alone: −34.3%, −0.1%, −5.1%, −19.0% worst years; −52.9%, −18.5%, −23.8%, −23.8% largest falls.)
+
+- **The extra 1,000 at the start pays 14 more dips and 6 more comebacks** and adds 5,440 of profit over the 4 periods (about
+  1,360 a period on 1,000), with the same bad years.
+- **The 10% cash costs 12,873 of profit** (about 3,200 a period): 2,700 to 2,900 on average sits at 3% instead of in SPY.
+- **It softens the bad years little:** the worst year by −0.1 to +2.5 points and the largest fall by 0.8 to 2.9 points. The
+  account's falls come from the stocks, as with Index trend; 10% in cash can only cushion 10%.
+- **It doesn't save new money either:** the bear still needs 6,015 (against 6,130), because a full bear cycle is 6,000
+  and 10% of the money put in by 2008 or 2020 is 1,100 to 1,300.
+- **So the cash reserve buys less protection than its cost,** about like Index trend: 2 to 3 points off a 2008-like year for
+  about 3,200 a period. Its other value, money ready without selling SPY at a low, is real but the new money for the bear
+  already covers that case.

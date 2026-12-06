@@ -1,6 +1,6 @@
 """The shared-budget account's bad years: Index trend against the always-in index.
 
-Usage: python research/combined_years.py [--runs combined-2000-500-bear400-index20-80-cash3,combined-2000-500-bear400-index20-80-trend-cash3]
+Usage: python research/combined_years.py [--runs <run>,<run>] [--labels '<label>;<label>'] [--out combined-years]
 
 Reads each run's monthly values (research/out/<run>-at-work.csv, from research/combined.py): the account is the three
 strategies at value, the index funds and the cash, on each month's first trading day after its deposit. A month's return is
@@ -8,7 +8,7 @@ time-weighted, so the deposits don't count as gain: (next month's value − its 
 return chains its months, January to January; the drawdown is the largest fall of those chained returns, month to month.
 SPY and the three indexes (equal shares, set back each month) on the same days are the reference.
 
-Writes research/out/combined-years.md.
+Writes research/out/<out>.md (default combined-years.md: Index trend against the always-in index).
 """
 import argparse, bisect, csv, datetime as dt
 from collections import defaultdict
@@ -59,10 +59,12 @@ def drawdown(rets):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--runs', default='combined-2000-500-bear400-index20-80-cash3,combined-2000-500-bear400-index20-80-trend-cash3')
+    ap.add_argument('--labels', default='', help='a column name per run, separated by ; (default: from the run name)')
+    ap.add_argument('--out', default='combined-years')
     a = ap.parse_args()
     runs = a.runs.split(',')
     data = {run: monthly(run) for run in runs}
-    names = [LABEL.get(run.split('bear400-')[-1], run) for run in runs]
+    names = a.labels.split(';') if a.labels else [LABEL.get(run.split('bear400-')[-1], run) for run in runs]
     md = ['# The shared-budget account\'s bad years', '',
           'From `research/combined_years.py` on the monthly values of ' + ', '.join(f'`{r}`' for r in runs) + ' (`research/combined.py`). '
           'Time-weighted, so the deposits are not gain: each month\'s change in the account less the next deposit, chained '
@@ -94,8 +96,8 @@ def main():
                 g *= 1 + r
             lv[c] = g ** (12 / len(rets[runs[0]])) - 1
         md += ['| Time-weighted a year | ' + ' | '.join(f'{lv[c]:+.1%}' for c in cols) + ' |', '']
-    (OUT / 'combined-years.md').write_text('\n'.join(md) + '\n', encoding='utf-8')
-    print('Wrote research/out/combined-years.md')
+    (OUT / f'{a.out}.md').write_text('\n'.join(md) + '\n', encoding='utf-8')
+    print(f'Wrote research/out/{a.out}.md')
 
 
 if __name__ == '__main__':

@@ -318,7 +318,7 @@ fell 25% from). 22 of 31 positions got back to it within their period; the other
 | **High:** sold at the peak | −14,893 (−20.1% of 74,107 held) | 5 of 22 | 22 |
 | **SMA 200 +3%:** sold at the first close below SMA 200 × 1.03 | −9,532 (−12.9%) | 10 of 22 | 20 |
 
-- **Selling at the old high gives up the recovery's second half.** The peak comes back 4 to 48 months after the buys, and
+- **Selling at the old high gives up the recovery's second half.** The peak comes back 3 to 50 months after the last buy, and
   the index goes on: SPY 2009–14 sold at +59% against +186% held (−2,378), Nasdaq 2009–14 −2,888, NIFTY 2009–14 −2,429.
 - **The SMA exit is better than the high but still loses.** It wins where a new fall came before the period's end: the 2020
   buys sold in 2021–22 (SPY +456, Nasdaq +870, KOSPI +908, DAX +245). It loses where the bull ran on (Nasdaq 2021–26 −1,306,

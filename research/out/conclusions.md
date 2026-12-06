@@ -902,7 +902,7 @@ Profit, the 4 periods added (on 202,000 + 12,500 of Nasdaq extra money):
 - **Rebalancing is the least steady:** from 174,263 (15 months) to 214,490 (12 months).
 - **The worst year is the same everywhere** (−37.7% to −42.8%, always 2008; the largest fall −53.7% to −58.4%).
 - **A simple rule does as well as any:** the list drawn every 12 months, and a stock off it at two draws in a row sold
-  (*12, after 12*): 211,473, the second best of 48 and about 10,000 above the current 27 / 28 (201,741). The best, *24, after 21*
+  (*12, after 12*): 211,473, the fourth best of 48 and about 10,000 above the current 27 / 28 (201,741). The best, *24, after 21*
   (220,606), sells 3 months before the next draw, which has no reason to work better than 2 draws in a row.
 - **Caveat:** the differences between neighbouring settings (5,000 to 15,000 over 4 periods, about 0.3 to 1 point of IRR)
   are within what the draw dates alone move; only *sell rather than never* holds across the board.

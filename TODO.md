@@ -1,10 +1,6 @@
 
 ## Todos from Claude to Ernest
 - [ ] Backtest: once #299 is merged and deployed, decide whether to rerun the templates' tested figures under the new rule (only buys made count) on `/admin/backtest` and publish them; the live ones were measured under the old rule. Running strategies may also signal a step held back, skipped or missed on their next check. (#299)
-- [ ] Backtest: once #296 is merged and deployed, press *Draw the leaders draft* on `/admin/backtest-data` (about 15 minutes; the test draft doesn't change), and look at its report: each group's picks, open seats, and industries no group lists. Then Claude runs the stock templates' figures on it. (#296)
-- [x] Backtest: look at the templates' new tested figures on #289 (the numbers and the five points in its description, especially *Bear markets* and *Index trend*'s money: the template's budget with no monthly limit) and say whether they go live. The PR stays open until then. (#289) Done 2026-11-26: accepted.
-- [x] Backtest data: once #284 is merged and deployed, press *Draw again* on `/admin/backtest-data` (the symbol map and sectors changed, so the page asks for it), and look at the new report. (#284) Done 2026-11-25: second report reviewed in the chat, accepted.
-- [x] Backtest data: once #283 is merged and deployed, open `/admin/backtest-data` on production and press *Draw the test draft* (about 15 minutes; the page shows its progress). Then review the report (missing members, renamed tickers, name mismatches, the second list's differences, the two checks, the price warnings) before any backtest result counts. Fixes to the symbol map come as a PR and a new draw. The cloud sessions can't run it: Yahoo refuses them. (#283) Done 2026-11-25, reviewed in the chat.
 - [ ] GitHub: delete the branch `claude/awesome-clarke-32nvbu-admin-loading`. It holds one bad commit from the refactor (it undoes #239) and has no PR; the cloud session couldn't delete it. Its work merged as #241 from another branch. (#252)
 - [ ] QA sessions, optional: save the `qaagent` password in the desktop app's built-in browser too (sign in once there). It resizes to 390px and 360px, which Chrome can't, so signed-in screens can be checked at phone width (lead L-005). The wrong-password check on Log-in (L-006) needs you or another tool: the agent may not type a password on production. (#215)
 - [x] Getting close push: choose #212 (its own push, Manual only, under signals and reminders) or #213 (the summary push names the stocks getting close). Merge one and close the other. (#212, #213) Ernest chose #213, 2026-11-10.
@@ -77,8 +73,6 @@
 
 ## Ideas
 - [ ] AI automation for continuous improvement.
-- [ ] Referral program
-- [ ] Playwright for e2e testing
 - [x] Agent to test the live app and review it as a user
 - [x] User can give feedback
 - [x] Claude test user: created a dev-only browser account; credentials are in the ignored root `.env.local`. (#50)

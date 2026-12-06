@@ -384,3 +384,25 @@ holding in money.
   55, with about 17 months left, and held they did better over those months. On 8 years, with two sale dates, it gains.
 - **Caveat:** the IRR leaves out what the freed money earns. Here it counts as 0 while free and drops out of the
   pool; the break-even is the bar for whatever trade gets it.
+
+## Decided: the exits for the bear, the comeback and the dip (2026-12-06)
+
+Ernest's choice, from the money-weighted tests above:
+
+- **Bear markets: sell once the index closes back at the drop's peak** (the highest close of the 6 months before it fell
+  25%). The strategy has done its job: the fast part of the recovery is made, and from there the buys only earn the index's
+  pace. On SPY, Nasdaq, KOSPI and the DAX (6-year periods, 11 positions back at their peak) it lifts the IRR from +18.0% to
+  +33.9%, better than held in 10 of 11; the SMA 200 +3% exit gives +28.9%. A period that never gets back to its peak is held.
+- **The comeback and the dip: sell a stock still off the leaders list 28 months after it left** (decided earlier today). It
+  is the only exit tested that raises the IRR of both on 8-year periods (+0.3 and +1.4 points) and asks the least of the
+  freed money (9.7% and 6.4% a year). One rule, no price levels, easy to follow in Manual.
+
+What both depend on:
+
+- **The freed money has to go back to work.** In money the bear sale ends 9,339 below holding (−24%) unless the money earns
+  9.7% a year from the sale to the period's end. Left in the bear's own budget, it waits for the next 25% drop, which came
+  within the period in only 5 of the 22 recoveries on the 9 indexes. So the gain needs the budget shared with other
+  strategies, or the money moved to one with signals waiting (the stock strategies, 14–16% IRR) or to the index.
+- **Small samples:** the bear result rests on 11 recoveries, mostly 2009 and 2020; the 28-month rule gains on 8 years and
+  loses a little IRR on 6 (−2.5 and −0.5 points), so it is close to neutral and its main use is freeing money from stocks
+  the list no longer follows.

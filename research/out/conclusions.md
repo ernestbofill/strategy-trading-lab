@@ -800,3 +800,26 @@ Profit, the 4 periods added, on 211,625 put in: plan 194,463, SPY 152,234, list 
 - **Caveat:** the list's quality is what's being tested. The draw is point-in-time (members and prices up to each refresh),
   but a member Yahoo has no prices for is left out of the draw, so stocks that failed may be missing. That favours both the
   list and the strategies on it, the list more, as it holds every member.
+
+### The leaders list refreshed, with the bear paid from the list
+
+`python research/leaders_bear.py` (`out/leaders-bear.md`): 3,000 + 500 a month into the 45 leaders, refreshed every 27
+months; the bear (5 × 500 a cycle, 3 indexes) is paid by selling the list pro rata, and its sale at the old high goes back
+into the list. No new money. 0.2% a trade.
+
+| Period | IRR: list | List + bear | SPY | Bear IRR | Sold from the list for the bear | Worst year: list | List + bear | Largest fall: list | List + bear |
+|---|---|---|---|---|---|---|---|---|---|
+| 2007–14 | 13.2% | 13.1% | 12.6% | 22.9% | 10,020 | −37.6% (2008) | −39.3% | −53.6% | −55.7% |
+| 2011–18 | 13.4% | 13.7% | 10.2% | 28.3% | 2,505 | −3.9% (2011) | −1.6% | −23.3% | −20.6% |
+| 2015–22 | 13.3% | 13.1% | 9.9% | 71.1% | 10,020 | −8.0% (2018) | −8.0% | −22.6% | −22.6% |
+| 2019–26 | 19.9% | 19.9% | 14.9% | 65.7% | 10,020 | −10.9% (2022) | −11.6% | −25.1% | −25.2% |
+
+Profit, the 4 periods added, on 202,000 put in: list 184,949, **list + bear 185,042**, SPY 135,901.
+
+- **The bear adds nothing when the list pays for it:** +93 over the 4 periods. Its own IRR is high (23% to 71%), but the
+  list stocks it sells at the low recover as much as the indexes it buys, and its sale at the old high goes back into the
+  list near a high. It swaps one rebound for another.
+- **It doesn't soften the bad years either:** −1.7 to +2.3 points on the worst year; in 2008 it is worse (it buys from
+  October 2008, before the March 2009 low).
+- **In the plan the bear paid off** because it is paid with new money or with money that sat in SPY, which rebounds less
+  than the list. With the list as the pool, the bear's value is only the new money put in at the lows.

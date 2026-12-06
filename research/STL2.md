@@ -53,9 +53,10 @@ test. Not in `ROADMAP.md` or `TODO.md` on purpose.
 ## Pacing
 
 - **Buy while there is budget.** The trade sizes and the monthly deposit are the pace.
-- **The app shows what the settings will use:** "about X a year, up to Y in a crash month", from the runs. A typical year
-  should use less than the deposits (6,000 a year at 500), or the pool shrinks. Crash months are far above it (8,741 of
-  comebacks alone in October 2008 in the run without a comeback cap).
+- **The app shows what the settings will use**, from the runs. At the plan's setting, money spent on buys (sale money
+  reused included) in the 28 full years of the 4 periods: **about 4,500 a year** (median; 1,900 to 11,600 in 8 years of 10),
+  **up to 19,500 in a crash year** (2020) **and 10,500 in a crash month** (March 2020); 4,300 in August 2011, 3,400 in October
+  2008. A typical year uses less than the deposits (6,000 a year at 500), so the idle money in SPY grows.
 
 ## Results so far
 
@@ -66,16 +67,24 @@ All in `research/out/`, 4 periods of 8 years (2007–14, 2011–18, 2015–22, 2
 | Bear 4 units, comeback 50% (`combined-3000-500-bear400-index10-100-spy-topup`) | 190,117 | 6,130 | 12.6–18.6% | +1.9 to +3.5 points | −46.6% (2008) |
 | Bear 5 units, comeback 70% (`…-comeback70-bear500-…`) | 196,723 | 11,435 | 12.6–18.0% | +1.8 to +3.2 | −45.9% |
 | Dip 40% as well (`…-comeback70-dip40-bear500-…`) | 196,723 | 11,561 | 12.5–18.2% | +1.7 to +3.1 | −48.4% |
+| **The plan:** dip 50%, comeback 60%, bear 5 units, bear first (`…-comeback60-bear500-…-priority`) | 194,463 | 9,625 | 12.6–18.1% | +1.7 to +3.1 | — |
+| **The plan, with waiting buys** (`…-priority-wait10-5`) | 193,969 | 9,809 | 12.9–18.1% | +1.4 to +3.0 | −45.1% |
 
-The plan's own setting (dip 50%, comeback 60%, bear 5 units) is not run yet.
+Profit above the same deposits in SPY, the 4 periods added: 43,801 (bear 4 units), 42,229 (the plan), 41,470 (the plan with
+waiting buys). The plan's worst years (2008, 2011, 2018, 2022): −45.1, −10.7, −8.8, −21.3%; SPY −34.3, −0.1, −5.1, −19.0%.
+
+- **The plan pays:** 739 dips (86%), 220 comebacks (71%), every bear buy; 749 and 219 with waiting buys.
+- **The bear first saves new money:** 9,625 against 11,435 in random order (bear 5 units, comeback 70%), as the bear takes
+  the free money before the others on a crash day; the dip and the comeback then wait or miss more.
+- **Waiting buys change little:** 41 buys are paid after waiting (36 dips, 5 comebacks), mostly in late 2008, and they take
+  the money of later signals. The runs approximate the window (10 trading days, within 5% of the price); the rules' own
+  windows aren't in the runs.
 
 ## Still to test
 
-1. **The plan's setting,** with the same-day priority (the runs order same-day buys at random) and waiting signals (the runs
-   drop a buy they can't pay).
+1. ~~The plan's setting~~ and ~~the pace figures~~: done above (2026-12-06).
 2. **The cash buffer** with eToro's costs (spread, any fee on SPY) against all in SPY.
-3. **The pace figures** for the app: money used per year, typical and in crashes, and the new money a bear market asks.
-4. **The unit ratio:** whether 1/5 of the deposit is the best default.
+3. **The unit ratio:** whether 1/5 of the deposit is the best default.
 
 ## For the rewrite
 

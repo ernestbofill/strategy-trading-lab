@@ -28,7 +28,10 @@ out of its trend holds its share as cash; it is sold at the trend's sell and bou
 at those days' opens, still at no cost. --index-funds SPY: the index strategy holds SPY only. --bear-topup: a bear buy the
 budget can't pay is paid with new money put in that day (counted as put in, and in the SPY comparison).
 --comeback-topup: the same for a comeback buy, short of the budget or of the bear's reserve (the reserve is kept whole).
---cap-comeback 0: no cap on the comeback.
+--cap-comeback 0: no cap on the comeback. --priority: a day's buys go the bear first, then the comeback, then the dip.
+--wait 10 --wait-band 5: a dip or comeback buy refused waits, as in the app while its window is open; here the window is
+approximated as up to 10 trading days while the last close stays within 5% of the buy's price (the runs don't record the
+rules' windows). It is bought at the open of the first day the money is there; a new signal of the stock replaces it.
 --cash-reserve 10: each month 10% of the money put in is kept as cash (earning --cash-rate) instead of in the funds; the
 bear pays from the cash first, the dip and the comeback from the funds first. --cash-rate: the cash outside the index funds earns this % a year (with --index-max).
 
@@ -54,6 +57,7 @@ COST = 0.002
 REFRESH, AFTER = 27, 28
 BEAR = dict(drawdown=0.25, high_days=126)
 STRATS = ('dip', 'comeback', 'bear')
+RANK = {'bear': 0, 'comeback': 1, 'dip': 2}  # --priority: same-day order
 IDX = ('SPY', '^IXIC', '^GDAXI')  # The index strategy's funds, the bear's indexes
 _px = {}
 
@@ -153,6 +157,8 @@ def simulate(p, trades, lists, refresh_days, a, shared, trend=None):
     for k in by_day:
         by_day[k].sort(key=lambda b: (b['strategy'], b['symbol']))
         rng.shuffle(by_day[k])
+        if a.priority:  # --priority: the bear first, then the comeback, then the dip (seeded order within each)
+            by_day[k].sort(key=lambda b: RANK[b['strategy']])
     bear_sale_days = defaultdict(list)
     for n, cyc in enumerate(cycles):
         if cyc['sale']:
@@ -190,6 +196,31 @@ def simulate(p, trades, lists, refresh_days, a, shared, trend=None):
     pending = {}  # (strategy, symbol) -> sale day, for the dip and comeback
     trace, monthly = [], []
     paid = {s: 0 for s in STRATS}
+    late = {s: 0 for s in STRATS}  # --wait: paid after waiting
+    waiting = {}  # --wait: (strategy, symbol) -> the refused buy, its last day and its price
+
+    def todays(today):
+        """The day's buys: the new ones and the waiting ones still in their window, the bear first with --priority."""
+        new = by_day.get(today, [])
+        for b in new:
+            waiting.pop((b['strategy'], b['symbol']), None)  # A new signal of the stock replaces the waiting one.
+        retry = []
+        for key, w in list(waiting.items()):
+            d, o, _ = prices(key[1])
+            j = bisect.bisect_left(d, today)
+            if today > w['until'] or j >= len(d) or j == 0:
+                del waiting[key]
+                continue
+            if d[j] != today:
+                continue  # The stock doesn't trade today.
+            if abs(last_close(key[1], today - dt.timedelta(days=1)) / w['price'] - 1) > a.wait_band / 100:
+                del waiting[key]  # Out of its window.
+                continue
+            retry.append(dict(w['b'], day=today, shares=w['b']['amount'] / o[j], waited=True))
+        out = retry + list(new)
+        if a.priority:
+            out.sort(key=lambda b: (RANK[b['strategy']], not b.get('waited')))
+        return out
     prev = None
     for today in days:
         spy = last_close('SPY', today)
@@ -243,7 +274,7 @@ def simulate(p, trades, lists, refresh_days, a, shared, trend=None):
             put_in += deposits[today]
             cash += deposits[today]
             spy_units += deposits[today] / spy
-        for b in by_day.get(today, []):
+        for b in todays(today):
             s = b['strategy']
             if s != 'bear' and (s, b['symbol']) in pending:
                 continue  # Off the list: not watched (can't happen in the runs, kept as a guard).
@@ -266,6 +297,15 @@ def simulate(p, trades, lists, refresh_days, a, shared, trend=None):
                     cash += extra
                     spy_units += extra / spy
                     reason = None
+            if reason and a.wait and s != 'bear':
+                key = (s, b['symbol'])
+                if not b.get('waited'):
+                    d, _, _ = prices(b['symbol'])
+                    j = bisect.bisect_left(d, today)
+                    waiting[key] = dict(b=b, price=b['amount'] / b['shares'], until=d[min(j + a.wait, len(d) - 1)])
+                    refused.append(dict(period=p['label'], strategy=s, symbol=b['symbol'], day=today, amount=b['amount'],
+                                        reason=reason, cash=round(cash, 2), free=round(free, 2), put_in=put_in))
+                continue
             if reason:
                 refused.append(dict(period=p['label'], strategy=s, symbol=b['symbol'], day=today, amount=b['amount'],
                                     reason=reason, cash=round(cash, 2), free=round(free, 2), put_in=put_in))
@@ -285,6 +325,9 @@ def simulate(p, trades, lists, refresh_days, a, shared, trend=None):
                 cash = 0.0
             flows[s].append((today, -b['amount']))
             paid[s] += 1
+            if b.get('waited'):
+                late[s] += 1
+                waiting.pop((s, b['symbol']), None)
         if use_idx and today in deposits:
             # Each month the index takes the free money, up to `index_max`% of the money put in, split equally.
             v = idx_value(today)
@@ -321,7 +364,7 @@ def simulate(p, trades, lists, refresh_days, a, shared, trend=None):
         account = sum(endv.values()) + cash
     else:
         account = sum(endv.values()) + spy_units * last_close('SPY', end)
-    return dict(flows=flows, endv=endv, end=last, refused=refused, sales=sales, trace=trace, monthly=monthly, paid=paid, put_in=put_in,
+    return dict(flows=flows, endv=endv, end=last, refused=refused, sales=sales, trace=trace, monthly=monthly, paid=paid, late=late, put_in=put_in,
                 deposits={k: deposits.get(k, 0) + topups.get(k, 0) for k in sorted(set(deposits) | set(topups))},
                 topups=dict(topups), topups_by={k: dict(v) for k, v in topups_by.items()}, account=account, cash=cash)
 
@@ -352,6 +395,9 @@ def main():
     ap.add_argument('--bear-topup', action='store_true', help='a bear buy the budget cannot pay is paid with new money')
     ap.add_argument('--comeback-topup', action='store_true', help='the same for a comeback buy (the bear reserve kept)')
     ap.add_argument('--cash-reserve', type=float, default=0, help='%% of the money put in kept as cash for the bear (with --index-max)')
+    ap.add_argument('--priority', action='store_true', help='same-day buys: the bear, then the comeback, then the dip')
+    ap.add_argument('--wait', type=int, default=0, help='a refused dip or comeback buy waits up to this many trading days')
+    ap.add_argument('--wait-band', type=float, default=5, help='... while the last close stays within this %% of its price')
     ap.add_argument('--seed', default='20261125')
     a = ap.parse_args()
     a.caps = {s: a.cap for s in STRATS} | {'comeback': (a.cap_comeback or float('inf')) if a.cap_comeback is not None else a.cap, 'dip': a.cap_dip or a.cap}
@@ -432,7 +478,8 @@ def write(a, P, rows, refused, results, trades):
            + (f'-cash{a.cash_rate:g}' if a.cash_rate and a.index_max is not None else '')
            + ('' if a.index_funds == ','.join(IDX) or a.index_max is None else '-' + '-'.join(f.lstrip('^').lower() for f in a.index_funds.split(',')))
            + (f'-cashres{a.cash_reserve:g}' if a.cash_reserve and a.index_max is not None else '')
-           + ('-topup' if a.bear_topup else '') + ('-cbtopup' if a.comeback_topup else ''))
+           + ('-topup' if a.bear_topup else '') + ('-cbtopup' if a.comeback_topup else '')
+           + ('-priority' if a.priority else '') + (f'-wait{a.wait}-{a.wait_band:g}' if a.wait else ''))
     with open(OUT / f'{tag}.csv', 'w', newline='', encoding='utf-8') as f:
         w = csv.DictWriter(f, list(rows[0]))
         w.writeheader()
@@ -514,6 +561,12 @@ def write(a, P, rows, refused, results, trades):
         md.append(f"| {p['label']} | {sum(1 for r in rf if r['reason'] in ('budget', 'reserve'))} | {sum(1 for r in rf if r['reason'] == 'cap')} | "
                   f"{by} | {len(low)} of {len(tr)} | {sum(1 for t in tr if t[1] < 400)} | {low[0][0] if low else '—'} | "
                   f"{max(t[1] for t in tr):,.0f} |")
+    if a.wait:
+        md += ['', f'**Paid after waiting** (up to {a.wait} trading days, the last close within {a.wait_band:g}% of its price; '
+               'each one is also among the refused above, on its first day):', '']
+        for p in P:
+            lt = results[p['label'], 'shared']['late']
+            md.append(f"- {p['label']}: dip {lt['dip']}, comeback {lt['comeback']}")
     for s, on in (('bear', a.bear_topup), ('comeback', a.comeback_topup)):
         if not on:
             continue

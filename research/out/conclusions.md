@@ -746,3 +746,29 @@ the bear's 10% reserve whole). The dip keeps its 50% cap and no new money.
 - **So it mostly asks you to invest more at the lows,** which SPY would reward almost as well, while making the account more
   of the comeback's. The higher money-weighted IRR (+0.0 to +0.7) comes from the new money's timing, not from better
   trades.
+
+### The STL2 plan's setting: bear first, waiting buys
+
+`python research/combined.py --initial 3000 --bear-trade 500 --cap-comeback 60 --index-max 100 --index-min 10 --index-funds
+SPY --bear-topup --priority [--wait 10]`, bad years from `out/combined-years-stl2.md`; the plan is `research/STL2.md`. Dip 50%,
+comeback 60%, bear 5 trades of 500 with new money when the pool is short. New options: `--priority` pays a day's buys
+the bear first, then the comeback, then the dip; `--wait 10` keeps a refused dip or comeback buy waiting up to 10 trading
+days while the last close stays within 5% of its price (`--wait-band`), an approximation of the app's open window.
+
+| | Decided (bear 4 units, comeback 50%) | Plan | Plan, waiting buys |
+|---|---|---|---|
+| Paid: dip / comeback / bear | 741 / 205 / 65 | 739 / 220 / 65 | 749 / 219 / 65 |
+| New money for the bear | 6,130 | 9,625 | 9,809 |
+| Profit | 190,117 | 194,463 | 193,969 |
+| Profit above the same deposits in SPY | 43,801 | 42,229 | 41,470 |
+| Account IRR by period | 14.9 / 12.6 / 12.8 / 18.6% | 14.9 / 12.6 / 13.0 / 18.1% | 14.6 / 12.9 / 12.9 / 18.1% |
+| Worst full year by period | −46.6 / −10.4 / −8.4 / −21.3% | – | −45.1 / −10.7 / −8.8 / −21.3% |
+
+- **The plan ends where the decided setup did:** about 42,000 above SPY over the 4 periods, the same bad years. The extra
+  bear money (5 units) earns its 24.4% but is too small a part of the account to show.
+- **The bear first cuts the new money** from 11,435 (random order, comeback 70%) to 9,625: on a crash day it takes the free
+  money before the dip and the comeback.
+- **Waiting buys:** 41 paid after waiting, mostly dips in late 2008; they take the money of later signals, so the totals
+  hardly move (−494 of profit). The window here is an approximation.
+- **Pace** (money spent on buys, sale money reused included, 28 full years): median 4,500 a year, 1,900 to 11,600 in 8 years
+  of 10, 19,500 in 2020; 10,500 in March 2020 alone.

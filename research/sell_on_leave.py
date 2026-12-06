@@ -56,9 +56,10 @@ def events(base, strategy, rule, refresh, P, length):
         lists = [{x['symbol'] for x in draft[str(d)]['leaders']} for d in days]
         buys = [t for t in trades if t['period'] == p['label']]
         end = p['end']
+        gone = set()  # sold: later refreshes don't count it again (a buy back isn't modelled)
         for k in range(1, len(days)):
             left = days[k]
-            for s in sorted(lists[k - 1] - lists[k]):
+            for s in sorted(lists[k - 1] - lists[k] - gone):
                 shares = sum(float(t['shares']) for t in buys if t['symbol'] == s and dt.date.fromisoformat(t['date']) < left)
                 if not shares:
                     continue
@@ -80,6 +81,7 @@ def events(base, strategy, rule, refresh, P, length):
                            at_leave=shares * ref, outcome=exit_ or ('back' if back else 'held'), sold=sold, price=price,
                            held=held, end=d[last])
                 if exit_:
+                    gone.add(s)
                     row['first_day'] = i == i0
                     sd, so, sc = prices('SPY')
                     a, b = bisect.bisect_left(sd, sold), bisect.bisect_right(sd, end) - 1
@@ -195,6 +197,36 @@ FINDINGS = {'': ['## What it shows', '',
             "- **Four periods overlapping by half,** and the dip's result rests on 2015–22.",
             "- **The sale money goes into SPY,** not back into the strategy's own signals.",
             "- **Same seed and survivorship** as every run here; 2019–26 ends on 2026-12-04, about 13 months after its last sales.", ''],
+            '-8y-after-16m': ['## What it shows', '',
+            "1. **The list drawn again every 15 months, a stock sold if still off it 16 months after it left** (one refresh missed). "
+            "208 comeback and 207 dip positions are sold; 108 and 81 times a dropped stock came back at the next refresh first and "
+            "was kept.",
+            "2. **Selling costs money:** put into SPY, the sales end −31,501 (−7.0%) for the comeback and −20,107 (−4.1%) for the "
+            "dip over the 4 periods, though just over half the sales beat holding (115 of 208, 120 of 207).",
+            "3. **2019–26 decides it:** −27,853 and −26,577 there, from leaders sold after one missed refresh that went on to run "
+            "(AMD sold at −33% in November 2022, +380% held; AVGO sold at +114% in 2021, +1,437% held; STX +1,035% held). Without "
+            "2019–26: −3,647 (comeback) and +6,470 (dip).",
+            "4. **One missed refresh is too soon:** a dropped leader is often only resting. Compare `sell-on-leave-8y-after-31m.md` "
+            "(two missed refreshes).", '',
+            '## Caveats', '',
+            "- **A sold stock isn't bought back** if it comes back on the list later (the run doesn't model the sale).",
+            "- **The sale money goes into SPY,** not back into the strategy's own signals.",
+            "- **Four periods overlapping by half;** same seed and survivorship as every run here.", ''],
+            '-8y-after-31m': ['## What it shows', '',
+            "1. **The list drawn again every 15 months, a stock sold if still off it 31 months after it left** (two refreshes "
+            "missed). 125 comeback and 131 dip positions are sold, a median of 31 months after leaving; 156 and 116 times a dropped "
+            "stock came back first and was kept.",
+            "2. **About even with holding, a little ahead for the dip:** put into SPY, the sales end +6 (0.0%) for the comeback and "
+            "+5,305 (+2.0%) for the dip over the 4 periods; more than half the sales beat holding (73 of 125, 77 of 131).",
+            "3. **Far better than selling at 16 months** (−31,501 and −20,107): the extra refresh keeps the leaders that were only "
+            "resting (AMD, AVGO), and the misses left are smaller (STX, MU, KLAC: up to 8,244).",
+            "4. **Not better than the 27-month list sold at 28 months** (`sell-on-leave-8y-after-28m.md`: +4,658 and +14,368), and "
+            "the 15-month list itself does worse for the comeback (IRR +15.0% against +16.1% refreshed every 27 months; the dip "
+            "+14.3% both).", '',
+            '## Caveats', '',
+            "- **A sold stock isn't bought back** if it comes back on the list later (the run doesn't model the sale).",
+            "- **The sale money goes into SPY,** not back into the strategy's own signals.",
+            "- **Four periods overlapping by half;** same seed and survivorship as every run here.", ''],
             '-lower-highs-40-110': ['## What it shows', '',
             "1. **It sells every stock that leaves the list, most within days:** all 191 comeback and 180 dip positions, 90 and 85 "
             "on the first day (median 7 and 13 days). A stock usually leaves the list because its momentum faded, so its 110-day "
@@ -263,7 +295,7 @@ def main():
           'them to the period\'s end (the runs\' end value, no sale). Nothing else in the run changes.', '']
 
     md += ['## What happened to the stocks that left the list', '',
-           '| | Positions | Value when they left | ' + ' | '.join(exits) + ' | Sold on the first day | Neither (held to the end) | Back on the list |',
+           '| | Times a held stock left | Value when they left | ' + ' | '.join(exits) + ' | Sold on the first day | Neither (held to the end) | Back on the list |',
            '|---|---|---|' + '---|' * (len(exits) + 3)]
     for s in ('comeback', 'dip'):
         r = [x for x in rows if x['strategy'] == s]

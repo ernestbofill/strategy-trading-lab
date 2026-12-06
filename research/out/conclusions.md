@@ -276,3 +276,24 @@ refreshed every 27 months. A stock still off the list 28 months after it left is
 - **A candidate rule for the app:** keep a dropped stock while the list may take it back, sell it if it is still off the list
   28 months later, and put the money to the strategy's other signals.
 
+## Refreshing every 15 months, selling after 16 or 31 months off the list (2026-12-06)
+
+`sell-on-leave-8y-after-16m.md`, `sell-on-leave-8y-after-31m.md`: the four 8-year periods, 96,000, the leaders drawn again
+every 15 months (`comeback-leaders-8y-refresh15m.md`, `dip-leaders-8y-refresh15m.md`). A stock still off the list 16 months
+(one refresh missed) or 31 months (two missed) after it left is sold; back on the list before then, it is kept.
+
+| | Comeback IRR | Dip IRR | Comeback: sale into SPY − held | Dip: sale into SPY − held |
+|---|---|---|---|---|
+| Fixed list, never sold | **+16.2%** | **+15.0%** | | |
+| Every 27 months, never sold | +16.1% | +14.3% | | |
+| Every 27 months, sold after 28 months | | | +4,658 (114 sold) | **+14,368** (104) |
+| Every 15 months, never sold | +15.0% | +14.3% | | |
+| Every 15 months, sold after 16 months | | | −31,501 (208 sold) | −20,107 (207) |
+| Every 15 months, sold after 31 months | | | +6 (125 sold) | +5,305 (131) |
+
+- **Selling after one missed refresh is too soon:** it sells leaders that were only resting (AMD, AVGO, STX in 2019–26).
+- **After two missed refreshes it is about even** (comeback) or a little ahead (dip), like the 27-month list sold at 28
+  months, which stays the best: the 15-month list costs the comeback 1.1 points a year before any sale.
+- **The timer:** a stock that has stayed off the list through more than two years of refreshes can be sold without a cost;
+  sooner, it costs money.
+

@@ -14,6 +14,7 @@ python research/leaders_draft.py
 python research/leaders_draft.py --length 6 --step 4 --count 5   # 6-year periods 2 years apart: leaders-draft-6y.*, data/draft-6y.json
 python research/leaders_draft.py --step-months 18 --count 12   # 4-year periods starting every 18 months: leaders-draft-18m.*, data/draft-18m.json
 python research/leaders_draft.py --length 6 --step 4 --count 5 --refresh-months 9   # the list drawn again every 9 months: data/draft-6y-refresh9m.json
+python research/leaders_draft.py --length 8 --step 4 --count 4 --refresh-months 15   # 8-year periods, drawn again every 15 months: data/draft-8y-refresh15m.json
 python research/compare_spy.py
 python research/index_tests.py research/settings/bear-indexes.json
 dotnet run --project research/backtest -- research/settings/dip-leaders.json

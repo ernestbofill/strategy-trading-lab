@@ -6,7 +6,7 @@ Only the stocks sold are compared: the sale money, kept as cash or put into SPY 
 
 ## What happened to the stocks that left the list
 
-| | Positions | Value when they left | TP | SL | Sold on the first day | Neither (held to the end) | Back on the list |
+| | Times a held stock left | Value when they left | TP | SL | Sold on the first day | Neither (held to the end) | Back on the list |
 |---|---|---|---|---|---|---|---|
 | Comeback | 191 | 242,358 | 82 | 102 | 0 | 7 | 0 |
 | Dip | 180 | 301,192 | 71 | 101 | 0 | 8 | 0 |

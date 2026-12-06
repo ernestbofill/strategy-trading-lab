@@ -1089,3 +1089,26 @@ seats, every drawable member in equal parts, and 2,000 random sets of 10 from th
 - **The list's edge is the groups:** +16.9% and +15.1% a year against SPY's +11.4% and +11.8%; an equal-weight S&P 500
   (*All*) adds only about 0.5 points. This matches the list without momentum doing better, and puts all of the edge on
   the 9 groups chosen in 2026 (*Hindsight in the groups*).
+### A trailing P/E list: the 10 cheapest leaders (2011–2026)
+
+`python research/pe_list.py` (`out/pe-list.md`): at each January draw from 2011, the 10 of the 45 leaders with the lowest
+trailing P/E make the whole list; the 10 highest and all 45 for comparison. Trailing P/E: the close the day before the draw
+over the diluted EPS of the last 12 months filed with the SEC by then (XBRL company facts, free; no look-ahead). Forward P/E
+history isn't free (Koyfin and TIKR show it but don't allow export; Zacks and FactSet sell it). The chosen setting as one
+account, with eToro's costs and the Nasdaq extra buys.
+
+| List | Profit | IRR | Years ahead of SPY | Worst year | Largest fall |
+|---|---|---|---|---|---|
+| 10 cheapest P/E | 152,402 | 10.5% | 7 of 16 | −15.3% | −35.0% |
+| 10 dearest P/E | 534,239 | 20.1% | 11 of 16 | −44.6% | −49.8% |
+| All 45 (chosen setting) | 522,372 | 19.9% | 11 of 16 | −30.7% | −33.9% |
+| SPY, same deposits | 251,451 | 14.0% | | −19.0% | −23.8% |
+
+- **Cheap trailing P/E leads nowhere here:** the 10 cheapest lag SPY by 3.5 points a year and the 45 by 9.5. They are
+  mostly banks, oil and cyclicals at their peak earnings (GS, JPM, WFC, COP, XOM, GM, F, HPQ); they fell less in 2022
+  (−14% against −31%) but missed 2020, 2023 and 2024 (−3%, +7%, +12% against +35%, +40%, +48%).
+- **The dearest 10 match the 45** (20.1% against 19.9%) with a −45% year: the list's gains came from the expensive growth
+  names, so a P/E filter would cut the part that worked.
+- **Caveats:** trailing, not forward, P/E (a fast grower looks dear on trailing earnings); one era, 2011–2026, when growth
+  beat value; 10 stocks are concentrated; 34 to 44 of the 45 have a P/E each draw (SEC tagging thin in 2010, a few
+  filers missed), and a loss counts as no P/E.

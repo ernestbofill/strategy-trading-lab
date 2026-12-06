@@ -32,18 +32,18 @@ From `research/combined.py`. 1,500 at the start and 350 on each month's first tr
 | Bear | 65 | 56 (86%) | +24.3% | +24.4% |
 | **All three** | 1237 | 882 (71%) | +16.2% | +15.9% |
 
-## The whole account (shared run, idle money in SPY) against every deposit in SPY
+## The whole account (shared run, idle money in SPY) against every deposit in SPY or in the 3 indexes
 
-| Period | Put in | Account at the end | IRR | All in SPY | IRR SPY | Idle at the end |
-|---|---|---|---|---|---|---|
-| 2007–14 | 34,750 | 64,918 | +14.7% | 59,884 | +12.8% | 15,190 |
-| 2011–18 | 34,750 | 62,277 | +13.7% | 53,401 | +10.2% | 20,891 |
-| 2015–22 | 34,750 | 61,046 | +13.3% | 52,878 | +9.9% | 12,207 |
-| 2019–26 | 34,750 | 76,732 | +18.9% | 64,700 | +14.9% | 12,607 |
+| Period | Put in | Account at the end | IRR | All in SPY | IRR SPY | All in the 3 indexes | IRR 3 indexes | Free at the end |
+|---|---|---|---|---|---|---|---|---|
+| 2007–14 | 34,750 | 64,918 | +14.7% | 59,884 | +12.8% | 57,996 | +12.1% | 15,190 |
+| 2011–18 | 34,750 | 62,277 | +13.7% | 53,401 | +10.2% | 50,221 | +8.7% | 20,891 |
+| 2015–22 | 34,750 | 61,046 | +13.3% | 52,878 | +9.9% | 47,705 | +7.5% | 12,207 |
+| 2019–26 | 34,750 | 76,732 | +18.9% | 64,700 | +14.9% | 62,975 | +14.2% | 12,607 |
 
 ## Bottlenecks (shared run)
 
-| Period | Refused: budget | Refused: cap | By strategy (budget / cap) | Days the budget was below 100 | Below 400 | First day below 100 | Most idle |
+| Period | Refused: budget | Refused: cap | By strategy (budget / cap; the bear reserve counts as budget) | Days the budget was below 100 | Below 400 | First day below 100 | Most idle |
 |---|---|---|---|---|---|---|---|
 | 2007–14 | 54 | 31 | dip 24 / 22, comeback 28 / 9, bear 2 / 0 | 137 of 2014 | 327 | 2007-12-05 | 15,540 |
 | 2011–18 | 7 | 60 | dip 0 / 52, comeback 7 / 8, bear 0 / 0 | 5 of 2012 | 54 | 2011-09-26 | 22,291 |

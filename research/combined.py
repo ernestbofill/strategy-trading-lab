@@ -19,6 +19,11 @@ Two runs per period:
   budget buys late). Sales give their money back to the budget. A day's buys are paid in a seeded order.
 - Unlimited: every signal paid.
 
+With --index-max, the index strategy is the cash allocation: each month it holds the free money (not in a position) up to
+`index-max`% of the money put in, split equally over SPY, the Nasdaq and the DAX; the rest stays cash. A buy draws on the
+cash, then sells index funds pro rata, instantly and at no cost. The dip and the comeback may not take the free money below
+`index-min`% of the money put in (10%): that part is kept for the bear. Sales go to cash until the next month.
+
 Money-weighted: each strategy's IRR on its buys, sales and the value held at the period's end. The idle budget is assumed to
 sit in SPY (the index strategy), so the shared run's whole account (positions + idle money in SPY) is compared with putting
 every deposit into SPY. Costs 0.2% a trade on the strategies, none on the SPY moves.
@@ -41,6 +46,7 @@ COST = 0.002
 REFRESH, AFTER = 27, 28
 BEAR = dict(drawdown=0.25, high_days=126)
 STRATS = ('dip', 'comeback', 'bear')
+IDX = ('SPY', '^IXIC', '^GDAXI')  # The index strategy's funds, the bear's indexes
 _px = {}
 
 
@@ -147,7 +153,20 @@ def simulate(p, trades, lists, refresh_days, a, shared):
                   | set(period_days))
 
     put_in = 0.0
-    cash = 0.0  # The budget not in a position (in SPY for the account view).
+    cash = 0.0  # The budget not in a position (in SPY for the account view; with --index-max, cash outside the index).
+    use_idx = shared and a.index_max is not None
+    idx = dict.fromkeys(IDX, 0.0)  # units of each index fund
+    idx_flows = []  # the index strategy's money: moved in (negative), drawn out (positive)
+
+    def idx_value(day):
+        return sum(u * last_close(sym, day) for sym, u in idx.items())
+
+    def draw(need, day):
+        """Sells index funds pro rata, at no cost, for a buy the cash doesn't cover."""
+        v = idx_value(day)
+        for sym in idx:
+            idx[sym] *= 1 - need / v
+        idx_flows.append((day, need))
     spy_units = 0.0
     hold = {s: defaultdict(float) for s in STRATS}  # shares per symbol (dip, comeback) or per cycle (bear)
     cost = {s: defaultdict(float) for s in STRATS}
@@ -199,25 +218,42 @@ def simulate(p, trades, lists, refresh_days, a, shared):
                 continue  # Off the list: not watched (can't happen in the runs, kept as a guard).
             reason = None
             if shared:
-                if b['amount'] > cash + 0.005:
+                free = cash + (idx_value(today) if use_idx else 0)
+                reserve = put_in * a.index_min / 100 if use_idx and s != 'bear' else 0
+                if b['amount'] > free + 0.005:
                     reason = 'budget'
+                elif b['amount'] > free - reserve + 0.005:
+                    reason = 'reserve'
                 elif sum(cost[s].values()) + b['amount'] > put_in * a.caps[s] / 100 + 0.005:
                     reason = 'cap'
             if reason:
                 refused.append(dict(period=p['label'], strategy=s, symbol=b['symbol'], day=today, amount=b['amount'],
-                                    reason=reason, cash=round(cash, 2), put_in=put_in))
+                                    reason=reason, cash=round(cash, 2), free=round(free, 2), put_in=put_in))
                 continue
             key = cycle_of[id(b)] if s == 'bear' else b['symbol']
             hold[s][key] += b['shares']
             cost[s][key] += b['amount']
             cash -= b['amount']
             spy_units -= b['amount'] / spy
+            if use_idx and cash < 0:
+                draw(-cash, today)
+                cash = 0.0
             flows[s].append((today, -b['amount']))
             paid[s] += 1
+        if use_idx and today in deposits:
+            # Each month the index takes the free money, up to `index_max`% of the money put in, split equally.
+            v = idx_value(today)
+            target = min(cash + v, put_in * a.index_max / 100)
+            for sym in idx:
+                idx[sym] = target / len(IDX) / last_close(sym, today)
+            if abs(target - v) > 0.005:
+                idx_flows.append((today, v - target))
+            cash += v - target
         if today in sd and sd[bisect.bisect_left(sd, today)] == today:
-            trace.append((today, cash, put_in, {s: sum(cost[s].values()) for s in STRATS}))
+            iv = idx_value(today) if use_idx else 0
+            trace.append((today, cash + iv, put_in, {s: sum(cost[s].values()) for s in STRATS} | {'index': iv}))
             if today in deposits:  # Monthly: what each strategy holds, at cost and at value.
-                monthly.append(dict(day=today, put_in=put_in, idle=round(cash, 2),
+                monthly.append(dict(day=today, put_in=put_in, idle=round(cash + iv, 2), **({'index': round(iv, 2), 'cash': round(cash, 2)} if use_idx else {}),
                                     **{f'{s}_cost': round(sum(cost[s].values()), 2) for s in STRATS},
                                     **{f'{s}_value': round(sum(sh * last_close(cycles[k]['symbol'] if s == 'bear' else k, today)
                                                                for k, sh in hold[s].items()), 2) for s in STRATS}))
@@ -231,7 +267,12 @@ def simulate(p, trades, lists, refresh_days, a, shared):
             v += sh * last_close(sym, end)
         endv[s] = v
     last = trace[-1][0]
-    account = sum(endv.values()) + spy_units * last_close('SPY', end)
+    if use_idx:
+        flows['index'] = idx_flows
+        endv['index'] = idx_value(end)
+        account = sum(endv.values()) + cash
+    else:
+        account = sum(endv.values()) + spy_units * last_close('SPY', end)
     return dict(flows=flows, endv=endv, end=last, refused=refused, sales=sales, trace=trace, monthly=monthly, paid=paid, put_in=put_in,
                 deposits=deposits, account=account, cash=cash)
 
@@ -241,6 +282,11 @@ def spy_only(deposits, end):
     return units * last_close('SPY', end)
 
 
+def mix_only(deposits, end):
+    """Every deposit split equally over the index strategy's funds."""
+    return sum(v / len(IDX) / last_close(sym, k) * last_close(sym, end) for k, v in deposits.items() for sym in IDX)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--initial', type=float, default=1000)
@@ -248,6 +294,8 @@ def main():
     ap.add_argument('--cap', type=float, default=50)
     ap.add_argument('--cap-comeback', type=float, help='the comeback cap (default: --cap)')
     ap.add_argument('--bear-trade', type=float, default=100, help='the bear amount a trade (the run 100, scaled)')
+    ap.add_argument('--index-max', type=float, help='the index strategy holds the free money up to this %% of the money put in')
+    ap.add_argument('--index-min', type=float, default=10, help='%% of the money put in that only the bear may draw from the index')
     ap.add_argument('--seed', default='20261125')
     a = ap.parse_args()
     a.caps = {s: a.cap for s in STRATS} | {'comeback': a.cap_comeback or a.cap}
@@ -272,16 +320,16 @@ def main():
         for run, shared in (('shared', True), ('unlimited', False)):
             res = simulate(p, per, lists, set(lists), a, shared)
             results[p['label'], run] = res
-            for s in STRATS + ('all',):
+            for s in STRATS + (('index',) if 'index' in res['flows'] else ()) + ('all',):
                 fl = [f for x in (STRATS if s == 'all' else (s,)) for f in res['flows'][x]]
-                ev = sum(res['endv'].values()) if s == 'all' else res['endv'][s]
+                ev = sum(res['endv'][x] for x in STRATS) if s == 'all' else res['endv'][s]
                 if not fl:
                     continue
                 spent = -sum(v for _, v in fl if v < 0)
                 got = sum(v for _, v in fl if v > 0)
                 rows.append(dict(period=p['label'], run=run, strategy=s,
-                                 signals=sum(len(per[x]) for x in (STRATS if s == 'all' else (s,))),
-                                 paid=sum(res['paid'][x] for x in (STRATS if s == 'all' else (s,))),
+                                 signals=sum(len(per[x]) for x in (STRATS if s == 'all' else (s,)) if x in per),
+                                 paid=sum(res['paid'][x] for x in (STRATS if s == 'all' else (s,)) if x in res['paid']),
                                  spent=round(spent), sales=round(got), held=round(ev),
                                  gain=round(got + ev - spent), irr=round(xirr(fl + [(res['end'], ev)]), 4),
                                  peak_at_cost=round(max(sum(t[3][x] for x in (STRATS if s == 'all' else (s,))) for t in res['trace']))))
@@ -318,7 +366,8 @@ FINDINGS = ['', '## What it shows', '',
 def write(a, P, rows, refused, results, trades):
     tag = ('combined' + ('' if (a.initial, a.monthly) == (1000, 500) else f'-{a.initial:g}-{a.monthly:g}')
            + ('' if a.cap == 50 else f'-cap{a.cap:g}') + ('' if a.caps['comeback'] == a.cap else f'-comeback{a.caps["comeback"]:g}')
-           + ('' if a.bear_trade == 100 else f'-bear{a.bear_trade:g}'))
+           + ('' if a.bear_trade == 100 else f'-bear{a.bear_trade:g}')
+           + ('' if a.index_max is None else f'-index{a.index_min:g}-{a.index_max:g}'))
     with open(OUT / f'{tag}.csv', 'w', newline='', encoding='utf-8') as f:
         w = csv.DictWriter(f, list(rows[0]))
         w.writeheader()
@@ -344,8 +393,10 @@ def write(a, P, rows, refused, results, trades):
           '| Period | Strategy | Signals | Paid (shared) | IRR shared | IRR unlimited | Gain shared | Gain unlimited | Most at cost shared | Most at cost unlimited |',
           '|---|---|---|---|---|---|---|---|---|---|']
     for p in P:
-        for s in STRATS + ('all',):
+        for s in STRATS + ('index', 'all'):
             sh, un = R.get((p['label'], 'shared', s)), R.get((p['label'], 'unlimited', s))
+            if s == 'index' and sh:
+                md.append(f"| {p['label']} | Index | – | – | {sh['irr']:+.1%} | – | {sh['gain']:,} | – | {sh['peak_at_cost']:,} (value) | – |")
             if not un:
                 continue
             md.append(f"| {p['label']} | {s.title() if s != 'all' else '**All three**'} | {un['signals']} | "
@@ -354,41 +405,48 @@ def write(a, P, rows, refused, results, trades):
                       if sh else f"| {p['label']} | {s.title()} | {un['signals']} | 0 | – | {un['irr']:+.1%} | – | {un['gain']:,} | – | {un['peak_at_cost']:,} |")
     # Pooled over the periods.
     md += ['', '## Pooled over the 4 periods', '', '| Strategy | Signals | Paid (shared) | IRR shared | IRR unlimited |', '|---|---|---|---|---|']
-    for s in STRATS + ('all',):
+    for s in STRATS + (('index',) if a.index_max is not None else ()) + ('all',):
         out = []
         for run in ('shared', 'unlimited'):
             fl = []
             for p in P:
                 res = results[p['label'], run]
                 ss = STRATS if s == 'all' else (s,)
-                f = [x for y in ss for x in res['flows'][y]]
+                f = [x for y in ss for x in res['flows'].get(y, [])]
                 if f:
                     fl += f + [(res['end'], sum(res['endv'][y] for y in ss))]
             out.append(xirr(fl) if fl else None)
+        if s == 'index':
+            md.append(f"| Index | – | – | {out[0]:+.1%} | – |")
+            continue
         sig = sum(R[(p['label'], 'unlimited', s)]['signals'] for p in P if (p['label'], 'unlimited', s) in R)
         pd = sum(R[(p['label'], 'shared', s)]['paid'] for p in P if (p['label'], 'shared', s) in R)
         md.append(f"| {s.title() if s != 'all' else '**All three**'} | {sig} | {pd} ({pd / sig:.0%}) | {out[0]:+.1%} | {out[1]:+.1%} |")
     # The account: positions + idle money in SPY, against every deposit in SPY.
-    md += ['', '## The whole account (shared run, idle money in SPY) against every deposit in SPY', '',
-           '| Period | Put in | Account at the end | IRR | All in SPY | IRR SPY | Idle at the end |', '|---|---|---|---|---|---|---|']
+    idle = ('in the index strategy, up to {a.index_max:g}%' if a.index_max is not None else 'in SPY').format(a=a)
+    md += ['', f'## The whole account (shared run, idle money {idle}) against every deposit in SPY or in the 3 indexes', '',
+           '| Period | Put in | Account at the end | IRR | All in SPY | IRR SPY | All in the 3 indexes | IRR 3 indexes | Free at the end |',
+           '|---|---|---|---|---|---|---|---|---|']
     for p in P:
         res = results[p['label'], 'shared']
         dep = [(k, -v) for k, v in res['deposits'].items()]
         spy = spy_only(res['deposits'], p['end'])
+        mix = mix_only(res['deposits'], p['end'])
+        free = res['trace'][-1][1]
         md.append(f"| {p['label']} | {res['put_in']:,.0f} | {res['account']:,.0f} | {xirr(dep + [(res['end'], res['account'])]):+.1%} | "
-                  f"{spy:,.0f} | {xirr(dep + [(res['end'], spy)]):+.1%} | {res['cash']:,.0f} |")
+                  f"{spy:,.0f} | {xirr(dep + [(res['end'], spy)]):+.1%} | {mix:,.0f} | {xirr(dep + [(res['end'], mix)]):+.1%} | {free:,.0f} |")
     # Bottlenecks.
     md += ['', '## Bottlenecks (shared run)', '',
-           '| Period | Refused: budget | Refused: cap | By strategy (budget / cap) | Days the budget was below 100 | Below 400 | First day below 100 | Most idle |',
+           '| Period | Refused: budget | Refused: cap | By strategy (budget / cap; the bear reserve counts as budget) | Days the budget was below 100 | Below 400 | First day below 100 | Most idle |',
            '|---|---|---|---|---|---|---|---|']
     for p in P:
         res = results[p['label'], 'shared']
         rf = [r for r in refused if r['period'] == p['label']]
-        by = ', '.join(f"{s} {sum(1 for r in rf if r['strategy'] == s and r['reason'] == 'budget')} / "
+        by = ', '.join(f"{s} {sum(1 for r in rf if r['strategy'] == s and r['reason'] in ('budget', 'reserve'))} / "
                        f"{sum(1 for r in rf if r['strategy'] == s and r['reason'] == 'cap')}" for s in STRATS)
         tr = res['trace']
         low = [t for t in tr if t[1] < 100]
-        md.append(f"| {p['label']} | {sum(1 for r in rf if r['reason'] == 'budget')} | {sum(1 for r in rf if r['reason'] == 'cap')} | "
+        md.append(f"| {p['label']} | {sum(1 for r in rf if r['reason'] in ('budget', 'reserve'))} | {sum(1 for r in rf if r['reason'] == 'cap')} | "
                   f"{by} | {len(low)} of {len(tr)} | {sum(1 for t in tr if t[1] < 400)} | {low[0][0] if low else '—'} | "
                   f"{max(t[1] for t in tr):,.0f} |")
     md += ['', '**Refused by year** (budget / cap):', '', '| Period | ' + ' | '.join(str(y) for y in range(2007, 2027)) + ' |',
@@ -397,7 +455,7 @@ def write(a, P, rows, refused, results, trades):
         rf = [r for r in refused if r['period'] == p['label']]
         cells = []
         for y in range(2007, 2027):
-            b = sum(1 for r in rf if r['day'].year == y and r['reason'] == 'budget')
+            b = sum(1 for r in rf if r['day'].year == y and r['reason'] in ('budget', 'reserve'))
             c = sum(1 for r in rf if r['day'].year == y and r['reason'] == 'cap')
             cells.append(f'{b} / {c}' if b or c else ('' if not p['start'].year <= y <= p['end'].year else '0'))
         md.append(f"| {p['label']} | " + ' | '.join(cells) + ' |')

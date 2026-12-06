@@ -474,3 +474,36 @@ DAX); no strategy above 50% of the money put in so far; the decided sells (28 mo
   comeback, which earn about as much from the same crash. The bear is still 5% of the gain.
 - **So a bigger bear only adds if its crash money is kept for it:** a reserve or priority for the bear in a crash, or more
   money than 1,000 + 500 a month gives in the first years.
+
+### The index strategy as the cash allocation (1,000 plus 500, bear 400)
+
+`out/combined-bear400-index10-80.md` (`python research/combined.py --bear-trade 400 --index-max 80`). The free money sits in
+the index strategy, up to 80% of the money put in, split equally over SPY, the Nasdaq and the DAX and set back to equal
+each month; the rest is cash. Trades draw on it instantly at no cost. 10% of the money put in is kept for the bear: the dip
+and the comeback can't take the free money below it. Against the same run with the free money all in SPY
+(`combined-bear400.md`):
+
+| | Free money in SPY | Index strategy (10% / 80%) |
+|---|---|---|
+| Three strategies: IRR pooled / gain | 16.8% / 126,057 | 16.5% / 117,605 |
+| Bear signals paid | 48 of 65 | 47 of 65 |
+| Refused: money (of which the bear's 10%) / cap | 56 / 246 | 119 (85) / 191 |
+| Index strategy IRR | – | 12.4%, 8.8%, −1.2%, 13.1% by period (9.2% pooled) |
+| Account at the end | 82,046–101,734 | 79,031–98,934 (−2,600 to −3,200) |
+| Account against every deposit in SPY | +2.2 to +3.3 points a year | +1.5 to +2.6 points a year |
+
+- **The 10% doesn't fund the bear.** At 400 a trade on three indexes, one bear step is 1,200; 10% of the money put in was
+  1,150 to 1,250 in late 2008 and 800 to 900 in spring 2020. It pays about the first step, then the free money is gone:
+  all 18 bear refusals have less than 400 free (285 on 2008-10-28). A full bear cycle needs 6,000, about half to
+  two-thirds of what was put in by then.
+- **The reserve costs the dip and the comeback 85 buys** (2008–09, 2011 and 2020), which they would have paid.
+- **The cash machine shrinks in the crash:** the index falls with the market, so in 2008 and 2020 the strategies draw on
+  money that is down with it.
+- **The 80% ceiling hardly matters:** the strategies keep most of the free money below it; at 100% the result is within
+  550 of the account.
+- **The three indexes trail SPY:** every deposit split over them gives 0.6 to 2.4 points a year less than all in SPY (the
+  DAX in euros, the Nasdaq price only), and the index strategy loses money in 2015–22 (ending after the 2022 fall). Most of
+  the −2,600 to −3,200 is this, not the trading.
+- **The account still beats every deposit in SPY in all 4 periods,** by 5,156 to 10,233.
+- **So, for the bear reserve to work it has to be sized to the bear:** 6,000 (5 trades × 400 × 3 indexes) or the bear's
+  cap, not 10% of the money put in. In the first years that is most of the budget.

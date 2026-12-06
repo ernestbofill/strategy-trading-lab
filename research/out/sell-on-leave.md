@@ -1,15 +1,15 @@
 # Selling a stock that leaves the list: +30% / −10%
 
-The comeback and the dip on the five 6-year periods (2005–10 to 2021–26, overlapping by 2 years), 60,000 a period, the leaders drawn again every 27 months (`comeback-leaders-6y-refresh27m.md`, `dip-leaders-6y-refresh27m.md`). A stock held when a refresh drops it from the list becomes a sell candidate, from its last close before the refresh: a close at +30% or more (take profit, TP) or −10% or less (stop loss, SL) sells it at the next open, with the runs' costs (0.2% a trade). A stock back on the list at a later refresh first is watched again and kept. Script: `research/sell_on_leave.py`; every position in `sell-on-leave.csv`.
+The comeback and the dip on the five 6-year periods (2005–10 to 2021–26, overlapping by 2 years), 60,000 a period, the leaders drawn again every 27 months (`comeback-leaders-6y-refresh27m.md`, `dip-leaders-6y-refresh27m.md`). A stock held when a refresh drops it from the list becomes a sell candidate: from its last close before the refresh, a close at +30% or more (take profit, TP) or −10% or less (stop loss, SL) sells it at the next open, with the runs' costs (0.2% a trade). A stock back on the list at a later refresh first is watched again and kept. Script: `research/sell_on_leave.py`; every position in `sell-on-leave.csv`.
 
 Only the stocks sold are compared: the sale money, kept as cash or put into SPY to the period's end, against holding them to the period's end (the runs' end value, no sale). Nothing else in the run changes.
 
 ## What happened to the stocks that left the list
 
-| | Positions | Value when they left | TP | SL | Neither (held to the end) | Back on the list |
-|---|---|---|---|---|---|---|
-| Comeback | 191 | 242,358 | 82 | 102 | 7 | 0 |
-| Dip | 180 | 301,192 | 71 | 101 | 8 | 0 |
+| | Positions | Value when they left | TP | SL | Sold on the first day | Neither (held to the end) | Back on the list |
+|---|---|---|---|---|---|---|---|
+| Comeback | 191 | 242,358 | 82 | 102 | 0 | 7 | 0 |
+| Dip | 180 | 301,192 | 71 | 101 | 0 | 8 | 0 |
 
 ## The stocks sold: sale against holding to the end
 

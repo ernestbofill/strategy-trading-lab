@@ -1,6 +1,7 @@
-"""Sell a stock that leaves the leaders list: take profit or stop loss, from the price when it leaves.
+"""Sell a stock that leaves the leaders list: take profit or stop loss, or on lower highs.
 
 Usage: python research/sell_on_leave.py [--tp 30] [--sl 10] [--base 6y-refresh27m]
+       python research/sell_on_leave.py --rule lower-highs [--short 40] [--long 110]
 
 Reads the runs comeback-leaders-<base> and dip-leaders-<base> in research/out and their draft (data/draft-<base>.json). A stock
 held when a refresh drops it from the list becomes a sell candidate, from the last close before the refresh day (the
@@ -8,10 +9,13 @@ reference). After that, a close at +tp% or more (take profit) or -sl% or less (s
 next open, with the run's costs (fee 0.1% + spread 0.1%). A stock back on the list at a later refresh before either is
 watched again and not sold. The rest are held to the period's end, as the runs do.
 
+--rule lower-highs: instead, the first close from the refresh day on where the highest close of the last `short` trading days
+is below the highest close of the last `long` (the stock makes lower highs) sells it at the next open.
+
 Only the stocks sold are compared: the money from the sale (kept as cash, or put into SPY to the period's end) against
 holding them to the period's end. The sale changes nothing else in the run (the strategy's budget doesn't get the money back).
 
-Writes research/out/sell-on-leave[-<tp>-<sl>].md and .csv.
+Writes research/out/sell-on-leave[-<tp>-<sl> | -lower-highs-<short>-<long>].md and .csv.
 """
 import bisect, csv, datetime as dt, json, statistics as st, sys
 from pathlib import Path
@@ -39,7 +43,7 @@ def close_before(symbol, day):
     return (d[i], c[i]) if i >= 0 else (None, None)
 
 
-def events(base, strategy, tp, sl, refresh=27, length=6):
+def events(base, strategy, rule, refresh=27, length=6):
     draft = json.loads((RESEARCH / 'data' / f'draft-{base}.json').read_text(encoding='utf-8'))
     trades = list(csv.DictReader(open(OUT / f'{strategy}-leaders-{base}-trades.csv', encoding='utf-8', newline='')))
     out = []
@@ -62,8 +66,8 @@ def events(base, strategy, tp, sl, refresh=27, length=6):
                 i0, i1 = bisect.bisect_left(d, left), bisect.bisect_left(d, stop)
                 exit_ = sold = price = None
                 for i in range(i0, i1):
-                    if c[i] >= ref * (1 + tp / 100) or c[i] <= ref * (1 - sl / 100):
-                        exit_ = 'TP' if c[i] >= ref else 'SL'
+                    exit_ = rule(c, i, ref)
+                    if exit_:
                         j = i + 1 if i + 1 < len(d) and d[i + 1] <= end else i
                         sold, price = d[j], (o[j] if j > i else c[i])
                         break
@@ -73,6 +77,7 @@ def events(base, strategy, tp, sl, refresh=27, length=6):
                            at_leave=shares * ref, outcome=exit_ or ('back' if back else 'held'), sold=sold, price=price,
                            held=held, end=d[last])
                 if exit_:
+                    row['first_day'] = i == i0
                     sd, so, sc = prices('SPY')
                     a, b = bisect.bisect_left(sd, sold), bisect.bisect_right(sd, end) - 1
                     row['cash'] = shares * price * (1 - COST)
@@ -80,6 +85,18 @@ def events(base, strategy, tp, sl, refresh=27, length=6):
                     row['days'] = (sold - left).days
                 out.append(row)
     return out
+
+
+def take_profit_stop_loss(tp, sl):
+    def rule(c, i, ref):
+        return 'TP' if c[i] >= ref * (1 + tp / 100) else 'SL' if c[i] <= ref * (1 - sl / 100) else None
+    return rule
+
+
+def lower_highs(short, long):
+    def rule(c, i, ref):
+        return 'LH' if max(c[i - short + 1:i + 1]) < max(c[i - long + 1:i + 1]) else None
+    return rule
 
 
 def money(x):
@@ -90,7 +107,7 @@ def pct(x):
     return f'{x * 100:+.1f}%'
 
 
-FINDINGS = ['## What it shows', '',
+FINDINGS = {'': ['## What it shows', '',
             "1. **Almost every stock that leaves the list hits one of the two exits, within months:** 184 of 191 for the comeback, "
             "172 of 180 for the dip, a median of about 4 months after the refresh. The stop loss comes first more often (102 and 101 "
             "against 82 and 71): −10% is within a leader's normal swings.",
@@ -112,39 +129,70 @@ FINDINGS = ['## What it shows', '',
             "budget and leave signals unpaid (446 comeback, 2,936 dip), so in the app the money would buy them. SPY to the period's "
             "end stands in for that.",
             "- **One pair of exits:** +30% / −10% from the last close before the refresh, as asked; not tuned.",
-            "- **Same periods, one seed, survivorship** in the early draws, as for every run here. 2021–26 ends on 2026-12-04.", '']
+            "- **Same periods, one seed, survivorship** in the early draws, as for every run here. 2021–26 ends on 2026-12-04.", ''],
+            '-lower-highs-40-110': ['## What it shows', '',
+            "1. **It sells every stock that leaves the list, most within days:** all 191 comeback and 180 dip positions, 90 and 85 "
+            "on the first day (median 7 and 13 days). A stock usually leaves the list because its momentum faded, so its 110-day "
+            "high is already more than 40 days old: in practice the rule is close to selling on leaving the list.",
+            "2. **Selling still costs money,** a little less than +30% / −10%: put into SPY, the sale money ends 6.7% (comeback) and "
+            "5.3% (dip) below holding, −22,557 and −21,580 over the 5 periods (+30% / −10%: −23,962 and −24,685). As cash, 24.7% and "
+            "23.2% below.",
+            "3. **Again a coin flip with a long tail against it:** 94 of 191 and 95 of 180 sales beat holding. The misses are the "
+            "same leaders (PWR sold at −1%, +295% held; NVDA in 2019 and 2023; AMD; GILD), the wins the same falls avoided (ALB, WDC, "
+            "VLO, WHR).",
+            "4. **Selling helps in 4 of 10 period runs** (the comeback in 2013–18 and 2021–26, the dip in 2009–14 and 2013–18), by "
+            "3,738 at most, and costs up to 12,434 in the others.",
+            "5. **So lower highs don't single out the dropped stocks that go on to fall.** Both exits tested lose to holding by about "
+            "a tenth of the runs' gain, because a leader dropped from the list does about as well as SPY or better.", '',
+            '## Caveats', '',
+            "- **Closes, not intraday highs:** the 40 and 110-day highs are the highest adjusted closes.",
+            "- **The rule counts from the refresh day, not from a new lower high:** a stock already making lower highs is sold the "
+            "next day. Waiting for a high made after leaving would sell fewer.",
+            "- **The sale money isn't reinvested by the strategy** (SPY to the period's end stands in for it); same periods, one "
+            "seed, survivorship, as for every run here.", '']}
 
 
 def main():
     args = dict(zip(sys.argv[1::2], sys.argv[2::2]))
-    tp, sl = float(args.get('--tp', 30)), float(args.get('--sl', 10))
     base = args.get('--base', '6y-refresh27m')
     refresh = int(base.split('refresh')[1].rstrip('m'))
-    rows = [r for s in ('comeback', 'dip') for r in events(base, s, tp, sl, refresh)]
-    tag = '' if (tp, sl) == (30, 10) else f'-{tp:g}-{sl:g}'
+    if args.get('--rule') == 'lower-highs':
+        short, long = int(args.get('--short', 40)), int(args.get('--long', 110))
+        rule, exits, tag = lower_highs(short, long), ('LH',), f'-lower-highs-{short}-{long}'
+        title = f'lower highs ({short}-day high below the {long}-day high)'
+        how = (f'on the first close from the refresh day on where the highest close of the last {short} trading days is below '
+               f'the highest close of the last {long} (lower highs, LH), it is sold at the next open')
+    else:
+        tp, sl = float(args.get('--tp', 30)), float(args.get('--sl', 10))
+        rule, exits, tag = take_profit_stop_loss(tp, sl), ('TP', 'SL'), '' if (tp, sl) == (30, 10) else f'-{tp:g}-{sl:g}'
+        title = f'+{tp:g}% / −{sl:g}%'
+        how = (f'from its last close before the refresh, a close at +{tp:g}% or more (take profit, TP) or −{sl:g}% or less '
+               '(stop loss, SL) sells it at the next open')
+    rows = [r for s in ('comeback', 'dip') for r in events(base, s, rule, refresh)]
     with open(OUT / f'sell-on-leave{tag}.csv', 'w', encoding='utf-8', newline='') as f:
-        keys = ['strategy', 'period', 'symbol', 'left', 'ref_day', 'ref', 'shares', 'at_leave', 'outcome', 'sold', 'price', 'days',
+        keys = ['strategy', 'period', 'symbol', 'left', 'ref_day', 'ref', 'shares', 'at_leave', 'outcome', 'first_day', 'sold', 'price', 'days',
                 'cash', 'spy', 'held', 'end']
         w = csv.DictWriter(f, keys, extrasaction='ignore')
         w.writeheader()
         w.writerows(rows)
 
-    md = [f'# Selling a stock that leaves the list: +{tp:g}% / −{sl:g}%', '',
+    md = [f'# Selling a stock that leaves the list: {title}', '',
           f'The comeback and the dip on the five 6-year periods (2005–10 to 2021–26, overlapping by 2 years), 60,000 a period, '
           f'the leaders drawn again every {refresh} months (`comeback-leaders-{base}.md`, `dip-leaders-{base}.md`). A stock held '
-          f'when a refresh drops it from the list becomes a sell candidate, from its last close before the refresh: a close at '
-          f'+{tp:g}% or more (take profit, TP) or −{sl:g}% or less (stop loss, SL) sells it at the next open, with the runs\' '
+          f'when a refresh drops it from the list becomes a sell candidate: {how}, with the runs\' '
           'costs (0.2% a trade). A stock back on the list at a later refresh first is watched again and kept. Script: '
           '`research/sell_on_leave.py`; every position in `sell-on-leave' + tag + '.csv`.', '',
           'Only the stocks sold are compared: the sale money, kept as cash or put into SPY to the period\'s end, against holding '
           'them to the period\'s end (the runs\' end value, no sale). Nothing else in the run changes.', '']
 
     md += ['## What happened to the stocks that left the list', '',
-           '| | Positions | Value when they left | TP | SL | Neither (held to the end) | Back on the list |', '|---|---|---|---|---|---|---|']
+           '| | Positions | Value when they left | ' + ' | '.join(exits) + ' | Sold on the first day | Neither (held to the end) | Back on the list |',
+           '|---|---|---|' + '---|' * (len(exits) + 3)]
     for s in ('comeback', 'dip'):
         r = [x for x in rows if x['strategy'] == s]
         n = lambda o: sum(x['outcome'] == o for x in r)
-        md.append(f"| {s.title()} | {len(r)} | {money(sum(x['at_leave'] for x in r))} | {n('TP')} | {n('SL')} | {n('held')} | {n('back')} |")
+        md.append(f"| {s.title()} | {len(r)} | {money(sum(x['at_leave'] for x in r))} | " + ' | '.join(str(n(e)) for e in exits)
+                  + f" | {sum(bool(x.get('first_day')) for x in r)} | {n('held')} | {n('back')} |")
     md.append('')
 
     md += ['## The stocks sold: sale against holding to the end', '',
@@ -152,8 +200,8 @@ def main():
            'Sale into SPY | Into SPY − held | Sales better than holding |', '|---|---|---|---|---|---|---|---|---|---|']
     summary = {}
     for s in ('comeback', 'dip'):
-        for o in ('TP', 'SL', 'All'):
-            r = [x for x in rows if x['strategy'] == s and (x['outcome'] == o or (o == 'All' and x['outcome'] in ('TP', 'SL')))]
+        for o in (exits + ('All',) if len(exits) > 1 else ('All',)):
+            r = [x for x in rows if x['strategy'] == s and (x['outcome'] == o or (o == 'All' and x['outcome'] in exits))]
             if not r:
                 continue
             a, c, h, y = (sum(x[k] for x in r) for k in ('at_leave', 'cash', 'held', 'spy'))
@@ -169,20 +217,19 @@ def main():
     for s in ('comeback', 'dip'):
         cells = []
         for p in periods(length=6, step=4, count=5):
-            r = [x for x in rows if x['strategy'] == s and x['period'] == p['label'] and x['outcome'] in ('TP', 'SL')]
+            r = [x for x in rows if x['strategy'] == s and x['period'] == p['label'] and x['outcome'] in exits]
             cells.append(f"{money(sum(x['spy'] - x['held'] for x in r))} ({len(r)})" if r else '–')
         md.append(f'| {s.title()} | ' + ' | '.join(cells) + ' |')
     md.append('')
 
     md += ['## Largest differences', '', '| Strategy | Period | Stock | Left | Exit | Sold | Held to the end | Sale into SPY − held |',
            '|---|---|---|---|---|---|---|---|']
-    sold = sorted((x for x in rows if x['outcome'] in ('TP', 'SL')), key=lambda x: x['spy'] - x['held'])
+    sold = sorted((x for x in rows if x['outcome'] in exits), key=lambda x: x['spy'] - x['held'])
     for x in sold[:8] + sold[-5:]:
         md.append(f"| {x['strategy'].title()} | {x['period']} | {x['symbol']} | {x['left']} | {x['outcome']} {x['sold']} | "
                   f"{pct(x['price'] / x['ref'] - 1)} | {pct(x['held'] / x['at_leave'] - 1)} | {money(x['spy'] - x['held'])} |")
     md.append('')
-    if not tag:
-        md += FINDINGS
+    md += FINDINGS.get(tag, [])
     (OUT / f'sell-on-leave{tag}.md').write_text('\n'.join(md), encoding='utf-8')
     for k, v in summary.items():
         print(k, v)

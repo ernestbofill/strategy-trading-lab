@@ -212,3 +212,14 @@ sold at +30% or −10% from its last close before the refresh, against holding i
 - **On this test, keeping beats selling:** a dropped leader does about as well as SPY or better, as the refresh tests found.
   Stop watching it for buys and keep it.
 
+## Selling on lower highs (2026-12-06)
+
+`sell-on-leave-lower-highs-40-110.md`: the same test, with a stock that left the list sold when its 40-day high is below its
+110-day high.
+
+- **It sells them all, half on the first day** (median 7 days comeback, 13 dip): a dropped stock is usually already making
+  lower highs.
+- **It loses to holding by about as much as +30% / −10%:** into SPY −6.7% (comeback) and −5.3% (dip), −22,557 and −21,580
+  over the 5 periods. Half the sales beat holding; the misses are the same leaders (PWR, NVDA, AMD, GILD).
+- With both exits, keeping a dropped leader beats selling it.
+

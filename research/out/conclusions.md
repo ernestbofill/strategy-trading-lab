@@ -240,3 +240,22 @@ money into SPY, against holding to the period's end):
   going (NVDA, AMD, PWR).
 - **No exit tested beats holding a dropped leader;** the less a rule sells, the less it costs.
 
+## Selling after 28 months off the list (2026-12-06)
+
+`sell-on-leave-after-28m.md`: a stock still off the list 28 months after it left is sold (month 55 for one dropped at month
+27; one dropped at month 54 reaches the period's end first). The four exits over every dropped position (sale money into SPY,
+against holding to the period's end):
+
+| Exit | Comeback: sold of 191, cost | Dip: sold of 180, cost |
+|---|---|---|
+| +30% / −10% | 184, −23,962 | 172, −24,685 |
+| Lower highs, 40 / 110 days | 191, −22,557 | 180, −21,580 |
+| +100% / −50% | 66, −15,563 | 68, −16,613 |
+| **After 28 months off the list** | 56, **−3,962** | 60, **+1,415** |
+
+- **About even with holding, the best of the four:** half the sales beat holding, and no single stock moves it by more than
+  3,392. About 3 in 10 stocks dropped at month 27 came back on the list at month 54 and are kept.
+- **A stock off the list for two refreshes does about as well as SPY from then on:** selling it costs nothing and gains
+  nothing; its money could go to signals the budget can't pay. Only about 17 months are left after the sale, so the test is
+  small; 8-year periods would show more.
+

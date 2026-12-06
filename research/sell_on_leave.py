@@ -2,6 +2,7 @@
 
 Usage: python research/sell_on_leave.py [--tp 30] [--sl 10] [--base 6y-refresh27m]
        python research/sell_on_leave.py --rule lower-highs [--short 40] [--long 110]
+       python research/sell_on_leave.py --rule after --months 28
 
 Reads the runs comeback-leaders-<base> and dip-leaders-<base> in research/out and their draft (data/draft-<base>.json). A stock
 held when a refresh drops it from the list becomes a sell candidate, from the last close before the refresh day (the
@@ -11,11 +12,12 @@ watched again and not sold. The rest are held to the period's end, as the runs d
 
 --rule lower-highs: instead, the first close from the refresh day on where the highest close of the last `short` trading days
 is below the highest close of the last `long` (the stock makes lower highs) sells it at the next open.
+--rule after: a stock still off the list `months` after it left is sold at the next open after that day.
 
 Only the stocks sold are compared: the money from the sale (kept as cash, or put into SPY to the period's end) against
 holding them to the period's end. The sale changes nothing else in the run (the strategy's budget doesn't get the money back).
 
-Writes research/out/sell-on-leave[-<tp>-<sl> | -lower-highs-<short>-<long>].md and .csv.
+Writes research/out/sell-on-leave[-<tp>-<sl> | -lower-highs-<short>-<long> | -after-<months>m].md and .csv.
 """
 import bisect, csv, datetime as dt, json, statistics as st, sys
 from pathlib import Path
@@ -66,7 +68,7 @@ def events(base, strategy, rule, refresh=27, length=6):
                 i0, i1 = bisect.bisect_left(d, left), bisect.bisect_left(d, stop)
                 exit_ = sold = price = None
                 for i in range(i0, i1):
-                    exit_ = rule(c, i, ref)
+                    exit_ = rule(d, c, i, ref, left)
                     if exit_:
                         j = i + 1 if i + 1 < len(d) and d[i + 1] <= end else i
                         sold, price = d[j], (o[j] if j > i else c[i])
@@ -88,14 +90,20 @@ def events(base, strategy, rule, refresh=27, length=6):
 
 
 def take_profit_stop_loss(tp, sl):
-    def rule(c, i, ref):
+    def rule(d, c, i, ref, left):
         return 'TP' if c[i] >= ref * (1 + tp / 100) else 'SL' if c[i] <= ref * (1 - sl / 100) else None
     return rule
 
 
 def lower_highs(short, long):
-    def rule(c, i, ref):
+    def rule(d, c, i, ref, left):
         return 'LH' if max(c[i - short + 1:i + 1]) < max(c[i - long + 1:i + 1]) else None
+    return rule
+
+
+def after(months):
+    def rule(d, c, i, ref, left):
+        return 'Time' if d[i] >= add_months(left, months) else None
     return rule
 
 
@@ -149,6 +157,23 @@ FINDINGS = {'': ['## What it shows', '',
             "- **Late leavers have little time:** a stock dropped at month 54 has 18 months left in its period, so it rarely reaches "
             "+100% or −50%.",
             "- **Same periods, one seed, survivorship**, as for every run here.", ''],
+            '-after-28m': ['## What it shows', '',
+            "1. **Only the stocks dropped at month 27 can be sold:** 28 months later is month 55, after the next refresh (month 54); "
+            "a stock dropped at month 54 reaches 28 months after its period ends. Of the stocks dropped at month 27, 56 + 22 "
+            "(comeback) and 60 + 28 (dip), about 3 in 10 came back on the list at month 54 and are kept; the rest are sold at "
+            "month 55, with about 17 months of the period left.",
+            "2. **About even with holding, the best of the four exits tested:** put into SPY, the sales end −3,962 (−4.3%) for the "
+            "comeback and +1,415 (+1.2%) for the dip over the 5 periods; half the sales beat holding (28 of 56, 34 of 60).",
+            "3. **No crash or rally decides it:** the differences are small, 3,392 at most (AMD, sold at +78% in August 2025, +360% "
+            "held). By period it helps the dip in 3 of 5 (most in 2013–18, +4,734) and the comeback in 1 of 5.",
+            "4. **So a stock that stays off the list for two refreshes is no worse than SPY from then on,** and no better: selling it "
+            "frees money without a cost, but no gain either.", '',
+            '## Caveats', '',
+            "- **Little time after the sale:** about 17 months, so the effect is small by construction. On 8-year periods a sale at "
+            "month 55 would leave 41 months.",
+            "- **The sale money isn't reinvested by the strategy** (SPY to the period's end stands in for it); with the list "
+            "refreshed, both runs leave signals unpaid, which the money would buy in the app.",
+            "- **Same periods, one seed, survivorship**, as for every run here.", ''],
             '-lower-highs-40-110': ['## What it shows', '',
             "1. **It sells every stock that leaves the list, most within days:** all 191 comeback and 180 dip positions, 90 and 85 "
             "on the first day (median 7 and 13 days). A stock usually leaves the list because its momentum faded, so its 110-day "
@@ -181,6 +206,12 @@ def main():
         title = f'lower highs ({short}-day high below the {long}-day high)'
         how = (f'on the first close from the refresh day on where the highest close of the last {short} trading days is below '
                f'the highest close of the last {long} (lower highs, LH), it is sold at the next open')
+    elif args.get('--rule') == 'after':
+        months = int(args.get('--months', 28))
+        rule, exits, tag = after(months), ('Time',), f'-after-{months}m'
+        title = f'after {months} months off the list'
+        how = (f'if it is still off the list {months} months after it left, it is sold at the next open after the first close '
+               "from that day on (the period's end comes first for a stock dropped at the last refresh)")
     else:
         tp, sl = float(args.get('--tp', 30)), float(args.get('--sl', 10))
         rule, exits, tag = take_profit_stop_loss(tp, sl), ('TP', 'SL'), '' if (tp, sl) == (30, 10) else f'-{tp:g}-{sl:g}'

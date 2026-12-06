@@ -24,7 +24,8 @@ sit in SPY (the index strategy), so the shared run's whole account (positions + 
 every deposit into SPY. Costs 0.2% a trade on the strategies, none on the SPY moves.
 
 Writes research/out/combined[-<initial>-<monthly>][-cap<n>][-comeback<n>].md and .csv (one line per period, run and
-strategy) and -refused.csv.
+strategy) -refused.csv and -at-work.csv (the shared run's
+money each month: put in, idle, each strategy at cost and at value).
 """
 import argparse, bisect, csv, datetime as dt, json, random
 from collections import defaultdict
@@ -153,7 +154,7 @@ def simulate(p, trades, lists, refresh_days, a, shared):
     flows = {s: [] for s in STRATS}
     refused, sales = [], []
     pending = {}  # (strategy, symbol) -> sale day, for the dip and comeback
-    trace = []
+    trace, monthly = [], []
     paid = {s: 0 for s in STRATS}
     for today in days:
         spy = last_close('SPY', today)
@@ -215,6 +216,11 @@ def simulate(p, trades, lists, refresh_days, a, shared):
             paid[s] += 1
         if today in sd and sd[bisect.bisect_left(sd, today)] == today:
             trace.append((today, cash, put_in, {s: sum(cost[s].values()) for s in STRATS}))
+            if today in deposits:  # Monthly: what each strategy holds, at cost and at value.
+                monthly.append(dict(day=today, put_in=put_in, idle=round(cash, 2),
+                                    **{f'{s}_cost': round(sum(cost[s].values()), 2) for s in STRATS},
+                                    **{f'{s}_value': round(sum(sh * last_close(cycles[k]['symbol'] if s == 'bear' else k, today)
+                                                               for k, sh in hold[s].items()), 2) for s in STRATS}))
 
     # The period's end: what is held, at the last close.
     endv = {}
@@ -226,7 +232,7 @@ def simulate(p, trades, lists, refresh_days, a, shared):
         endv[s] = v
     last = trace[-1][0]
     account = sum(endv.values()) + spy_units * last_close('SPY', end)
-    return dict(flows=flows, endv=endv, end=last, refused=refused, sales=sales, trace=trace, paid=paid, put_in=put_in,
+    return dict(flows=flows, endv=endv, end=last, refused=refused, sales=sales, trace=trace, monthly=monthly, paid=paid, put_in=put_in,
                 deposits=deposits, account=account, cash=cash)
 
 
@@ -312,6 +318,11 @@ def write(a, P, rows, refused, results, trades):
         w = csv.DictWriter(f, list(rows[0]))
         w.writeheader()
         w.writerows(rows)
+    with open(OUT / f'{tag}-at-work.csv', 'w', newline='', encoding='utf-8') as f:
+        m = [dict(period=p['label'], **x) for p in P for x in results[p['label'], 'shared']['monthly']]
+        w = csv.DictWriter(f, list(m[0]))
+        w.writeheader()
+        w.writerows(m)
     with open(OUT / f'{tag}-refused.csv', 'w', newline='', encoding='utf-8') as f:
         w = csv.DictWriter(f, list(refused[0]) if refused else ['period'])
         w.writeheader()

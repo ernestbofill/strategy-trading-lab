@@ -861,12 +861,13 @@ bought in the index. *IRR of the extra*: that money's own rate a year, from its 
 
 (The list's own IRR on the regular deposits: 13.2 / 13.4 / 13.3 / 19.9%.)
 
-- **The crash money earns more than the regular deposits:** about 19% a year against 13% to 20%, 3 to 6 points more in
+- **The crash money earns more than the regular deposits:** about 19% a year against 13% to 20%, 2 to 6 points more in
   each period with a signal. Buying at the lows pays, as timing and not only as more money.
 - **SPY and the Nasdaq earn the same per unit of money** (19.0% against 19.1%). They differ in how often they ask: SPY 3
-  cycles (2008, 2020, 2022), the Nasdaq 5 (2008, 2020, 2022, and 2020 and 2022 again in the overlapping periods; the
-  Nasdaq fell 25% in 2022, SPY did not in 2015–22). The 2008 signal is the same day for both.
-- **The DAX adds the most cycles** (5 of 13, including 2011, when neither US index fell 25%), at a slightly lower rate.
+  cycles (October 2008; March 2020, which counts in two periods), the Nasdaq 5 (the same, plus May 2022 in two periods:
+  SPY didn't fall 25% from its 126-day high in 2022). The 2008 and 2020 signals are the same day for both.
+- **The DAX adds 5 of the 13 cycles** (October 2008, August 2011 in two periods, March 2020 in two), one of them in 2011
+  when neither US index fell 25%.
 - **So the choice of index is about how much new money you want to put in,** not about the return: SPY asks about 7,500
   over the 4 periods, the Nasdaq 12,500, all 3 32,500.
 - **Caveat:** 13 cycles in 4 crashes, all of which recovered within a few years; and the periods overlap, so the same

@@ -958,10 +958,10 @@ next deposit.
 | Costs a period | – | 426 to 573 | 317 to 427 |
 | Worst year (2008) | −40.9% | −42.0% | −41.2% |
 
-- **The costs are small:** about 300 to 600 per 6-year period, 1% to 1.4% of the money put in over the 6 years; the 0.2% used
+- **The costs are small:** about 300 to 600 per 6-year period, 0.8% to 1.3% of the money put in over the 6 years; the 0.2% used
   so far was about right.
 - **Buying in turn instead of all 45 at once changes little:** the totals end within 1,500 of each other; single periods move
-  by up to 1.2 points, from which stocks happen to be bought when, not from the costs.
+  by up to 1.1 points, from which stocks happen to be bought when, not from the costs.
 - **200 is the better minimum:** a quarter fewer trades and costs, the same result. With $1 a trade the fee is 0.4% of a 250
   buy (0.7% of 150).
 - **Not modelled:** the 0.75% EUR to USD conversion, which applies to SPY the same way (about 3.75 on a 500 deposit; none

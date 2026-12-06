@@ -430,3 +430,25 @@ DAX); no strategy above 50% of the money put in so far; the decided sells (28 mo
   48,500).
 - **Caveats:** a refused buy is lost here (the app retries it while its window is open); SPY moves have no costs; the bear
   mixes currencies; same draws and survivorship as every run.
+
+### Less money: 1,500 plus 350 a month, the comeback up to 60%
+
+`out/combined-1500-350-comeback60.md` (`python research/combined.py --initial 1500 --monthly 350 --cap-comeback 60`).
+34,750 put in a period instead of 48,500 (−28%).
+
+| | 1,000 + 500, all 50% | 1,500 + 350, comeback 60% |
+|---|---|---|
+| Signals paid | 969 (78%) | 882 (71%): dip 74%, comeback 60%, bear 86% |
+| Refused: budget / cap | 0 / 268 | 118 / 237 |
+| IRR pooled (unlimited: 15.9%) | 16.6% | 16.2% |
+| Idle at the period's end | 22,298–35,034 | 12,207–20,891 |
+| Account against every deposit in SPY | +2.0 to +3.6 points a year | +1.9 to +4.0 points a year |
+
+- **Now the money runs out, in the crashes:** below 100 on 137 days in 2007–14 (from December 2007, 51 buys refused in
+  2008–09) and 99 days in 2019–26 (38 refused in 2020). The dip and the comeback have spent it by then.
+- **The bear loses its best buys:** 9 of 65 refused, all in November 2008 and March–May 2020, its IRR in 2019–26 down from
+  65.7% to 57.8%. The strategy meant for crashes finds the budget empty when the crash comes.
+- **The comeback's 60% doesn't help:** it is paid less (60% against 64%), refused 76 times for money and 48 for its cap;
+  with less money the budget runs out before the cap.
+- **The IRR barely moves** (16.2% against 16.6%) and the account still beats SPY in every period. Less money means less
+  invested and less gain, not worse trades; a third to 60% of the deposits still sits idle at the end.

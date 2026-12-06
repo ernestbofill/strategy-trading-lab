@@ -43,7 +43,7 @@ From `research/combined.py`. 1,000 at the start and 500 on each month's first tr
 
 ## Bottlenecks (shared run)
 
-| Period | Refused: budget | Refused: 50% cap | By strategy (budget / cap) | Days the budget was below 100 | Below 400 | First day below 100 | Most idle |
+| Period | Refused: budget | Refused: cap | By strategy (budget / cap) | Days the budget was below 100 | Below 400 | First day below 100 | Most idle |
 |---|---|---|---|---|---|---|---|
 | 2007–14 | 0 | 54 | dip 0 / 21, comeback 0 / 33, bear 0 / 0 | 0 of 2014 | 2 | — | 27,488 |
 | 2011–18 | 0 | 59 | dip 0 / 44, comeback 0 / 15, bear 0 / 0 | 0 of 2012 | 0 | — | 36,134 |

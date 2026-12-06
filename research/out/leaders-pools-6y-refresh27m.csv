@@ -1,0 +1,1030 @@
+period,group,size_rank,symbol,ticker,name,sector,industry,traded_musd,momentum_pct,picked
+2005-01-01,Semiconductors,1,INTC,INTC,Intel Corporation,Technology,Semiconductors,1569.3,-28.9,False
+2005-01-01,Semiconductors,2,AMAT,AMAT,"Applied Materials, Inc.",Technology,Semiconductor Equipment & Materials,570.7,-20.8,False
+2005-01-01,Semiconductors,3,QCOM,QCOM,QUALCOMM Incorporated,Technology,Semiconductors,548.3,63.4,True
+2005-01-01,Semiconductors,4,TXN,TXN,Texas Instruments Incorporated,Technology,Semiconductors,279.8,-14.7,True
+2005-01-01,Semiconductors,5,KLAC,KLAC,KLA Corporation,Technology,Semiconductor Equipment & Materials,252.1,-16.2,True
+2005-01-01,Semiconductors,6,AMD,AMD,"Advanced Micro Devices, Inc.",Technology,Semiconductors,240.9,52.2,True
+2005-01-01,Semiconductors,7,ADI,ADI,"Analog Devices, Inc.",Technology,Semiconductors,148.5,-17.2,False
+2005-01-01,Semiconductors,8,NVDA,NVDA,NVIDIA Corporation,Technology,Semiconductors,128.2,-13.9,True
+2005-01-01,Semiconductors,9,MU,MU,"Micron Technology, Inc.",Technology,Semiconductors,92.1,-17.0,False
+2005-01-01,Semiconductors,10,TER,TER,"Teradyne, Inc.",Technology,Semiconductor Equipment & Materials,46.4,-27.8,False
+2005-01-01,Software,1,MSFT,MSFT,Microsoft Corporation,Technology,Software—Infrastructure,2127.7,10.3,False
+2005-01-01,Software,2,ORCL,ORCL,Oracle Corporation,Technology,Software—Infrastructure,537.8,-1.4,False
+2005-01-01,Software,3,GEN,SYMC,Gen Digital Inc.,Technology,Software—Infrastructure,401.4,91.4,True
+2005-01-01,Software,4,NTAP,NTAP,"NetApp, Inc.",Technology,Software—Infrastructure,151.8,62.7,True
+2005-01-01,Software,5,ADBE,ADBE,Adobe Inc.,Technology,Software—Application,133.1,59.6,True
+2005-01-01,Software,6,ADSK,ADSK,"Autodesk, Inc.",Technology,Software—Application,107.5,170.5,True
+2005-01-01,Software,7,INTU,INTU,Intuit Inc.,Technology,Software—Application,70.9,-17.4,False
+2005-01-01,Software,8,ADP,ADP,"Automatic Data Processing, Inc.",Technology,Software—Application,67.7,16.3,False
+2005-01-01,Software,9,PAYX,PAYX,"Paychex, Inc.",Technology,Software—Application,53.7,-7.0,False
+2005-01-01,Software,10,PTC,PTC,PTC Inc.,Technology,Software—Application,12.2,48.9,True
+2005-01-01,Grid and power equipment,1,ITW,ITW,Illinois Tool Works Inc.,Industrials,Specialty Industrial Machinery,98.9,16.1,False
+2005-01-01,Grid and power equipment,2,EMR,EMR,Emerson Electric Co.,Industrials,Specialty Industrial Machinery,77.7,7.0,False
+2005-01-01,Grid and power equipment,3,PH,PH,Parker-Hannifin Corporation,Industrials,Specialty Industrial Machinery,68.2,31.3,True
+2005-01-01,Grid and power equipment,4,ETN,ETN,Eaton Corporation plc,Industrials,Specialty Industrial Machinery,55.5,32.0,True
+2005-01-01,Grid and power equipment,5,CMI,CMI,Cummins Inc.,Industrials,Specialty Industrial Machinery,52.5,65.4,True
+2005-01-01,Grid and power equipment,6,ITT,ITT,ITT Inc.,Industrials,Specialty Industrial Machinery,42.3,14.7,False
+2005-01-01,Grid and power equipment,7,ROK,ROK,"Rockwell Automation, Inc.",Industrials,Specialty Industrial Machinery,39.0,34.9,True
+2005-01-01,Grid and power equipment,8,DOV,DOV,Dover Corporation,Industrials,Specialty Industrial Machinery,33.9,7.0,False
+2005-01-01,Grid and power equipment,9,FLR,FLR,Fluor Corporation,Industrials,Engineering & Construction,30.2,35.2,True
+2005-01-01,Utilities and renewables,1,EXC,EXC,Exelon Corporation,Utilities,Utilities—Regulated Electric,102.3,29.6,True
+2005-01-01,Utilities and renewables,2,D,D,"Dominion Energy, Inc.",Utilities,Utilities—Regulated Electric,101.6,4.8,False
+2005-01-01,Utilities and renewables,3,ETR,ETR,Entergy Corporation,Utilities,Utilities—Regulated Electric,72.5,15.5,True
+2005-01-01,Utilities and renewables,4,DUK,DUK,Duke Energy Corporation,Utilities,Utilities—Regulated Electric,72.0,26.2,True
+2005-01-01,Utilities and renewables,5,PEG,PEG,Public Service Enterprise Group Incorporated,Utilities,Utilities—Regulated Electric,63.8,2.7,False
+2005-01-01,Utilities and renewables,6,SO,SO,The Southern Company,Utilities,Utilities—Regulated Electric,62.0,12.5,False
+2005-01-01,Utilities and renewables,7,NEE,NEE,"NextEra Energy, Inc.",Utilities,Utilities—Regulated Electric,61.0,11.6,False
+2005-01-01,Utilities and renewables,8,PCG,PCG,PG&E Corporation,Utilities,Utilities—Regulated Electric,59.9,18.1,True
+2005-01-01,Oil and gas,1,XOM,XOM,ExxonMobil Holdings Corporation,Energy,Oil & Gas Integrated,608.7,26.5,False
+2005-01-01,Oil and gas,2,CVX,CVX,Chevron Corporation,Energy,Oil & Gas Integrated,286.9,26.2,False
+2005-01-01,Oil and gas,3,COP,COP,ConocoPhillips,Energy,Oil & Gas E&P,257.1,34.4,True
+2005-01-01,Oil and gas,4,APA,APA,APA Corporation,Energy,Oil & Gas E&P,119.6,24.7,False
+2005-01-01,Oil and gas,5,DVN,DVN,Devon Energy Corporation,Energy,Oil & Gas E&P,116.0,36.9,True
+2005-01-01,Oil and gas,6,OXY,OXY,Occidental Petroleum Corporation,Energy,Oil & Gas E&P,111.6,36.8,True
+2005-01-01,Banks,1,C,C,Citigroup Inc.,Financial Services,Banks—Diversified,634.8,-3.3,False
+2005-01-01,Banks,2,JPM,JPM,JPMorgan Chase & Co.,Financial Services,Banks—Diversified,386.8,7.7,False
+2005-01-01,Banks,3,BAC,BAC,Bank of America Corporation,Financial Services,Banks—Diversified,383.1,22.1,True
+2005-01-01,Banks,4,GS,GS,"The Goldman Sachs Group, Inc.",Financial Services,Capital Markets,342.7,10.9,True
+2005-01-01,Banks,5,MS,MS,Morgan Stanley,Financial Services,Capital Markets,230.4,-6.8,False
+2005-01-01,Banks,6,WFC,WFC,Wells Fargo & Company,Financial Services,Banks—Diversified,206.0,11.3,True
+2005-01-01,Big pharma,1,PFE,PFE,Pfizer Inc.,Healthcare,Drug Manufacturers—General,1145.1,-18.3,False
+2005-01-01,Big pharma,2,MRK,MRK,"Merck & Co., Inc.",Healthcare,Drug Manufacturers—General,589.2,-36.9,False
+2005-01-01,Big pharma,3,AMGN,AMGN,Amgen Inc.,Healthcare,Drug Manufacturers—General,437.4,0.9,True
+2005-01-01,Big pharma,4,JNJ,JNJ,Johnson & Johnson,Healthcare,Drug Manufacturers—General,418.1,21.9,True
+2005-01-01,Big pharma,5,LLY,LLY,Eli Lilly and Company,Healthcare,Drug Manufacturers—General,253.1,-21.4,False
+2005-01-01,Big pharma,6,BIIB,BIIB,Biogen Inc.,Healthcare,Drug Manufacturers—General,234.2,67.6,True
+2005-01-01,Hardware,1,CSCO,CSCO,"Cisco Systems, Inc.",Technology,Communication Equipment,1026.8,-20.8,False
+2005-01-01,Hardware,2,AAPL,AAPL,Apple Inc.,Technology,Consumer Electronics,807.9,206.4,True
+2005-01-01,Hardware,3,MSI,MSI,"Motorola Solutions, Inc.",Technology,Communication Equipment,273.9,36.5,True
+2005-01-01,Hardware,4,HPQ,HPQ,HP Inc.,Technology,Computer Hardware,197.1,-10.1,False
+2005-01-01,Hardware,5,GLW,GLW,Corning Incorporated,Technology,Electronic Components,108.5,14.9,True
+2005-01-01,Hardware,6,VIAV,VIAV,Viavi Solutions Inc.,Technology,Communication Equipment,87.8,-16.9,False
+2005-01-01,Internet and platforms,1,EBAY,EBAY,eBay Inc.,Consumer Cyclical,Internet Retail,954.8,85.7,True
+2005-01-01,Internet and platforms,2,DIS,DIS,The Walt Disney Company,Communication Services,Entertainment,157.6,16.7,True
+2005-01-01,Internet and platforms,3,F,F,Ford Motor Company,Consumer Cyclical,Auto Manufacturers,112.8,-9.1,True
+2007-04-01,Semiconductors,1,INTC,INTC,Intel Corporation,Technology,Semiconductors,1396.9,-0.4,True
+2007-04-01,Semiconductors,2,QCOM,QCOM,QUALCOMM Incorporated,Technology,Semiconductors,863.4,-21.4,False
+2007-04-01,Semiconductors,3,TXN,TXN,Texas Instruments Incorporated,Technology,Semiconductors,549.8,-6.6,False
+2007-04-01,Semiconductors,4,AMAT,AMAT,"Applied Materials, Inc.",Technology,Semiconductor Equipment & Materials,497.7,2.4,True
+2007-04-01,Semiconductors,5,AMD,AMD,"Advanced Micro Devices, Inc.",Technology,Semiconductors,422.7,-57.8,False
+2007-04-01,Semiconductors,6,NVDA,NVDA,NVIDIA Corporation,Technology,Semiconductors,389.7,3.6,True
+2007-04-01,Semiconductors,7,KLAC,KLAC,KLA Corporation,Technology,Semiconductor Equipment & Materials,249.0,2.5,True
+2007-04-01,Semiconductors,8,MU,MU,"Micron Technology, Inc.",Technology,Semiconductors,181.4,-20.2,False
+2007-04-01,Semiconductors,9,ADI,ADI,"Analog Devices, Inc.",Technology,Semiconductors,127.4,-6.3,False
+2007-04-01,Semiconductors,10,TER,TER,"Teradyne, Inc.",Technology,Semiconductor Equipment & Materials,52.6,-1.3,True
+2007-04-01,Software,1,MSFT,MSFT,Microsoft Corporation,Technology,Software—Infrastructure,1849.4,3.4,False
+2007-04-01,Software,2,ORCL,ORCL,Oracle Corporation,Technology,Software—Infrastructure,667.2,21.3,True
+2007-04-01,Software,3,GEN,SYMC,Gen Digital Inc.,Technology,Software—Infrastructure,317.6,-0.9,False
+2007-04-01,Software,4,ADBE,ADBE,Adobe Inc.,Technology,Software—Application,234.3,9.5,True
+2007-04-01,Software,5,NTAP,NTAP,"NetApp, Inc.",Technology,Software—Infrastructure,180.9,3.1,False
+2007-04-01,Software,6,ADP,ADP,"Automatic Data Processing, Inc.",Technology,Software—Application,128.0,6.8,True
+2007-04-01,Software,7,INTU,INTU,Intuit Inc.,Technology,Software—Application,121.3,10.3,True
+2007-04-01,Software,8,ADSK,ADSK,"Autodesk, Inc.",Technology,Software—Application,114.4,4.5,True
+2007-04-01,Software,9,PAYX,PAYX,"Paychex, Inc.",Technology,Software—Application,109.9,-3.0,False
+2007-04-01,Software,10,VRSN,VRSN,"VeriSign, Inc.",Technology,Software—Infrastructure,70.1,0.8,False
+2007-04-01,Grid and power equipment,1,CMI,CMI,Cummins Inc.,Industrials,Specialty Industrial Machinery,139.8,30.1,True
+2007-04-01,Grid and power equipment,2,ITW,ITW,Illinois Tool Works Inc.,Industrials,Specialty Industrial Machinery,119.8,8.4,True
+2007-04-01,Grid and power equipment,3,EMR,EMR,Emerson Electric Co.,Industrials,Specialty Industrial Machinery,109.4,3.7,True
+2007-04-01,Grid and power equipment,4,ETN,ETN,Eaton Corporation plc,Industrials,Specialty Industrial Machinery,97.3,11.2,True
+2007-04-01,Grid and power equipment,5,PH,PH,Parker-Hannifin Corporation,Industrials,Specialty Industrial Machinery,88.7,3.4,True
+2007-04-01,Grid and power equipment,6,FLR,FLR,Fluor Corporation,Industrials,Engineering & Construction,85.5,-0.5,False
+2007-04-01,Grid and power equipment,7,ROK,ROK,"Rockwell Automation, Inc.",Industrials,Specialty Industrial Machinery,81.6,-14.9,False
+2007-04-01,Grid and power equipment,8,ITT,ITT,ITT Inc.,Industrials,Specialty Industrial Machinery,64.7,-0.2,False
+2007-04-01,Grid and power equipment,9,DOV,DOV,Dover Corporation,Industrials,Specialty Industrial Machinery,58.8,-1.3,False
+2007-04-01,Utilities and renewables,1,EXC,EXC,Exelon Corporation,Utilities,Utilities—Regulated Electric,199.0,24.1,False
+2007-04-01,Utilities and renewables,2,D,D,"Dominion Energy, Inc.",Utilities,Utilities—Regulated Electric,174.8,26.3,True
+2007-04-01,Utilities and renewables,3,DUK,DUK,Duke Energy Corporation,Utilities,Utilities—Regulated Electric,163.7,18.3,False
+2007-04-01,Utilities and renewables,4,ETR,ETR,Entergy Corporation,Utilities,Utilities—Regulated Electric,142.0,42.8,True
+2007-04-01,Utilities and renewables,5,NEE,NEE,"NextEra Energy, Inc.",Utilities,Utilities—Regulated Electric,125.9,48.6,True
+2007-04-01,Utilities and renewables,6,SO,SO,The Southern Company,Utilities,Utilities—Regulated Electric,106.4,14.4,False
+2007-04-01,Utilities and renewables,7,EIX,EIX,Edison International,Utilities,Utilities—Regulated Electric,101.6,15.3,False
+2007-04-01,Utilities and renewables,8,AEP,AEP,"American Electric Power Company, Inc.",Utilities,Utilities—Regulated Electric,96.7,36.2,True
+2007-04-01,Oil and gas,1,XOM,XOM,ExxonMobil Holdings Corporation,Energy,Oil & Gas Integrated,1809.6,16.7,True
+2007-04-01,Oil and gas,2,COP,COP,ConocoPhillips,Energy,Oil & Gas E&P,851.2,3.0,False
+2007-04-01,Oil and gas,3,CVX,CVX,Chevron Corporation,Energy,Oil & Gas Integrated,708.7,17.7,True
+2007-04-01,Oil and gas,4,OXY,OXY,Occidental Petroleum Corporation,Energy,Oil & Gas E&P,323.6,-1.4,False
+2007-04-01,Oil and gas,5,DVN,DVN,Devon Energy Corporation,Energy,Oil & Gas E&P,290.1,3.6,True
+2007-04-01,Oil and gas,6,APA,APA,APA Corporation,Energy,Oil & Gas E&P,244.4,1.8,False
+2007-04-01,Banks,1,GS,GS,"The Goldman Sachs Group, Inc.",Financial Services,Capital Markets,1624.3,25.8,True
+2007-04-01,Banks,2,C,C,Citigroup Inc.,Financial Services,Banks—Diversified,1047.5,10.0,False
+2007-04-01,Banks,3,BAC,BAC,Bank of America Corporation,Financial Services,Banks—Diversified,816.4,14.4,False
+2007-04-01,Banks,4,JPM,JPM,JPMorgan Chase & Co.,Financial Services,Banks—Diversified,664.9,19.6,True
+2007-04-01,Banks,5,MS,MS,Morgan Stanley,Financial Services,Capital Markets,496.5,17.2,True
+2007-04-01,Banks,6,WFC,WFC,Wells Fargo & Company,Financial Services,Banks—Diversified,429.7,10.8,False
+2007-04-01,Big pharma,1,AMGN,AMGN,Amgen Inc.,Healthcare,Drug Manufacturers—General,915.3,-15.0,False
+2007-04-01,Big pharma,2,PFE,PFE,Pfizer Inc.,Healthcare,Drug Manufacturers—General,890.9,2.2,False
+2007-04-01,Big pharma,3,JNJ,JNJ,Johnson & Johnson,Healthcare,Drug Manufacturers—General,713.4,6.9,False
+2007-04-01,Big pharma,4,MRK,MRK,"Merck & Co., Inc.",Healthcare,Drug Manufacturers—General,440.4,27.8,True
+2007-04-01,Big pharma,5,GILD,GILD,"Gilead Sciences, Inc.",Healthcare,Drug Manufacturers—General,321.2,14.2,True
+2007-04-01,Big pharma,6,BMY,BMY,Bristol-Myers Squibb Company,Healthcare,Drug Manufacturers—General,261.0,10.7,True
+2007-04-01,Hardware,1,AAPL,AAPL,Apple Inc.,Technology,Consumer Electronics,2957.9,36.1,True
+2007-04-01,Hardware,2,CSCO,CSCO,"Cisco Systems, Inc.",Technology,Communication Equipment,1483.5,15.2,True
+2007-04-01,Hardware,3,MSI,MSI,"Motorola Solutions, Inc.",Technology,Communication Equipment,732.9,-18.2,False
+2007-04-01,Hardware,4,HPQ,HPQ,HP Inc.,Technology,Computer Hardware,598.9,19.6,True
+2007-04-01,Hardware,5,GLW,GLW,Corning Incorporated,Technology,Electronic Components,376.4,-25.3,False
+2007-04-01,Hardware,6,VIAV,VIAV,Viavi Solutions Inc.,Technology,Communication Equipment,97.3,-53.7,False
+2007-04-01,Internet and platforms,1,GOOGL,GOOGL,Alphabet Inc.,Communication Services,Internet Content & Information,2737.3,12.9,True
+2007-04-01,Internet and platforms,2,EBAY,EBAY,eBay Inc.,Consumer Cyclical,Internet Retail,588.9,-21.5,False
+2007-04-01,Internet and platforms,3,F,F,Ford Motor Company,Consumer Cyclical,Auto Manufacturers,405.7,-5.0,True
+2007-04-01,Internet and platforms,4,DIS,DIS,The Walt Disney Company,Communication Services,Entertainment,374.4,22.9,True
+2007-04-01,Internet and platforms,5,AMZN,AMZN,"Amazon.com, Inc.",Consumer Cyclical,Internet Retail,267.9,2.8,True
+2009-01-01,Semiconductors,1,INTC,INTC,Intel Corporation,Technology,Semiconductors,1181.2,-44.7,True
+2009-01-01,Semiconductors,2,QCOM,QCOM,QUALCOMM Incorporated,Technology,Semiconductors,879.6,-18.7,True
+2009-01-01,Semiconductors,3,TXN,TXN,Texas Instruments Incorporated,Technology,Semiconductors,325.2,-53.0,False
+2009-01-01,Semiconductors,4,AMAT,AMAT,"Applied Materials, Inc.",Technology,Semiconductor Equipment & Materials,255.8,-46.6,True
+2009-01-01,Semiconductors,5,NVDA,NVDA,NVIDIA Corporation,Technology,Semiconductors,128.7,-78.0,False
+2009-01-01,Semiconductors,6,ADI,ADI,"Analog Devices, Inc.",Technology,Semiconductors,117.5,-44.3,True
+2009-01-01,Semiconductors,7,KLAC,KLAC,KLA Corporation,Technology,Semiconductor Equipment & Materials,100.0,-59.6,False
+2009-01-01,Semiconductors,8,MCHP,MCHP,Microchip Technology Incorporated,Technology,Semiconductors,89.5,-39.9,True
+2009-01-01,Semiconductors,9,MU,MU,"Micron Technology, Inc.",Technology,Semiconductors,72.3,-69.9,False
+2009-01-01,Semiconductors,10,AMD,AMD,"Advanced Micro Devices, Inc.",Technology,Semiconductors,60.1,-70.0,False
+2009-01-01,Software,1,MSFT,MSFT,Microsoft Corporation,Technology,Software—Infrastructure,2108.2,-44.9,False
+2009-01-01,Software,2,ORCL,ORCL,Oracle Corporation,Technology,Software—Infrastructure,834.4,-31.7,True
+2009-01-01,Software,3,ADBE,ADBE,Adobe Inc.,Technology,Software—Application,217.1,-47.4,False
+2009-01-01,Software,4,GEN,SYMC,Gen Digital Inc.,Technology,Software—Infrastructure,213.1,-28.0,True
+2009-01-01,Software,5,ADP,ADP,"Automatic Data Processing, Inc.",Technology,Software—Application,168.0,-8.6,True
+2009-01-01,Software,6,PAYX,PAYX,"Paychex, Inc.",Technology,Software—Application,130.7,-21.2,True
+2009-01-01,Software,7,NTAP,NTAP,"NetApp, Inc.",Technology,Software—Infrastructure,127.7,-49.0,False
+2009-01-01,Software,8,INTU,INTU,Intuit Inc.,Technology,Software—Application,107.6,-29.4,True
+2009-01-01,Software,9,ADSK,ADSK,"Autodesk, Inc.",Technology,Software—Application,86.2,-67.5,False
+2009-01-01,Software,10,CRM,CRM,"Salesforce, Inc.",Technology,Software—Application,84.6,-52.3,False
+2009-01-01,Grid and power equipment,1,EMR,EMR,Emerson Electric Co.,Industrials,Specialty Industrial Machinery,236.1,-41.0,True
+2009-01-01,Grid and power equipment,2,FLR,FLR,Fluor Corporation,Industrials,Engineering & Construction,224.0,-41.4,True
+2009-01-01,Grid and power equipment,3,ITW,ITW,Illinois Tool Works Inc.,Industrials,Specialty Industrial Machinery,157.9,-35.8,True
+2009-01-01,Grid and power equipment,4,J,JEC,Jacobs Solutions Inc.,Industrials,Engineering & Construction,124.0,-58.9,False
+2009-01-01,Grid and power equipment,5,CMI,CMI,Cummins Inc.,Industrials,Specialty Industrial Machinery,119.9,-62.2,False
+2009-01-01,Grid and power equipment,6,ETN,ETN,Eaton Corporation plc,Industrials,Specialty Industrial Machinery,113.1,-53.7,False
+2009-01-01,Grid and power equipment,7,FLS,FLS,Flowserve Corporation,Industrials,Specialty Industrial Machinery,90.5,-53.3,False
+2009-01-01,Grid and power equipment,8,ITT,ITT,ITT Inc.,Industrials,Specialty Industrial Machinery,83.4,-38.3,True
+2009-01-01,Grid and power equipment,9,PH,PH,Parker-Hannifin Corporation,Industrials,Specialty Industrial Machinery,75.3,-46.8,False
+2009-01-01,Grid and power equipment,10,DOV,DOV,Dover Corporation,Industrials,Specialty Industrial Machinery,57.9,-34.1,True
+2009-01-01,Utilities and renewables,1,EXC,EXC,Exelon Corporation,Utilities,Utilities—Regulated Electric,276.6,-32.4,False
+2009-01-01,Utilities and renewables,2,SO,SO,The Southern Company,Utilities,Utilities—Regulated Electric,239.5,-2.4,True
+2009-01-01,Utilities and renewables,3,DUK,DUK,Duke Energy Corporation,Utilities,Utilities—Regulated Electric,197.4,-23.0,False
+2009-01-01,Utilities and renewables,4,NEE,NEE,"NextEra Energy, Inc.",Utilities,Utilities—Regulated Electric,172.0,-29.5,False
+2009-01-01,Utilities and renewables,5,ETR,ETR,Entergy Corporation,Utilities,Utilities—Regulated Electric,161.4,-27.5,False
+2009-01-01,Utilities and renewables,6,D,D,"Dominion Energy, Inc.",Utilities,Utilities—Regulated Electric,141.7,-20.4,True
+2009-01-01,Utilities and renewables,7,FE,FE,FirstEnergy Corp.,Utilities,Utilities—Regulated Electric,135.4,-20.4,True
+2009-01-01,Utilities and renewables,8,PCG,PCG,PG&E Corporation,Utilities,Utilities—Regulated Electric,122.4,-12.5,True
+2009-01-01,Oil and gas,1,XOM,XOM,ExxonMobil Holdings Corporation,Energy,Oil & Gas Integrated,3951.9,-15.7,True
+2009-01-01,Oil and gas,2,CVX,CVX,Chevron Corporation,Energy,Oil & Gas Integrated,1511.5,-17.7,True
+2009-01-01,Oil and gas,3,COP,COP,ConocoPhillips,Energy,Oil & Gas E&P,850.7,-42.4,False
+2009-01-01,Oil and gas,4,OXY,OXY,Occidental Petroleum Corporation,Energy,Oil & Gas E&P,512.8,-40.6,False
+2009-01-01,Oil and gas,5,DVN,DVN,Devon Energy Corporation,Energy,Oil & Gas E&P,474.5,-27.4,True
+2009-01-01,Oil and gas,6,APA,APA,APA Corporation,Energy,Oil & Gas E&P,429.0,-34.9,False
+2009-01-01,Banks,1,JPM,JPM,JPMorgan Chase & Co.,Financial Services,Banks—Diversified,2211.6,-30.0,True
+2009-01-01,Banks,2,BAC,BAC,Bank of America Corporation,Financial Services,Banks—Diversified,2200.0,-62.3,True
+2009-01-01,Banks,3,GS,GS,"The Goldman Sachs Group, Inc.",Financial Services,Capital Markets,2127.7,-68.0,False
+2009-01-01,Banks,4,WFC,WFC,Wells Fargo & Company,Financial Services,Banks—Diversified,2012.7,-5.4,True
+2009-01-01,Banks,5,C,C,Citigroup Inc.,Financial Services,Banks—Diversified,1845.9,-73.7,False
+2009-01-01,Banks,6,MS,MS,Morgan Stanley,Financial Services,Capital Markets,718.2,-75.6,False
+2009-01-01,Big pharma,1,JNJ,JNJ,Johnson & Johnson,Healthcare,Drug Manufacturers—General,1213.6,-11.3,True
+2009-01-01,Big pharma,2,PFE,PFE,Pfizer Inc.,Healthcare,Drug Manufacturers—General,979.9,-26.3,False
+2009-01-01,Big pharma,3,AMGN,AMGN,Amgen Inc.,Healthcare,Drug Manufacturers—General,602.6,19.6,True
+2009-01-01,Big pharma,4,GILD,GILD,"Gilead Sciences, Inc.",Healthcare,Drug Manufacturers—General,486.7,-6.0,True
+2009-01-01,Big pharma,5,MRK,MRK,"Merck & Co., Inc.",Healthcare,Drug Manufacturers—General,469.0,-52.1,False
+2009-01-01,Big pharma,6,BMY,BMY,Bristol-Myers Squibb Company,Healthcare,Drug Manufacturers—General,399.9,-18.8,False
+2009-01-01,Hardware,1,AAPL,AAPL,Apple Inc.,Technology,Consumer Electronics,4428.1,-52.6,True
+2009-01-01,Hardware,2,CSCO,CSCO,"Cisco Systems, Inc.",Technology,Communication Equipment,1182.7,-42.7,True
+2009-01-01,Hardware,3,HPQ,HPQ,HP Inc.,Technology,Computer Hardware,860.1,-30.6,True
+2009-01-01,Hardware,4,GLW,GLW,Corning Incorporated,Technology,Electronic Components,206.6,-62.5,False
+2009-01-01,Hardware,5,MSI,MSI,"Motorola Solutions, Inc.",Technology,Communication Equipment,122.3,-72.9,False
+2009-01-01,Hardware,6,TEL,TEL,TE Connectivity plc,Technology,Electronic Components,70.7,-57.2,False
+2009-01-01,Internet and platforms,1,GOOGL,GOOGL,Alphabet Inc.,Communication Services,Internet Content & Information,2348.5,-59.9,False
+2009-01-01,Internet and platforms,2,AMZN,AMZN,"Amazon.com, Inc.",Consumer Cyclical,Internet Retail,591.4,-56.7,True
+2009-01-01,Internet and platforms,3,DIS,DIS,The Walt Disney Company,Communication Services,Entertainment,429.4,-32.5,True
+2009-01-01,Internet and platforms,4,EBAY,EBAY,eBay Inc.,Consumer Cyclical,Internet Retail,278.5,-59.6,True
+2009-01-01,Internet and platforms,5,F,F,Ford Motor Company,Consumer Cyclical,Auto Manufacturers,227.3,-58.1,True
+2009-07-01,Semiconductors,1,INTC,INTC,Intel Corporation,Technology,Semiconductors,1036.9,-22.4,True
+2009-07-01,Semiconductors,2,QCOM,QCOM,QUALCOMM Incorporated,Technology,Semiconductors,775.0,-2.6,True
+2009-07-01,Semiconductors,3,TXN,TXN,Texas Instruments Incorporated,Technology,Semiconductors,365.8,-25.6,False
+2009-07-01,Semiconductors,4,NVDA,NVDA,NVIDIA Corporation,Technology,Semiconductors,226.4,-42.1,False
+2009-07-01,Semiconductors,5,AMAT,AMAT,"Applied Materials, Inc.",Technology,Semiconductor Equipment & Materials,225.4,-38.6,False
+2009-07-01,Semiconductors,6,KLAC,KLAC,KLA Corporation,Technology,Semiconductor Equipment & Materials,138.8,-30.9,False
+2009-07-01,Semiconductors,7,ADI,ADI,"Analog Devices, Inc.",Technology,Semiconductors,132.1,-19.8,True
+2009-07-01,Semiconductors,8,MU,MU,"Micron Technology, Inc.",Technology,Semiconductors,116.4,-12.4,True
+2009-07-01,Semiconductors,9,MCHP,MCHP,Microchip Technology Incorporated,Technology,Semiconductors,96.8,-23.1,False
+2009-07-01,Semiconductors,10,AMD,AMD,"Advanced Micro Devices, Inc.",Technology,Semiconductors,80.9,-19.3,True
+2009-07-01,Software,1,MSFT,MSFT,Microsoft Corporation,Technology,Software—Infrastructure,1328.8,-18.4,False
+2009-07-01,Software,2,ORCL,ORCL,Oracle Corporation,Technology,Software—Infrastructure,679.6,-4.3,True
+2009-07-01,Software,3,GEN,SYMC,Gen Digital Inc.,Technology,Software—Infrastructure,266.3,-18.9,False
+2009-07-01,Software,4,ADBE,ADBE,Adobe Inc.,Technology,Software—Application,206.2,-26.7,False
+2009-07-01,Software,5,NTAP,NTAP,"NetApp, Inc.",Technology,Software—Infrastructure,194.5,-12.4,True
+2009-07-01,Software,6,ADP,ADP,"Automatic Data Processing, Inc.",Technology,Software—Application,139.0,-7.3,True
+2009-07-01,Software,7,PAYX,PAYX,"Paychex, Inc.",Technology,Software—Application,107.9,-7.0,True
+2009-07-01,Software,8,INTU,INTU,Intuit Inc.,Technology,Software—Application,102.7,-0.6,True
+2009-07-01,Software,9,VRSN,VRSN,"VeriSign, Inc.",Technology,Software—Infrastructure,101.9,-39.0,False
+2009-07-01,Software,10,AKAM,AKAM,"Akamai Technologies, Inc.",Technology,Software—Infrastructure,85.9,-37.5,False
+2009-07-01,Grid and power equipment,1,EMR,EMR,Emerson Electric Co.,Industrials,Specialty Industrial Machinery,186.4,-28.0,True
+2009-07-01,Grid and power equipment,2,FLR,FLR,Fluor Corporation,Industrials,Engineering & Construction,163.3,-47.1,False
+2009-07-01,Grid and power equipment,3,ITW,ITW,Illinois Tool Works Inc.,Industrials,Specialty Industrial Machinery,139.3,-22.2,True
+2009-07-01,Grid and power equipment,4,PH,PH,Parker-Hannifin Corporation,Industrials,Specialty Industrial Machinery,107.2,-33.5,True
+2009-07-01,Grid and power equipment,5,CMI,CMI,Cummins Inc.,Industrials,Specialty Industrial Machinery,103.1,-42.6,False
+2009-07-01,Grid and power equipment,6,ETN,ETN,Eaton Corporation plc,Industrials,Specialty Industrial Machinery,103.0,-40.4,False
+2009-07-01,Grid and power equipment,7,FLS,FLS,Flowserve Corporation,Industrials,Specialty Industrial Machinery,101.6,-41.9,False
+2009-07-01,Grid and power equipment,8,J,JEC,Jacobs Solutions Inc.,Industrials,Engineering & Construction,97.0,-44.6,False
+2009-07-01,Grid and power equipment,9,PWR,PWR,"Quanta Services, Inc.",Industrials,Engineering & Construction,72.4,-28.9,True
+2009-07-01,Grid and power equipment,10,ITT,ITT,ITT Inc.,Industrials,Specialty Industrial Machinery,67.5,-29.6,True
+2009-07-01,Utilities and renewables,1,EXC,EXC,Exelon Corporation,Utilities,Utilities—Regulated Electric,206.5,-44.3,False
+2009-07-01,Utilities and renewables,2,SO,SO,The Southern Company,Utilities,Utilities—Regulated Electric,149.4,-13.1,True
+2009-07-01,Utilities and renewables,3,AEP,AEP,"American Electric Power Company, Inc.",Utilities,Utilities—Regulated Electric,142.5,-30.9,False
+2009-07-01,Utilities and renewables,4,NEE,NEE,"NextEra Energy, Inc.",Utilities,Utilities—Regulated Electric,142.0,-9.9,True
+2009-07-01,Utilities and renewables,5,ETR,ETR,Entergy Corporation,Utilities,Utilities—Regulated Electric,130.3,-35.3,False
+2009-07-01,Utilities and renewables,6,DUK,DUK,Duke Energy Corporation,Utilities,Utilities—Regulated Electric,125.5,-13.4,True
+2009-07-01,Utilities and renewables,7,FE,FE,FirstEnergy Corp.,Utilities,Utilities—Regulated Electric,117.7,-51.3,False
+2009-07-01,Utilities and renewables,8,D,D,"Dominion Energy, Inc.",Utilities,Utilities—Regulated Electric,103.8,-28.3,True
+2009-07-01,Oil and gas,1,XOM,XOM,ExxonMobil Holdings Corporation,Energy,Oil & Gas Integrated,1917.7,-15.6,True
+2009-07-01,Oil and gas,2,CVX,CVX,Chevron Corporation,Energy,Oil & Gas Integrated,840.3,-27.5,True
+2009-07-01,Oil and gas,3,COP,COP,ConocoPhillips,Energy,Oil & Gas E&P,615.9,-47.4,False
+2009-07-01,Oil and gas,4,OXY,OXY,Occidental Petroleum Corporation,Energy,Oil & Gas E&P,443.9,-22.8,True
+2009-07-01,Oil and gas,5,DVN,DVN,Devon Energy Corporation,Energy,Oil & Gas E&P,327.6,-45.8,False
+2009-07-01,Oil and gas,6,APA,APA,APA Corporation,Energy,Oil & Gas E&P,299.1,-39.3,False
+2009-07-01,Banks,1,BAC,BAC,Bank of America Corporation,Financial Services,Banks—Diversified,5262.3,-49.9,False
+2009-07-01,Banks,2,WFC,WFC,Wells Fargo & Company,Financial Services,Banks—Diversified,2986.7,5.4,True
+2009-07-01,Banks,3,JPM,JPM,JPMorgan Chase & Co.,Financial Services,Banks—Diversified,2689.9,3.6,True
+2009-07-01,Banks,4,GS,GS,"The Goldman Sachs Group, Inc.",Financial Services,Capital Markets,2406.4,-17.3,False
+2009-07-01,Banks,5,C,C,Citigroup Inc.,Financial Services,Banks—Diversified,1271.2,-78.8,False
+2009-07-01,Banks,6,MS,MS,Morgan Stanley,Financial Services,Capital Markets,1023.3,-14.7,True
+2009-07-01,Big pharma,1,PFE,PFE,Pfizer Inc.,Healthcare,Drug Manufacturers—General,814.0,-9.7,True
+2009-07-01,Big pharma,2,JNJ,JNJ,Johnson & Johnson,Healthcare,Drug Manufacturers—General,739.9,-10.3,False
+2009-07-01,Big pharma,3,MRK,MRK,"Merck & Co., Inc.",Healthcare,Drug Manufacturers—General,530.4,-24.7,False
+2009-07-01,Big pharma,4,AMGN,AMGN,Amgen Inc.,Healthcare,Drug Manufacturers—General,428.5,4.3,True
+2009-07-01,Big pharma,5,GILD,GILD,"Gilead Sciences, Inc.",Healthcare,Drug Manufacturers—General,376.0,-17.4,False
+2009-07-01,Big pharma,6,BMY,BMY,Bristol-Myers Squibb Company,Healthcare,Drug Manufacturers—General,267.1,3.8,True
+2009-07-01,Hardware,1,AAPL,AAPL,Apple Inc.,Technology,Consumer Electronics,2483.7,-20.1,False
+2009-07-01,Hardware,2,CSCO,CSCO,"Cisco Systems, Inc.",Technology,Communication Equipment,995.0,-15.3,True
+2009-07-01,Hardware,3,HPQ,HPQ,HP Inc.,Technology,Computer Hardware,630.6,-18.0,True
+2009-07-01,Hardware,4,GLW,GLW,Corning Incorporated,Technology,Electronic Components,235.5,-30.3,False
+2009-07-01,Hardware,5,MSI,MSI,"Motorola Solutions, Inc.",Technology,Communication Equipment,136.3,-11.5,True
+2009-07-01,Hardware,6,WDC,WDC,Western Digital Corporation,Technology,Computer Hardware,133.1,-30.0,False
+2009-07-01,Internet and platforms,1,GOOGL,GOOGL,Alphabet Inc.,Communication Services,Internet Content & Information,1364.1,-19.9,True
+2009-07-01,Internet and platforms,2,AMZN,AMZN,"Amazon.com, Inc.",Consumer Cyclical,Internet Retail,603.8,15.4,True
+2009-07-01,Internet and platforms,3,F,F,Ford Motor Company,Consumer Cyclical,Auto Manufacturers,560.3,36.1,True
+2009-07-01,Internet and platforms,4,DIS,DIS,The Walt Disney Company,Communication Services,Entertainment,326.1,-17.9,True
+2009-07-01,Internet and platforms,5,EBAY,EBAY,eBay Inc.,Consumer Cyclical,Internet Retail,307.4,-35.3,False
+2011-04-01,Semiconductors,1,INTC,INTC,Intel Corporation,Technology,Semiconductors,1282.2,-0.5,False
+2011-04-01,Semiconductors,2,QCOM,QCOM,QUALCOMM Incorporated,Technology,Semiconductors,929.3,40.8,True
+2011-04-01,Semiconductors,3,NVDA,NVDA,NVIDIA Corporation,Technology,Semiconductors,745.3,19.4,False
+2011-04-01,Semiconductors,4,MU,MU,"Micron Technology, Inc.",Technology,Semiconductors,463.6,9.2,False
+2011-04-01,Semiconductors,5,TXN,TXN,Texas Instruments Incorporated,Technology,Semiconductors,338.6,46.5,True
+2011-04-01,Semiconductors,6,AMAT,AMAT,"Applied Materials, Inc.",Technology,Semiconductor Equipment & Materials,292.8,27.4,False
+2011-04-01,Semiconductors,7,AMD,AMD,"Advanced Micro Devices, Inc.",Technology,Semiconductors,226.7,-2.6,False
+2011-04-01,Semiconductors,8,KLAC,KLAC,KLA Corporation,Technology,Semiconductor Equipment & Materials,119.5,63.3,True
+2011-04-01,Semiconductors,9,ADI,ADI,"Analog Devices, Inc.",Technology,Semiconductors,117.8,42.9,True
+2011-04-01,Semiconductors,10,TER,TER,"Teradyne, Inc.",Technology,Semiconductor Equipment & Materials,93.7,66.3,True
+2011-04-01,Software,1,MSFT,MSFT,Microsoft Corporation,Technology,Software—Infrastructure,1656.9,-8.5,False
+2011-04-01,Software,2,ORCL,ORCL,Oracle Corporation,Technology,Software—Infrastructure,860.6,30.1,True
+2011-04-01,Software,3,FFIV,FFIV,"F5, Inc.",Technology,Software—Infrastructure,470.8,75.1,True
+2011-04-01,Software,4,CRM,CRM,"Salesforce, Inc.",Technology,Software—Application,390.4,69.3,True
+2011-04-01,Software,5,NTAP,NTAP,"NetApp, Inc.",Technology,Software—Infrastructure,337.1,50.9,True
+2011-04-01,Software,6,AKAM,AKAM,"Akamai Technologies, Inc.",Technology,Software—Infrastructure,247.4,16.4,False
+2011-04-01,Software,7,ADBE,ADBE,Adobe Inc.,Technology,Software—Application,204.4,-2.6,False
+2011-04-01,Software,8,GEN,SYMC,Gen Digital Inc.,Technology,Software—Infrastructure,162.1,6.7,False
+2011-04-01,Software,9,INTU,INTU,Intuit Inc.,Technology,Software—Application,141.2,51.7,True
+2011-04-01,Software,10,ADP,ADP,"Automatic Data Processing, Inc.",Technology,Software—Application,122.7,16.7,False
+2011-04-01,Grid and power equipment,1,CMI,CMI,Cummins Inc.,Industrials,Specialty Industrial Machinery,275.5,60.1,True
+2011-04-01,Grid and power equipment,2,EMR,EMR,Emerson Electric Co.,Industrials,Specialty Industrial Machinery,237.6,20.9,False
+2011-04-01,Grid and power equipment,3,ITW,ITW,Illinois Tool Works Inc.,Industrials,Specialty Industrial Machinery,159.8,17.4,False
+2011-04-01,Grid and power equipment,4,FLR,FLR,Fluor Corporation,Industrials,Engineering & Construction,159.5,45.7,True
+2011-04-01,Grid and power equipment,5,ETN,ETN,Eaton Corporation plc,Industrials,Specialty Industrial Machinery,157.1,49.1,True
+2011-04-01,Grid and power equipment,6,PH,PH,Parker-Hannifin Corporation,Industrials,Specialty Industrial Machinery,138.1,36.9,False
+2011-04-01,Grid and power equipment,7,ROK,ROK,"Rockwell Automation, Inc.",Industrials,Specialty Industrial Machinery,127.5,59.0,True
+2011-04-01,Grid and power equipment,8,ITT,ITT,ITT Inc.,Industrials,Specialty Industrial Machinery,100.2,8.1,False
+2011-04-01,Grid and power equipment,9,DOV,DOV,Dover Corporation,Industrials,Specialty Industrial Machinery,96.7,43.2,True
+2011-04-01,Grid and power equipment,10,FLS,FLS,Flowserve Corporation,Industrials,Specialty Industrial Machinery,78.6,14.1,False
+2011-04-01,Utilities and renewables,1,FSLR,FSLR,"First Solar, Inc.",Technology,Solar,280.4,19.3,True
+2011-04-01,Utilities and renewables,2,EXC,EXC,Exelon Corporation,Utilities,Utilities—Regulated Electric,237.3,-2.0,False
+2011-04-01,Utilities and renewables,3,DUK,DUK,Duke Energy Corporation,Utilities,Utilities—Regulated Electric,186.7,16.4,True
+2011-04-01,Utilities and renewables,4,SO,SO,The Southern Company,Utilities,Utilities—Regulated Electric,162.8,19.9,True
+2011-04-01,Utilities and renewables,5,FE,FE,FirstEnergy Corp.,Utilities,Utilities—Regulated Electric,155.8,1.0,False
+2011-04-01,Utilities and renewables,6,PPL,PPL,PPL Corporation,Utilities,Utilities—Regulated Electric,135.0,-5.3,False
+2011-04-01,Utilities and renewables,7,PCG,PCG,PG&E Corporation,Utilities,Utilities—Regulated Electric,122.4,11.0,False
+2011-04-01,Utilities and renewables,8,D,D,"Dominion Energy, Inc.",Utilities,Utilities—Regulated Electric,120.3,13.8,True
+2011-04-01,Oil and gas,1,XOM,XOM,ExxonMobil Holdings Corporation,Energy,Oil & Gas Integrated,1758.0,29.1,False
+2011-04-01,Oil and gas,2,CVX,CVX,Chevron Corporation,Energy,Oil & Gas Integrated,863.1,38.9,True
+2011-04-01,Oil and gas,3,COP,COP,ConocoPhillips,Energy,Oil & Gas E&P,695.3,55.1,True
+2011-04-01,Oil and gas,4,APA,APA,APA Corporation,Energy,Oil & Gas E&P,478.0,18.0,False
+2011-04-01,Oil and gas,5,OXY,OXY,Occidental Petroleum Corporation,Energy,Oil & Gas E&P,441.3,18.6,False
+2011-04-01,Oil and gas,6,DVN,DVN,Devon Energy Corporation,Energy,Oil & Gas E&P,286.7,35.1,True
+2011-04-01,Banks,1,BAC,BAC,Bank of America Corporation,Financial Services,Banks—Diversified,2408.6,-21.0,False
+2011-04-01,Banks,2,C,C,Citigroup Inc.,Financial Services,Banks—Diversified,2341.7,9.9,True
+2011-04-01,Banks,3,JPM,JPM,JPMorgan Chase & Co.,Financial Services,Banks—Diversified,1531.9,2.0,True
+2011-04-01,Banks,4,WFC,WFC,Wells Fargo & Company,Financial Services,Banks—Diversified,1095.7,3.5,True
+2011-04-01,Banks,5,GS,GS,"The Goldman Sachs Group, Inc.",Financial Services,Capital Markets,827.2,-4.1,False
+2011-04-01,Banks,6,MS,MS,Morgan Stanley,Financial Services,Capital Markets,375.0,0.8,False
+2011-04-01,Big pharma,1,PFE,PFE,Pfizer Inc.,Healthcare,Drug Manufacturers—General,1011.6,22.0,True
+2011-04-01,Big pharma,2,JNJ,JNJ,Johnson & Johnson,Healthcare,Drug Manufacturers—General,690.9,-3.2,True
+2011-04-01,Big pharma,3,MRK,MRK,"Merck & Co., Inc.",Healthcare,Drug Manufacturers—General,643.4,-8.6,False
+2011-04-01,Big pharma,4,GILD,GILD,"Gilead Sciences, Inc.",Healthcare,Drug Manufacturers—General,339.7,-12.8,False
+2011-04-01,Big pharma,5,AMGN,AMGN,Amgen Inc.,Healthcare,Drug Manufacturers—General,336.3,-13.3,False
+2011-04-01,Big pharma,6,BMY,BMY,Bristol-Myers Squibb Company,Healthcare,Drug Manufacturers—General,332.4,1.3,True
+2011-04-01,Hardware,1,AAPL,AAPL,Apple Inc.,Technology,Consumer Electronics,6300.9,50.8,True
+2011-04-01,Hardware,2,CSCO,CSCO,"Cisco Systems, Inc.",Technology,Communication Equipment,1417.7,-29.2,False
+2011-04-01,Hardware,3,HPQ,HPQ,HP Inc.,Technology,Computer Hardware,893.0,-19.4,False
+2011-04-01,Hardware,4,VIAV,VIAV,Viavi Solutions Inc.,Technology,Communication Equipment,371.5,93.2,True
+2011-04-01,Hardware,5,GLW,GLW,Corning Incorporated,Technology,Electronic Components,333.4,11.8,True
+2011-04-01,Hardware,6,WDC,WDC,Western Digital Corporation,Technology,Computer Hardware,175.7,-25.3,False
+2011-04-01,Internet and platforms,1,GOOGL,GOOGL,Alphabet Inc.,Communication Services,Internet Content & Information,1586.2,6.8,False
+2011-04-01,Internet and platforms,2,F,F,Ford Motor Company,Consumer Cyclical,Auto Manufacturers,1436.6,15.6,False
+2011-04-01,Internet and platforms,3,NFLX,NFLX,"Netflix, Inc.",Communication Services,Entertainment,1212.5,154.2,True
+2011-04-01,Internet and platforms,4,AMZN,AMZN,"Amazon.com, Inc.",Consumer Cyclical,Internet Retail,933.3,31.4,True
+2011-04-01,Internet and platforms,5,DIS,DIS,The Walt Disney Company,Communication Services,Entertainment,436.4,26.5,True
+2011-04-01,Internet and platforms,6,EBAY,EBAY,eBay Inc.,Consumer Cyclical,Internet Retail,365.6,20.3,True
+2013-01-01,Semiconductors,1,INTC,INTC,Intel Corporation,Technology,Semiconductors,1040.9,-17.5,False
+2013-01-01,Semiconductors,2,QCOM,QCOM,QUALCOMM Incorporated,Technology,Semiconductors,743.8,17.4,True
+2013-01-01,Semiconductors,3,TXN,TXN,Texas Instruments Incorporated,Technology,Semiconductors,256.2,2.9,True
+2013-01-01,Semiconductors,4,MU,MU,"Micron Technology, Inc.",Technology,Semiconductors,140.7,-4.8,False
+2013-01-01,Semiconductors,5,AMAT,AMAT,"Applied Materials, Inc.",Technology,Semiconductor Equipment & Materials,134.9,3.6,True
+2013-01-01,Semiconductors,6,NVDA,NVDA,NVIDIA Corporation,Technology,Semiconductors,130.3,-13.8,False
+2013-01-01,Semiconductors,7,LRCX,LRCX,Lam Research Corporation,Technology,Semiconductor Equipment & Materials,109.9,-5.2,False
+2013-01-01,Semiconductors,8,KLAC,KLAC,KLA Corporation,Technology,Semiconductor Equipment & Materials,99.9,-3.9,True
+2013-01-01,Semiconductors,9,ADI,ADI,"Analog Devices, Inc.",Technology,Semiconductors,87.9,16.0,True
+2013-01-01,Semiconductors,10,MCHP,MCHP,Microchip Technology Incorporated,Technology,Semiconductors,67.4,-13.8,False
+2013-01-01,Software,1,MSFT,MSFT,Microsoft Corporation,Technology,Software—Infrastructure,1516.3,5.2,False
+2013-01-01,Software,2,ORCL,ORCL,Oracle Corporation,Technology,Software—Infrastructure,709.8,25.8,True
+2013-01-01,Software,3,CRM,CRM,"Salesforce, Inc.",Technology,Software—Application,270.0,54.3,True
+2013-01-01,Software,4,NTAP,NTAP,"NetApp, Inc.",Technology,Software—Infrastructure,195.2,-12.7,False
+2013-01-01,Software,5,VRSN,VRSN,"VeriSign, Inc.",Technology,Software—Infrastructure,184.3,-4.3,False
+2013-01-01,Software,6,FFIV,FFIV,"F5, Inc.",Technology,Software—Infrastructure,167.6,-12.4,False
+2013-01-01,Software,7,ADBE,ADBE,Adobe Inc.,Technology,Software—Application,143.4,22.3,True
+2013-01-01,Software,8,GEN,SYMC,Gen Digital Inc.,Technology,Software—Infrastructure,130.7,19.5,True
+2013-01-01,Software,9,TDC,TDC,Teradata Corporation,Technology,Software—Infrastructure,125.2,20.0,True
+2013-01-01,Software,10,ADP,ADP,"Automatic Data Processing, Inc.",Technology,Software—Application,107.9,6.7,False
+2013-01-01,Grid and power equipment,1,CMI,CMI,Cummins Inc.,Industrials,Specialty Industrial Machinery,220.1,12.2,True
+2013-01-01,Grid and power equipment,2,ETN,ETN,Eaton Corporation plc,Industrials,Specialty Industrial Machinery,196.9,22.7,True
+2013-01-01,Grid and power equipment,3,EMR,EMR,Emerson Electric Co.,Industrials,Specialty Industrial Machinery,176.3,11.2,False
+2013-01-01,Grid and power equipment,4,ITW,ITW,Illinois Tool Works Inc.,Industrials,Specialty Industrial Machinery,151.7,33.8,True
+2013-01-01,Grid and power equipment,5,PH,PH,Parker-Hannifin Corporation,Industrials,Specialty Industrial Machinery,118.0,9.1,False
+2013-01-01,Grid and power equipment,6,PNR,PNR,Pentair plc,Industrials,Specialty Industrial Machinery,108.5,47.7,True
+2013-01-01,Grid and power equipment,7,DOV,DOV,Dover Corporation,Industrials,Specialty Industrial Machinery,96.4,11.3,False
+2013-01-01,Grid and power equipment,8,FLR,FLR,Fluor Corporation,Industrials,Engineering & Construction,87.9,6.8,False
+2013-01-01,Grid and power equipment,9,ROK,ROK,"Rockwell Automation, Inc.",Industrials,Specialty Industrial Machinery,86.3,10.5,False
+2013-01-01,Grid and power equipment,10,FLS,FLS,Flowserve Corporation,Industrials,Specialty Industrial Machinery,63.3,40.1,True
+2013-01-01,Utilities and renewables,1,EXC,EXC,Exelon Corporation,Utilities,Utilities—Regulated Electric,264.6,-26.8,False
+2013-01-01,Utilities and renewables,2,DUK,DUK,Duke Energy Corporation,Utilities,Utilities—Regulated Electric,227.8,1.1,True
+2013-01-01,Utilities and renewables,3,SO,SO,The Southern Company,Utilities,Utilities—Regulated Electric,206.2,-2.5,False
+2013-01-01,Utilities and renewables,4,FSLR,FSLR,"First Solar, Inc.",Technology,Solar,125.5,-17.9,False
+2013-01-01,Utilities and renewables,5,NEE,NEE,"NextEra Energy, Inc.",Utilities,Utilities—Regulated Electric,113.3,16.7,True
+2013-01-01,Utilities and renewables,6,D,D,"Dominion Energy, Inc.",Utilities,Utilities—Regulated Electric,112.3,-0.5,False
+2013-01-01,Utilities and renewables,7,NRG,NRG,"NRG Energy, Inc.",Utilities,Utilities—Independent Power Producers,107.8,16.6,True
+2013-01-01,Utilities and renewables,8,PCG,PCG,PG&E Corporation,Utilities,Utilities—Regulated Electric,107.5,1.9,True
+2013-01-01,Oil and gas,1,XOM,XOM,ExxonMobil Holdings Corporation,Energy,Oil & Gas Integrated,1171.4,6.0,True
+2013-01-01,Oil and gas,2,CVX,CVX,Chevron Corporation,Energy,Oil & Gas Integrated,675.2,1.7,False
+2013-01-01,Oil and gas,3,OXY,OXY,Occidental Petroleum Corporation,Energy,Oil & Gas E&P,390.4,-18.2,False
+2013-01-01,Oil and gas,4,COP,COP,ConocoPhillips,Energy,Oil & Gas E&P,342.5,7.2,True
+2013-01-01,Oil and gas,5,APA,APA,APA Corporation,Energy,Oil & Gas E&P,235.8,-13.7,False
+2013-01-01,Oil and gas,6,WMB,WMB,"The Williams Companies, Inc.",Energy,Oil & Gas Midstream,222.9,27.4,True
+2013-01-01,Banks,1,BAC,BAC,Bank of America Corporation,Financial Services,Banks—Diversified,1566.1,81.3,True
+2013-01-01,Banks,2,C,C,Citigroup Inc.,Financial Services,Banks—Diversified,1468.5,29.3,True
+2013-01-01,Banks,3,JPM,JPM,JPMorgan Chase & Co.,Financial Services,Banks—Diversified,975.3,26.6,False
+2013-01-01,Banks,4,WFC,WFC,Wells Fargo & Company,Financial Services,Banks—Diversified,831.0,22.1,False
+2013-01-01,Banks,5,GS,GS,"The Goldman Sachs Group, Inc.",Financial Services,Capital Markets,496.2,31.6,True
+2013-01-01,Banks,6,MS,MS,Morgan Stanley,Financial Services,Capital Markets,329.4,12.1,False
+2013-01-01,Big pharma,1,JNJ,JNJ,Johnson & Johnson,Healthcare,Drug Manufacturers—General,809.0,9.8,False
+2013-01-01,Big pharma,2,PFE,PFE,Pfizer Inc.,Healthcare,Drug Manufacturers—General,737.8,19.7,False
+2013-01-01,Big pharma,3,MRK,MRK,"Merck & Co., Inc.",Healthcare,Drug Manufacturers—General,519.8,21.2,False
+2013-01-01,Big pharma,4,GILD,GILD,"Gilead Sciences, Inc.",Healthcare,Drug Manufacturers—General,483.4,84.9,True
+2013-01-01,Big pharma,5,LLY,LLY,Eli Lilly and Company,Healthcare,Drug Manufacturers—General,420.2,23.7,True
+2013-01-01,Big pharma,6,AMGN,AMGN,Amgen Inc.,Healthcare,Drug Manufacturers—General,345.8,39.8,True
+2013-01-01,Hardware,1,AAPL,AAPL,Apple Inc.,Technology,Consumer Electronics,12257.1,45.8,True
+2013-01-01,Hardware,2,CSCO,CSCO,"Cisco Systems, Inc.",Technology,Communication Equipment,733.4,6.4,False
+2013-01-01,Hardware,3,HPQ,HPQ,HP Inc.,Technology,Computer Hardware,446.5,-48.3,False
+2013-01-01,Hardware,4,STX,STX,Seagate Technology Holdings plc,Technology,Computer Hardware,248.3,64.6,True
+2013-01-01,Hardware,5,GLW,GLW,Corning Incorporated,Technology,Electronic Components,179.0,-3.8,False
+2013-01-01,Hardware,6,WDC,WDC,Western Digital Corporation,Technology,Computer Hardware,138.3,8.2,True
+2013-01-01,Internet and platforms,1,GOOGL,GOOGL,Alphabet Inc.,Communication Services,Internet Content & Information,1792.7,8.7,False
+2013-01-01,Internet and platforms,2,AMZN,AMZN,"Amazon.com, Inc.",Consumer Cyclical,Internet Retail,828.0,45.0,True
+2013-01-01,Internet and platforms,3,F,F,Ford Motor Company,Consumer Cyclical,Auto Manufacturers,549.5,9.2,False
+2013-01-01,Internet and platforms,4,EBAY,EBAY,eBay Inc.,Consumer Cyclical,Internet Retail,506.9,74.0,True
+2013-01-01,Internet and platforms,5,DIS,DIS,The Walt Disney Company,Communication Services,Entertainment,433.3,31.7,True
+2013-01-01,Internet and platforms,6,NFLX,NFLX,"Netflix, Inc.",Communication Services,Entertainment,391.2,17.9,True
+2013-07-01,Semiconductors,1,INTC,INTC,Intel Corporation,Technology,Semiconductors,1078.4,-3.7,False
+2013-07-01,Semiconductors,2,QCOM,QCOM,QUALCOMM Incorporated,Technology,Semiconductors,894.0,17.0,False
+2013-07-01,Semiconductors,3,MU,MU,"Micron Technology, Inc.",Technology,Semiconductors,405.2,104.2,True
+2013-07-01,Semiconductors,4,TXN,TXN,Texas Instruments Incorporated,Technology,Semiconductors,318.6,36.4,True
+2013-07-01,Semiconductors,5,AMAT,AMAT,"Applied Materials, Inc.",Technology,Semiconductor Equipment & Materials,209.5,40.7,True
+2013-07-01,Semiconductors,6,NVDA,NVDA,NVIDIA Corporation,Technology,Semiconductors,147.7,12.1,False
+2013-07-01,Semiconductors,7,KLAC,KLAC,KLA Corporation,Technology,Semiconductor Equipment & Materials,109.5,20.7,False
+2013-07-01,Semiconductors,8,ADI,ADI,"Analog Devices, Inc.",Technology,Semiconductors,106.1,27.7,True
+2013-07-01,Semiconductors,9,AMD,AMD,"Advanced Micro Devices, Inc.",Technology,Semiconductors,105.0,-27.3,False
+2013-07-01,Semiconductors,10,LRCX,LRCX,Lam Research Corporation,Technology,Semiconductor Equipment & Materials,96.0,28.0,True
+2013-07-01,Software,1,MSFT,MSFT,Microsoft Corporation,Technology,Software—Infrastructure,1821.6,19.2,False
+2013-07-01,Software,2,ORCL,ORCL,Oracle Corporation,Technology,Software—Infrastructure,889.0,21.1,False
+2013-07-01,Software,3,NTAP,NTAP,"NetApp, Inc.",Technology,Software—Infrastructure,326.9,22.7,True
+2013-07-01,Software,4,CRM,CRM,"Salesforce, Inc.",Technology,Software—Application,291.2,24.8,True
+2013-07-01,Software,5,GEN,SYMC,Gen Digital Inc.,Technology,Software—Infrastructure,213.1,58.0,True
+2013-07-01,Software,6,INTU,INTU,Intuit Inc.,Technology,Software—Application,172.9,2.7,False
+2013-07-01,Software,7,ADBE,ADBE,Adobe Inc.,Technology,Software—Application,162.8,36.6,True
+2013-07-01,Software,8,FFIV,FFIV,"F5, Inc.",Technology,Software—Infrastructure,141.1,-14.9,False
+2013-07-01,Software,9,TDC,TDC,Teradata Corporation,Technology,Software—Infrastructure,126.2,-20.0,False
+2013-07-01,Software,10,ADP,ADP,"Automatic Data Processing, Inc.",Technology,Software—Application,123.1,28.8,True
+2013-07-01,Grid and power equipment,1,CMI,CMI,Cummins Inc.,Industrials,Specialty Industrial Machinery,216.2,34.4,False
+2013-07-01,Grid and power equipment,2,ETN,ETN,Eaton Corporation plc,Industrials,Specialty Industrial Machinery,215.8,81.3,True
+2013-07-01,Grid and power equipment,3,EMR,EMR,Emerson Electric Co.,Industrials,Specialty Industrial Machinery,212.4,32.7,False
+2013-07-01,Grid and power equipment,4,ITW,ITW,Illinois Tool Works Inc.,Industrials,Specialty Industrial Machinery,151.2,38.5,False
+2013-07-01,Grid and power equipment,5,FLR,FLR,Fluor Corporation,Industrials,Engineering & Construction,123.4,35.5,False
+2013-07-01,Grid and power equipment,6,PH,PH,Parker-Hannifin Corporation,Industrials,Specialty Industrial Machinery,110.2,35.9,False
+2013-07-01,Grid and power equipment,7,DOV,DOV,Dover Corporation,Industrials,Specialty Industrial Machinery,89.2,54.2,True
+2013-07-01,Grid and power equipment,8,ROK,ROK,"Rockwell Automation, Inc.",Industrials,Specialty Industrial Machinery,77.0,40.2,True
+2013-07-01,Grid and power equipment,9,PNR,PNR,Pentair plc,Industrials,Specialty Industrial Machinery,72.0,59.0,True
+2013-07-01,Grid and power equipment,10,FLS,FLS,Flowserve Corporation,Industrials,Specialty Industrial Machinery,56.6,52.4,True
+2013-07-01,Utilities and renewables,1,FSLR,FSLR,"First Solar, Inc.",Technology,Solar,383.5,254.3,True
+2013-07-01,Utilities and renewables,2,EXC,EXC,Exelon Corporation,Utilities,Utilities—Regulated Electric,247.8,-11.2,False
+2013-07-01,Utilities and renewables,3,DUK,DUK,Duke Energy Corporation,Utilities,Utilities—Regulated Electric,224.9,1.5,False
+2013-07-01,Utilities and renewables,4,SO,SO,The Southern Company,Utilities,Utilities—Regulated Electric,206.1,-1.7,False
+2013-07-01,Utilities and renewables,5,PPL,PPL,PPL Corporation,Utilities,Utilities—Regulated Electric,170.9,11.2,True
+2013-07-01,Utilities and renewables,6,D,D,"Dominion Energy, Inc.",Utilities,Utilities—Regulated Electric,168.2,8.1,False
+2013-07-01,Utilities and renewables,7,AEP,AEP,"American Electric Power Company, Inc.",Utilities,Utilities—Regulated Electric,156.9,20.3,True
+2013-07-01,Utilities and renewables,8,NEE,NEE,"NextEra Energy, Inc.",Utilities,Utilities—Regulated Electric,143.1,15.6,True
+2013-07-01,Oil and gas,1,XOM,XOM,ExxonMobil Holdings Corporation,Energy,Oil & Gas Integrated,1229.7,11.6,False
+2013-07-01,Oil and gas,2,CVX,CVX,Chevron Corporation,Energy,Oil & Gas Integrated,787.2,23.6,True
+2013-07-01,Oil and gas,3,OXY,OXY,Occidental Petroleum Corporation,Energy,Oil & Gas E&P,507.1,17.2,False
+2013-07-01,Oil and gas,4,COP,COP,ConocoPhillips,Energy,Oil & Gas E&P,395.6,17.8,True
+2013-07-01,Oil and gas,5,APA,APA,APA Corporation,Energy,Oil & Gas E&P,295.5,-2.5,False
+2013-07-01,Oil and gas,6,WMB,WMB,"The Williams Companies, Inc.",Energy,Oil & Gas Midstream,271.9,28.5,True
+2013-07-01,Banks,1,BAC,BAC,Bank of America Corporation,Financial Services,Banks—Diversified,1689.3,76.4,False
+2013-07-01,Banks,2,C,C,Citigroup Inc.,Financial Services,Banks—Diversified,1494.9,92.1,True
+2013-07-01,Banks,3,JPM,JPM,JPMorgan Chase & Co.,Financial Services,Banks—Diversified,1182.3,52.8,False
+2013-07-01,Banks,4,WFC,WFC,Wells Fargo & Company,Financial Services,Banks—Diversified,838.1,27.4,False
+2013-07-01,Banks,5,GS,GS,"The Goldman Sachs Group, Inc.",Financial Services,Capital Markets,596.4,76.4,True
+2013-07-01,Banks,6,MS,MS,Morgan Stanley,Financial Services,Capital Markets,474.4,88.3,True
+2013-07-01,Big pharma,1,PFE,PFE,Pfizer Inc.,Healthcare,Drug Manufacturers—General,1817.2,24.7,False
+2013-07-01,Big pharma,2,MRK,MRK,"Merck & Co., Inc.",Healthcare,Drug Manufacturers—General,900.2,18.6,False
+2013-07-01,Big pharma,3,JNJ,JNJ,Johnson & Johnson,Healthcare,Drug Manufacturers—General,863.5,30.2,False
+2013-07-01,Big pharma,4,GILD,GILD,"Gilead Sciences, Inc.",Healthcare,Drug Manufacturers—General,635.4,112.6,True
+2013-07-01,Big pharma,5,BMY,BMY,Bristol-Myers Squibb Company,Healthcare,Drug Manufacturers—General,482.8,36.3,True
+2013-07-01,Big pharma,6,AMGN,AMGN,Amgen Inc.,Healthcare,Drug Manufacturers—General,396.8,41.5,True
+2013-07-01,Hardware,1,AAPL,AAPL,Apple Inc.,Technology,Consumer Electronics,6577.0,-20.0,False
+2013-07-01,Hardware,2,CSCO,CSCO,"Cisco Systems, Inc.",Technology,Communication Equipment,946.2,48.2,True
+2013-07-01,Hardware,3,HPQ,HPQ,HP Inc.,Technology,Computer Hardware,424.6,28.1,False
+2013-07-01,Hardware,4,STX,STX,Seagate Technology Holdings plc,Technology,Computer Hardware,207.7,83.4,True
+2013-07-01,Hardware,5,GLW,GLW,Corning Incorporated,Technology,Electronic Components,195.8,25.6,False
+2013-07-01,Hardware,6,WDC,WDC,Western Digital Corporation,Technology,Computer Hardware,162.2,116.4,True
+2013-07-01,Internet and platforms,1,GOOGL,GOOGL,Alphabet Inc.,Communication Services,Internet Content & Information,2037.7,53.0,True
+2013-07-01,Internet and platforms,2,AMZN,AMZN,"Amazon.com, Inc.",Consumer Cyclical,Internet Retail,819.2,19.3,False
+2013-07-01,Internet and platforms,3,NFLX,NFLX,"Netflix, Inc.",Communication Services,Entertainment,810.1,240.3,True
+2013-07-01,Internet and platforms,4,F,F,Ford Motor Company,Consumer Cyclical,Auto Manufacturers,605.2,60.4,True
+2013-07-01,Internet and platforms,5,EBAY,EBAY,eBay Inc.,Consumer Cyclical,Internet Retail,543.5,27.9,False
+2013-07-01,Internet and platforms,6,DIS,DIS,The Walt Disney Company,Communication Services,Entertainment,537.3,33.8,False
+2013-07-01,Internet and platforms,7,GM,GM,General Motors Company,Consumer Cyclical,Auto Manufacturers,475.7,72.4,True
+2015-04-01,Semiconductors,1,INTC,INTC,Intel Corporation,Technology,Semiconductors,1132.8,35.0,True
+2015-04-01,Semiconductors,2,QCOM,QCOM,QUALCOMM Incorporated,Technology,Semiconductors,920.2,-8.8,False
+2015-04-01,Semiconductors,3,MU,MU,"Micron Technology, Inc.",Technology,Semiconductors,781.8,21.4,False
+2015-04-01,Semiconductors,4,SWKS,SWKS,"Skyworks Solutions, Inc.",Technology,Semiconductors,396.2,138.0,True
+2015-04-01,Semiconductors,5,AMAT,AMAT,"Applied Materials, Inc.",Technology,Semiconductor Equipment & Materials,366.2,20.9,False
+2015-04-01,Semiconductors,6,TXN,TXN,Texas Instruments Incorporated,Technology,Semiconductors,308.2,26.5,True
+2015-04-01,Semiconductors,7,AVGO,AVGO,Broadcom Inc.,Technology,Semiconductors,270.4,99.4,True
+2015-04-01,Semiconductors,8,LRCX,LRCX,Lam Research Corporation,Technology,Semiconductor Equipment & Materials,155.3,48.1,True
+2015-04-01,Semiconductors,9,MCHP,MCHP,Microchip Technology Incorporated,Technology,Semiconductors,153.6,10.8,False
+2015-04-01,Semiconductors,10,NVDA,NVDA,NVIDIA Corporation,Technology,Semiconductors,138.9,21.0,False
+2015-04-01,Software,1,MSFT,MSFT,Microsoft Corporation,Technology,Software—Infrastructure,1706.8,7.3,False
+2015-04-01,Software,2,ORCL,ORCL,Oracle Corporation,Technology,Software—Infrastructure,621.0,5.8,False
+2015-04-01,Software,3,CRM,CRM,"Salesforce, Inc.",Technology,Software—Application,286.9,13.9,False
+2015-04-01,Software,4,ADP,ADP,"Automatic Data Processing, Inc.",Technology,Software—Application,181.1,32.7,True
+2015-04-01,Software,5,ADBE,ADBE,Adobe Inc.,Technology,Software—Application,176.4,19.8,True
+2015-04-01,Software,6,INTU,INTU,Intuit Inc.,Technology,Software—Application,162.5,25.6,True
+2015-04-01,Software,7,FFIV,FFIV,"F5, Inc.",Technology,Software—Infrastructure,139.8,8.5,False
+2015-04-01,Software,8,NTAP,NTAP,"NetApp, Inc.",Technology,Software—Infrastructure,121.4,4.2,False
+2015-04-01,Software,9,ADSK,ADSK,"Autodesk, Inc.",Technology,Software—Application,116.1,25.2,True
+2015-04-01,Software,10,AKAM,AKAM,"Akamai Technologies, Inc.",Technology,Software—Infrastructure,108.2,17.2,True
+2015-04-01,Grid and power equipment,1,EMR,EMR,Emerson Electric Co.,Industrials,Specialty Industrial Machinery,346.5,-10.8,False
+2015-04-01,Grid and power equipment,2,CMI,CMI,Cummins Inc.,Industrials,Specialty Industrial Machinery,255.6,-0.4,True
+2015-04-01,Grid and power equipment,3,ITW,ITW,Illinois Tool Works Inc.,Industrials,Specialty Industrial Machinery,182.6,23.1,True
+2015-04-01,Grid and power equipment,4,ETN,ETN,Eaton Corporation plc,Industrials,Specialty Industrial Machinery,182.6,-5.1,True
+2015-04-01,Grid and power equipment,5,PH,PH,Parker-Hannifin Corporation,Industrials,Specialty Industrial Machinery,169.2,3.0,True
+2015-04-01,Grid and power equipment,6,DOV,DOV,Dover Corporation,Industrials,Specialty Industrial Machinery,133.8,-11.1,False
+2015-04-01,Grid and power equipment,7,ROK,ROK,"Rockwell Automation, Inc.",Industrials,Specialty Industrial Machinery,131.5,-4.1,True
+2015-04-01,Grid and power equipment,8,FLR,FLR,Fluor Corporation,Industrials,Engineering & Construction,103.2,-23.7,False
+2015-04-01,Grid and power equipment,9,FLS,FLS,Flowserve Corporation,Industrials,Specialty Industrial Machinery,100.6,-21.1,False
+2015-04-01,Grid and power equipment,10,PNR,PNR,Pentair plc,Industrials,Specialty Industrial Machinery,96.4,-16.5,False
+2015-04-01,Utilities and renewables,1,DUK,DUK,Duke Energy Corporation,Utilities,Utilities—Regulated Electric,298.3,14.3,True
+2015-04-01,Utilities and renewables,2,SO,SO,The Southern Company,Utilities,Utilities—Regulated Electric,285.6,8.7,False
+2015-04-01,Utilities and renewables,3,EXC,EXC,Exelon Corporation,Utilities,Utilities—Regulated Electric,247.4,2.2,False
+2015-04-01,Utilities and renewables,4,NEE,NEE,"NextEra Energy, Inc.",Utilities,Utilities—Regulated Electric,244.6,10.7,True
+2015-04-01,Utilities and renewables,5,D,D,"Dominion Energy, Inc.",Utilities,Utilities—Regulated Electric,212.7,4.3,False
+2015-04-01,Utilities and renewables,6,PCG,PCG,PG&E Corporation,Utilities,Utilities—Regulated Electric,182.3,30.4,True
+2015-04-01,Utilities and renewables,7,PPL,PPL,PPL Corporation,Utilities,Utilities—Regulated Electric,177.5,5.6,False
+2015-04-01,Utilities and renewables,8,AEP,AEP,"American Electric Power Company, Inc.",Utilities,Utilities—Regulated Electric,170.8,16.8,True
+2015-04-01,Oil and gas,1,XOM,XOM,ExxonMobil Holdings Corporation,Energy,Oil & Gas Integrated,1362.8,-7.8,True
+2015-04-01,Oil and gas,2,CVX,CVX,Chevron Corporation,Energy,Oil & Gas Integrated,926.7,-8.4,False
+2015-04-01,Oil and gas,3,COP,COP,ConocoPhillips,Energy,Oil & Gas E&P,537.2,-4.3,True
+2015-04-01,Oil and gas,4,EOG,EOG,"EOG Resources, Inc.",Energy,Oil & Gas E&P,468.9,-8.1,False
+2015-04-01,Oil and gas,5,KMI,KMI,"Kinder Morgan, Inc.",Energy,Oil & Gas Midstream,436.0,30.9,True
+2015-04-01,Oil and gas,6,OXY,OXY,Occidental Petroleum Corporation,Energy,Oil & Gas E&P,405.6,-12.3,False
+2015-04-01,Banks,1,BAC,BAC,Bank of America Corporation,Financial Services,Banks—Diversified,1583.6,-6.9,False
+2015-04-01,Banks,2,C,C,Citigroup Inc.,Financial Services,Banks—Diversified,1092.0,12.5,False
+2015-04-01,Banks,3,JPM,JPM,JPMorgan Chase & Co.,Financial Services,Banks—Diversified,1084.6,4.9,False
+2015-04-01,Banks,4,WFC,WFC,Wells Fargo & Company,Financial Services,Banks—Diversified,900.8,14.5,True
+2015-04-01,Banks,5,GS,GS,"The Goldman Sachs Group, Inc.",Financial Services,Capital Markets,501.4,16.8,True
+2015-04-01,Banks,6,MS,MS,Morgan Stanley,Financial Services,Capital Markets,396.7,16.2,True
+2015-04-01,Big pharma,1,GILD,GILD,"Gilead Sciences, Inc.",Healthcare,Drug Manufacturers—General,1346.5,39.6,True
+2015-04-01,Big pharma,2,PFE,PFE,Pfizer Inc.,Healthcare,Drug Manufacturers—General,1029.6,12.0,False
+2015-04-01,Big pharma,3,JNJ,JNJ,Johnson & Johnson,Healthcare,Drug Manufacturers—General,944.6,7.4,False
+2015-04-01,Big pharma,4,BIIB,BIIB,Biogen Inc.,Healthcare,Drug Manufacturers—General,785.0,33.2,True
+2015-04-01,Big pharma,5,ABBV,ABBV,AbbVie Inc.,Healthcare,Drug Manufacturers—General,708.5,18.1,True
+2015-04-01,Big pharma,6,MRK,MRK,"Merck & Co., Inc.",Healthcare,Drug Manufacturers—General,685.6,5.8,False
+2015-04-01,Hardware,1,AAPL,AAPL,Apple Inc.,Technology,Consumer Electronics,7094.1,70.4,True
+2015-04-01,Hardware,2,CSCO,CSCO,"Cisco Systems, Inc.",Technology,Communication Equipment,883.7,30.7,True
+2015-04-01,Hardware,3,HPQ,HPQ,HP Inc.,Technology,Computer Hardware,488.7,5.4,False
+2015-04-01,Hardware,4,WDC,WDC,Western Digital Corporation,Technology,Computer Hardware,221.7,14.2,False
+2015-04-01,Hardware,5,STX,STX,Seagate Technology Holdings plc,Technology,Computer Hardware,216.5,6.7,False
+2015-04-01,Hardware,6,GLW,GLW,Corning Incorporated,Technology,Electronic Components,194.0,19.6,True
+2015-04-01,Internet and platforms,1,META,FB,"Meta Platforms, Inc.",Communication Services,Internet Content & Information,2067.1,27.1,True
+2015-04-01,Internet and platforms,2,AMZN,AMZN,"Amazon.com, Inc.",Consumer Cyclical,Internet Retail,1311.6,12.1,False
+2015-04-01,Internet and platforms,3,GOOGL,GOOGL,Alphabet Inc.,Communication Services,Internet Content & Information,1216.4,1.9,False
+2015-04-01,Internet and platforms,4,NFLX,NFLX,"Netflix, Inc.",Communication Services,Entertainment,950.1,30.2,True
+2015-04-01,Internet and platforms,5,DIS,DIS,The Walt Disney Company,Communication Services,Entertainment,689.0,32.0,True
+2015-04-01,Internet and platforms,6,GM,GM,General Motors Company,Consumer Cyclical,Auto Manufacturers,560.6,13.0,True
+2015-04-01,Internet and platforms,7,EBAY,EBAY,eBay Inc.,Consumer Cyclical,Internet Retail,517.6,4.0,False
+2015-04-01,Internet and platforms,8,F,F,Ford Motor Company,Consumer Cyclical,Auto Manufacturers,447.7,2.5,False
+2017-01-01,Semiconductors,1,NVDA,NVDA,NVIDIA Corporation,Technology,Semiconductors,1382.3,173.3,True
+2017-01-01,Semiconductors,2,INTC,INTC,Intel Corporation,Technology,Semiconductors,736.5,2.6,False
+2017-01-01,Semiconductors,3,QCOM,QCOM,QUALCOMM Incorporated,Technology,Semiconductors,618.9,32.6,True
+2017-01-01,Semiconductors,4,MU,MU,"Micron Technology, Inc.",Technology,Semiconductors,496.2,29.0,False
+2017-01-01,Semiconductors,5,AVGO,AVGO,Broadcom Inc.,Technology,Semiconductors,451.4,15.5,False
+2017-01-01,Semiconductors,6,TXN,TXN,Texas Instruments Incorporated,Technology,Semiconductors,371.7,33.1,True
+2017-01-01,Semiconductors,7,AMAT,AMAT,"Applied Materials, Inc.",Technology,Semiconductor Equipment & Materials,339.3,65.7,True
+2017-01-01,Semiconductors,8,LRCX,LRCX,Lam Research Corporation,Technology,Semiconductor Equipment & Materials,258.4,28.2,False
+2017-01-01,Semiconductors,9,ADI,ADI,"Analog Devices, Inc.",Technology,Semiconductors,182.9,30.3,True
+2017-01-01,Semiconductors,10,KLAC,KLAC,KLA Corporation,Technology,Semiconductor Equipment & Materials,179.5,13.9,False
+2017-01-01,Software,1,MSFT,MSFT,Microsoft Corporation,Technology,Software—Infrastructure,1689.8,11.0,False
+2017-01-01,Software,2,CRM,CRM,"Salesforce, Inc.",Technology,Software—Application,535.3,-10.8,False
+2017-01-01,Software,3,ORCL,ORCL,Oracle Corporation,Technology,Software—Infrastructure,497.2,9.5,False
+2017-01-01,Software,4,ADBE,ADBE,Adobe Inc.,Technology,Software—Application,262.0,8.2,False
+2017-01-01,Software,5,GEN,SYMC,Gen Digital Inc.,Technology,Software—Infrastructure,204.6,44.2,True
+2017-01-01,Software,6,ADP,ADP,"Automatic Data Processing, Inc.",Technology,Software—Application,186.3,18.8,True
+2017-01-01,Software,7,ADSK,ADSK,"Autodesk, Inc.",Technology,Software—Application,172.4,14.8,False
+2017-01-01,Software,8,INTU,INTU,Intuit Inc.,Technology,Software—Application,145.0,21.5,True
+2017-01-01,Software,9,AKAM,AKAM,"Akamai Technologies, Inc.",Technology,Software—Infrastructure,143.2,21.4,True
+2017-01-01,Software,10,PAYX,PAYX,"Paychex, Inc.",Technology,Software—Application,125.7,17.7,True
+2017-01-01,Grid and power equipment,1,CMI,CMI,Cummins Inc.,Industrials,Specialty Industrial Machinery,220.0,64.0,True
+2017-01-01,Grid and power equipment,2,EMR,EMR,Emerson Electric Co.,Industrials,Specialty Industrial Machinery,208.1,24.6,False
+2017-01-01,Grid and power equipment,3,ETN,ETN,Eaton Corporation plc,Industrials,Specialty Industrial Machinery,191.4,34.5,True
+2017-01-01,Grid and power equipment,4,ITW,ITW,Illinois Tool Works Inc.,Industrials,Specialty Industrial Machinery,189.8,39.9,True
+2017-01-01,Grid and power equipment,5,PH,PH,Parker-Hannifin Corporation,Industrials,Specialty Industrial Machinery,153.7,51.7,True
+2017-01-01,Grid and power equipment,6,ROK,ROK,"Rockwell Automation, Inc.",Industrials,Specialty Industrial Machinery,130.5,38.7,True
+2017-01-01,Grid and power equipment,7,AYI,AYI,Acuity Inc.,Industrials,Electrical Equipment & Parts,121.4,8.1,False
+2017-01-01,Grid and power equipment,8,AME,AME,"AMETEK, Inc.",Industrials,Specialty Industrial Machinery,112.4,-5.6,False
+2017-01-01,Grid and power equipment,9,DOV,DOV,Dover Corporation,Industrials,Specialty Industrial Machinery,111.1,25.7,False
+2017-01-01,Grid and power equipment,10,FLR,FLR,Fluor Corporation,Industrials,Engineering & Construction,92.6,13.8,False
+2017-01-01,Utilities and renewables,1,NEE,NEE,"NextEra Energy, Inc.",Utilities,Utilities—Regulated Electric,308.1,12.3,True
+2017-01-01,Utilities and renewables,2,DUK,DUK,Duke Energy Corporation,Utilities,Utilities—Regulated Electric,256.5,6.6,True
+2017-01-01,Utilities and renewables,3,SO,SO,The Southern Company,Utilities,Utilities—Regulated Electric,254.2,3.6,False
+2017-01-01,Utilities and renewables,4,EXC,EXC,Exelon Corporation,Utilities,Utilities—Regulated Electric,206.2,19.4,True
+2017-01-01,Utilities and renewables,5,D,D,"Dominion Energy, Inc.",Utilities,Utilities—Regulated Electric,185.8,12.0,True
+2017-01-01,Utilities and renewables,6,AEP,AEP,"American Electric Power Company, Inc.",Utilities,Utilities—Regulated Electric,168.6,3.3,False
+2017-01-01,Utilities and renewables,7,FE,FE,FirstEnergy Corp.,Utilities,Utilities—Regulated Electric,150.2,2.8,False
+2017-01-01,Utilities and renewables,8,PPL,PPL,PPL Corporation,Utilities,Utilities—Regulated Electric,149.7,1.4,False
+2017-01-01,Oil and gas,1,XOM,XOM,ExxonMobil Holdings Corporation,Energy,Oil & Gas Integrated,904.9,16.6,False
+2017-01-01,Oil and gas,2,CVX,CVX,Chevron Corporation,Energy,Oil & Gas Integrated,775.0,33.2,True
+2017-01-01,Oil and gas,3,OXY,OXY,Occidental Petroleum Corporation,Energy,Oil & Gas E&P,364.8,9.2,False
+2017-01-01,Oil and gas,4,COP,COP,ConocoPhillips,Energy,Oil & Gas E&P,363.6,5.5,False
+2017-01-01,Oil and gas,5,EOG,EOG,"EOG Resources, Inc.",Energy,Oil & Gas E&P,342.7,51.6,True
+2017-01-01,Oil and gas,6,KMI,KMI,"Kinder Morgan, Inc.",Energy,Oil & Gas Midstream,315.1,44.7,True
+2017-01-01,Banks,1,BAC,BAC,Bank of America Corporation,Financial Services,Banks—Diversified,2312.3,32.9,True
+2017-01-01,Banks,2,WFC,WFC,Wells Fargo & Company,Financial Services,Banks—Diversified,1392.4,6.0,False
+2017-01-01,Banks,3,JPM,JPM,JPMorgan Chase & Co.,Financial Services,Banks—Diversified,1357.1,31.5,True
+2017-01-01,Banks,4,C,C,Citigroup Inc.,Financial Services,Banks—Diversified,1168.9,13.0,False
+2017-01-01,Banks,5,GS,GS,"The Goldman Sachs Group, Inc.",Financial Services,Capital Markets,832.3,29.9,False
+2017-01-01,Banks,6,MS,MS,Morgan Stanley,Financial Services,Capital Markets,470.6,37.2,True
+2017-01-01,Big pharma,1,PFE,PFE,Pfizer Inc.,Healthcare,Drug Manufacturers—General,849.4,2.2,True
+2017-01-01,Big pharma,2,JNJ,JNJ,Johnson & Johnson,Healthcare,Drug Manufacturers—General,829.6,14.0,True
+2017-01-01,Big pharma,3,GILD,GILD,"Gilead Sciences, Inc.",Healthcare,Drug Manufacturers—General,706.6,-24.4,False
+2017-01-01,Big pharma,4,MRK,MRK,"Merck & Co., Inc.",Healthcare,Drug Manufacturers—General,667.9,18.6,True
+2017-01-01,Big pharma,5,BMY,BMY,Bristol-Myers Squibb Company,Healthcare,Drug Manufacturers—General,629.9,-15.2,False
+2017-01-01,Big pharma,6,AMGN,AMGN,Amgen Inc.,Healthcare,Drug Manufacturers—General,581.3,-7.7,False
+2017-01-01,Hardware,1,AAPL,AAPL,Apple Inc.,Technology,Consumer Electronics,3668.3,6.2,False
+2017-01-01,Hardware,2,CSCO,CSCO,"Cisco Systems, Inc.",Technology,Communication Equipment,676.2,14.5,True
+2017-01-01,Hardware,3,WDC,WDC,Western Digital Corporation,Technology,Computer Hardware,270.0,5.1,False
+2017-01-01,Hardware,4,GLW,GLW,Corning Incorporated,Technology,Electronic Components,190.5,34.8,True
+2017-01-01,Hardware,5,HPQ,HPQ,HP Inc.,Technology,Computer Hardware,181.9,33.7,True
+2017-01-01,Hardware,6,STX,STX,Seagate Technology Holdings plc,Technology,Computer Hardware,164.3,12.6,False
+2017-01-01,Internet and platforms,1,AMZN,AMZN,"Amazon.com, Inc.",Consumer Cyclical,Internet Retail,3253.0,16.7,True
+2017-01-01,Internet and platforms,2,META,FB,"Meta Platforms, Inc.",Communication Services,Internet Content & Information,2689.4,12.6,True
+2017-01-01,Internet and platforms,3,GOOGL,GOOGL,Alphabet Inc.,Communication Services,Internet Content & Information,1516.6,0.6,False
+2017-01-01,Internet and platforms,4,NFLX,NFLX,"Netflix, Inc.",Communication Services,Entertainment,1004.8,6.6,True
+2017-01-01,Internet and platforms,5,DIS,DIS,The Walt Disney Company,Communication Services,Entertainment,799.0,-3.2,False
+2017-01-01,Internet and platforms,6,GM,GM,General Motors Company,Consumer Cyclical,Auto Manufacturers,472.3,13.5,True
+2017-01-01,Internet and platforms,7,F,F,Ford Motor Company,Consumer Cyclical,Auto Manufacturers,405.3,-4.8,False
+2017-01-01,Internet and platforms,8,EBAY,EBAY,eBay Inc.,Consumer Cyclical,Internet Retail,327.7,3.6,False
+2017-07-01,Semiconductors,1,NVDA,NVDA,NVIDIA Corporation,Technology,Semiconductors,2805.0,209.6,True
+2017-07-01,Semiconductors,2,AMD,AMD,"Advanced Micro Devices, Inc.",Technology,Semiconductors,957.3,115.0,True
+2017-07-01,Semiconductors,3,MU,MU,"Micron Technology, Inc.",Technology,Semiconductors,828.7,149.7,True
+2017-07-01,Semiconductors,4,INTC,INTC,Intel Corporation,Technology,Semiconductors,776.4,14.2,False
+2017-07-01,Semiconductors,5,AVGO,AVGO,Broadcom Inc.,Technology,Semiconductors,649.3,67.2,False
+2017-07-01,Semiconductors,6,QCOM,QCOM,QUALCOMM Incorporated,Technology,Semiconductors,626.7,14.5,False
+2017-07-01,Semiconductors,7,AMAT,AMAT,"Applied Materials, Inc.",Technology,Semiconductor Equipment & Materials,429.1,98.2,True
+2017-07-01,Semiconductors,8,TXN,TXN,Texas Instruments Incorporated,Technology,Semiconductors,376.0,34.8,False
+2017-07-01,Semiconductors,9,LRCX,LRCX,Lam Research Corporation,Technology,Semiconductor Equipment & Materials,343.6,93.5,True
+2017-07-01,Semiconductors,10,ADI,ADI,"Analog Devices, Inc.",Technology,Semiconductors,335.5,45.4,False
+2017-07-01,Software,1,MSFT,MSFT,Microsoft Corporation,Technology,Software—Infrastructure,1753.9,43.8,True
+2017-07-01,Software,2,ORCL,ORCL,Oracle Corporation,Technology,Software—Infrastructure,609.9,13.1,False
+2017-07-01,Software,3,CRM,CRM,"Salesforce, Inc.",Technology,Software—Application,406.0,13.8,False
+2017-07-01,Software,4,ADBE,ADBE,Adobe Inc.,Technology,Software—Application,359.2,50.5,True
+2017-07-01,Software,5,ADP,ADP,"Automatic Data Processing, Inc.",Technology,Software—Application,245.3,10.8,False
+2017-07-01,Software,6,ADSK,ADSK,"Autodesk, Inc.",Technology,Software—Application,242.1,107.8,True
+2017-07-01,Software,7,INTU,INTU,Intuit Inc.,Technology,Software—Application,239.1,29.1,False
+2017-07-01,Software,8,GEN,SYMC,Gen Digital Inc.,Technology,Software—Infrastructure,228.9,48.4,True
+2017-07-01,Software,9,AKAM,AKAM,"Akamai Technologies, Inc.",Technology,Software—Infrastructure,135.5,-12.6,False
+2017-07-01,Software,10,NTAP,NTAP,"NetApp, Inc.",Technology,Software—Infrastructure,118.3,66.0,True
+2017-07-01,Grid and power equipment,1,EMR,EMR,Emerson Electric Co.,Industrials,Specialty Industrial Machinery,221.8,17.6,False
+2017-07-01,Grid and power equipment,2,CMI,CMI,Cummins Inc.,Industrials,Specialty Industrial Machinery,220.6,44.1,True
+2017-07-01,Grid and power equipment,3,PH,PH,Parker-Hannifin Corporation,Industrials,Specialty Industrial Machinery,194.6,49.3,True
+2017-07-01,Grid and power equipment,4,ITW,ITW,Illinois Tool Works Inc.,Industrials,Specialty Industrial Machinery,179.6,39.2,True
+2017-07-01,Grid and power equipment,5,ETN,ETN,Eaton Corporation plc,Industrials,Specialty Industrial Machinery,168.1,33.7,False
+2017-07-01,Grid and power equipment,6,ROK,ROK,"Rockwell Automation, Inc.",Industrials,Specialty Industrial Machinery,148.3,43.2,True
+2017-07-01,Grid and power equipment,7,AYI,AYI,Acuity Inc.,Industrials,Electrical Equipment & Parts,144.3,-32.8,False
+2017-07-01,Grid and power equipment,8,DOV,DOV,Dover Corporation,Industrials,Specialty Industrial Machinery,122.2,23.0,False
+2017-07-01,Grid and power equipment,9,AME,AME,"AMETEK, Inc.",Industrials,Specialty Industrial Machinery,86.3,34.0,True
+2017-07-01,Grid and power equipment,10,PNR,PNR,Pentair plc,Industrials,Specialty Industrial Machinery,66.3,15.1,False
+2017-07-01,Utilities and renewables,1,NEE,NEE,"NextEra Energy, Inc.",Utilities,Utilities—Regulated Electric,253.4,13.3,True
+2017-07-01,Utilities and renewables,2,SO,SO,The Southern Company,Utilities,Utilities—Regulated Electric,243.5,-0.8,False
+2017-07-01,Utilities and renewables,3,DUK,DUK,Duke Energy Corporation,Utilities,Utilities—Regulated Electric,213.1,5.2,False
+2017-07-01,Utilities and renewables,4,D,D,"Dominion Energy, Inc.",Utilities,Utilities—Regulated Electric,193.5,8.3,True
+2017-07-01,Utilities and renewables,5,EXC,EXC,Exelon Corporation,Utilities,Utilities—Regulated Electric,179.2,4.4,False
+2017-07-01,Utilities and renewables,6,PCG,PCG,PG&E Corporation,Utilities,Utilities—Regulated Electric,172.3,10.0,True
+2017-07-01,Utilities and renewables,7,AEP,AEP,"American Electric Power Company, Inc.",Utilities,Utilities—Regulated Electric,170.4,7.4,True
+2017-07-01,Utilities and renewables,8,SRE,SRE,Sempra,Utilities,Utilities—Diversified,151.6,5.8,False
+2017-07-01,Oil and gas,1,XOM,XOM,ExxonMobil Holdings Corporation,Energy,Oil & Gas Integrated,929.8,-12.2,False
+2017-07-01,Oil and gas,2,CVX,CVX,Chevron Corporation,Energy,Oil & Gas Integrated,581.8,3.1,False
+2017-07-01,Oil and gas,3,COP,COP,ConocoPhillips,Energy,Oil & Gas E&P,370.4,4.1,True
+2017-07-01,Oil and gas,4,OXY,OXY,Occidental Petroleum Corporation,Energy,Oil & Gas E&P,311.6,-17.1,False
+2017-07-01,Oil and gas,5,EOG,EOG,"EOG Resources, Inc.",Energy,Oil & Gas E&P,299.3,6.5,True
+2017-07-01,Oil and gas,6,KMI,KMI,"Kinder Morgan, Inc.",Energy,Oil & Gas Midstream,247.2,3.8,True
+2017-07-01,Banks,1,BAC,BAC,Bank of America Corporation,Financial Services,Banks—Diversified,1928.0,73.9,True
+2017-07-01,Banks,2,JPM,JPM,JPMorgan Chase & Co.,Financial Services,Banks—Diversified,1274.4,37.4,False
+2017-07-01,Banks,3,WFC,WFC,Wells Fargo & Company,Financial Services,Banks—Diversified,1044.9,13.5,False
+2017-07-01,Banks,4,C,C,Citigroup Inc.,Financial Services,Banks—Diversified,1044.4,46.7,True
+2017-07-01,Banks,5,GS,GS,"The Goldman Sachs Group, Inc.",Financial Services,Capital Markets,793.1,45.8,False
+2017-07-01,Banks,6,MS,MS,Morgan Stanley,Financial Services,Capital Markets,424.0,67.7,True
+2017-07-01,Big pharma,1,JNJ,JNJ,Johnson & Johnson,Healthcare,Drug Manufacturers—General,744.3,10.2,True
+2017-07-01,Big pharma,2,PFE,PFE,Pfizer Inc.,Healthcare,Drug Manufacturers—General,714.6,-5.0,False
+2017-07-01,Big pharma,3,GILD,GILD,"Gilead Sciences, Inc.",Healthcare,Drug Manufacturers—General,585.7,-21.4,False
+2017-07-01,Big pharma,4,MRK,MRK,"Merck & Co., Inc.",Healthcare,Drug Manufacturers—General,581.9,15.5,True
+2017-07-01,Big pharma,5,AMGN,AMGN,Amgen Inc.,Healthcare,Drug Manufacturers—General,560.6,5.9,True
+2017-07-01,Big pharma,6,BMY,BMY,Bristol-Myers Squibb Company,Healthcare,Drug Manufacturers—General,439.0,-23.9,False
+2017-07-01,Hardware,1,AAPL,AAPL,Apple Inc.,Technology,Consumer Electronics,4061.3,65.2,True
+2017-07-01,Hardware,2,CSCO,CSCO,"Cisco Systems, Inc.",Technology,Communication Equipment,699.8,14.9,False
+2017-07-01,Hardware,3,WDC,WDC,Western Digital Corporation,Technology,Computer Hardware,386.2,101.3,True
+2017-07-01,Hardware,4,HPE,HPE,Hewlett Packard Enterprise Company,Technology,Communication Equipment,240.9,26.6,False
+2017-07-01,Hardware,5,STX,STX,Seagate Technology Holdings plc,Technology,Computer Hardware,212.0,88.6,True
+2017-07-01,Hardware,6,HPQ,HPQ,HP Inc.,Technology,Computer Hardware,198.2,52.9,False
+2017-07-01,Internet and platforms,1,AMZN,AMZN,"Amazon.com, Inc.",Consumer Cyclical,Internet Retail,3672.1,38.7,True
+2017-07-01,Internet and platforms,2,META,FB,"Meta Platforms, Inc.",Communication Services,Internet Content & Information,2614.9,34.5,False
+2017-07-01,Internet and platforms,3,GOOGL,GOOGL,Alphabet Inc.,Communication Services,Internet Content & Information,1620.7,40.2,True
+2017-07-01,Internet and platforms,4,NFLX,NFLX,"Netflix, Inc.",Communication Services,Entertainment,991.3,70.9,True
+2017-07-01,Internet and platforms,5,DIS,DIS,The Walt Disney Company,Communication Services,Entertainment,773.2,11.0,False
+2017-07-01,Internet and platforms,6,F,F,Ford Motor Company,Consumer Cyclical,Auto Manufacturers,449.0,-5.9,False
+2017-07-01,Internet and platforms,7,GM,GM,General Motors Company,Consumer Cyclical,Auto Manufacturers,439.9,23.2,False
+2017-07-01,Internet and platforms,8,EBAY,EBAY,eBay Inc.,Consumer Cyclical,Internet Retail,304.6,48.5,True
+2019-04-01,Semiconductors,1,NVDA,NVDA,NVIDIA Corporation,Technology,Semiconductors,2565.4,-32.2,False
+2019-04-01,Semiconductors,2,AMD,AMD,"Advanced Micro Devices, Inc.",Technology,Semiconductors,1898.4,135.6,True
+2019-04-01,Semiconductors,3,MU,MU,"Micron Technology, Inc.",Technology,Semiconductors,1317.8,-20.3,False
+2019-04-01,Semiconductors,4,INTC,INTC,Intel Corporation,Technology,Semiconductors,1214.2,4.9,True
+2019-04-01,Semiconductors,5,AVGO,AVGO,Broadcom Inc.,Technology,Semiconductors,838.0,19.4,True
+2019-04-01,Semiconductors,6,QCOM,QCOM,QUALCOMM Incorporated,Technology,Semiconductors,782.2,0.8,False
+2019-04-01,Semiconductors,7,TXN,TXN,Texas Instruments Incorporated,Technology,Semiconductors,597.7,5.7,True
+2019-04-01,Semiconductors,8,LRCX,LRCX,Lam Research Corporation,Technology,Semiconductor Equipment & Materials,439.9,-11.3,False
+2019-04-01,Semiconductors,9,AMAT,AMAT,"Applied Materials, Inc.",Technology,Semiconductor Equipment & Materials,424.2,-29.3,False
+2019-04-01,Semiconductors,10,ADI,ADI,"Analog Devices, Inc.",Technology,Semiconductors,293.3,21.4,True
+2019-04-01,Software,1,MSFT,MSFT,Microsoft Corporation,Technology,Software—Infrastructure,3154.7,25.4,False
+2019-04-01,Software,2,CRM,CRM,"Salesforce, Inc.",Technology,Software—Application,891.1,41.5,True
+2019-04-01,Software,3,ORCL,ORCL,Oracle Corporation,Technology,Software—Infrastructure,799.5,16.6,False
+2019-04-01,Software,4,ADBE,ADBE,Adobe Inc.,Technology,Software—Application,791.0,22.2,False
+2019-04-01,Software,5,INTU,INTU,Intuit Inc.,Technology,Software—Application,352.2,45.7,True
+2019-04-01,Software,6,ADP,ADP,"Automatic Data Processing, Inc.",Technology,Software—Application,322.7,37.7,True
+2019-04-01,Software,7,ADSK,ADSK,"Autodesk, Inc.",Technology,Software—Application,273.4,27.2,False
+2019-04-01,Software,8,NTAP,NTAP,"NetApp, Inc.",Technology,Software—Infrastructure,183.0,9.5,False
+2019-04-01,Software,9,FTNT,FTNT,"Fortinet, Inc.",Technology,Software—Infrastructure,148.4,62.2,True
+2019-04-01,Software,10,PAYX,PAYX,"Paychex, Inc.",Technology,Software—Application,148.3,30.0,True
+2019-04-01,Grid and power equipment,1,EMR,EMR,Emerson Electric Co.,Industrials,Specialty Industrial Machinery,243.9,3.0,False
+2019-04-01,Grid and power equipment,2,ETN,ETN,Eaton Corporation plc,Industrials,Specialty Industrial Machinery,210.4,1.3,False
+2019-04-01,Grid and power equipment,3,CMI,CMI,Cummins Inc.,Industrials,Specialty Industrial Machinery,208.3,-1.8,False
+2019-04-01,Grid and power equipment,4,ITW,ITW,Illinois Tool Works Inc.,Industrials,Specialty Industrial Machinery,204.5,-5.9,False
+2019-04-01,Grid and power equipment,5,ROK,ROK,"Rockwell Automation, Inc.",Industrials,Specialty Industrial Machinery,157.8,4.7,True
+2019-04-01,Grid and power equipment,6,PH,PH,Parker-Hannifin Corporation,Industrials,Specialty Industrial Machinery,148.5,4.8,True
+2019-04-01,Grid and power equipment,7,AME,AME,"AMETEK, Inc.",Industrials,Specialty Industrial Machinery,101.4,5.3,True
+2019-04-01,Grid and power equipment,8,DOV,DOV,Dover Corporation,Industrials,Specialty Industrial Machinery,96.2,17.3,True
+2019-04-01,Grid and power equipment,9,J,JEC,Jacobs Solutions Inc.,Industrials,Engineering & Construction,94.8,26.3,True
+2019-04-01,Grid and power equipment,10,AOS,AOS,A. O. Smith Corporation,Industrials,Specialty Industrial Machinery,80.7,-16.0,False
+2019-04-01,Utilities and renewables,1,NEE,NEE,"NextEra Energy, Inc.",Utilities,Utilities—Regulated Electric,397.1,17.9,False
+2019-04-01,Utilities and renewables,2,D,D,"Dominion Energy, Inc.",Utilities,Utilities—Regulated Electric,367.2,16.4,False
+2019-04-01,Utilities and renewables,3,DUK,DUK,Duke Energy Corporation,Utilities,Utilities—Regulated Electric,310.6,20.8,True
+2019-04-01,Utilities and renewables,4,EXC,EXC,Exelon Corporation,Utilities,Utilities—Regulated Electric,260.0,28.4,True
+2019-04-01,Utilities and renewables,5,SO,SO,The Southern Company,Utilities,Utilities—Regulated Electric,250.3,17.8,False
+2019-04-01,Utilities and renewables,6,AEP,AEP,"American Electric Power Company, Inc.",Utilities,Utilities—Regulated Electric,225.5,23.0,True
+2019-04-01,Utilities and renewables,7,FE,FE,FirstEnergy Corp.,Utilities,Utilities—Regulated Electric,197.2,25.2,True
+2019-04-01,Utilities and renewables,8,SRE,SRE,Sempra,Utilities,Utilities—Diversified,192.6,11.7,False
+2019-04-01,Oil and gas,1,XOM,XOM,ExxonMobil Holdings Corporation,Energy,Oil & Gas Integrated,979.9,11.8,True
+2019-04-01,Oil and gas,2,CVX,CVX,Chevron Corporation,Energy,Oil & Gas Integrated,734.8,11.1,False
+2019-04-01,Oil and gas,3,COP,COP,ConocoPhillips,Energy,Oil & Gas E&P,441.6,18.2,True
+2019-04-01,Oil and gas,4,EOG,EOG,"EOG Resources, Inc.",Energy,Oil & Gas E&P,382.1,-7.7,False
+2019-04-01,Oil and gas,5,KMI,KMI,"Kinder Morgan, Inc.",Energy,Oil & Gas Midstream,301.2,37.4,True
+2019-04-01,Oil and gas,6,OXY,OXY,Occidental Petroleum Corporation,Energy,Oil & Gas E&P,291.7,7.2,False
+2019-04-01,Banks,1,BAC,BAC,Bank of America Corporation,Financial Services,Banks—Diversified,1781.1,-0.3,True
+2019-04-01,Banks,2,JPM,JPM,JPMorgan Chase & Co.,Financial Services,Banks—Diversified,1443.0,-2.6,False
+2019-04-01,Banks,3,C,C,Citigroup Inc.,Financial Services,Banks—Diversified,1072.0,-2.1,True
+2019-04-01,Banks,4,WFC,WFC,Wells Fargo & Company,Financial Services,Banks—Diversified,1021.1,-1.4,True
+2019-04-01,Banks,5,GS,GS,"The Goldman Sachs Group, Inc.",Financial Services,Capital Markets,639.2,-20.1,False
+2019-04-01,Banks,6,MS,MS,Morgan Stanley,Financial Services,Capital Markets,538.6,-19.3,False
+2019-04-01,Big pharma,1,LLY,LLY,Eli Lilly and Company,Healthcare,Drug Manufacturers—General,2157.4,70.4,True
+2019-04-01,Big pharma,2,PFE,PFE,Pfizer Inc.,Healthcare,Drug Manufacturers—General,1072.2,26.5,True
+2019-04-01,Big pharma,3,BMY,BMY,Bristol-Myers Squibb Company,Healthcare,Drug Manufacturers—General,1014.4,-13.5,False
+2019-04-01,Big pharma,4,JNJ,JNJ,Johnson & Johnson,Healthcare,Drug Manufacturers—General,943.9,10.9,False
+2019-04-01,Big pharma,5,MRK,MRK,"Merck & Co., Inc.",Healthcare,Drug Manufacturers—General,868.3,53.2,True
+2019-04-01,Big pharma,6,AMGN,AMGN,Amgen Inc.,Healthcare,Drug Manufacturers—General,593.3,15.4,False
+2019-04-01,Hardware,1,AAPL,AAPL,Apple Inc.,Technology,Consumer Electronics,5373.7,5.9,True
+2019-04-01,Hardware,2,CSCO,CSCO,"Cisco Systems, Inc.",Technology,Communication Equipment,1036.9,23.5,True
+2019-04-01,Hardware,3,WDC,WDC,Western Digital Corporation,Technology,Computer Hardware,341.9,-42.4,False
+2019-04-01,Hardware,4,HPQ,HPQ,HP Inc.,Technology,Computer Hardware,249.9,-8.9,False
+2019-04-01,Hardware,5,ANET,ANET,"Arista Networks, Inc.",Technology,Computer Hardware,226.0,12.2,True
+2019-04-01,Hardware,6,HPE,HPE,Hewlett Packard Enterprise Company,Technology,Communication Equipment,178.9,-4.6,False
+2019-04-01,Internet and platforms,1,AMZN,AMZN,"Amazon.com, Inc.",Consumer Cyclical,Internet Retail,8549.2,15.5,True
+2019-04-01,Internet and platforms,2,NFLX,NFLX,"Netflix, Inc.",Communication Services,Entertainment,3363.7,21.0,True
+2019-04-01,Internet and platforms,3,META,FB,"Meta Platforms, Inc.",Communication Services,Internet Content & Information,3146.9,1.6,False
+2019-04-01,Internet and platforms,4,GOOGL,GOOGL,Alphabet Inc.,Communication Services,Internet Content & Information,1867.3,10.7,False
+2019-04-01,Internet and platforms,5,DIS,DIS,The Walt Disney Company,Communication Services,Entertainment,1190.0,15.3,True
+2019-04-01,Internet and platforms,6,EBAY,EBAY,eBay Inc.,Consumer Cyclical,Internet Retail,458.1,-6.8,False
+2019-04-01,Internet and platforms,7,GM,GM,General Motors Company,Consumer Cyclical,Auto Manufacturers,378.3,12.1,True
+2019-04-01,Internet and platforms,8,F,F,Ford Motor Company,Consumer Cyclical,Auto Manufacturers,377.0,-15.6,False
+2021-01-01,Semiconductors,1,NVDA,NVDA,NVIDIA Corporation,Technology,Semiconductors,4107.9,129.8,True
+2021-01-01,Semiconductors,2,AMD,AMD,"Advanced Micro Devices, Inc.",Technology,Semiconductors,3904.3,92.9,True
+2021-01-01,Semiconductors,3,INTC,INTC,Intel Corporation,Technology,Semiconductors,1776.6,-14.9,False
+2021-01-01,Semiconductors,4,QCOM,QCOM,QUALCOMM Incorporated,Technology,Semiconductors,1150.2,76.8,True
+2021-01-01,Semiconductors,5,MU,MU,"Micron Technology, Inc.",Technology,Semiconductors,980.4,26.7,False
+2021-01-01,Semiconductors,6,AVGO,AVGO,Broadcom Inc.,Technology,Semiconductors,636.0,33.2,False
+2021-01-01,Semiconductors,7,TXN,TXN,Texas Instruments Incorporated,Technology,Semiconductors,621.8,31.0,False
+2021-01-01,Semiconductors,8,LRCX,LRCX,Lam Research Corporation,Technology,Semiconductor Equipment & Materials,579.2,64.9,True
+2021-01-01,Semiconductors,9,AMAT,AMAT,"Applied Materials, Inc.",Technology,Semiconductor Equipment & Materials,504.9,41.2,True
+2021-01-01,Semiconductors,10,ADI,ADI,"Analog Devices, Inc.",Technology,Semiconductors,355.2,20.8,False
+2021-01-01,Software,1,MSFT,MSFT,Microsoft Corporation,Technology,Software—Infrastructure,6055.4,37.2,True
+2021-01-01,Software,2,CRM,CRM,"Salesforce, Inc.",Technology,Software—Application,2003.0,32.9,False
+2021-01-01,Software,3,ADBE,ADBE,Adobe Inc.,Technology,Software—Application,1183.6,45.0,True
+2021-01-01,Software,4,NOW,NOW,"ServiceNow, Inc.",Technology,Software—Application,660.8,80.9,True
+2021-01-01,Software,5,ORCL,ORCL,Oracle Corporation,Technology,Software—Infrastructure,654.2,11.8,False
+2021-01-01,Software,6,INTU,INTU,Intuit Inc.,Technology,Software—Application,426.1,35.5,True
+2021-01-01,Software,7,ADSK,ADSK,"Autodesk, Inc.",Technology,Software—Application,376.2,49.8,True
+2021-01-01,Software,8,ADP,ADP,"Automatic Data Processing, Inc.",Technology,Software—Application,286.1,2.9,False
+2021-01-01,Software,9,ROP,ROP,"Roper Technologies, Inc.",Technology,Software—Application,220.0,15.8,False
+2021-01-01,Software,10,CPAY,FLT,"Corpay, Inc.",Technology,Software—Infrastructure,190.0,-9.3,False
+2021-01-01,Grid and power equipment,1,CMI,CMI,Cummins Inc.,Industrials,Specialty Industrial Machinery,229.3,32.1,True
+2021-01-01,Grid and power equipment,2,ITW,ITW,Illinois Tool Works Inc.,Industrials,Specialty Industrial Machinery,216.9,16.7,False
+2021-01-01,Grid and power equipment,3,EMR,EMR,Emerson Electric Co.,Industrials,Specialty Industrial Machinery,210.0,2.4,False
+2021-01-01,Grid and power equipment,4,PH,PH,Parker-Hannifin Corporation,Industrials,Specialty Industrial Machinery,209.6,33.0,True
+2021-01-01,Grid and power equipment,5,ETN,ETN,Eaton Corporation plc,Industrials,Specialty Industrial Machinery,192.1,28.0,True
+2021-01-01,Grid and power equipment,6,ROK,ROK,"Rockwell Automation, Inc.",Industrials,Specialty Industrial Machinery,157.6,24.1,True
+2021-01-01,Grid and power equipment,7,AME,AME,"AMETEK, Inc.",Industrials,Specialty Industrial Machinery,106.1,14.6,False
+2021-01-01,Grid and power equipment,8,PWR,PWR,"Quanta Services, Inc.",Industrials,Engineering & Construction,92.1,68.5,True
+2021-01-01,Grid and power equipment,9,DOV,DOV,Dover Corporation,Industrials,Specialty Industrial Machinery,88.6,7.5,False
+2021-01-01,Grid and power equipment,10,IR,IR,Ingersoll Rand Inc.,Industrials,Specialty Industrial Machinery,87.2,20.7,False
+2021-01-01,Utilities and renewables,1,NEE,NEE,"NextEra Energy, Inc.",Utilities,Utilities—Regulated Electric,524.2,26.2,True
+2021-01-01,Utilities and renewables,2,D,D,"Dominion Energy, Inc.",Utilities,Utilities—Regulated Electric,338.7,1.6,True
+2021-01-01,Utilities and renewables,3,DUK,DUK,Duke Energy Corporation,Utilities,Utilities—Regulated Electric,279.4,8.4,True
+2021-01-01,Utilities and renewables,4,AEP,AEP,"American Electric Power Company, Inc.",Utilities,Utilities—Regulated Electric,245.6,-5.0,False
+2021-01-01,Utilities and renewables,5,EXC,EXC,Exelon Corporation,Utilities,Utilities—Regulated Electric,229.5,-5.3,False
+2021-01-01,Utilities and renewables,6,SO,SO,The Southern Company,Utilities,Utilities—Regulated Electric,215.5,3.2,True
+2021-01-01,Utilities and renewables,7,FE,FE,FirstEnergy Corp.,Utilities,Utilities—Regulated Electric,195.2,-39.8,False
+2021-01-01,Utilities and renewables,8,SRE,SRE,Sempra,Utilities,Utilities—Diversified,190.6,-8.5,False
+2021-01-01,Oil and gas,1,XOM,XOM,ExxonMobil Holdings Corporation,Energy,Oil & Gas Integrated,1140.6,-38.7,False
+2021-01-01,Oil and gas,2,CVX,CVX,Chevron Corporation,Energy,Oil & Gas Integrated,905.2,-21.5,True
+2021-01-01,Oil and gas,3,COP,COP,ConocoPhillips,Energy,Oil & Gas E&P,463.0,-36.7,True
+2021-01-01,Oil and gas,4,OXY,OXY,Occidental Petroleum Corporation,Energy,Oil & Gas E&P,382.1,-62.4,False
+2021-01-01,Oil and gas,5,EOG,EOG,"EOG Resources, Inc.",Energy,Oil & Gas E&P,253.4,-42.0,False
+2021-01-01,Oil and gas,6,KMI,KMI,"Kinder Morgan, Inc.",Energy,Oil & Gas Midstream,241.6,-27.5,True
+2021-01-01,Banks,1,JPM,JPM,JPMorgan Chase & Co.,Financial Services,Banks—Diversified,1624.7,-9.2,True
+2021-01-01,Banks,2,BAC,BAC,Bank of America Corporation,Financial Services,Banks—Diversified,1513.9,-15.0,False
+2021-01-01,Banks,3,C,C,Citigroup Inc.,Financial Services,Banks—Diversified,1184.8,-25.3,False
+2021-01-01,Banks,4,WFC,WFC,Wells Fargo & Company,Financial Services,Banks—Diversified,990.4,-43.8,False
+2021-01-01,Banks,5,MS,MS,Morgan Stanley,Financial Services,Capital Markets,686.1,28.8,True
+2021-01-01,Banks,6,GS,GS,"The Goldman Sachs Group, Inc.",Financial Services,Capital Markets,666.8,5.1,True
+2021-01-01,Big pharma,1,PFE,PFE,Pfizer Inc.,Healthcare,Drug Manufacturers—General,1700.6,15.0,True
+2021-01-01,Big pharma,2,JNJ,JNJ,Johnson & Johnson,Healthcare,Drug Manufacturers—General,1051.4,5.5,False
+2021-01-01,Big pharma,3,ABBV,ABBV,AbbVie Inc.,Healthcare,Drug Manufacturers—General,781.8,24.9,True
+2021-01-01,Big pharma,4,MRK,MRK,"Merck & Co., Inc.",Healthcare,Drug Manufacturers—General,691.0,-8.2,False
+2021-01-01,Big pharma,5,BMY,BMY,Bristol-Myers Squibb Company,Healthcare,Drug Manufacturers—General,634.7,1.4,False
+2021-01-01,Big pharma,6,LLY,LLY,Eli Lilly and Company,Healthcare,Drug Manufacturers—General,610.8,12.4,True
+2021-01-01,Hardware,1,AAPL,AAPL,Apple Inc.,Technology,Consumer Electronics,13690.0,67.0,True
+2021-01-01,Hardware,2,CSCO,CSCO,"Cisco Systems, Inc.",Technology,Communication Equipment,901.5,-5.4,False
+2021-01-01,Hardware,3,WDC,WDC,Western Digital Corporation,Technology,Computer Hardware,223.8,-25.2,False
+2021-01-01,Hardware,4,HPQ,HPQ,HP Inc.,Technology,Computer Hardware,186.5,14.3,False
+2021-01-01,Hardware,5,TEL,TEL,TE Connectivity plc,Technology,Electronic Components,177.9,24.0,True
+2021-01-01,Hardware,6,ANET,ANET,"Arista Networks, Inc.",Technology,Computer Hardware,172.2,35.2,True
+2021-01-01,Internet and platforms,1,TSLA,TSLA,"Tesla, Inc.",Consumer Cyclical,Auto Manufacturers,23584.0,542.0,True
+2021-01-01,Internet and platforms,2,AMZN,AMZN,"Amazon.com, Inc.",Consumer Cyclical,Internet Retail,14136.8,70.9,True
+2021-01-01,Internet and platforms,3,META,FB,"Meta Platforms, Inc.",Communication Services,Internet Content & Information,5070.2,37.8,True
+2021-01-01,Internet and platforms,4,GOOGL,GOOGL,Alphabet Inc.,Communication Services,Internet Content & Information,2779.1,34.0,False
+2021-01-01,Internet and platforms,5,NFLX,NFLX,"Netflix, Inc.",Communication Services,Entertainment,2540.4,54.5,True
+2021-01-01,Internet and platforms,6,DIS,DIS,The Walt Disney Company,Communication Services,Entertainment,1805.1,4.9,False
+2021-01-01,Internet and platforms,7,GM,GM,General Motors Company,Consumer Cyclical,Auto Manufacturers,606.8,24.2,False
+2021-01-01,Internet and platforms,8,F,F,Ford Motor Company,Consumer Cyclical,Auto Manufacturers,543.3,1.6,False
+2021-07-01,Semiconductors,1,NVDA,NVDA,NVIDIA Corporation,Technology,Semiconductors,6386.3,76.2,True
+2021-07-01,Semiconductors,2,AMD,AMD,"Advanced Micro Devices, Inc.",Technology,Semiconductors,3497.0,55.9,False
+2021-07-01,Semiconductors,3,MU,MU,"Micron Technology, Inc.",Technology,Semiconductors,1558.6,69.7,True
+2021-07-01,Semiconductors,4,INTC,INTC,Intel Corporation,Technology,Semiconductors,1534.1,0.3,False
+2021-07-01,Semiconductors,5,AMAT,AMAT,"Applied Materials, Inc.",Technology,Semiconductor Equipment & Materials,1207.3,135.2,True
+2021-07-01,Semiconductors,6,QCOM,QCOM,QUALCOMM Incorporated,Technology,Semiconductors,1149.7,52.0,False
+2021-07-01,Semiconductors,7,AVGO,AVGO,Broadcom Inc.,Technology,Semiconductors,825.5,55.4,False
+2021-07-01,Semiconductors,8,LRCX,LRCX,Lam Research Corporation,Technology,Semiconductor Equipment & Materials,814.5,106.2,True
+2021-07-01,Semiconductors,9,TXN,TXN,Texas Instruments Incorporated,Technology,Semiconductors,784.9,56.8,False
+2021-07-01,Semiconductors,10,NXPI,NXPI,NXP Semiconductors N.V.,Technology,Semiconductors,551.5,87.3,True
+2021-07-01,Software,1,MSFT,MSFT,Microsoft Corporation,Technology,Software—Infrastructure,6280.5,22.0,False
+2021-07-01,Software,2,CRM,CRM,"Salesforce, Inc.",Technology,Software—Application,1325.2,22.3,False
+2021-07-01,Software,3,ADBE,ADBE,Adobe Inc.,Technology,Software—Application,1091.2,12.7,False
+2021-07-01,Software,4,ORCL,ORCL,Oracle Corporation,Technology,Software—Infrastructure,939.8,47.0,True
+2021-07-01,Software,5,NOW,NOW,"ServiceNow, Inc.",Technology,Software—Application,801.1,12.0,False
+2021-07-01,Software,6,INTU,INTU,Intuit Inc.,Technology,Software—Application,517.4,48.2,True
+2021-07-01,Software,7,ADSK,ADSK,"Autodesk, Inc.",Technology,Software—Application,314.2,15.9,False
+2021-07-01,Software,8,ADP,ADP,"Automatic Data Processing, Inc.",Technology,Software—Application,312.3,35.4,True
+2021-07-01,Software,9,SNPS,SNPS,"Synopsys, Inc.",Technology,Software—Infrastructure,219.9,28.5,True
+2021-07-01,Software,10,CDNS,CDNS,"Cadence Design Systems, Inc.",Technology,Software—Application,212.2,28.3,True
+2021-07-01,Grid and power equipment,1,CMI,CMI,Cummins Inc.,Industrials,Specialty Industrial Machinery,262.1,55.5,False
+2021-07-01,Grid and power equipment,2,PH,PH,Parker-Hannifin Corporation,Industrials,Specialty Industrial Machinery,258.2,74.5,True
+2021-07-01,Grid and power equipment,3,ETN,ETN,Eaton Corporation plc,Industrials,Specialty Industrial Machinery,246.9,71.8,True
+2021-07-01,Grid and power equipment,4,EMR,EMR,Emerson Electric Co.,Industrials,Specialty Industrial Machinery,245.4,63.3,True
+2021-07-01,Grid and power equipment,5,GNRC,GNRC,Generac Holdings Inc.,Industrials,Specialty Industrial Machinery,240.5,164.8,True
+2021-07-01,Grid and power equipment,6,ITW,ITW,Illinois Tool Works Inc.,Industrials,Specialty Industrial Machinery,227.7,37.8,False
+2021-07-01,Grid and power equipment,7,OTIS,OTIS,Otis Worldwide Corporation,Industrials,Specialty Industrial Machinery,213.0,42.1,False
+2021-07-01,Grid and power equipment,8,ROK,ROK,"Rockwell Automation, Inc.",Industrials,Specialty Industrial Machinery,201.5,31.4,False
+2021-07-01,Grid and power equipment,9,AME,AME,"AMETEK, Inc.",Industrials,Specialty Industrial Machinery,123.3,55.9,False
+2021-07-01,Grid and power equipment,10,IR,IR,Ingersoll Rand Inc.,Industrials,Specialty Industrial Machinery,113.6,77.4,True
+2021-07-01,Utilities and renewables,1,NEE,NEE,"NextEra Energy, Inc.",Utilities,Utilities—Regulated Electric,572.6,20.5,False
+2021-07-01,Utilities and renewables,2,ENPH,ENPH,"Enphase Energy, Inc.",Technology,Solar,457.6,183.7,True
+2021-07-01,Utilities and renewables,3,DUK,DUK,Duke Energy Corporation,Utilities,Utilities—Regulated Electric,334.9,28.1,True
+2021-07-01,Utilities and renewables,4,D,D,"Dominion Energy, Inc.",Utilities,Utilities—Regulated Electric,267.6,-4.5,False
+2021-07-01,Utilities and renewables,5,SO,SO,The Southern Company,Utilities,Utilities—Regulated Electric,255.2,26.1,True
+2021-07-01,Utilities and renewables,6,EXC,EXC,Exelon Corporation,Utilities,Utilities—Regulated Electric,245.1,25.6,True
+2021-07-01,Utilities and renewables,7,AEP,AEP,"American Electric Power Company, Inc.",Utilities,Utilities—Regulated Electric,243.8,8.1,False
+2021-07-01,Utilities and renewables,8,SRE,SRE,Sempra,Utilities,Utilities—Diversified,222.8,14.9,False
+2021-07-01,Oil and gas,1,XOM,XOM,ExxonMobil Holdings Corporation,Energy,Oil & Gas Integrated,1440.3,50.2,False
+2021-07-01,Oil and gas,2,CVX,CVX,Chevron Corporation,Energy,Oil & Gas Integrated,1028.2,30.3,False
+2021-07-01,Oil and gas,3,OXY,OXY,Occidental Petroleum Corporation,Energy,Oil & Gas E&P,475.3,68.2,True
+2021-07-01,Oil and gas,4,COP,COP,ConocoPhillips,Energy,Oil & Gas E&P,475.2,50.6,False
+2021-07-01,Oil and gas,5,EOG,EOG,"EOG Resources, Inc.",Energy,Oil & Gas E&P,314.2,76.2,True
+2021-07-01,Oil and gas,6,DVN,DVN,Devon Energy Corporation,Energy,Oil & Gas E&P,284.0,192.5,True
+2021-07-01,Banks,1,JPM,JPM,JPMorgan Chase & Co.,Financial Services,Banks—Diversified,2217.9,83.8,False
+2021-07-01,Banks,2,BAC,BAC,Bank of America Corporation,Financial Services,Banks—Diversified,1824.8,88.0,False
+2021-07-01,Banks,3,C,C,Citigroup Inc.,Financial Services,Banks—Diversified,1474.6,64.7,False
+2021-07-01,Banks,4,WFC,WFC,Wells Fargo & Company,Financial Services,Banks—Diversified,1269.0,89.2,True
+2021-07-01,Banks,5,GS,GS,"The Goldman Sachs Group, Inc.",Financial Services,Capital Markets,1027.9,97.8,True
+2021-07-01,Banks,6,MS,MS,Morgan Stanley,Financial Services,Capital Markets,853.1,99.5,True
+2021-07-01,Big pharma,1,JNJ,JNJ,Johnson & Johnson,Healthcare,Drug Manufacturers—General,1164.8,21.5,True
+2021-07-01,Big pharma,2,PFE,PFE,Pfizer Inc.,Healthcare,Drug Manufacturers—General,1038.5,26.2,True
+2021-07-01,Big pharma,3,MRK,MRK,"Merck & Co., Inc.",Healthcare,Drug Manufacturers—General,955.7,-0.5,False
+2021-07-01,Big pharma,4,ABBV,ABBV,AbbVie Inc.,Healthcare,Drug Manufacturers—General,728.1,18.1,False
+2021-07-01,Big pharma,5,LLY,LLY,Eli Lilly and Company,Healthcare,Drug Manufacturers—General,724.4,24.2,True
+2021-07-01,Big pharma,6,BMY,BMY,Bristol-Myers Squibb Company,Healthcare,Drug Manufacturers—General,668.8,12.3,False
+2021-07-01,Hardware,1,AAPL,AAPL,Apple Inc.,Technology,Consumer Electronics,10740.9,38.3,False
+2021-07-01,Hardware,2,CSCO,CSCO,"Cisco Systems, Inc.",Technology,Communication Equipment,986.3,18.7,False
+2021-07-01,Hardware,3,HPQ,HPQ,HP Inc.,Technology,Computer Hardware,307.3,79.4,True
+2021-07-01,Hardware,4,STX,STX,Seagate Technology Holdings plc,Technology,Computer Hardware,298.6,115.8,True
+2021-07-01,Hardware,5,WDC,WDC,Western Digital Corporation,Technology,Computer Hardware,293.9,80.4,True
+2021-07-01,Hardware,6,TEL,TEL,TE Connectivity plc,Technology,Electronic Components,199.7,74.3,False
+2021-07-01,Internet and platforms,1,TSLA,TSLA,"Tesla, Inc.",Consumer Cyclical,Auto Manufacturers,18687.3,170.2,True
+2021-07-01,Internet and platforms,2,AMZN,AMZN,"Amazon.com, Inc.",Consumer Cyclical,Internet Retail,11699.4,12.3,False
+2021-07-01,Internet and platforms,3,META,FB,"Meta Platforms, Inc.",Communication Services,Internet Content & Information,5662.0,38.6,False
+2021-07-01,Internet and platforms,4,GOOGL,GOOGL,Alphabet Inc.,Communication Services,Internet Content & Information,3367.6,64.4,True
+2021-07-01,Internet and platforms,5,NFLX,NFLX,"Netflix, Inc.",Communication Services,Entertainment,2095.6,2.8,False
+2021-07-01,Internet and platforms,6,DIS,DIS,The Walt Disney Company,Communication Services,Entertainment,1513.2,56.6,False
+2021-07-01,Internet and platforms,7,F,F,Ford Motor Company,Consumer Cyclical,Auto Manufacturers,1132.7,149.3,True
+2021-07-01,Internet and platforms,8,GM,GM,General Motors Company,Consumer Cyclical,Auto Manufacturers,924.6,139.0,True
+2023-04-01,Semiconductors,1,NVDA,NVDA,NVIDIA Corporation,Technology,Semiconductors,11104.4,-12.4,False
+2023-04-01,Semiconductors,2,AMD,AMD,"Advanced Micro Devices, Inc.",Technology,Semiconductors,5269.4,-25.4,False
+2023-04-01,Semiconductors,3,AVGO,AVGO,Broadcom Inc.,Technology,Semiconductors,1399.4,3.0,True
+2023-04-01,Semiconductors,4,INTC,INTC,Intel Corporation,Technology,Semiconductors,1346.6,-44.4,False
+2023-04-01,Semiconductors,5,QCOM,QCOM,QUALCOMM Incorporated,Technology,Semiconductors,968.6,-17.2,False
+2023-04-01,Semiconductors,6,TXN,TXN,Texas Instruments Incorporated,Technology,Semiconductors,943.6,-1.5,True
+2023-04-01,Semiconductors,7,MU,MU,"Micron Technology, Inc.",Technology,Semiconductors,902.5,-26.5,False
+2023-04-01,Semiconductors,8,AMAT,AMAT,"Applied Materials, Inc.",Technology,Semiconductor Equipment & Materials,765.0,-8.9,True
+2023-04-01,Semiconductors,9,LRCX,LRCX,Lam Research Corporation,Technology,Semiconductor Equipment & Materials,644.0,-7.5,True
+2023-04-01,Semiconductors,10,ADI,ADI,"Analog Devices, Inc.",Technology,Semiconductors,629.7,14.9,True
+2023-04-01,Software,1,MSFT,MSFT,Microsoft Corporation,Technology,Software—Infrastructure,8356.7,-16.4,False
+2023-04-01,Software,2,CRM,CRM,"Salesforce, Inc.",Technology,Software—Application,1545.9,-12.2,False
+2023-04-01,Software,3,ADBE,ADBE,Adobe Inc.,Technology,Software—Application,1090.4,-24.5,False
+2023-04-01,Software,4,NOW,NOW,"ServiceNow, Inc.",Technology,Software—Application,722.9,-20.3,False
+2023-04-01,Software,5,INTU,INTU,Intuit Inc.,Technology,Software—Application,669.3,-14.4,False
+2023-04-01,Software,6,ORCL,ORCL,Oracle Corporation,Technology,Software—Infrastructure,629.6,9.8,True
+2023-04-01,Software,7,ADP,ADP,"Automatic Data Processing, Inc.",Technology,Software—Application,473.4,0.2,True
+2023-04-01,Software,8,CDNS,CDNS,"Cadence Design Systems, Inc.",Technology,Software—Application,340.8,19.5,True
+2023-04-01,Software,9,FTNT,FTNT,"Fortinet, Inc.",Technology,Software—Infrastructure,296.6,-11.0,True
+2023-04-01,Software,10,ADSK,ADSK,"Autodesk, Inc.",Technology,Software—Application,295.4,-3.2,True
+2023-04-01,Grid and power equipment,1,ETN,ETN,Eaton Corporation plc,Industrials,Specialty Industrial Machinery,334.9,19.5,True
+2023-04-01,Grid and power equipment,2,PH,PH,Parker-Hannifin Corporation,Industrials,Specialty Industrial Machinery,322.5,29.1,True
+2023-04-01,Grid and power equipment,3,EMR,EMR,Emerson Electric Co.,Industrials,Specialty Industrial Machinery,317.0,-10.7,False
+2023-04-01,Grid and power equipment,4,ITW,ITW,Illinois Tool Works Inc.,Industrials,Specialty Industrial Machinery,260.4,16.4,True
+2023-04-01,Grid and power equipment,5,CMI,CMI,Cummins Inc.,Industrials,Specialty Industrial Machinery,256.4,29.2,True
+2023-04-01,Grid and power equipment,6,ROK,ROK,"Rockwell Automation, Inc.",Industrials,Specialty Industrial Machinery,199.8,10.1,False
+2023-04-01,Grid and power equipment,7,XYL,XYL,Xylem Inc.,Industrials,Specialty Industrial Machinery,178.4,23.4,True
+2023-04-01,Grid and power equipment,8,GNRC,GNRC,Generac Holdings Inc.,Industrials,Specialty Industrial Machinery,157.2,-57.4,False
+2023-04-01,Grid and power equipment,9,OTIS,OTIS,Otis Worldwide Corporation,Industrials,Specialty Industrial Machinery,151.0,14.7,False
+2023-04-01,Grid and power equipment,10,AME,AME,"AMETEK, Inc.",Industrials,Specialty Industrial Machinery,145.9,8.6,False
+2023-04-01,Utilities and renewables,1,ENPH,ENPH,"Enphase Energy, Inc.",Technology,Solar,931.4,7.6,True
+2023-04-01,Utilities and renewables,2,NEE,NEE,"NextEra Energy, Inc.",Utilities,Utilities—Regulated Electric,713.5,-10.9,False
+2023-04-01,Utilities and renewables,3,FSLR,FSLR,"First Solar, Inc.",Technology,Solar,465.9,150.9,True
+2023-04-01,Utilities and renewables,4,SEDG,SEDG,"SolarEdge Technologies, Inc.",Technology,Solar,350.4,1.4,True
+2023-04-01,Utilities and renewables,5,EXC,EXC,Exelon Corporation,Utilities,Utilities—Regulated Electric,308.6,-10.3,False
+2023-04-01,Utilities and renewables,6,SO,SO,The Southern Company,Utilities,Utilities—Regulated Electric,297.5,-7.1,True
+2023-04-01,Utilities and renewables,7,DUK,DUK,Duke Energy Corporation,Utilities,Utilities—Regulated Electric,296.1,-11.2,False
+2023-04-01,Utilities and renewables,8,D,D,"Dominion Energy, Inc.",Utilities,Utilities—Regulated Electric,287.9,-31.5,False
+2023-04-01,Oil and gas,1,XOM,XOM,ExxonMobil Holdings Corporation,Energy,Oil & Gas Integrated,1874.3,41.5,True
+2023-04-01,Oil and gas,2,CVX,CVX,Chevron Corporation,Energy,Oil & Gas Integrated,1499.2,4.8,False
+2023-04-01,Oil and gas,3,OXY,OXY,Occidental Petroleum Corporation,Energy,Oil & Gas E&P,849.3,8.6,False
+2023-04-01,Oil and gas,4,COP,COP,ConocoPhillips,Energy,Oil & Gas E&P,730.3,13.7,True
+2023-04-01,Oil and gas,5,DVN,DVN,Devon Energy Corporation,Energy,Oil & Gas E&P,576.4,1.8,False
+2023-04-01,Oil and gas,6,EOG,EOG,"EOG Resources, Inc.",Energy,Oil & Gas E&P,472.2,8.8,True
+2023-04-01,Banks,1,JPM,JPM,JPMorgan Chase & Co.,Financial Services,Banks—Diversified,1832.6,8.9,True
+2023-04-01,Banks,2,BAC,BAC,Bank of America Corporation,Financial Services,Banks—Diversified,1785.9,-15.1,False
+2023-04-01,Banks,3,SCHW,SCHW,The Charles Schwab Corporation,Financial Services,Capital Markets,1395.5,-7.1,False
+2023-04-01,Banks,4,GS,GS,"The Goldman Sachs Group, Inc.",Financial Services,Capital Markets,1058.1,11.2,True
+2023-04-01,Banks,5,WFC,WFC,Wells Fargo & Company,Financial Services,Banks—Diversified,996.7,-0.9,False
+2023-04-01,Banks,6,C,C,Citigroup Inc.,Financial Services,Banks—Diversified,990.8,2.2,True
+2023-04-01,Big pharma,1,JNJ,JNJ,Johnson & Johnson,Healthcare,Drug Manufacturers—General,1322.1,-10.7,False
+2023-04-01,Big pharma,2,LLY,LLY,Eli Lilly and Company,Healthcare,Drug Manufacturers—General,1079.1,12.6,True
+2023-04-01,Big pharma,3,PFE,PFE,Pfizer Inc.,Healthcare,Drug Manufacturers—General,1000.7,-17.8,False
+2023-04-01,Big pharma,4,ABBV,ABBV,AbbVie Inc.,Healthcare,Drug Manufacturers—General,975.6,-0.1,False
+2023-04-01,Big pharma,5,MRK,MRK,"Merck & Co., Inc.",Healthcare,Drug Manufacturers—General,952.0,33.3,True
+2023-04-01,Big pharma,6,AMGN,AMGN,Amgen Inc.,Healthcare,Drug Manufacturers—General,616.0,0.2,True
+2023-04-01,Hardware,1,AAPL,AAPL,Apple Inc.,Technology,Consumer Electronics,10052.5,-13.0,False
+2023-04-01,Hardware,2,CSCO,CSCO,"Cisco Systems, Inc.",Technology,Communication Equipment,903.2,-8.7,False
+2023-04-01,Hardware,3,ANET,ANET,"Arista Networks, Inc.",Technology,Computer Hardware,365.2,1.2,True
+2023-04-01,Hardware,4,TEL,TEL,TE Connectivity plc,Technology,Electronic Components,233.0,1.4,True
+2023-04-01,Hardware,5,HPE,HPE,Hewlett Packard Enterprise Company,Technology,Communication Equipment,215.6,-6.3,False
+2023-04-01,Hardware,6,APH,APH,Amphenol Corporation,Technology,Electronic Components,195.7,6.0,True
+2023-04-01,Internet and platforms,1,TSLA,TSLA,"Tesla, Inc.",Consumer Cyclical,Auto Manufacturers,30534.2,-44.9,False
+2023-04-01,Internet and platforms,2,AMZN,AMZN,"Amazon.com, Inc.",Consumer Cyclical,Internet Retail,6654.8,-41.8,False
+2023-04-01,Internet and platforms,3,META,META,"Meta Platforms, Inc.",Communication Services,Internet Content & Information,5647.9,-16.7,True
+2023-04-01,Internet and platforms,4,GOOGL,GOOGL,Alphabet Inc.,Communication Services,Internet Content & Information,3908.7,-32.7,False
+2023-04-01,Internet and platforms,5,NFLX,NFLX,"Netflix, Inc.",Communication Services,Entertainment,2612.9,-15.9,True
+2023-04-01,Internet and platforms,6,DIS,DIS,The Walt Disney Company,Communication Services,Entertainment,1104.9,-26.3,False
+2023-04-01,Internet and platforms,7,F,F,Ford Motor Company,Consumer Cyclical,Auto Manufacturers,873.3,-15.5,True
+2023-04-01,Internet and platforms,8,GM,GM,General Motors Company,Consumer Cyclical,Auto Manufacturers,592.9,-5.6,True
+2025-07-01,Semiconductors,1,NVDA,NVDA,NVIDIA Corporation,Technology,Semiconductors,30573.2,9.0,True
+2025-07-01,Semiconductors,2,AVGO,AVGO,Broadcom Inc.,Technology,Semiconductors,5707.8,53.9,True
+2025-07-01,Semiconductors,3,AMD,AMD,"Advanced Micro Devices, Inc.",Technology,Semiconductors,5295.8,-30.6,False
+2025-07-01,Semiconductors,4,MU,MU,"Micron Technology, Inc.",Technology,Semiconductors,2275.9,-28.2,False
+2025-07-01,Semiconductors,5,INTC,INTC,Intel Corporation,Technology,Semiconductors,1916.0,-35.7,False
+2025-07-01,Semiconductors,6,TXN,TXN,Texas Instruments Incorporated,Technology,Semiconductors,1440.9,-2.7,True
+2025-07-01,Semiconductors,7,QCOM,QCOM,QUALCOMM Incorporated,Technology,Semiconductors,1386.1,-24.4,False
+2025-07-01,Semiconductors,8,AMAT,AMAT,"Applied Materials, Inc.",Technology,Semiconductor Equipment & Materials,1281.2,-32.0,False
+2025-07-01,Semiconductors,9,KLAC,KLAC,KLA Corporation,Technology,Semiconductor Equipment & Materials,993.4,-6.3,True
+2025-07-01,Semiconductors,10,LRCX,LRCX,Lam Research Corporation,Technology,Semiconductor Equipment & Materials,949.3,-22.8,True
+2025-07-01,Software,1,PLTR,PLTR,Palantir Technologies Inc.,Technology,Software—Infrastructure,11540.9,422.5,True
+2025-07-01,Software,2,MSFT,MSFT,Microsoft Corporation,Technology,Software—Infrastructure,10065.3,2.4,False
+2025-07-01,Software,3,ORCL,ORCL,Oracle Corporation,Technology,Software—Infrastructure,2115.3,19.4,True
+2025-07-01,Software,4,CRM,CRM,"Salesforce, Inc.",Technology,Software—Application,2085.7,5.6,False
+2025-07-01,Software,5,UBER,UBER,"Uber Technologies, Inc.",Technology,Software—Application,1892.0,19.6,True
+2025-07-01,Software,6,CRWD,CRWD,"CrowdStrike Holdings, Inc.",Technology,Software—Infrastructure,1702.0,21.7,True
+2025-07-01,Software,7,NOW,NOW,"ServiceNow, Inc.",Technology,Software—Application,1485.8,30.6,True
+2025-07-01,Software,8,ADBE,ADBE,Adobe Inc.,Technology,Software—Application,1469.0,-24.1,False
+2025-07-01,Software,9,INTU,INTU,Intuit Inc.,Technology,Software—Application,1225.3,16.4,False
+2025-07-01,Software,10,PANW,PANW,"Palo Alto Networks, Inc.",Technology,Software—Infrastructure,991.2,12.9,False
+2025-07-01,Grid and power equipment,1,GEV,GEV,GE Vernova Inc.,Industrials,Specialty Industrial Machinery,1407.0,168.7,True
+2025-07-01,Grid and power equipment,2,ETN,ETN,Eaton Corporation plc,Industrials,Specialty Industrial Machinery,827.4,3.4,False
+2025-07-01,Grid and power equipment,3,PH,PH,Parker-Hannifin Corporation,Industrials,Specialty Industrial Machinery,491.8,33.2,True
+2025-07-01,Grid and power equipment,4,PWR,PWR,"Quanta Services, Inc.",Industrials,Engineering & Construction,409.2,28.4,True
+2025-07-01,Grid and power equipment,5,EMR,EMR,Emerson Electric Co.,Industrials,Specialty Industrial Machinery,369.3,12.2,False
+2025-07-01,Grid and power equipment,6,ROK,ROK,"Rockwell Automation, Inc.",Industrials,Specialty Industrial Machinery,284.7,20.1,True
+2025-07-01,Grid and power equipment,7,OTIS,OTIS,Otis Worldwide Corporation,Industrials,Specialty Industrial Machinery,282.8,1.0,False
+2025-07-01,Grid and power equipment,8,ITW,ITW,Illinois Tool Works Inc.,Industrials,Specialty Industrial Machinery,276.6,5.7,False
+2025-07-01,Grid and power equipment,9,CMI,CMI,Cummins Inc.,Industrials,Specialty Industrial Machinery,258.1,17.1,True
+2025-07-01,Grid and power equipment,10,IR,IR,Ingersoll Rand Inc.,Industrials,Specialty Industrial Machinery,255.0,-10.2,False
+2025-07-01,Utilities and renewables,1,VST,VST,Vistra Corp.,Utilities,Utilities—Independent Power Producers,927.0,85.2,True
+2025-07-01,Utilities and renewables,2,NEE,NEE,"NextEra Energy, Inc.",Utilities,Utilities—Regulated Electric,925.8,-2.1,False
+2025-07-01,Utilities and renewables,3,CEG,CEG,Constellation Energy Corporation,Utilities,Utilities—Independent Power Producers,907.3,50.5,True
+2025-07-01,Utilities and renewables,4,FSLR,FSLR,"First Solar, Inc.",Technology,Solar,789.7,-36.7,False
+2025-07-01,Utilities and renewables,5,SO,SO,The Southern Company,Utilities,Utilities—Regulated Electric,469.7,19.2,False
+2025-07-01,Utilities and renewables,6,NRG,NRG,"NRG Energy, Inc.",Utilities,Utilities—Independent Power Producers,462.3,101.9,True
+2025-07-01,Utilities and renewables,7,DUK,DUK,Duke Energy Corporation,Utilities,Utilities—Regulated Electric,437.9,21.4,False
+2025-07-01,Utilities and renewables,8,EXC,EXC,Exelon Corporation,Utilities,Utilities—Regulated Electric,356.0,31.2,True
+2025-07-01,Oil and gas,1,XOM,XOM,ExxonMobil Holdings Corporation,Energy,Oil & Gas Integrated,1971.9,-7.9,True
+2025-07-01,Oil and gas,2,CVX,CVX,Chevron Corporation,Energy,Oil & Gas Integrated,1408.5,-8.6,True
+2025-07-01,Oil and gas,3,COP,COP,ConocoPhillips,Energy,Oil & Gas E&P,786.8,-22.8,False
+2025-07-01,Oil and gas,4,OXY,OXY,Occidental Petroleum Corporation,Energy,Oil & Gas E&P,570.1,-34.0,False
+2025-07-01,Oil and gas,5,EOG,EOG,"EOG Resources, Inc.",Energy,Oil & Gas E&P,494.6,-10.1,False
+2025-07-01,Oil and gas,6,WMB,WMB,"The Williams Companies, Inc.",Energy,Oil & Gas Midstream,481.3,47.3,True
+2025-07-01,Banks,1,JPM,JPM,JPMorgan Chase & Co.,Financial Services,Banks—Diversified,2554.1,35.6,True
+2025-07-01,Banks,2,BAC,BAC,Bank of America Corporation,Financial Services,Banks—Diversified,1986.3,14.5,False
+2025-07-01,Banks,3,GS,GS,"The Goldman Sachs Group, Inc.",Financial Services,Capital Markets,1520.9,37.5,True
+2025-07-01,Banks,4,WFC,WFC,Wells Fargo & Company,Financial Services,Banks—Diversified,1344.9,33.4,False
+2025-07-01,Banks,5,C,C,Citigroup Inc.,Financial Services,Banks—Diversified,1119.8,26.5,False
+2025-07-01,Banks,6,MS,MS,Morgan Stanley,Financial Services,Capital Markets,831.1,38.0,True
+2025-07-01,Big pharma,1,LLY,LLY,Eli Lilly and Company,Healthcare,Drug Manufacturers—General,3226.9,-18.3,False
+2025-07-01,Big pharma,2,ABBV,ABBV,AbbVie Inc.,Healthcare,Drug Manufacturers—General,1425.7,14.1,True
+2025-07-01,Big pharma,3,JNJ,JNJ,Johnson & Johnson,Healthcare,Drug Manufacturers—General,1370.8,9.9,True
+2025-07-01,Big pharma,4,MRK,MRK,"Merck & Co., Inc.",Healthcare,Drug Manufacturers—General,1331.5,-39.4,False
+2025-07-01,Big pharma,5,PFE,PFE,Pfizer Inc.,Healthcare,Drug Manufacturers—General,1094.6,-9.9,False
+2025-07-01,Big pharma,6,GILD,GILD,"Gilead Sciences, Inc.",Healthcare,Drug Manufacturers—General,989.5,63.9,True
+2025-07-01,Hardware,1,AAPL,AAPL,Apple Inc.,Technology,Consumer Electronics,12743.8,-5.7,False
+2025-07-01,Hardware,2,SMCI,SMCI,"Super Micro Computer, Inc.",Technology,Computer Hardware,1900.5,-55.1,False
+2025-07-01,Hardware,3,CSCO,CSCO,"Cisco Systems, Inc.",Technology,Communication Equipment,1396.5,36.8,True
+2025-07-01,Hardware,4,ANET,ANET,"Arista Networks, Inc.",Technology,Computer Hardware,953.9,-0.4,True
+2025-07-01,Hardware,5,DELL,DELL,Dell Technologies Inc.,Technology,Computer Hardware,740.1,-18.8,False
+2025-07-01,Hardware,6,APH,APH,Amphenol Corporation,Technology,Electronic Components,732.5,34.2,True
+2025-07-01,Internet and platforms,1,TSLA,TSLA,"Tesla, Inc.",Consumer Cyclical,Auto Manufacturers,35962.1,75.5,True
+2025-07-01,Internet and platforms,2,AMZN,AMZN,"Amazon.com, Inc.",Consumer Cyclical,Internet Retail,9870.0,3.6,False
+2025-07-01,Internet and platforms,3,META,META,"Meta Platforms, Inc.",Communication Services,Internet Content & Information,9752.7,25.0,True
+2025-07-01,Internet and platforms,4,GOOGL,GOOGL,Alphabet Inc.,Communication Services,Internet Content & Information,7021.1,-7.0,False
+2025-07-01,Internet and platforms,5,NFLX,NFLX,"Netflix, Inc.",Communication Services,Entertainment,4503.9,76.4,True
+2025-07-01,Internet and platforms,6,DIS,DIS,The Walt Disney Company,Communication Services,Entertainment,1197.3,11.6,False
+2025-07-01,Internet and platforms,7,F,F,Ford Motor Company,Consumer Cyclical,Auto Manufacturers,1156.1,-8.5,False
+2025-07-01,Internet and platforms,8,DASH,DASH,"DoorDash, Inc.",Consumer Cyclical,Internet Retail,905.3,88.7,True

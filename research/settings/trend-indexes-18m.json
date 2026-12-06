@@ -1,0 +1,31 @@
+{
+  "title": "Index trend",
+  "template": "trend",
+  "pool": [
+    "SPY"
+  ],
+  "years": 20,
+  "yearsAPeriod": 4,
+  "budget": 1500,
+  "perTrade": null,
+  "tradesAStock": 1,
+  "monthlyLimit": 1500,
+  "feePct": 0.1,
+  "spreadPct": 0.1,
+  "seed": 20261125,
+  "rules": {
+    "smaDays": 200,
+    "bandPct": 3,
+    "maxChasePct": 10,
+    "cooldownDays": 10
+  },
+  "variants": [
+    {
+      "label": "Trend",
+      "set": {},
+      "note": "all in 3% above the SMA 200 (up to 10% above it), all out 3% below"
+    }
+  ],
+  "periodStepMonths": 18,
+  "periodCount": 12
+}

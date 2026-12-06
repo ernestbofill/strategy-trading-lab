@@ -12,8 +12,10 @@ public enum RuleStatus { NotEnoughData, NotCandidate, Watching, BuySignal, Signa
 /// <param name="Full">Every step of the budget is bought.</param>
 /// <param name="MaxSteps">The budget's maximum steps per asset (<c>StepPlan.MaxSteps</c>).</param>
 /// <param name="CooldownUntil">The first day after the cooldown that follows the latest buy or sale; null when none was set.</param>
+/// <param name="NotBought">Yesterday's new buy signal wasn't bought and doesn't count: no money for it, or a day already checked that has
+/// no signal, or a Manual buy skipped or missed. Rules that count their own steps (Bear markets) take it back.</param>
 public readonly record struct DayContext(DateOnly Day, RuleStatus? Previous, int StepsBought, DateOnly LastBuyDay, bool ActedNow,
-    bool Cooling, bool Full, int MaxSteps = 5, DateOnly? CooldownUntil = null)
+    bool Cooling, bool Full, int MaxSteps = 5, DateOnly? CooldownUntil = null, bool NotBought = false)
 {
     public bool HasPosition => StepsBought > 0;
 }

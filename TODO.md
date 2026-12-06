@@ -1,5 +1,6 @@
 
 ## Todos from Claude to Ernest
+- [ ] Backtest: once #299 is merged and deployed, decide whether to rerun the templates' tested figures under the new rule (only buys made count) on `/admin/backtest` and publish them; the live ones were measured under the old rule. Running strategies may also signal a step held back, skipped or missed on their next check. (#299)
 - [ ] GitHub: delete the branch `claude/awesome-clarke-32nvbu-admin-loading`. It holds one bad commit from the refactor (it undoes #239) and has no PR; the cloud session couldn't delete it. Its work merged as #241 from another branch. (#252)
 - [ ] QA sessions, optional: save the `qaagent` password in the desktop app's built-in browser too (sign in once there). It resizes to 390px and 360px, which Chrome can't, so signed-in screens can be checked at phone width (lead L-005). The wrong-password check on Log-in (L-006) needs you or another tool: the agent may not type a password on production. (#215)
 - [x] Getting close push: choose #212 (its own push, Manual only, under signals and reminders) or #213 (the summary push names the stocks getting close). Merge one and close the other. (#212, #213) Ernest chose #213, 2026-11-10.

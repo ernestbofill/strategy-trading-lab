@@ -41,7 +41,7 @@ const LINES: Record<LineRow['key'], { name: string; tip?: string }> = {
   strategy: { name: 'Your strategy' },
   index: {
     name: '1 S&P 500, monthly',
-    tip: "Buys an S&P 500 fund with each month's money until the budget is used. Does the strategy beat the market?",
+    tip: "Buys an S&P 500 fund every month, the budget in equal parts over the period. Does the strategy beat the market?",
   },
   sameDays: {
     name: '2 Same days, same list',
@@ -49,7 +49,7 @@ const LINES: Record<LineRow['key'], { name: string; tip?: string }> = {
   },
   sameStocks: {
     name: '3 Same stocks, monthly',
-    tip: "Buys all the stocks in the list with each month's money, split evenly. Does the timing matter? Compare it with 2: same stocks, other days.",
+    tip: "Buys all the stocks in the list every month, the budget in equal parts over the period, split evenly. Does the timing matter? Compare it with 2: same stocks, other days.",
   },
 }
 
@@ -420,7 +420,7 @@ function Results({ run, busy }: { run: BacktestRun; busy: boolean }) {
             {rows[0].trades} trades · {run.setup.stocks === 'draft' ? `test draft: ${stocks} stocks` : `${stocks} ${stocks === 1 ? 'stock' : 'stocks'}`}
             {tab === ALL && ` · average of ${periods.length} periods, each a fresh test`}
             {period?.period.partial && ' · runs to the last close'}
-            {period && period.unpaid > 0 && ` · ${period.unpaid} signals the money couldn't pay`}
+            {period && period.unpaid > 0 && ` · ${period.unpaid} unpaid buy ${period.unpaid === 1 ? 'signal' : 'signals'} (one a day while its window is open)`}
             {period && period.satOut.length > 0 && ` · sat out: ${period.satOut.join(', ')}`}
           </p>
           <p className={styles.caption}>Money-weighted returns (IRR) on the money invested: idle cash is left out.</p>

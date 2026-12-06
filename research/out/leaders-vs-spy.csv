@@ -1,0 +1,71 @@
+period,line,stocks,lump_cagr,lump_worst_year,monthly_irr
+2007–10,SPY,1,-0.0102,-0.3680,0.0635
+2007–10,Leaders (all seats),45,0.0630,-0.4082,0.1540
+2007–10,Leaders without momentum seats,35,0.0857,-0.3915,0.1545
+2007–10,All drawable members (equal weight),295,0.0166,-0.3643,0.1158
+2007–10,Group: Semiconductors,5,-0.0675,-0.6003,0.0936
+2007–10,Group: Software,5,0.0916,-0.3219,0.2227
+2007–10,Group: Grid and power equipment,5,0.1884,-0.4413,0.2804
+2007–10,Group: Utilities and renewables,4,-0.0101,-0.2609,-0.0200
+2007–10,Group: Oil and gas,3,0.1146,-0.1766,0.1208
+2007–10,Group: Banks,3,-0.1480,-0.6371,-0.0410
+2007–10,Group: Big pharma,3,-0.0090,-0.1668,-0.0059
+2007–10,Group: Hardware,3,0.1651,-0.4514,0.1585
+2007–10,Group: Internet and platforms,4,0.2352,-0.4807,0.3395
+2007–10,Group: Momentum,10,-0.0307,-0.4840,0.1524
+2011–14,SPY,1,0.1517,0.0092,0.1787
+2011–14,Leaders (all seats),45,0.1328,-0.0486,0.1725
+2011–14,Leaders without momentum seats,35,0.1265,-0.0579,0.1742
+2011–14,All drawable members (equal weight),344,0.1683,0.0060,0.2013
+2011–14,Group: Semiconductors,5,0.1737,0.0166,0.2156
+2011–14,Group: Software,5,0.0785,-0.2108,0.1689
+2011–14,Group: Grid and power equipment,5,0.1147,-0.0803,0.1434
+2011–14,Group: Utilities and renewables,4,0.0987,-0.0070,0.1368
+2011–14,Group: Oil and gas,3,0.0666,-0.0429,0.0438
+2011–14,Group: Banks,3,0.0920,-0.3403,0.1995
+2011–14,Group: Big pharma,3,0.1915,0.1379,0.2091
+2011–14,Group: Hardware,3,0.1761,0.0618,0.2095
+2011–14,Group: Internet and platforms,4,0.1346,-0.2371,0.2153
+2011–14,Group: Momentum,10,0.1542,-0.0163,0.1664
+2015–18,SPY,1,0.0697,-0.0457,0.0635
+2015–18,Leaders (all seats),45,0.0883,-0.0411,0.0917
+2015–18,Leaders without momentum seats,35,0.0874,-0.0568,0.0931
+2015–18,All drawable members (equal weight),378,0.0652,-0.0709,0.0521
+2015–18,Group: Semiconductors,5,0.1360,-0.0975,0.1596
+2015–18,Group: Software,5,0.2089,0.0686,0.2387
+2015–18,Group: Grid and power equipment,5,0.0692,-0.2039,0.0655
+2015–18,Group: Utilities and renewables,4,0.0641,-0.0503,0.0614
+2015–18,Group: Oil and gas,3,-0.0519,-0.3773,-0.0013
+2015–18,Group: Banks,3,-0.0053,-0.2615,-0.0261
+2015–18,Group: Big pharma,3,0.0532,-0.0931,0.0721
+2015–18,Group: Hardware,3,0.1088,-0.1260,0.1486
+2015–18,Group: Internet and platforms,4,0.0403,-0.2124,-0.0270
+2015–18,Group: Momentum,10,0.0916,-0.0206,0.0865
+2019–22,SPY,1,0.1351,-0.1818,0.0638
+2019–22,Leaders (all seats),45,0.1615,-0.1876,0.1167
+2019–22,Leaders without momentum seats,35,0.1681,-0.1972,0.1239
+2019–22,All drawable members (equal weight),439,0.1354,-0.1262,0.1002
+2019–22,Group: Semiconductors,5,0.2156,-0.3421,0.0854
+2019–22,Group: Software,5,0.1790,-0.3721,0.0390
+2019–22,Group: Grid and power equipment,5,0.2108,-0.0996,0.1412
+2019–22,Group: Utilities and renewables,4,0.1353,0.0069,0.1154
+2019–22,Group: Oil and gas,3,0.1585,-0.3711,0.3915
+2019–22,Group: Banks,3,0.0811,-0.1820,0.0577
+2019–22,Group: Big pharma,3,0.2188,0.0903,0.2741
+2019–22,Group: Hardware,3,0.2023,-0.2564,0.1152
+2019–22,Group: Internet and platforms,4,0.0470,-0.4571,-0.1022
+2019–22,Group: Momentum,10,0.1371,-0.1482,0.0907
+2023–26,SPY,1,0.1908,0.0760,0.1575
+2023–26,Leaders (all seats),45,0.2380,0.1928,0.2266
+2023–26,Leaders without momentum seats,35,0.2371,0.1378,0.2118
+2023–26,All drawable members (equal weight),470,0.1514,0.1367,0.1470
+2023–26,Group: Semiconductors,5,0.3585,0.1024,0.2971
+2023–26,Group: Software,5,0.1763,0.0198,0.1237
+2023–26,Group: Grid and power equipment,5,0.2309,0.0849,0.1985
+2023–26,Group: Utilities and renewables,4,-0.0080,-0.1561,-0.0297
+2023–26,Group: Oil and gas,3,0.0724,-0.0591,0.1280
+2023–26,Group: Banks,3,0.2407,-0.0620,0.2298
+2023–26,Group: Big pharma,3,0.2659,0.1047,0.2974
+2023–26,Group: Hardware,3,0.4312,0.1528,0.4310
+2023–26,Group: Internet and platforms,4,0.2171,-0.0059,0.2029
+2023–26,Group: Momentum,10,0.2414,0.0905,0.2760

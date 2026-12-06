@@ -50,7 +50,8 @@ public class BacktestSimulatorTests(AccountsApi api) : IClassFixture<AccountsApi
     public void A_hand_worked_quarter_pays_the_signals_the_money_allows_and_measures_every_line_alike()
     {
         // €300, €100 a trade, at most €100 a month, no costs. 2 Jan: A and B signal, January pays one. 20 Jan: C signals, nothing left
-        // that month. February: nothing, its €100 carries over. 5 Mar: A's and C's second trades, €200 of room: both paid.
+        // that month. February: nothing, its €100 carries over. 5 Mar: A and C signal, €200 of room: both paid. An unpaid signal isn't
+        // counted, so C's March trade is its first, and A's too unless A was paid in January.
         var (jan2, jan20, mar5) = (Day(new(2024, 1, 2)), Day(new(2024, 1, 20)), Day(new(2024, 3, 5)));
         var signals = new Dictionary<string, HashSet<int>> { ["A"] = [jan2, mar5], ["B"] = [jan2], ["C"] = [jan20, mar5] };
         var stocks = new[] { Flat("A", endClose: 11), Flat("B", endClose: 11), Flat("C", endClose: 11) };
@@ -67,7 +68,7 @@ public class BacktestSimulatorTests(AccountsApi api) : IClassFixture<AccountsApi
         Assert.Equal(new DateOnly(2024, 1, 3), first.Date); // The next open.
         Assert.Contains(first.Symbol, new[] { "A", "B" });
         Assert.Equal((1, 2), (first.StepNo, first.MaxSteps));
-        Assert.Equal([("A", 2), ("C", 2)], buys.Skip(1).Select(t => (t.Symbol, t.StepNo!.Value)).Order());
+        Assert.Equal([("A", first.Symbol == "A" ? 2 : 1), ("C", 1)], buys.Skip(1).Select(t => (t.Symbol, t.StepNo!.Value)).Order());
         Assert.All(buys.Skip(1), t => Assert.Equal(new DateOnly(2024, 3, 6), t.Date));
         Assert.Equal(2, period.Unpaid); // A or B on 2 Jan, C on 20 Jan.
         Assert.All(buys, t => Assert.Equal(10m, t.Shares));

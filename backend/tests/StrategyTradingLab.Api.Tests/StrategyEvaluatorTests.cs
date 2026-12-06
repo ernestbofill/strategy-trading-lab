@@ -732,7 +732,7 @@ public class StrategyEvaluatorTests(AccountsApi api) : IClassFixture<AccountsApi
             100m, // Day 128: recovers peak.
             75m, // Day 129: drop 2 (-25%).
             80m, // Day 130: bounce (+6.67%) -> rules want step 1 of drop 2, but budget is used up.
-            80m, // Day 131: holding in drop 2.
+            80m, // Day 131: the refused step isn't counted (#299): still above the bounce line, the cycle starts again and wants it.
         ];
         db.Prices.AddRange(closes.Select((c, i) => new PriceDaily
             { AssetId = asset.Id, Date = first.AddDays(i), Open = c, High = c, Low = c, Close = c, Volume = 1000 }));
@@ -756,9 +756,9 @@ public class StrategyEvaluatorTests(AccountsApi api) : IClassFixture<AccountsApi
             Assert.Equal(first.AddDays(127), only.SignalDate);
 
             var latest = await db.DailyEvaluations.Where(e => e.StrategyId == strategy.Id).OrderByDescending(e => e.Date).FirstAsync();
-            Assert.Equal(EvaluationStatus.Holding, latest.Status);
+            Assert.Equal(EvaluationStatus.BuySignal, latest.Status);
             var cycle = StrategyPage.BearCycle(latest.Facts.RootElement);
-            Assert.Equal((1, first.AddDays(130)), cycle);
+            Assert.Equal((1, first.AddDays(131)), cycle);
             var cycleBuys = signals.Count(s => s.Side == TradeSide.Buy && s.SignalDate >= cycle.CycleStart);
             Assert.Equal(0, cycleBuys);
             Assert.Equal(StockStatus.NoBudget,

@@ -41,11 +41,11 @@ No currency fee. Taxes are not included.
 ## Money
 
 - The test account starts with the whole budget in cash. Every line, strategy and baselines, spends at most the monthly limit of new money in a calendar month.
-- **Unspent limit carries over in full** (Ernest, 2026-11-23: the simplest): by the end of month *m*, at most *m* × the limit is spent in total. A quiet stretch saves room for a busy one, up to the budget. Baselines 1 and 3 spend the limit every month anyway.
+- **Unspent limit carries over in full** (Ernest, 2026-11-23: the simplest): by the end of month *m*, at most *m* × the limit is spent in total. A quiet stretch saves room for a busy one, up to the budget. Baselines 1 and 3 spend an equal share of the budget every month of the period, at most the limit (Ernest, 2026-12-05: "every month" means a share of the budget; the limit is only a cap).
 - Sale proceeds are reinvested at once, outside the limit. Only *Index trend* sells: each month it buys with that month's limit plus any money left from sales.
 - When several signals on the same day need more money than is left, they are paid in a seeded random order (the same seed gives the same result, with no alphabetical bias). The ones that can't be paid follow the app's current rule (below).
 
-**A signal with no money** (accepted for now, to change later). Today, when the budget can't pay a trade, the app makes no signal but a Simulation's rules count the trade as bought, as the POC's backtest does (a Manual strategy holds only the trades the user did, since #282). So a comeback's first trade is then gone, and *Bear markets*' trade counter moves on. The backtest follows that rule in v1. Ernest's rule for later, for the app and the backtest together: a signal with no money waits, and buys once money is there while its window is still open (*Bear markets*: its trade stays due while the conditions hold). See `ROADMAP.md`.
+**A signal with no money** (Ernest, 2026-12-05, ROADMAP item 58). The rules count only the buys made, in the app (Simulation and Manual) and the backtest, for every template: a trade the money can't pay gets no signal and isn't counted, so while its window stays open it signals again the next day and is bought once the money is there (the monthly limit's room of a new month, or a budget freed). In the app the same holds for a Manual buy the user skips or misses. *Bear markets* takes its step back, so it stays due. Before, the rules counted it as bought (the POC's rule): a comeback's first trade was then gone and *Bear markets*' counter moved on.
 
 ## Baselines
 
@@ -55,11 +55,11 @@ Decided by Ernest on 2026-11-22. Every baseline pays the same fee and spread, ne
 | --- | --- | --- | --- |
 | 1 | **S&P 500, monthly** | Buys SPY with each month's limit until the budget is used. | Does the strategy beat the market? (The product rule's index fund.) |
 | 2 | **Same days, same money, same list** | Each time the strategy buys, the same amount goes into the whole pool that day, split evenly. | Does the strategy choose the right stocks in the list? Same days and money, so only the choice of stocks differs. |
-| 3 | **Same stocks, monthly** | Buys the whole pool with each month's limit, split evenly, until the budget is used. | Does the timing matter much? Read against baseline 2: both buy the whole pool, only the days differ. |
+| 3 | **Same stocks, monthly** | Buys the whole pool on each month's first trading day, the budget in equal parts over the period's months (at most the limit), split evenly. | Does the timing matter much? Read against baseline 2: both buy the whole pool, only the days differ. |
 
 So the gaps read as: strategy vs 1, against the market; strategy vs 2, the choice of stocks; 2 vs 3, the timing.
 
-- With the limit equal to the budget, baselines 1 and 3 buy everything on the first day.
+- Baselines 1 and 3 always spread the budget over the period's months, whatever the limit (until 2026-12-05 they spent the limit each month until the budget was used, so a limit equal to the budget bought everything on the first day). A partial period spreads it over its months to date.
 - Baseline 2 needs a pool of more than one: for one stock, and for *Bear markets* and *Index trend* (one fund), it is the strategy itself, so it isn't shown. For these two, baseline 3 is the same fund, monthly.
 
 ## Results
@@ -173,7 +173,7 @@ After #284's fixes (Ernest accepted it, #285):
 
 `Backtest/BacktestSimulator.cs`, pure code over the engine: prices in, results out. Loading the snapshot and running a test on request is item 54. Assumptions made while building it (listed in its PR):
 
-- **Each stock's rules run on their own**, from the period's first day with the warm-up before it (`RulesRunner`, as a simulation started that day), and act on every signal, paid or not: today's rule for a signal with no money.
+- **Each stock's rules run on their own**, from the period's first day with the warm-up before it (`RulesRunner`, as a simulation started that day), and stepped a day at a time together (`RulesRunner.Steps`): a buy the money can't pay is refused, so the rules don't count it and a window still open signals again (*A signal with no money*). The result's *unpaid* counts each refused day, so one window can count several times.
 - **Money is decided on the signal's day** (when the app makes the signal) and the trade made at the stock's next open. The monthly limit counts the signal day's month: by the end of month *m* of the period, at most *m* × the limit of new money, and never more than the budget. A trade that doesn't fit is not made, and no part of it (the app makes no signal); the result counts these as *unpaid*. A signal on the period's last trading day trades after the period: nothing is bought.
 - **The seeded order:** a day's signals are paid in an order shuffled with the draft's seed (20261125) and the date (`DraftDraw.Shuffle`, SplitMix64), so the same data gives the same result and no symbol is favoured.
 - ***Index trend* under a monthly limit:** a buy spends the room the limit leaves plus any sale proceeds (reinvested outside the limit); while it holds the fund, it takes each new month's room at its first open of the month (a *top-up*, a trade with no number), so a limit below the budget still puts the budget to work. With limit = budget (every existing strategy) there is never room for a top-up, so it buys all in and sells all out as the app does. Item 57 makes the app do the same.
@@ -337,7 +337,7 @@ Assumptions made while building them (listed in its PR):
 
 ## The templates' figures (item 56)
 
-Run on production on 2026-11-25 (snapshot 2026-11, the defaults in use, in euro), through `POST /admin/backtest`; they replace the POC's in `TemplateCatalog` and *How we tested*. A year on average and the worst year, money-weighted; the index column is baseline 1 (*S&P 500, monthly*) for the stock templates, and the fund bought with the whole budget on day one (baseline 3 with no limit) for *Bear markets* and *Index trend*.
+Run on production on 2026-11-25 (snapshot 2026-11, the defaults in use, in euro), through `POST /admin/backtest`; they replace the POC's in `TemplateCatalog` and *How we tested*. A year on average and the worst year, money-weighted; the index column is baseline 1 (*S&P 500, monthly*) for the stock templates, and the fund bought with the whole budget on day one (baseline 3 with no limit) for *Bear markets* and *Index trend*. Measured before 2026-12-05, with the baselines' old schedule (the limit each month until the budget was used).
 
 | Template | 2011–14 | 2015–18 | 2019–22 | 2023–26 | All | Worst year |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -412,6 +412,41 @@ Before building, Yahoo's search was asked for the industry of every member at th
 - **Its report**, on the same page: per period, each group's pool (with traded value, momentum and industry) and its picks, open seats, and the industries Yahoo gave that no group lists, so a renamed industry (Yahoo's spelling changes) is caught by eye. The candidate check runs on it as on the test draft. No representative check: the draft is a tilt on purpose.
 - **In a test:** *Leaders draft* next to *Test draft* in the stocks choice, on every screen that offers the test draft. The baselines are the same three, with the leaders draft as the pool. A snapshot without a leaders draft answers "Draw the leaders draft first".
 - Then a draw on production (Ernest) and the stock templates' figures on it next to the test draft's (item 56).
+
+### Refreshing the list and selling what leaves it (decided 2026-12-06, not built)
+
+The leaders are drawn again every 27 months (Ernest): often enough that one unlucky draw doesn't decide a long run, rarely enough that each list has more than two years to work and the budget isn't spread over too many stocks. Tested outside the app with the app's rules (`research/out/refresh-compare.md`, `refresh-compare-18m.md`, `refresh-compare-8y.md`):
+
+| Refresh | Periods | Comeback, IRR (fixed list) | Dip, IRR (fixed list) | The lists alone vs SPY, spread (fixed) |
+| --- | --- | --- | --- | --- |
+| Every 9 months | 5 × 6 years, 60,000 | +14.9% (+15.4%) | +14.1% (+15.8%) | 0.8 (2.4) |
+| Every 15 months | 5 × 6 years, 60,000 | +13.9% (+15.4%) | +13.5% (+15.8%) | 2.0 (2.4) |
+| Every 27 months | 5 × 6 years, 60,000 | +15.1% (+15.4%) | +14.9% (+15.8%) | 2.9 (2.4) |
+| **Every 27 months** | 4 × 8 years, 96,000 | **+16.1% (+16.2%)** | +14.3% (+15.0%) | **1.2 (1.9)** |
+
+- **Over 8 years it pays:** the lists alone beat SPY by +2.6 points a year against +2.1 fixed, more evenly. *The comeback* keeps its rate with a steadier lead over SPY (spread 1.8 against 3.2 points, worst period +1.6 against −0.4) and spends 80% of the budget instead of 43%. *Winners at a discount* gives up 0.7 points a year: its results follow the draw more than its timing (`research/out/draw-vs-strategy.md`).
+- **Over 4 to 6 years no refresh beat the fixed list,** so a run that short gains little from it; 27 months comes closest.
+- **How a refresh works:** a stock that leaves the list is no longer watched and is kept until the sell rule below; a stock back on the list is watched again. Each refresh changes 25 to 35 of the 45, so an 8-year run watches 110 to 123 stocks and needs a budget to match.
+- **Caveats:** four 8-year periods overlapping by half; one seed; survivorship in the early draws.
+
+**Selling a stock that left the list (Ernest, 2026-12-06):** a stock still off the list 28 months after it left is sold at the next open, just after the next refresh; one back on the list first is kept, and its timer starts again if it leaves again. The money goes back to the strategy's budget. A stock dropped at the last refresh of a run reaches 28 months after the run ends and is held. The exits tested on a held stock that left the list, the sale money put into SPY against holding to the period's end (`research/out/sell-on-leave*.md`):
+
+| Exit | Periods | Comeback, into SPY − held | Dip, into SPY − held | Comeback, IRR sold − held (break-even) | Dip, IRR sold − held (break-even) |
+| --- | --- | --- | --- | --- | --- |
+| +30% / −10% from the day it left | 5 × 6 years, every 27 months | −23,962 | −24,685 | −1.4 (14.7%) | +1.0 (12.6%) |
+| Lower highs (40-day high below the 110-day high) | 5 × 6 years, every 27 months | −22,557 | −21,580 | −0.7 (13.9%) | +2.0 (11.8%) |
+| +100% / −50% | 5 × 6 years, every 27 months | −15,563 | −16,613 | −4.4 (23.1%) | −1.2 (15.8%) |
+| 28 months off the list | 5 × 6 years, every 27 months | −3,962 | +1,415 | −2.5 (13.8%) | −0.5 (8.7%) |
+| **28 months off the list** | 4 × 8 years, every 27 months | **+4,658** | **+14,368** | **+0.3 (9.7%)** | **+1.4 (6.4%)** |
+| 16 months off the list | 4 × 8 years, every 15 months | −31,501 | −20,107 | −2.3 (15.3%) | −1.6 (13.8%) |
+| 31 months off the list | 4 × 8 years, every 15 months | +6 | +5,305 | −2.1 (14.6%) | −1.3 (11.8%) |
+
+*IRR sold − held* is money-weighted (`research/out/sell-on-leave-irr.md`): the IRR of the stocks sold, their buys and the sale, against holding them, in points a year; the freed money is left out. *Break-even*: the rate a year the freed money must earn to the period's end to match holding in money.
+
+- **Price exits cost money:** a leader that leaves the list does about as well as SPY or better, and they sell the ones that go on to run (NVDA, AMD, PWR sold, then +295% to +402% held).
+- **Time off the list works once two refreshes have passed:** a stock dropped once is often only resting (a sale after one missed refresh lost on AMD, AVGO and STX); one still off the list after more than two years has mostly stopped leading, and selling it costs nothing or gains a little (1% and 4% of the 8-year runs' gain).
+- **Money-weighted, the 28-month sale on 8 years is the only exit that raises the IRR for both** and needs the least from the freed money (9.7% and 6.4% a year, below the runs' 14–16%). The dip's price exits raise its IRR too (+1.0 and +2.0 points) but need 12–13% a year from the freed money.
+- **Caveats:** the sale money is put into SPY in the test, not into the strategy's own unpaid signals; a sold stock isn't bought back in the test; the dip's 8-year gain rests on 2015–22 (+11,152 of +14,368).
 
 ## Biases
 

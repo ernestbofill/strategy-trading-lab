@@ -5,9 +5,6 @@ namespace StrategyTradingLab.Api.Backtest;
 /// <summary>The test's money (docs/backtest.md, *What is tested*): the budget, the monthly limit and the costs of every trade.</summary>
 public record TestMoney(decimal Budget = 6000, decimal MonthlyLimit = 400, decimal FeePct = 0.1m, decimal SpreadPct = 0.1m)
 {
-    /// <summary>The months a line that spends the whole limit each month takes to use the budget: 15 with the defaults.</summary>
-    public int Months => (int)Math.Ceiling(Budget / MonthlyLimit);
-
     /// <summary>The shares an amount buys at a price: the fee comes out of the amount, the spread is added to the price.</summary>
     public decimal SharesFor(decimal amount, decimal price) => amount / (1 + FeePct / 100) / (price * (1 + SpreadPct / 100));
 
@@ -78,33 +75,32 @@ public sealed class PeriodPrices(IReadOnlyDictionary<DateOnly, decimal> opens, d
 }
 
 /// <summary>
-/// Baseline 3, <i>same stocks, monthly</i> (docs/backtest.md, *Baselines*): on the first trading day of each month it buys the whole pool,
-/// split evenly, with the month's limit, until the budget is used; never sells; valued at the period's last close. For the draw's
+/// Baseline 3, <i>same stocks, monthly</i> (docs/backtest.md, *Baselines*): on the first trading day of each month of the period it buys
+/// the whole pool, split evenly, with an equal share of the budget (the monthly limit is only a cap; Ernest, 2026-12-05); never sells; valued at the period's last close. For the draw's
 /// representative check it runs in the stocks' currency (dollars): both pools buy on the same days, so the exchange rate moves them
 /// alike. The simulator (<see cref="BacktestSimulator"/>) runs the same plan in the test's currency.
 /// </summary>
 public static class SameStocksMonthly
 {
     /// <summary>
-    /// What each buy day spends on each stock, in the money's currency: the month's limit (the budget's rest in the last month), split
-    /// among the stocks with a price that day. A stock whose prices stop before the end is still bought while it has them.
+    /// What each buy day spends on each stock, in the money's currency: an equal share of the budget each month (the budget over the
+    /// buy days, at most the monthly limit), split among the stocks with a price that day. A stock whose prices stop before the end is
+    /// still bought while it has them.
     /// </summary>
     public static IEnumerable<(DateOnly Day, int Stock, decimal Amount)> Plan(IReadOnlyList<PeriodPrices> pool, IReadOnlyList<DateOnly> buyDays, TestMoney money)
     {
-        var spent = 0m;
+        if (buyDays.Count == 0) yield break;
+        var amount = Math.Min(money.MonthlyLimit, money.Budget / buyDays.Count);
         foreach (var day in buyDays)
         {
-            var amount = Math.Min(money.MonthlyLimit, money.Budget - spent);
             var priced = Enumerable.Range(0, pool.Count).Where(i => pool[i].OpenOn(day) is not null && pool[i].EndClose is not null).ToList();
-            if (amount <= 0 || priced.Count == 0) continue;
             foreach (var i in priced) yield return (day, i, amount / priced.Count);
-            spent += amount;
         }
     }
 
-    /// <summary>The first trading day of each month from the period's start, as many months as the budget lasts.</summary>
-    public static IReadOnlyList<DateOnly> BuyDays(IReadOnlyList<DateOnly> calendar, BacktestPeriod period, TestMoney money) =>
-        [.. calendar.Where(d => d >= period.Start && d <= period.End).GroupBy(d => (d.Year, d.Month)).Select(g => g.Min()).Take(money.Months)];
+    /// <summary>The first trading day of each month of the period, up to its end (today for a partial one).</summary>
+    public static IReadOnlyList<DateOnly> BuyDays(IReadOnlyList<DateOnly> calendar, BacktestPeriod period) =>
+        [.. calendar.Where(d => d >= period.Start && d <= period.End).GroupBy(d => (d.Year, d.Month)).Select(g => g.Min())];
 
     /// <summary>
     /// The money-weighted yearly rate. A month's money is split among the stocks with a price that day; a stock whose prices stop

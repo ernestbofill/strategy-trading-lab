@@ -662,3 +662,30 @@ Ernest chose `combined-3000-500-bear400-index10-100-spy-topup`: 3,000 to start a
 reserve: both cost more profit than the 2 to 3 points they take off a 2008-like year. Recorded in `docs/decisions.md`, with
 the bear's sale at the old high; the shared budget is a ROADMAP idea.
 
+
+### Bear at 500 a trade, the comeback up to 70%
+
+`python research/combined.py --initial 3000 --bear-trade 500 --cap-comeback 70 --index-max 100 --index-min 10 --index-funds SPY
+--bear-topup`, bad years from `out/combined-years-bear500-comeback70.md`. As decided, except the bear buys 500 a trade (2,500
+a cycle) and the comeback may hold 70% of the money put in; the dip stays at 50%.
+
+| | Decided (bear 400, comeback 50%) | Bear 500, comeback 70% |
+|---|---|---|
+| Paid: dip / comeback / bear | 741 / 205 / 65 | 739 / 227 / 65 |
+| Comeback refused: budget / cap | 65 / 38 | 81 / 0 |
+| New money for the bear | 6,130 | 11,435 |
+| Put in (with the new money) | 208,130 | 213,435 |
+| Account at the end | 398,247 | 410,158 |
+| **Profit** | 190,117 | **196,723** |
+| Account IRR by period | 14.9 / 12.6 / 12.8 / 18.6% | 15.0 / 12.6 / 13.2 / 18.0% |
+| Against the same deposits in SPY | +1.9 to +3.5 points | +1.8 to +3.2 |
+| Worst full year by period | −46.6 / −10.4 / −8.4 / −21.3% | −45.9 / −10.1 / −8.0 / −21.3% |
+
+- **The 70% cap is no longer the limit:** no comeback buy is refused by it, and 22 more are paid. The comeback's refusals
+  move to the budget, all in the crashes (2008–09, 2011, 2020), when the bear and the dip want the same money.
+- **The bear at 500 nearly doubles the new money it asks:** 11,435 against 6,130, up to 4,900 within two months of a
+  crash (October–December 2008, March–May 2020). The 10% reserve covers less of a 2,500 cycle than of a 2,000 one, and in
+  2015–22 the budget now runs short in May 2020 (18 refusals, none before).
+- **The extra profit is about the extra money:** +6,606 of profit on +5,305 more put in, almost all of it at crash lows.
+  The average IRR stays at 14.7%; 2019–26 loses 0.6 points (the comeback buys more in 2021 near the highs, before 2022).
+- **The bad years don't change** (within 0.7 points): the bear is still a small part of the account.

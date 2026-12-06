@@ -821,5 +821,5 @@ Profit, the 4 periods added, on 202,000 put in: list 184,949, **list + bear 185,
   list near a high. It swaps one rebound for another.
 - **It doesn't soften the bad years either:** −1.7 to +2.3 points on the worst year; in 2008 it is worse (it buys from
   October 2008, before the March 2009 low).
-- **In the plan the bear paid off** because it is paid with new money or with money that sat in SPY, which rebounds less
+- **In the plan the bear paid off,** likely (not traced) because it is paid with new money or with money that sat in SPY, which rebounds less
   than the list. With the list as the pool, the bear's value is only the new money put in at the lows.

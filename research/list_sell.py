@@ -40,24 +40,47 @@ def run(p, lists, extra, a, after, rebalance=False):
     units = defaultdict(float)
     pending = {}  # symbol -> sale day
     monthly, sold, put_in = [], 0, 0.0
+    st = dict(cash=0.0, turn=0, trades=0, fees=0.0)  # --min-trade: money waiting for a trade, the next stock's turn
 
     def now(day):
         return lists[starts[bisect.bisect_right(starts, day) - 1]]
 
     def buy(money, day):
         lst = now(day)
-        for s in lst:
-            units[s] += money / len(lst) * (1 - COST) / last_close(s, day)
+        if not a.min_trade:  # Split equally over the list, a percentage cost.
+            for s in lst:
+                units[s] += money / len(lst) * (1 - COST) / last_close(s, day)
+            return
+        # Trades of at least `min_trade`, to the list's stocks in turn (alphabetical, continuing across draws).
+        st['cash'] += money
+        k = min(int(st['cash'] // a.min_trade), len(lst))
+        if not k:
+            return
+        size, order = st['cash'] / k, sorted(lst)
+        for _ in range(k):
+            s = order[st['turn'] % len(order)]
+            st['turn'] += 1
+            units[s] += (size - a.fee) * (1 - a.spread / 100) / last_close(s, day)
+            st['trades'] += 1
+            st['fees'] += a.fee + size * a.spread / 100
+        st['cash'] = 0.0
+
+    def sell(s, day):
+        v = units.pop(s) * last_close(s, day)
+        if not a.min_trade:
+            return v * (1 - COST)
+        st['trades'] += 1
+        st['fees'] += a.fee + v * a.spread / 100
+        return v * (1 - a.spread / 100) - a.fee
 
     def value(day):
-        return sum(u * last_close(s, day) for s, u in units.items())
+        return sum(u * last_close(s, day) for s, u in units.items()) + st['cash']
 
     for day in sorted(set(days) | set(extra)):
         if day in lists and day != starts[0]:
             if rebalance:
-                money = value(day) * (1 - COST)
                 sold += sum(1 for s in units if s not in lists[day])
-                units.clear()
+                money = sum(sell(s, day) for s in list(units))
                 buy(money, day)
             elif after is not None:
                 for s in list(units):
@@ -67,7 +90,7 @@ def run(p, lists, extra, a, after, rebalance=False):
                         pending[s] = add_months(day, after)
         for s, when in list(pending.items()):
             if when <= day:
-                money = units.pop(s) * last_close(s, day) * (1 - COST)
+                money = sell(s, day)
                 del pending[s]
                 sold += 1
                 buy(money, day)
@@ -84,7 +107,8 @@ def run(p, lists, extra, a, after, rebalance=False):
     last = days[-1]
     if monthly[-1][0] != last:  # The period's last day closes its last month, so its last year counts in full.
         monthly.append((last, value(last), put_in))
-    return dict(account=value(end), put_in=put_in, monthly=monthly, deposits=dep, sold=sold, held=len(units))
+    return dict(account=value(end), put_in=put_in, monthly=monthly, deposits=dep, sold=sold, held=len(units),
+                trades=st['trades'], fees=st['fees'])
 
 
 def main():
@@ -94,6 +118,9 @@ def main():
     ap.add_argument('--extra', type=float, default=500, help='the extra money a Nasdaq bear buy puts in (0: none)')
     ap.add_argument('--refresh', default='27')
     ap.add_argument('--after', default='12,15,18,21,24,28')
+    ap.add_argument('--min-trade', type=float, default=0, help='trades of at least this, to the stocks in turn (0: equal split)')
+    ap.add_argument('--fee', type=float, default=1, help='with --min-trade: fixed fee a buy or sale')
+    ap.add_argument('--spread', type=float, default=0.05, help='with --min-trade: %% lost to the spread a buy or sale')
     ap.add_argument('--length', type=int, default=8, help='period length in years (draft-<length>y-refresh<N>m.json)')
     ap.add_argument('--step', type=int, default=4)
     ap.add_argument('--count', type=int, default=4)
@@ -128,8 +155,9 @@ def main():
                                  spy_irr=round(spy_irr, 4), spy_worst=round(min(spy_full), 4),
                                  account=round(r['account']), profit=round(r['account'] - r['put_in']),
                                  irr=round(xirr(flows + [(p['end'], r['account'])]), 4), worst=round(worst[1], 4),
-                                 worst_year=worst[0], fall=round(drawdown(rets)[0], 4), sold=r['sold'], held=r['held']))
-    out = 'list-sell' + ('' if a.length == 8 else f'-{a.length}y')
+                                 worst_year=worst[0], fall=round(drawdown(rets)[0], 4), sold=r['sold'], held=r['held'],
+                                 trades=r['trades'], fees=round(r['fees'])))
+    out = 'list-sell' + ('' if a.length == 8 else f'-{a.length}y') + (f'-min{a.min_trade:g}-fee{a.fee:g}' if a.min_trade else '')
     with open(OUT / f'{out}.csv', 'w', newline='', encoding='utf-8') as f:
         w = csv.DictWriter(f, list(rows[0]))
         w.writeheader()
@@ -139,7 +167,8 @@ def main():
           'Nasdaq bear buy, each bought equally in the 45 leaders of the list in force; never rebalanced. *After N*: a stock '
           'off the list at a refresh is sold N months later unless a later refresh puts it back; *never*: held to the end; '
           '*rebalance*: everything sold and bought again equally at each refresh. A sale\'s money goes into the list in force. '
-          f'0.2% a trade. {len(P)} periods of {a.length} years, {a.step} apart. Profit and sales: the periods added; IRR: their '
+          + (f'Trades of at least {a.min_trade:,.0f}, each to the next stock of the list in turn (alphabetical), at {a.fee:g} a '
+             f'buy or sale plus {a.spread:g}% for the spread. ' if a.min_trade else '0.2% a trade. ') + f' {len(P)} periods of {a.length} years, {a.step} apart. Profit and sales: the periods added; IRR: their '
           'average; worst year and largest fall: the worst of the periods, time-weighted on month-start values.', '',
           '| Refresh (months) | Sell | Profit | IRR (average) | IRR by period | Worst year | Largest fall | Sales | Held at the end (average) |',
           '|---|---|---|---|---|---|---|---|---|']
@@ -150,10 +179,10 @@ def main():
                       + ' / '.join(f"{r['irr']:.1%}" for r in rs) + f" | {min(r['worst'] for r in rs):+.1%} | "
                       f"{min(r['fall'] for r in rs):+.1%} | {sum(r['sold'] for r in rs)} | {statistics.mean(r['held'] for r in rs):.0f} |")
     md += ['', '**By period** (worst full year time-weighted):', '',
-           '| Refresh | Sell | Period | Put in | Profit | IRR | SPY, same deposits | Worst year | SPY |', '|---|---|---|---|---|---|---|---|---|']
+           '| Refresh | Sell | Period | Put in | Profit | IRR | SPY, same deposits | Worst year | SPY | Trades | Costs |', '|---|---|---|---|---|---|---|---|---|---|---|']
     for r in rows:
         md.append(f"| {r['refresh']} | {r['sell']} | {r['period']} | {r['put_in']:,} | {r['profit']:,} | {r['irr']:.1%} | "
-                  f"{r['spy_irr']:.1%} | {r['worst']:+.1%} ({r['worst_year']}) | {r['spy_worst']:+.1%} |")
+                  f"{r['spy_irr']:.1%} | {r['worst']:+.1%} ({r['worst_year']}) | {r['spy_worst']:+.1%} | {r['trades']:,} | {r['fees']:,} |")
     (OUT / f'{out}.md').write_text('\n'.join(md) + '\n', encoding='utf-8')
     print(f'Wrote research/out/{out}.md')
 

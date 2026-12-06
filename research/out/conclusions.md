@@ -935,3 +935,34 @@ Profit, the 5 periods added: chosen 124,513, never 120,460, rebalance 124,513 (t
   month). `research/combined_years.py` still leaves the last year out, so the earlier worst-year tables miss 2022 in
   2015–22 and 2010 in 6-year periods; the 8-year sell grid above is rerun (its profits are unchanged; its worst years now
   include 2022, down to −25.3%).
+
+### The chosen list setting with eToro's costs
+
+eToro's fees (etoro.com/trading/fees, read 2026-12-06): real stocks $1 or $2 a buy and a sale depending on the country
+($1 for Ernest); none on ETFs; none on opening a recurring-investment buy; no markup on the market spread; 0.75% to convert
+between a EUR account and USD (20% to 80% less with Club tiers; free on recurring-investment deposits). The spread of large
+US stocks isn't published: 0.05% a side is assumed here.
+
+`python research/list_sell.py --refresh 12 --after 12 --length 6 --step 4 --count 5 --min-trade 150|200`
+(`out/list-sell-6y-min150-fee1.md`, `-min200-fee1.md`): the chosen setting on 6-year periods, with trades of at least 150 or
+200 (a 500 deposit makes 3 trades of 167 or 2 of 250), each to the next stock of the list in turn (alphabetical,
+continuing across draws) instead of split equally over 45; $1 and 0.05% a buy or sale. Money below the minimum waits for the
+next deposit.
+
+| | 0.2% a trade, split equally | Min 150, $1 | Min 200, $1 |
+|---|---|---|---|
+| Profit, 5 periods | 124,513 | 123,066 | 124,486 |
+| IRR (average) | 14.77% | 14.68% | 14.74% |
+| IRR by period | 10.9 / 17.6 / 12.9 / 10.4 / 21.9% | 11.8 / 18.0 / 12.3 / 10.5 / 20.8% | 11.4 / 18.4 / 12.8 / 9.3 / 21.8% |
+| Trades a period (6 years) | – | 390 to 520 | 281 to 375 |
+| Costs a period | – | 426 to 573 | 317 to 427 |
+| Worst year (2008) | −40.9% | −42.0% | −41.2% |
+
+- **The costs are small:** about 300 to 600 per 6-year period, 1% to 1.4% of the money put in over the 6 years; the 0.2% used
+  so far was about right.
+- **Buying in turn instead of all 45 at once changes little:** the totals end within 1,500 of each other; single periods move
+  by up to 1.2 points, from which stocks happen to be bought when, not from the costs.
+- **200 is the better minimum:** a quarter fewer trades and costs, the same result. With $1 a trade the fee is 0.4% of a 250
+  buy (0.7% of 150).
+- **Not modelled:** the 0.75% EUR to USD conversion, which applies to SPY the same way (about 3.75 on a 500 deposit; none
+  with a recurring investment), and the $1 opening fee a recurring-investment buy doesn't pay.

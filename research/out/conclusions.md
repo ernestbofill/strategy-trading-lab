@@ -502,8 +502,9 @@ and the comeback can't take the free money below it. Against the same run with t
 - **The 80% ceiling hardly matters:** the strategies keep most of the free money below it; at 100% the result is within
   550 of the account.
 - **The three indexes trail SPY:** every deposit split over them gives 0.6 to 2.4 points a year less than all in SPY (the
-  DAX in euros, the Nasdaq price only), and the index strategy loses money in 2015–22 (ending after the 2022 fall). Most of
-  the −2,600 to −3,200 is this, not the trading.
+  DAX in euros, the Nasdaq price only), and the index strategy loses money in 2015–22 (ending after the 2022 fall).
+- **Where the −11,650 over the 4 periods goes:** −8,452 is the three strategies' gain (the 85 buys the reserve refused and
+  the crash money that shrank), the other −3,200 the free money in the three indexes instead of SPY.
 - **The account still beats every deposit in SPY in all 4 periods,** by 5,156 to 10,233.
 - **So, for the bear reserve to work it has to be sized to the bear:** 6,000 (5 trades × 400 × 3 indexes) or the bear's
   cap, not 10% of the money put in. In the first years that is most of the budget.

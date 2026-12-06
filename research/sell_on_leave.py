@@ -27,6 +27,7 @@ from stl_data import add_months, periods
 RESEARCH = Path(__file__).resolve().parent
 OUT = RESEARCH / 'out'
 COST = 0.002
+WORDS = {3: 'three', 4: 'four', 5: 'five', 6: 'six'}
 _px = {}
 
 
@@ -45,11 +46,11 @@ def close_before(symbol, day):
     return (d[i], c[i]) if i >= 0 else (None, None)
 
 
-def events(base, strategy, rule, refresh=27, length=6):
+def events(base, strategy, rule, refresh, P, length):
     draft = json.loads((RESEARCH / 'data' / f'draft-{base}.json').read_text(encoding='utf-8'))
     trades = list(csv.DictReader(open(OUT / f'{strategy}-leaders-{base}-trades.csv', encoding='utf-8', newline='')))
     out = []
-    for p in periods(length=length, step=4, count=5):
+    for p in P:
         days = [add_months(p['start'], refresh * k) for k in range(length * 12 // refresh + 1)]
         days = [d for d in days if d <= p['end']]
         lists = [{x['symbol'] for x in draft[str(d)]['leaders']} for d in days]
@@ -174,6 +175,26 @@ FINDINGS = {'': ['## What it shows', '',
             "- **The sale money isn't reinvested by the strategy** (SPY to the period's end stands in for it); with the list "
             "refreshed, both runs leave signals unpaid, which the money would buy in the app.",
             "- **Same periods, one seed, survivorship**, as for every run here.", ''],
+            '-8y-after-28m': ['## What it shows', '',
+            "1. **More stocks are sold, with more time left:** refreshes at months 27, 54 and 81, so a stock dropped at month 27 is "
+            "sold at month 55 (41 months left) and one dropped at month 54 at month 82 (14 months left); one dropped at month 81 "
+            "reaches the period's end first. 114 of 254 comeback and 104 of 244 dip positions are sold; 47 and 50 came back on the "
+            "list first and are kept.",
+            "2. **Selling beats holding, a little:** put into SPY, the sales end +4,658 (+2.1%) for the comeback and +14,368 (+6.0%) "
+            "for the dip over the 4 periods, about 1% and 4% of the runs' gain (349,662 and 383,857). Just over half the sales beat "
+            "holding (60 of 114, 55 of 104).",
+            "3. **Steady for the comeback, one period for the dip:** the comeback is ahead in 3 of 4 periods (−367 in the fourth). "
+            "The dip's 2015–22 gives +11,152 of its +14,368 (ADBE, NFLX and INTU fell after it sold them); without it, +3,216.",
+            "4. **The misses are smaller than with the price exits:** KLAC (sold at +51% in 2019, +343% held), FTNT and MU. After "
+            "two refreshes off the list, few dropped stocks are still the leaders that run away.",
+            "5. **Only with the money put to work:** kept as cash, the sales end 18.5% and 11.5% below holding. In the app the money "
+            "would buy the signals the budget can't pay, which SPY stands in for here.",
+            "6. **So on 8-year runs, selling a stock still off the list 28 months after it left pays a little;** on 6-year runs "
+            "(`sell-on-leave-after-28m.md`) it was about even. It is the only exit tested that doesn't cost money.", '',
+            '## Caveats', '',
+            "- **Four periods overlapping by half,** and the dip's result rests on 2015–22.",
+            "- **The sale money goes into SPY,** not back into the strategy's own signals.",
+            "- **Same seed and survivorship** as every run here; 2019–26 ends on 2026-12-04, about 13 months after its last sales.", ''],
             '-lower-highs-40-110': ['## What it shows', '',
             "1. **It sells every stock that leaves the list, most within days:** all 191 comeback and 180 dip positions, 90 and 85 "
             "on the first day (median 7 and 13 days). A stock usually leaves the list because its momentum faded, so its 110-day "
@@ -218,7 +239,12 @@ def main():
         title = f'+{tp:g}% / −{sl:g}%'
         how = (f'from its last close before the refresh, a close at +{tp:g}% or more (take profit, TP) or −{sl:g}% or less '
                '(stop loss, SL) sells it at the next open')
-    rows = [r for s in ('comeback', 'dip') for r in events(base, s, rule, refresh)]
+    cfg = json.loads((RESEARCH / 'settings' / f'comeback-leaders-{base}.json').read_text(encoding='utf-8'))
+    length, step = cfg['yearsAPeriod'], cfg['periodStep']
+    P = periods(length=length, step=step, count=cfg['periodCount'])
+    if base != '6y-refresh27m':
+        tag = f"-{base.split('-refresh')[0]}{tag}"
+    rows = [r for s in ('comeback', 'dip') for r in events(base, s, rule, refresh, P, length)]
     with open(OUT / f'sell-on-leave{tag}.csv', 'w', encoding='utf-8', newline='') as f:
         keys = ['strategy', 'period', 'symbol', 'left', 'ref_day', 'ref', 'shares', 'at_leave', 'outcome', 'first_day', 'sold', 'price', 'days',
                 'cash', 'spy', 'held', 'end']
@@ -227,7 +253,8 @@ def main():
         w.writerows(rows)
 
     md = [f'# Selling a stock that leaves the list: {title}', '',
-          f'The comeback and the dip on the five 6-year periods (2005–10 to 2021–26, overlapping by 2 years), 60,000 a period, '
+          f'The comeback and the dip on the {WORDS[len(P)]} {length}-year periods ({P[0]["label"]} to {P[-1]["label"]}, overlapping by '
+          f'{length - step} years), {cfg["budget"]:,} a period, '
           f'the leaders drawn again every {refresh} months (`comeback-leaders-{base}.md`, `dip-leaders-{base}.md`). A stock held '
           f'when a refresh drops it from the list becomes a sell candidate: {how}, with the runs\' '
           'costs (0.2% a trade). A stock back on the list at a later refresh first is watched again and kept. Script: '
@@ -262,11 +289,11 @@ def main():
                       f"{money(c - h)} ({pct(c / h - 1)}) | {money(y)} | {money(y - h)} ({pct(y / h - 1)}) | {better} of {len(r)} |")
     md.append('')
 
-    md += ['## By period, all sold, sale into SPY − held', '', '| | ' + ' | '.join(p['label'] for p in periods(length=6, step=4, count=5)) + ' |',
-           '|---|' + '---|' * 5]
+    md += ['## By period, all sold, sale into SPY − held', '', '| | ' + ' | '.join(p['label'] for p in P) + ' |',
+           '|---|' + '---|' * len(P)]
     for s in ('comeback', 'dip'):
         cells = []
-        for p in periods(length=6, step=4, count=5):
+        for p in P:
             r = [x for x in rows if x['strategy'] == s and x['period'] == p['label'] and x['outcome'] in exits]
             cells.append(f"{money(sum(x['spy'] - x['held'] for x in r))} ({len(r)})" if r else '–')
         md.append(f'| {s.title()} | ' + ' | '.join(cells) + ' |')

@@ -259,3 +259,20 @@ against holding to the period's end):
   nothing; its money could go to signals the budget can't pay. Only about 17 months are left after the sale, so the test is
   small; 8-year periods would show more.
 
+## Selling after 28 months off the list, 8-year periods (2026-12-06)
+
+`sell-on-leave-8y-after-28m.md`: the four 8-year periods (2007–14 to 2019–26, overlapping by 4 years), 96,000, the list
+refreshed every 27 months. A stock still off the list 28 months after it left is sold, at month 55 or 82.
+
+| | Sold | Sale into SPY − held | Sales better than holding | Periods ahead |
+|---|---|---|---|---|
+| Comeback | 114 of 254 | **+4,658 (+2.1%)** | 60 of 114 | 3 of 4 |
+| Dip | 104 of 244 | **+14,368 (+6.0%)** | 55 of 104 | 3 of 4 (+11,152 in 2015–22) |
+
+- **The first exit that beats holding,** by about 1% (comeback) and 4% (dip) of the runs' gain, with the money put into SPY.
+  Kept as cash, it trails holding.
+- **On 6-year periods it was about even;** with more time left after the sale, the gain shows. A stock off the list for two
+  refreshes has mostly stopped leading: the misses (KLAC, FTNT, MU) are smaller than the price exits' (NVDA, AMD, PWR).
+- **A candidate rule for the app:** keep a dropped stock while the list may take it back, sell it if it is still off the list
+  28 months later, and put the money to the strategy's other signals.
+

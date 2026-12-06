@@ -1,9 +1,9 @@
 """Are the leaders draft's 10 momentum seats better than SPY, or than 10 stocks drawn at random?
 
-Usage: python research/momentum_seats.py [--base 8y-refresh27m] [--draws 2000]
+Usage: python research/momentum_seats.py [--base 8y-refresh27m] [--hold 27] [--draws 2000]
 
-Each draw of data/draft-<base>.json is held in equal parts, bought at the draw day's first close and not rebalanced, for 27
-months or to the last price (adjusted closes, dividends in). Lines, per draw:
+Each draw of data/draft-<base>.json is held in equal parts, bought at the draw day's first close and not rebalanced, for `--hold`
+months (27 by default) or to the last price (adjusted closes, dividends in). Lines, per draw:
   - Momentum: the 10 momentum seats.
   - Random: 10 stocks drawn from the same members (drawable, not in a group seat, with a 12-1 momentum), at most 3 per
     sector, as the momentum seats are; `--draws` times with a fixed seed. Its average, and where the momentum seats rank.
@@ -19,7 +19,7 @@ from stl_data import add_months, md_table
 
 RESEARCH = Path(__file__).resolve().parent
 OUT = RESEARCH / 'out'
-HOLD_MONTHS, SEATS, PER_SECTOR = 27, 10, 3
+SEATS, PER_SECTOR = 10, 3
 _px = {}
 
 
@@ -59,6 +59,7 @@ def pts(x):
 def main():
     args = dict(zip(sys.argv[1::2], sys.argv[2::2]))
     base, n = args.get('--base', '8y-refresh27m'), int(args.get('--draws', 2000))
+    hold = int(args.get('--hold', 27))
     draft = json.loads((RESEARCH / 'data' / f'draft-{base}.json').read_text(encoding='utf-8'))
     cal = prices('SPY')[0]
     last = cal[-1]
@@ -66,9 +67,9 @@ def main():
     rows, summary = [], defaultdict(list)
     for label, v in sorted(draft.items()):
         a = dt.date.fromisoformat(v['start'])
-        b = min(add_months(a, HOLD_MONTHS), last + dt.timedelta(days=1))
+        b = min(add_months(a, hold), last + dt.timedelta(days=1))
         years = (min(b, last) - a).days / 365.25
-        if years < 1:
+        if years < 0.5:
             continue
         before = cal[:bisect.bisect_left(cal, a)]
         t12 = before[-252]
@@ -102,7 +103,7 @@ def main():
     mean = lambda key: st.mean(summary[key])
     wins = lambda x, y: sum(p > q for p, q in zip(summary[x], summary[y]))
     out = [f'# The momentum seats against SPY and random picks ({base})', '',
-           f'From `research/momentum_seats.py`: each draw of `data/draft-{base}.json` held in equal parts for {HOLD_MONTHS} months '
+           f'From `research/momentum_seats.py`: each draw of `data/draft-{base}.json` held in equal parts for {hold} months '
            f'(or to the last price), bought at the first close and not rebalanced. *Random*: the average of {n} draws of {SEATS} '
            f'stocks from the members the momentum seats choose from (drawable, not in a group seat, with a 12-1 momentum), at most '
            f'{PER_SECTOR} per sector. *Rank*: the share of random draws the momentum seats beat. *All*: every drawable member in '

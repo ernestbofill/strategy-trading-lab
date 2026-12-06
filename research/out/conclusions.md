@@ -687,5 +687,5 @@ a cycle) and the comeback may hold 70% of the money put in; the dip stays at 50%
   crash (October–December 2008, March–May 2020). The 10% reserve covers less of a 2,500 cycle than of a 2,000 one, and in
   2015–22 the budget now runs short in May 2020 (18 refusals, none before).
 - **The extra profit is about the extra money:** +6,606 of profit on +5,305 more put in, almost all of it at crash lows.
-  The average IRR stays at 14.7%; 2019–26 loses 0.6 points (the comeback buys more in 2021 near the highs, before 2022).
+  The average IRR stays at 14.7%; 2019–26 loses 0.6 points, not traced; a likely cause is the comeback buying more in 2021, before the 2022 fall.
 - **The bad years don't change** (within 0.7 points): the bear is still a small part of the account.

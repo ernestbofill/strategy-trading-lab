@@ -41,6 +41,10 @@ def run(p, lists, extra, a, after, rebalance=False):
     pending = {}  # symbol -> sale day
     monthly, sold, put_in = [], 0, 0.0
     st = dict(cash=0.0, turn=0, trades=0, fees=0.0)  # --min-trade: money waiting for a trade, the next stock's turn
+    taxed = getattr(a, 'tax', False)  # Spanish tax on the gains sold (spain_tax), paid in full on 1 July of the next year
+    basis = defaultdict(float)  # money paid for each held stock, fees included
+    gains = defaultdict(float)  # gains less losses sold, by year
+    tx = dict(year=start.year, carry=[], owed=0.0, due=None, paid={}, by_year={})  # paid: day -> tax, money from outside
 
     def now(day):
         return lists[starts[bisect.bisect_right(starts, day) - 1]]
@@ -50,6 +54,7 @@ def run(p, lists, extra, a, after, rebalance=False):
         if not a.min_trade:  # Split equally over the list, a percentage cost.
             for s in lst:
                 units[s] += money / len(lst) * (1 - COST) / last_close(s, day)
+                basis[s] += money / len(lst)
             return
         # Trades of at least `min_trade`, to the list's stocks in turn (alphabetical, continuing across draws).
         st['cash'] += money
@@ -61,6 +66,7 @@ def run(p, lists, extra, a, after, rebalance=False):
             s = order[st['turn'] % len(order)]
             st['turn'] += 1
             units[s] += (size - a.fee) * (1 - a.spread / 100) / last_close(s, day)
+            basis[s] += size
             st['trades'] += 1
             st['fees'] += a.fee + size * a.spread / 100
         st['cash'] = 0.0
@@ -68,15 +74,37 @@ def run(p, lists, extra, a, after, rebalance=False):
     def sell(s, day):
         v = units.pop(s) * last_close(s, day)
         if not a.min_trade:
-            return v * (1 - COST)
-        st['trades'] += 1
-        st['fees'] += a.fee + v * a.spread / 100
-        return v * (1 - a.spread / 100) - a.fee
+            money = v * (1 - COST)
+        else:
+            st['trades'] += 1
+            st['fees'] += a.fee + v * a.spread / 100
+            money = v * (1 - a.spread / 100) - a.fee
+        gains[day.year] += money - basis.pop(s, 0.0)
+        return money
 
     def value(day):
         return sum(u * last_close(s, day) for s, u in units.items()) + st['cash']
 
+    def close_year(y):
+        """The year's tax: its net gain less losses carried from the 4 years before; a net loss is carried."""
+        net = gains.get(y, 0.0)
+        if net < 0:
+            tx['carry'].append([y, -net])
+            tx['by_year'][y] = 0.0
+            return 0.0
+        for c in tx['carry']:
+            if y - c[0] <= 4 and net > 0:
+                use = min(net, c[1])
+                net -= use
+                c[1] -= use
+        tx['by_year'][y] = spain_tax(net)
+        return tx['by_year'][y]
+
     for day in sorted(set(days) | set(extra)):
+        while taxed and day.year > tx['year']:  # A new year: the last one's tax is due from 1 July.
+            tx['owed'] += close_year(tx['year'])
+            tx['year'] += 1
+            tx['due'] = type(day)(tx['year'], 7, 1)
         if day in lists and day != starts[0]:
             if rebalance:
                 sold += sum(1 for s in units if s not in lists[day])
@@ -96,6 +124,9 @@ def run(p, lists, extra, a, after, rebalance=False):
                 buy(money, day)
         if day in deposits:
             put_in += deposits[day]
+            if taxed and tx['owed'] and day >= tx['due']:  # Paid from outside money, so the deposits stay invested.
+                tx['paid'][day] = tx['owed']
+                tx['owed'] = 0.0
             buy(deposits[day], day)
             monthly.append((day, value(day), put_in))
         if day in extra:
@@ -107,8 +138,31 @@ def run(p, lists, extra, a, after, rebalance=False):
     last = days[-1]
     if monthly[-1][0] != last:  # The period's last day closes its last month, so its last year counts in full.
         monthly.append((last, value(last), put_in))
-    return dict(account=value(end), put_in=put_in, monthly=monthly, deposits=dep, sold=sold, held=len(units),
-                trades=st['trades'], fees=st['fees'])
+    out = dict(account=value(end), put_in=put_in, monthly=monthly, deposits=dep, sold=sold, held=len(units),
+               trades=st['trades'], fees=st['fees'])
+    if taxed:
+        # Held: last year's tax not yet due plus this year's on the gains sold so far. Sold: everything on the last day,
+        # this year's gains sold plus every gain still held, in one year's tax.
+        carry = [c[:] for c in tx['carry']]
+        held = tx['owed'] + close_year(tx['year'])
+        tx['carry'] = carry
+        unrealized = sum(u * last_close(s, end) * (1 - a.spread / 100) - a.fee - basis[s] for s, u in units.items())
+        gains[tx['year']] += unrealized
+        final = close_year(tx['year'])
+        out.update(tax_paid=tx['paid'], tax_held=held, tax_by_year=dict(tx['by_year']),
+                   after_tax=out['account'] - tx['owed'] - final, final_tax=final, unrealized=unrealized)
+    return out
+
+
+def spain_tax(base):
+    """Spain's savings-income tax (state + region, common territory, 2025–2026): 19% to 6,000, 21% to 50,000, 23% to
+    200,000, 27% to 300,000, 30% above. Euros and dollars taken as equal."""
+    tax, low = 0.0, 0.0
+    for top, rate in ((6000, .19), (50000, .21), (200000, .23), (300000, .27), (float('inf'), .30)):
+        if base > low:
+            tax += (min(base, top) - low) * rate
+        low = top
+    return tax
 
 
 def main():

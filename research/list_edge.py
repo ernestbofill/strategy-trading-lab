@@ -20,7 +20,7 @@ from types import SimpleNamespace
 from bear_sell import xirr
 from combined import OUT, RESEARCH, prices, read_trades, spy_only
 from combined_years import by_year, drawdown, reference, returns
-from list_sell import run
+from list_sell import run, spain_tax
 from stl_data import periods
 
 
@@ -40,7 +40,8 @@ def main():
     base = dict(initial=3000, monthly=500, extra=500)
     res = {}
     for name, cost in (('costs', dict(min_trade=a.min_trade, fee=a.fee, spread=a.spread)),
-                       ('no costs', dict(min_trade=a.min_trade, fee=0, spread=0))):
+                       ('no costs', dict(min_trade=a.min_trade, fee=0, spread=0)),
+                       ('taxed', dict(min_trade=a.min_trade, fee=a.fee, spread=a.spread, tax=True))):
         res[name] = run(p, lists, dict(extra), SimpleNamespace(**base, **cost), after=12)
     r = res['costs']
     days = [d for d, _, _ in r['monthly']]
@@ -99,6 +100,32 @@ def main():
            f'| Trades / costs paid | {r["trades"]:,} / {r["fees"]:,.0f} |',
            f'| IRR with no costs | {irr["no costs"]:.2%} (costs take {(irr["no costs"] - irr["costs"]) * 100:.2f} points) |',
            f'| Profit with no costs | {res["no costs"]["account"] - r["put_in"]:,.0f} |']
+    t = res['taxed']
+    spy_tax = spain_tax(max(0.0, spy_end - t['put_in']))
+    spy_after = spy_end - spy_tax
+    t_flows = sorted(flows + [(d, -v) for d, v in t['tax_paid'].items()])  # The tax is money put in that earns nothing.
+    t_irr = xirr(t_flows + [(p['end'], t['account'] - t['tax_held'])])
+    t_irr_after = xirr(t_flows + [(p['end'], t['after_tax'])])
+    spy_irr_after = xirr(flows + [(p['end'], spy_after)])
+    years_tax = {y: v for y, v in t['tax_by_year'].items() if v > 0}
+    md += ['', '## With Spanish tax on the gains sold', '',
+           "Each year's gains less losses from the stocks sold, after losses carried from the 4 years before, taxed at Spain's "
+           'savings rates (19% to 6,000, 21% to 50,000, 23% to 200,000, 27% to 300,000, 30% above; 2025–2026, taken for every '
+           'year) and paid in full on 1 July of the next year from outside money (the deposits stay invested; the tax counts as '
+           'money put in that earns nothing). SPY is never sold, '
+           'so it pays nothing until the end. *Sold at the end*: everything sold on the last day, all gains still held taxed in '
+           'that one year. Dividends left out for both (the prices include them untaxed). Euros and dollars taken as equal.', '',
+           '| Measure | List | SPY |', '|---|---|---|',
+           f'| Tax paid during the {n_years:.0f} years | {sum(t["tax_paid"].values()):,.0f} | 0 |',
+           f'| Tax due on the gains sold so far, not yet paid | {t["tax_held"]:,.0f} | 0 |',
+           f'| Account, held, less that tax | {t["account"] - t["tax_held"]:,.0f} | {spy_end:,.0f} |',
+           f'| IRR, held | {t_irr:.2%} (untaxed {irr["costs"]:.2%}) | {irr_spy:.2%} |',
+           f'| Gains still held at the end | {t["unrealized"]:,.0f} | {spy_end - t["put_in"]:,.0f} |',
+           f'| Tax if sold at the end | {t["final_tax"]:,.0f} | {spy_tax:,.0f} |',
+           f'| Account after selling and tax | {t["after_tax"]:,.0f} | {spy_after:,.0f} |',
+           f'| Profit after all tax (less the tax paid on the way) | {t["after_tax"] - t["put_in"] - sum(t["tax_paid"].values()):,.0f} | {spy_after - t["put_in"]:,.0f} |',
+           f'| IRR after all tax | {t_irr_after:.2%} | {spy_irr_after:.2%} |',
+           '', 'Tax by year (list; the last is the sale of everything): ' + ', '.join(f'{y}: {v:,.0f}' for y, v in sorted(years_tax.items())) + '.']
     (OUT / 'list-edge.md').write_text('\n'.join(md) + '\n', encoding='utf-8')
     print('Wrote research/out/list-edge.md')
 

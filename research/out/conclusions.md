@@ -1020,3 +1020,21 @@ SPY.
 - **Hindsight in the groups:** the stocks are drawn with data up to each draw, but the 9 groups (semiconductors, grid and
   power, internet and platforms…) were chosen in 2026. Without the 4 tech groups the 6-year tests' edge falls from 3.9 to
   0.7 points a year. This bias can't be measured from inside the data.
+
+### With Spanish tax on the stocks sold
+
+`python research/list_edge.py`, its last section: the same account with each year's gains less losses on the stocks sold
+(losses carried 4 years) taxed at the Spanish savings rates (19% to 30%, 2025–2026 brackets for every year) and paid on
+1 July of the next year from outside money. SPY is never sold, so it pays only if sold at the end. Dividends, EUR/USD and the
+2-month wash-sale rule left out.
+
+- **Tax paid on the way: 112,239 over 22 years,** small until 2020 (under 3,000 a year), then 7,000 to 18,500 a year and
+  56,470 for 2025, as the account grew and the sold stocks carried large gains.
+- **Held, the tax costs 0.9 points of IRR:** 17.26% against 18.15% untaxed and SPY's 12.56% (untaxed, as it is never sold).
+  The edge falls from 5.6 to 4.7 points.
+- **Sold at the end, the gap narrows less:** the list's 15.93% after all tax against SPY's 10.81%, an edge of 5.1 points.
+  SPY's deferral is worth about 0.5 points a year over the list's yearly sales; selling everything in one year puts most of
+  the gain in the 30% bracket (243,960 for the list, 148,121 for SPY).
+- **Approximations:** one year's sale at the end overstates the final tax (selling over several years uses the lower
+  brackets); today's brackets applied to 2005–2024 slightly overstate the early tax; dividends, taxed every year for both,
+  would narrow SPY's deferral advantage.

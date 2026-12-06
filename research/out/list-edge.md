@@ -53,3 +53,21 @@ From `research/list_edge.py`: the chosen setting as one account from 2005-01-01 
 | Trades / costs paid | 4,596 / 5,819 |
 | IRR with no costs | 18.22% (costs take 0.08 points) |
 | Profit with no costs | 1,402,770 |
+
+## With Spanish tax on the gains sold
+
+Each year's gains less losses from the stocks sold, after losses carried from the 4 years before, taxed at Spain's savings rates (19% to 6,000, 21% to 50,000, 23% to 200,000, 27% to 300,000, 30% above; 2025–2026, taken for every year) and paid in full on 1 July of the next year from outside money (the deposits stay invested; the tax counts as money put in that earns nothing). SPY is never sold, so it pays nothing until the end. *Sold at the end*: everything sold on the last day, all gains still held taxed in that one year. Dividends left out for both (the prices include them untaxed). Euros and dollars taken as equal.
+
+| Measure | List | SPY |
+|---|---|---|
+| Tax paid during the 22 years | 112,239 | 0 |
+| Tax due on the gains sold so far, not yet paid | 5,087 | 0 |
+| Account, held, less that tax | 1,522,782 | 696,135 |
+| IRR, held | 17.26% (untaxed 18.15%) | 12.56% |
+| Gains still held at the end | 848,804 | 554,135 |
+| Tax if sold at the end | 243,960 | 148,121 |
+| Account after selling and tax | 1,283,909 | 548,015 |
+| Profit after all tax (less the tax paid on the way) | 1,029,671 | 406,015 |
+| IRR after all tax | 15.93% | 10.81% |
+
+Tax by year (list; the last is the sale of everything): 2007: 43, 2008: 19, 2011: 60, 2012: 49, 2013: 599, 2014: 1,175, 2015: 1,250, 2016: 597, 2017: 2,026, 2018: 1,422, 2019: 1,288, 2020: 2,969, 2021: 7,770, 2022: 7,390, 2023: 18,514, 2024: 10,598, 2025: 56,470, 2026: 243,960.

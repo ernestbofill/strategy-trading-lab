@@ -934,4 +934,4 @@ Profit, the 5 periods added: chosen 124,513, never 120,460, rebalance 124,513 (t
 - **Fixed in `list_sell.py`:** a period's last year now counts in the worst year (the period's last day closes its last
   month). `research/combined_years.py` still leaves the last year out, so the earlier worst-year tables miss 2022 in
   2015–22 and 2010 in 6-year periods; the 8-year sell grid above is rerun (its profits are unchanged; its worst years now
-  include 2022, down to −25.0%).
+  include 2022, down to −25.3%).

@@ -823,3 +823,26 @@ Profit, the 4 periods added, on 202,000 put in: list 184,949, **list + bear 185,
   October 2008, before the March 2009 low).
 - **In the plan the bear paid off,** likely (not traced) because it is paid with new money or with money that sat in SPY, which rebounds less
   than the list. With the list as the pool, the bear's value is only the new money put in at the lows.
+
+### The leaders list refreshed, with the bear paid by new money
+
+`python research/leaders_bear.py --new-money` (`out/leaders-bear-new-money.md`): as above, but each bear buy (5 × 500 a
+cycle, 3 indexes) is paid with new money put in that day; its sale at the old high goes into the list. Against the same
+deposits, the new money included, all in the list or all in SPY.
+
+| Period | New money | IRR: list, same deposits | List + bear | SPY | Worst year: list | List + bear | SPY |
+|---|---|---|---|---|---|---|---|
+| 2007–14 | 10,000 | 14.4% | 14.3% | 13.6% | −38.5% (2008) | −39.2% | −34.3% |
+| 2011–18 | 2,500 | 13.6% | 13.9% | 10.5% | −5.0% (2011) | −2.9% | −0.1% (2015) |
+| 2015–22 | 10,000 | 13.7% | 13.6% | 10.3% | −8.0% (2018) | −8.0% | −5.1% |
+| 2019–26 | 10,000 | 20.8% | 20.6% | 15.6% | −10.8% (2022) | −11.2% | −19.0% |
+
+Profit, the 4 periods added, on 234,500 put in (32,500 of it new money): **list + bear 235,852**, the same money all in the
+list 236,704, SPY 174,173. The list alone on 3,000 + 500 (no new money) made 184,949.
+
+- **The bear's new money earns well:** +50,903 of profit on 32,500 put in at the lows, against the list with no new money.
+- **But the list does the same with it:** the same new money put in the list on the same days ends 852 higher. The bear's
+  indexes and the list's stocks recover about equally from a crash.
+- **So on a list, the bear is a signal to invest more at the lows, not a better place for the money.** Its value is the
+  timing of the new money, and that timing would earn as much put straight into the list.
+- **The bad years don't change** (−0.7 to +2.1 points).

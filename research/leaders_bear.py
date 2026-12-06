@@ -1,6 +1,6 @@
 """The leaders list refreshed, with the bear on top: the bear's buys are paid by selling the list.
 
-Usage: python research/leaders_bear.py [--initial 3000] [--monthly 500] [--bear-trade 500]
+Usage: python research/leaders_bear.py [--initial 3000] [--monthly 500] [--bear-trade 500] [--new-money]
 
 Each deposit (`initial` on the period's first trading day, `monthly` on each month's first) is bought equally in the 45
 leaders of the list in force, at that day's close; on each 27-month refresh the whole holding is sold and bought again
@@ -12,7 +12,10 @@ bear's sales, as research/combined.py charges.
 Against the list alone and SPY on the same deposits. IRR on the deposits and the value at the period's end; the worst year
 and the largest fall time-weighted on month-start values (research/combined_years.py).
 
-Writes research/out/leaders-bear.md.
+--new-money: the bear is paid with new money put in that day instead, against the same deposits (the new money
+included) in the list and in SPY.
+
+Writes research/out/leaders-bear.md (--new-money: leaders-bear-new-money.md).
 """
 import argparse, bisect, json
 from collections import defaultdict
@@ -23,7 +26,8 @@ from combined_years import by_year, drawdown, reference, returns
 from stl_data import add_months, periods
 
 
-def run(p, lists, bear, a, with_bear):
+def run(p, lists, bear, a, with_bear, new_money=False, extra=None):
+    """new_money: the bear is paid with new money put in that day; extra: more deposits by day, bought in the list."""
     start, end = p['start'], p['end']
     sd = prices('SPY')[0]
     days = [x for x in sd if start <= x <= end]
@@ -53,8 +57,10 @@ def run(p, lists, bear, a, with_bear):
         for s in now:
             units[s] += money / len(now) * (1 - COST) / last_close(s, day)
 
+    extra = extra or {}
+    topups = defaultdict(float)
     put_in = 0.0
-    for day in sorted(set(days) | {d for d in buys if start <= d <= end} | {d for d in sells if start <= d <= end}):
+    for day in sorted(set(days) | set(extra) | {d for d in buys if start <= d <= end} | {d for d in sells if start <= d <= end}):
         for n in sells.get(day, []):
             sh = held.pop(n, 0)
             if sh:
@@ -69,7 +75,16 @@ def run(p, lists, bear, a, with_bear):
             put_in += deposits[day]
             buy_list(deposits[day], day)
             monthly.append((day, value(day) + sum(sh * last_close(cycles[n]['symbol'], day) for n, sh in held.items()), put_in))
+        if day in extra:
+            put_in += extra[day]
+            buy_list(extra[day], day)
         for n, b in buys.get(day, []):
+            if new_money:
+                put_in += b['amount']
+                topups[day] += b['amount']
+                held[n] += b['shares']
+                bear_flows.append((day, -b['amount']))
+                continue
             need = b['amount'] / (1 - COST)  # The list sale's cost on top.
             v = value(day)
             for s in units:
@@ -79,7 +94,8 @@ def run(p, lists, bear, a, with_bear):
             bear_flows.append((day, -b['amount']))
     end_bear = sum(sh * last_close(cycles[n]['symbol'], end) for n, sh in held.items())
     account = value(end) + end_bear
-    return dict(deposits=deposits, account=account, monthly=monthly, put_in=put_in, bear_flows=bear_flows,
+    return dict(deposits=deposits, topups=dict(topups), all_deposits={k: deposits.get(k, 0) + extra.get(k, 0) + topups.get(k, 0)
+                for k in set(deposits) | set(extra) | set(topups)}, account=account, monthly=monthly, put_in=put_in, bear_flows=bear_flows,
                 end_bear=end_bear, sold=sold_for_bear, end=end, days=[d for d, _, _ in monthly])
 
 
@@ -88,7 +104,10 @@ def main():
     ap.add_argument('--initial', type=float, default=3000)
     ap.add_argument('--monthly', type=float, default=500)
     ap.add_argument('--bear-trade', type=float, default=500)
+    ap.add_argument('--new-money', action='store_true', help='the bear is paid with new money, not by selling the list')
     a = ap.parse_args()
+    if a.new_money:
+        return main_new_money(a)
     conf = json.loads((RESEARCH / 'settings' / 'dip-leaders-8y-refresh27m.json').read_text(encoding='utf-8'))
     draft = json.loads((RESEARCH / 'data' / conf['draft']).read_text(encoding='utf-8'))
     P = periods(length=conf['yearsAPeriod'], step=conf['periodStep'], count=conf['periodCount'])
@@ -137,6 +156,58 @@ def main():
            f"{tot['bear']:,.0f}, SPY {tot['SPY']:,.0f}."]
     (OUT / 'leaders-bear.md').write_text('\n'.join(md) + '\n', encoding='utf-8')
     print('Wrote research/out/leaders-bear.md')
+
+
+def main_new_money(a):
+    """The bear paid with new money on top of the list, against the same deposits (the new money included) in the list."""
+    conf = json.loads((RESEARCH / 'settings' / 'dip-leaders-8y-refresh27m.json').read_text(encoding='utf-8'))
+    draft = json.loads((RESEARCH / 'data' / conf['draft']).read_text(encoding='utf-8'))
+    P = periods(length=conf['yearsAPeriod'], step=conf['periodStep'], count=conf['periodCount'])
+    bear = read_trades('bear')
+    for t in (t for ts in bear.values() for t in ts):
+        t['shares'] *= a.bear_trade / t['amount']
+        t['amount'] = a.bear_trade
+    sd = prices('SPY')[0]
+    md = ['# The leaders list refreshed, with the bear paid by new money', '',
+          f'From `research/leaders_bear.py --new-money`: {a.initial:,.0f} at the start and {a.monthly:,.0f} a month into the 45 '
+          f'leaders of the list in force, refreshed every 27 months; the bear (5 trades of {a.bear_trade:,.0f} a cycle on SPY, '
+          'the Nasdaq and the DAX) is paid with new money put in that day, and its sale at the drop\'s old high goes into the '
+          'list. Against the same deposits, the new money included, all in the list (*list*) or all in SPY. 0.2% a trade. '
+          'Worst year and largest fall: time-weighted, month-start values, full years only.', '',
+          '| Period | Put in | New money | List | List + bear | SPY | IRR: list | list + bear | SPY | Bear IRR | '
+          'Worst year: list | list + bear | SPY | Largest fall: list | list + bear | SPY |', '|---|' + '---|' * 15]
+    tot = defaultdict(float)
+    for p in P:
+        refresh = [add_months(p['start'], REFRESH * k) for k in range(conf['yearsAPeriod'] * 12 // REFRESH + 1)]
+        lists = {sd[bisect.bisect_left(sd, r)]: {x['symbol'] for x in draft[str(r)]['leaders']} for r in refresh if r <= p['end']}
+        b = run(p, lists, bear[p['label']], a, True, new_money=True)
+        l = run(p, lists, bear[p['label']], a, False, extra=b['topups'])
+        dep, end = b['all_deposits'], p['end']
+        flows = sorted((k, -x) for k, x in dep.items())
+        ends = {'list': l['account'], 'bear': b['account'], 'SPY': spy_only(dep, end)}
+        irr = {n: xirr(flows + [(end, v)]) for n, v in ends.items()}
+        bear_irr = xirr(b['bear_flows'] + [(end, b['end_bear'])]) if b['bear_flows'] else float('nan')
+        rets = {'list': returns(l['monthly']), 'bear': returns(b['monthly']), 'SPY': reference(b['days'], ['SPY'])}
+        worst, fall = {}, {}
+        for n, r in rets.items():
+            full = [(y, g) for y, (g, c) in by_year(r).items() if c == 12]
+            worst[n] = min(full, key=lambda x: x[1])
+            fall[n] = drawdown(r)[0]
+        put = sum(dep.values())
+        new = sum(b['topups'].values())
+        for n in ends:
+            tot[n] += ends[n] - put
+        tot['put'] += put
+        tot['new'] += new
+        o = ('list', 'bear', 'SPY')
+        md.append(f"| {p['label']} | {put:,.0f} | {new:,.0f} | " + ' | '.join(f'{ends[n]:,.0f}' for n in o) + ' | '
+                  + ' | '.join(f'{irr[n]:+.1%}' for n in o) + f' | {bear_irr:+.1%} | '
+                  + ' | '.join(f'{worst[n][1]:+.1%} ({worst[n][0]})' for n in o) + ' | '
+                  + ' | '.join(f'{fall[n]:+.1%}' for n in o) + ' |')
+    md += ['', f"**Profit, the 4 periods added** (on {tot['put']:,.0f} put in, {tot['new']:,.0f} of it new money for the bear): "
+           f"list {tot['list']:,.0f}, list + bear {tot['bear']:,.0f}, SPY {tot['SPY']:,.0f}."]
+    (OUT / 'leaders-bear-new-money.md').write_text('\n'.join(md) + '\n', encoding='utf-8')
+    print('Wrote research/out/leaders-bear-new-money.md')
 
 
 if __name__ == '__main__':

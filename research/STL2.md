@@ -73,6 +73,8 @@ All in `research/out/`, 4 periods of 8 years (2007–14, 2011–18, 2015–22, 2
 Against the leaders list (`out/combined-leaders.md`, `out/leaders-bear.md`): the same deposits bought equally in the 45
 leaders and refreshed every 27 months made 207,222 against the plan's 194,463, with milder worst years in 3 of 4 periods.
 With the bear paid by selling the list (3,000 + 500, no new money), the bear adds +93 over the 4 periods.
+With the bear paid by new money (32,500 over the 4 periods), the same money put straight into the list on the same days
+ends 852 higher: on a list, the bear's value is the signal to invest more at the lows.
 
 Profit above the same deposits in SPY, the 4 periods added: 43,801 (bear 4 units), 42,229 (the plan), 41,470 (the plan with
 waiting buys). The plan's worst years (2008, 2011, 2018, 2022): −45.1, −10.7, −8.8, −21.3%; SPY −34.3, −0.1, −5.1, −19.0%.

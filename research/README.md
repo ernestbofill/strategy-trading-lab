@@ -51,3 +51,5 @@ Dollars, not euros: the tool runs with no exchange rate.
 **The draw against the strategies:** `python research/draw_vs_strategy.py` holds each list alone against SPY and correlates the list's edge with the dip's and the comeback's per period, from the runs in `out/` (`out/draw-vs-strategy.md`).
 
 **Refresh compared:** `python research/refresh_compare.py` puts the fixed, 9-month and 15-month refresh runs on the 6-year periods side by side, with the spread over the periods (`out/refresh-compare.md`).
+
+**Selling a stock that leaves the list:** `python research/sell_on_leave.py [--tp 30] [--sl 10] [--base 6y-refresh27m]` takes each stock a refresh drops while held, sells it at a take profit or stop loss from its last close before the refresh, and compares the sale (as cash or into SPY) with holding it to the period's end, from the comeback and dip runs in `out/` (`out/sell-on-leave.md` and `.csv`).

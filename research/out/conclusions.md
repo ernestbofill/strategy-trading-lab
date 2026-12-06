@@ -197,3 +197,18 @@ lead over SPY spreads more than fixed, and its lists alone are the weakest of al
 ## Decided: refresh the list every 27 months (2026-12-06)
 
 Ernest's choice, from the refresh tests above: a list drawn again every 27 months strikes the balance between a fixed list, where one unlucky draw decides a long run, and a frequent refresh (9 or 15 months), which swaps like for like, spreads the budget over too many stocks and cost both strategies rate on 4 and 6 years. Every 27 months came closest to the fixed list on 6 years and, on 8 years, evened out the draw at the comeback's same rate. The dip still prefers a fixed list (−0.7 a year on 8 years). Recorded in `docs/decisions.md` and `docs/backtest.md`, *Refreshing the list*.
+
+## Selling a stock that leaves the list: +30% / −10% (2026-12-06)
+
+`sell-on-leave.md`: the 6-year periods, the list refreshed every 27 months, 60,000. A stock held when it leaves the list is
+sold at +30% or −10% from its last close before the refresh, against holding it to the period's end.
+
+- **Nearly all of them are sold** (184 of 191 comeback positions, 172 of 180 dip), about 4 months after the refresh, more often
+  at the stop loss.
+- **Selling costs money:** put into SPY, the sale money ends 7.4% (comeback) and 6.3% (dip) below holding, −24,000 to −25,000
+  over the 5 periods, about a tenth of each run's gain. As cash, 22% below.
+- **The stop loss costs most** (−11.5% and −9.7% against −3.6% and −2.4% for the take profit). Half the sales beat holding,
+  but the misses are large (NVDA, AMD, GILD went on to +340% to +400%).
+- **On this test, keeping beats selling:** a dropped leader does about as well as SPY or better, as the refresh tests found.
+  Stop watching it for buys and keep it.
+

@@ -329,3 +329,28 @@ fell 25% from). 22 of 31 positions got back to it within their period; the other
 - **On this test, holding the bear buys to the end beats both exits.** Caveats: the sale money is kept at 0% (cash
   interest of 2–4% a year would add a few hundred), the periods end the test (a 6-year period cuts the hold short too), and
   2008–09 and 2020 are most of the sample.
+
+## Bear markets: selling once the bear is over, money-weighted, 4 indexes (2026-12-06)
+
+`bear-sell-6y-spy-ixic-ks11-gdaxi.md`: the same test on SPY, Nasdaq, KOSPI and the DAX, 6-year periods with 2 years of
+overlap (4 years apart), compared by IRR (the buys and the sale, or the value at the period's end), so the money counts
+only while invested. The drop's peak is the highest close of the 126 trading days (6 months, the default) before the index
+closed 25% below it. 11 of the 14 periods that bought got back to their peak (not SPY and DAX 2005–10, KOSPI 2021–26 left
+out for its prices).
+
+| Pooled over the 11 | IRR | Better than held | End money, sale kept as cash |
+|---|---|---|---|
+| Held to the end | +18.0% | | 39,050 |
+| High: sold at the peak | **+33.9%** | 10 of 11 | 29,711 (−9,339) |
+| SMA 200 +3% | +28.9% | 8 of 11 | 33,042 (−6,008) |
+
+- **Money-weighted, selling wins:** the bear buys make most of their gain on the way back to the peak (+25% to +65% in 3 to
+  50 months), then earn the index's pace. Selling at the peak keeps the fast part: SPY 2017–22 +95% a year against +15% held,
+  KOSPI 2009–14 +84% against +9%.
+- **In money, holding wins:** the sale gives up 9,339 (High) or 6,008 (SMA) by the periods' ends. The two agree only if the
+  freed money earns enough: **9.7% a year** (High) or **7.7%** (SMA) over the 2.7 to 2.8 years left on average.
+- **So the sale pays only if the budget goes back to work in something better than the index itself.** Put back into the
+  same index it earns its pace minus costs, about what holding earns. Given to a strategy with unpaid signals (another
+  bear, the stock strategies at 14–16% IRR), it clears the break-even.
+- **High against SMA:** High has the better IRR and SMA loses less money; the SMA sells 1 to 17 months later and was
+  never sold in 2 of 11 (Nasdaq and KOSPI 2005–10, still above the line at the period's end).

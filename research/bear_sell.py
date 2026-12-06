@@ -1,28 +1,27 @@
 """Sell the Bear markets buys once the bear is over: at the old high, or later when the uptrend weakens.
 
-Usage: python research/bear_sell.py [--settings bear-indexes-6y] [--sma 200] [--above 3]
+Usage: python research/bear_sell.py [--settings bear-indexes-6y] [--only SPY,^IXIC,^KS11,^GDAXI] [--sma 200] [--above 3]
 
 Reads the runs of research/index_tests.py (research/out/<settings>-runs/<index>-1-trades.csv) and the index prices. In each
-period, the buys belong to one drop, whose peak is the recent high (`highDays` trading days) on the day the index fell
-`drawdownPct` below it, as research/backtest's Bear rules see it. The first close at or above that peak after the first buy
-ends the bear: the position becomes a sell candidate. Two exits, each selling the whole position at the next open with the
-run's costs (fee 0.1% + spread 0.1%):
+period, the buys belong to one drop, whose peak is the recent high (`highDays` trading days, 126 = 6 months) on the day the
+index closed `drawdownPct` below it, as research/backtest's Bear rules see it. The first close at or above that peak after the
+first buy ends the bear: the position becomes a sell candidate. Two exits, each selling the whole position at the next open
+with the run's costs (fee 0.1% + spread 0.1%):
 
 - High: sold at once (the next open after that close).
 - SMA: held until the first close below the SMA `sma` plus `above`% (the uptrend weakens), then sold.
 
-A position still unsold at the period's end is held, as the runs do. Each exit is compared with holding to the period's end:
-the money from the sale kept as cash (no interest) to the end. The sale changes nothing else in the run: the freed budget
-isn't spent on a later drop.
+A position still unsold at the period's end is held, as the runs do. Each exit is compared with holding to the period's end,
+money-weighted: the IRR of the buys and the sale (or the value at the end), so the money is counted only while invested and
+the freed budget is left out. The money itself (the sale kept as cash) is shown too.
 
-Writes research/out/bear-sell[-<settings suffix>].md and .csv.
+Writes research/out/bear-sell[-<settings suffix>][-<indexes>][-sma<n>-<above>].md and .csv.
 """
 import argparse, bisect, csv, datetime as dt, json
+from pathlib import Path
 
 from index_tests import INDEXES, EXCLUDED, slug
 from stl_data import periods
-
-from pathlib import Path
 
 RESEARCH = Path(__file__).resolve().parent
 OUT = RESEARCH / 'out'
@@ -34,38 +33,50 @@ def prices(symbol):
     return ([dt.date.fromisoformat(r['date']) for r in rows], [float(r['open']) for r in rows], [float(r['adj']) for r in rows])
 
 
-def drop_peak(d, c, start, first_buy, rules, steps):
-    """The peak of the drop the period's buys belong to: Bear rules' phases from the period's first day to the first buy."""
+def xirr(flows):
+    """IRR a year of dated flows (negative = paid in), by bisection."""
+    t0 = min(d for d, _ in flows)
+
+    def npv(r):
+        return sum(v / (1 + r) ** ((d - t0).days / 365.25) for d, v in flows)
+
+    lo, hi = -0.99, 10.0
+    for _ in range(200):
+        mid = (lo + hi) / 2
+        lo, hi = (mid, hi) if npv(mid) > 0 else (lo, mid)
+    return (lo + hi) / 2
+
+
+def drop_peak(d, c, start, first_signal, rules):
+    """The peak of the drop the period's buys belong to: Bear rules' phases from the period's first day to the first signal."""
     hd, dd = rules['highDays'], rules['drawdownPct'] / 100
-    i0 = bisect.bisect_left(d, start)
-    phase, peak, age = 'normal', None, 0
-    for i in range(i0, bisect.bisect_left(d, first_buy)):
+    phase, peak = 'normal', None
+    for i in range(bisect.bisect_left(d, start), bisect.bisect_left(d, first_signal)):
         high = max(c[max(0, i - hd + 1):i + 1])
-        if phase != 'normal':
-            age += 1
         if phase == 'drawdown' and c[i] >= peak:
             phase = 'normal'
         if phase == 'normal' and c[i] <= high * (1 - dd):
-            phase, peak, age = 'drawdown', high, 0
-            if i == i0:  # a drop already under way on the first day: its peak is the same recent high
-                pass
+            phase, peak = 'drawdown', high
     if phase != 'drawdown':
-        raise ValueError(f'No drop before the first buy {first_buy}')
+        raise ValueError(f'No drop before the first signal {first_signal}')
     return peak
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--settings', default='bear-indexes-6y')
+    ap.add_argument('--only', default='', help='Yahoo symbols, comma-separated (default: all 9 indexes)')
     ap.add_argument('--sma', type=int, default=200)
     ap.add_argument('--above', type=float, default=3)
     a = ap.parse_args()
+    only = [s for s in a.only.split(',') if s]
     conf = json.loads((RESEARCH / 'settings' / f'{a.settings}.json').read_text(encoding='utf-8'))
-    rules = conf['rules']
     P = periods(length=conf['yearsAPeriod'], step=conf['periodStep'], count=conf['periodCount'])
     runs = OUT / f'{a.settings}-runs'
     rows = []
     for name, symbol, _ in INDEXES:
+        if only and symbol not in only:
+            continue
         d, o, c = prices(symbol)
         trades = list(csv.DictReader(open(runs / f'{slug(symbol)}-1-trades.csv', encoding='utf-8', newline='')))
         for p in P:
@@ -74,84 +85,90 @@ def main():
             buys = [t for t in trades if t['period'] == p['label'] and t['side'] == 'Buy']
             if not buys:
                 continue
-            first = dt.date.fromisoformat(buys[0]['date'])
-            last_buy = dt.date.fromisoformat(buys[-1]['date'])
-            peak = drop_peak(d, c, p['start'], dt.date.fromisoformat(buys[0]['signal_date']), rules, conf['tradesAStock'])
+            peak = drop_peak(d, c, p['start'], dt.date.fromisoformat(buys[0]['signal_date']), conf['rules'])
             shares = sum(float(t['shares']) for t in buys)
-            paid = sum(float(t['amount']) for t in buys)
+            paid = [(dt.date.fromisoformat(t['date']), -float(t['amount'])) for t in buys]
             iend = bisect.bisect_right(d, p['end']) - 1
             held = shares * c[iend]
-            i = bisect.bisect_left(d, first)
+            i = bisect.bisect_left(d, paid[0][0])
             cand = next((k for k in range(i, iend + 1) if c[k] >= peak), None)
+            row = dict(index=name, symbol=symbol, period=p['label'], first_buy=paid[0][0], last_buy=paid[-1][0], buys=len(buys),
+                       paid=round(-sum(v for _, v in paid), 2), peak=round(peak, 2), candidate=d[cand] if cand is not None else '',
+                       held=round(held, 2), held_irr=round(xirr(paid + [(d[iend], held)]), 4), _paid=paid, _end=d[iend])
 
-            def sell_at(k):
+            def sell(key, k):
                 j = k + 1 if k + 1 <= iend else k
-                return d[j], (o[j] if j > k else c[k])
+                cash = shares * (o[j] if j > k else c[k]) * (1 - COST)
+                row.update({f'{key}_day': d[j], f'{key}_cash': round(cash, 2), f'{key}_irr': round(xirr(paid + [(d[j], cash)]), 4)})
 
-            row = dict(index=name, symbol=symbol, period=p['label'], first_buy=first, last_buy=last_buy, buys=len(buys),
-                       paid=round(paid, 2), peak=round(peak, 2), held=round(held, 2), candidate='', high_day='', high_price='',
-                       high_cash='', sma_day='', sma_price='', sma_cash='')
+            for key in ('high', 'sma'):
+                row.update({f'{key}_day': '', f'{key}_cash': '', f'{key}_irr': ''})
             if cand is not None:
-                row['candidate'] = d[cand]
-                day, px = sell_at(cand)
-                row.update(high_day=day, high_price=round(px, 4), high_cash=round(shares * px * (1 - COST), 2))
-                for k in range(cand, iend + 1):
-                    if k + 1 >= a.sma and c[k] < sum(c[k - a.sma + 1:k + 1]) / a.sma * (1 + a.above / 100):
-                        day, px = sell_at(k)
-                        row.update(sma_day=day, sma_price=round(px, 4), sma_cash=round(shares * px * (1 - COST), 2))
-                        break
+                sell('high', cand)
+                k = next((k for k in range(cand, iend + 1)
+                          if c[k] < sum(c[k - a.sma + 1:k + 1]) / a.sma * (1 + a.above / 100)), None)
+                if k is not None:
+                    sell('sma', k)
             rows.append(row)
-    write(a, conf, rows)
+    write(a, conf, only, rows)
 
 
-def pct(x, base):
-    return f'{x / base - 1:+.1%}'
-
-
-def money(x):
-    return f'{x:+,.0f}'
-
-
-def write(a, conf, rows):
-    suffix = a.settings.removeprefix('bear-indexes')
-    tag = f'bear-sell{suffix}' + ('' if (a.sma, a.above) == (200, 3) else f'-sma{a.sma}-{a.above:g}')
-    fields = list(rows[0])
+def write(a, conf, only, rows):
+    tag = ('bear-sell' + a.settings.removeprefix('bear-indexes') + ''.join(f'-{slug(s)}' for s in only)
+           + ('' if (a.sma, a.above) == (200, 3) else f'-sma{a.sma}-{a.above:g}'))
     with open(OUT / f'{tag}.csv', 'w', newline='', encoding='utf-8') as f:
-        w = csv.DictWriter(f, fields)
+        w = csv.DictWriter(f, [k for k in rows[0] if not k.startswith('_')], extrasaction='ignore')
         w.writeheader()
         w.writerows(rows)
     sma = f'SMA {a.sma} +{a.above:g}%'
-    lines = [f'# Bear markets: selling once the bear is over', '',
+    r_ = conf['rules']
+    lines = ['# Bear markets: selling once the bear is over', '',
              f'From `research/bear_sell.py` on the runs of `research/settings/{a.settings}.json` ({conf["yearsAPeriod"]}-year periods, '
              f'{conf["periodStep"]} years apart; {conf["tradesAStock"]} buys of {conf["perTrade"]} a period at most). '
-             f'A period\'s buys become a sell candidate at the first close at or above the drop\'s peak (the {conf["rules"]["highDays"]}-day '
-             f'high the index fell {conf["rules"]["drawdownPct"]}% from). Two exits, at the next open, costs 0.2%:', '',
+             f'A period\'s buys become a sell candidate at the first close at or above the drop\'s peak (the highest close of the '
+             f'{r_["highDays"]} trading days, about 6 months, before the index closed {r_["drawdownPct"]}% below it). '
+             'Two exits, at the next open, costs 0.2%:', '',
              '- **High:** sold at once.',
              f'- **{sma}:** sold at the first close below the {sma.split(" +")[0]} plus {a.above:g}%.', '',
-             'Each is compared with holding to the period\'s end, the sale money kept as cash. Every period that bought is listed; '
-             'one that never got back to its peak is held whatever the exit.', '',
-             '| Index | Period | Bought | Paid | Peak back | Held to end | High: sold | High − held | '
-             f'{sma}: sold | {sma} − held |', '|---|---|---|---|---|---|---|---|---|---|']
-    tot = dict(n=0, paid=0, held_c=0, high=0, sma=0, sma_n=0, high_w=0, sma_w=0)
+             'Money-weighted: each line\'s IRR is of the buys and the sale, or the value at the period\'s end when held, so the '
+             'money counts only while invested. A position that never got back to its peak is held whatever the exit.', '',
+             f'| Index | Period | Bought (5) | Peak back | Held: end value | Held IRR | High: sold | High IRR | {sma}: sold | {sma} IRR |',
+             '|---|---|---|---|---|---|---|---|---|---|']
+    flows = {k: [] for k in ('held', 'high', 'sma')}
+    money = dict(held=0, high=0, sma=0)
+    wins = dict(high=0, sma=0)
+    n = 0
     for r in rows:
-        held = r['held']
+        cells = [f'{r["held"]:,.0f}', f'{r["held_irr"]:+.1%}']
         if r['candidate']:
-            hi = r['high_cash'] - held
-            sm = (r['sma_cash'] if r['sma_cash'] != '' else held) - held
-            tot['n'] += 1; tot['held_c'] += held; tot['high'] += hi; tot['sma'] += sm
-            tot['high_w'] += hi > 0; tot['sma_w'] += sm > 0; tot['sma_n'] += r['sma_cash'] != ''
-            high_cell = f'{r["high_day"]} at {r["high_cash"]:,.0f} ({pct(r["high_cash"], r["paid"])})'
-            sma_cell = (f'{r["sma_day"]} at {r["sma_cash"]:,.0f} ({pct(r["sma_cash"], r["paid"])})' if r['sma_cash'] != ''
-                        else 'not sold')
-            cells = [high_cell, money(hi), sma_cell, money(sm)]
+            n += 1
+            for key in ('high', 'sma'):
+                if r[f'{key}_day']:
+                    cells += [f'{r[f"{key}_day"]} at {r[f"{key}_cash"]:,.0f}', f'**{r[f"{key}_irr"]:+.1%}**'
+                              if r[f'{key}_irr'] > r['held_irr'] else f'{r[f"{key}_irr"]:+.1%}']
+                    wins[key] += r[f'{key}_irr'] > r['held_irr']
+                else:
+                    cells += ['not sold', f'{r["held_irr"]:+.1%}']
         else:
-            cells = ['—', '—', '—', '—']
-        lines.append(f'| {r["index"]} | {r["period"]} | {r["first_buy"]}–{r["last_buy"]} ({r["buys"]}) | {r["paid"]:,.0f} | '
-                     f'{r["candidate"] or "no"} | {held:,.0f} ({pct(held, r["paid"])}) | ' + ' | '.join(cells) + ' |')
-    lines += ['', f'**Totals over the {tot["n"]} positions that got back to their peak** (held to the end: {tot["held_c"]:,.0f}):', '',
-              f'- High: {money(tot["high"])} against holding ({tot["high"] / tot["held_c"]:+.1%}); better in {tot["high_w"]} of {tot["n"]}.',
-              f'- {sma}: {money(tot["sma"])} ({tot["sma"] / tot["held_c"]:+.1%}); better in {tot["sma_w"]} of {tot["n"]}; '
-              f'sold {tot["sma_n"]} of {tot["n"]}, the rest held to the end.', '']
+            cells += ['—', '—', '—', '—']
+        lines.append(f'| {r["index"]} | {r["period"]} | {r["first_buy"]}–{r["last_buy"]} | {r["candidate"] or "no"} | ' + ' | '.join(cells) + ' |')
+    # Pooled: every candidate position's flows together, one IRR per exit.
+    for r in (r for r in rows if r['candidate']):
+        buys = r['_paid']
+        flows['held'] += buys + [(r['_end'], r['held'])]
+        money['held'] += r['held']
+        for key in ('high', 'sma'):
+            if r[f'{key}_day']:
+                flows[key] += buys + [(r[f'{key}_day'], r[f'{key}_cash'])]
+                money[key] += r[f'{key}_cash']
+            else:
+                flows[key] += buys + [(r['_end'], r['held'])]
+                money[key] += r['held']
+    lines += ['', f'**Pooled over the {n} positions that got back to their peak** (all their buys and sales in one IRR):', '',
+              '| | IRR | Better than held | End money (sale kept as cash) |', '|---|---|---|---|',
+              f'| Held to the end | {xirr(flows["held"]):+.1%} | | {money["held"]:,.0f} |',
+              f'| High | {xirr(flows["high"]):+.1%} | {wins["high"]} of {n} | {money["high"]:,.0f} ({money["high"] - money["held"]:+,.0f}) |',
+              f'| {sma} | {xirr(flows["sma"]):+.1%} | {wins["sma"]} of {n} | {money["sma"]:,.0f} ({money["sma"] - money["held"]:+,.0f}) |', '']
     (OUT / f'{tag}.md').write_text('\n'.join(lines), encoding='utf-8')
     print(f'Wrote research/out/{tag}.md')
 

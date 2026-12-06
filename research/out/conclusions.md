@@ -772,3 +772,31 @@ days while the last close stays within 5% of its price (`--wait-band`), an appro
   hardly move (−494 of profit). The window here is an approximation.
 - **Pace** (money spent on buys, sale money reused included, 28 full years): median 4,500 a year, 1,900 to 11,600 in 8 years
   of 10, 19,500 in 2020; 10,500 in March 2020 alone.
+
+### The plan against the same deposits in the leaders list
+
+`python research/combined_leaders.py` (`out/combined-leaders.md`): the STL2 plan's setting (bear first, no waiting buys)
+against the same deposits, the new money for the bear included, put in the 45 leaders of the list in force: *held* (each
+deposit split equally, never sold) or *refreshed* (sold and bought again equally in each new list every 27 months). 0.2% a
+trade on the lists.
+
+| Period | IRR: plan | SPY | List held | List refreshed | Worst year: plan | SPY | held | refreshed |
+|---|---|---|---|---|---|---|---|---|
+| 2007–14 | 14.9% | 13.2% | 16.0% | 14.0% | −45.9% (2008) | −34.3% | −38.0% | −38.0% |
+| 2011–18 | 12.6% | 10.3% | 13.1% | 13.4% | −10.3% (2011) | −0.1% | −4.4% | −4.4% |
+| 2015–22 | 13.0% | 9.9% | 12.7% | 13.3% | −7.7% (2018) | −5.1% | −6.8% | −8.0% |
+| 2019–26 | 18.1% | 15.2% | 17.6% | 20.3% | −21.0% (2022) | −19.0% | −14.1% | −10.9% |
+
+Profit, the 4 periods added, on 211,625 put in: plan 194,463, SPY 152,234, list held 197,613, **list refreshed 207,222**.
+
+- **Holding the list does as well as the plan or better, with milder bad years.** Refreshed, it beats the plan in 3 of 4
+  periods and by 12,759 in total; its worst year is 5 to 10 points milder (2008: −38.0% against −45.9%; 2022: −10.9%
+  against −21.0%).
+- **So the plan's edge over SPY comes from the list, not from the timing.** The dip and the comeback buy only list stocks,
+  only on their signals, and leave half the money in SPY; buying the whole list with every deposit gets the list's return
+  on all the money from day one.
+- **The plan's deeper falls** come from its buys bunching in crashes (the dip and the comeback signal on falls, the bear on
+  25% drops) on top of the money already invested; the list held is spread over 45 stocks at all times.
+- **Caveat:** the list's quality is what's being tested. The draw is point-in-time (members and prices up to each refresh),
+  but a member Yahoo has no prices for is left out of the draw, so stocks that failed may be missing. That favours both the
+  list and the strategies on it, the list more, as it holds every member.

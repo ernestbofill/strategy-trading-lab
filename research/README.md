@@ -15,6 +15,7 @@ python research/leaders_draft.py --length 6 --step 4 --count 5   # 6-year period
 python research/leaders_draft.py --step-months 18 --count 12   # 4-year periods starting every 18 months: leaders-draft-18m.*, data/draft-18m.json
 python research/leaders_draft.py --length 6 --step 4 --count 5 --refresh-months 9   # the list drawn again every 9 months: data/draft-6y-refresh9m.json
 python research/leaders_draft.py --length 8 --step 4 --count 4 --refresh-months 15   # 8-year periods, drawn again every 15 months: data/draft-8y-refresh15m.json
+python research/leaders_draft.py --length 8 --step 4 --count 4 --refresh-months 9    # and 12, 21, 24, 27: data/draft-8y-refresh<N>m.json (research/list_sell.py)
 python research/compare_spy.py
 python research/index_tests.py research/settings/bear-indexes.json
 dotnet run --project research/backtest -- research/settings/dip-leaders.json
@@ -69,3 +70,5 @@ dotnet run --project research/backtest -- research/settings/bear-indexes-6y.json
 ```
 
 **The account's bad years:** `python research/combined_years.py [--runs <run>,<run>]` reads the monthly values of `combined.py` runs (`out/<run>-at-work.csv`) and gives each year's time-weighted return, the worst full year and the largest fall, with SPY and the three indexes for reference (`out/combined-years.md`; by default Index trend against the always-in index, 2,000 to start, cash at 3%).
+
+**The leaders list as the account:** `python research/combined_leaders.py` compares the shared-budget plan with the same deposits in the leaders list (`out/combined-leaders.md`). `python research/leaders_bear.py [--new-money | --signals]` puts the deposits in the list refreshed every 27 months, with the bear paid by selling the list, by new money, or (`--signals`) each bear buy of SPY, the Nasdaq or all 3 as an extra deposit into the list (`out/leaders-bear*.md`). `python research/list_sell.py [--refresh 9,12,15,21,24,27] [--after 12,15,18,21,24,28]` tests when to sell a stock that left the list and how often to draw it again, with the Nasdaq signal's extra deposits (`out/list-sell.md`, `list-sell.csv`).

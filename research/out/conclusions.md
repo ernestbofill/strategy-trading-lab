@@ -872,3 +872,37 @@ bought in the index. *IRR of the extra*: that money's own rate a year, from its 
   over the 4 periods, the Nasdaq 12,500, all 3 32,500.
 - **Caveat:** 13 cycles in 4 crashes, all of which recovered within a few years; and the periods overlap, so the same
   crash counts in two.
+
+### The list as the account: when to sell a stock that left it, how often to draw it again
+
+`python research/list_sell.py --refresh 9,12,15,21,24,27` (`out/list-sell.md`, `list-sell.csv`; new drafts
+`data/draft-8y-refresh{9,12,21,24}m.json` from `research/leaders_draft.py`). 3,000 + 500 a month and 500 on each Nasdaq bear
+buy, bought equally in the 45 leaders of the list in force, never rebalanced. A stock off the list at a refresh is sold N
+months later unless a later refresh puts it back (*after N*), held to the end (*never*), or everything is sold and bought
+again at each refresh (*rebalance*, the earlier tests). 6 refresh intervals × 8 rules × 4 periods.
+
+Profit, the 4 periods added (on 202,000 + 12,500 of Nasdaq extra money):
+
+| Refresh | After 12 | 15 | 18 | 21 | 24 | 28 | Never | Rebalance |
+|---|---|---|---|---|---|---|---|---|
+| 9 months | 202,421 | 208,106 | 205,536 | 205,972 | 206,497 | 199,613 | 190,911 | 197,650 |
+| 12 | **211,473** | 206,768 | 204,123 | 205,114 | 202,645 | 202,009 | 193,131 | 214,490 |
+| 15 | 196,757 | 192,813 | 189,525 | 196,447 | 195,984 | 196,679 | 191,196 | 174,263 |
+| 21 | 207,364 | 200,013 | 199,484 | 193,868 | 191,226 | 191,106 | 189,630 | 185,561 |
+| 24 | 190,669 | 204,621 | 213,229 | **220,606** | 205,449 | 206,162 | 196,513 | 188,475 |
+| 27 | 191,240 | 195,751 | 195,786 | 205,067 | 202,974 | 201,741 | 191,279 | 202,286 |
+
+- **Selling beats never selling:** 33 of the 36 *after N* runs end above *never* for their refresh, by up to 24,000; never
+  selling averages 192,110 against 199,552 to 204,512 for the *after N* rules.
+- **How long to wait hardly matters:** averaged over the 6 intervals, *after 12* to *after 28* end within 5,000 of each other
+  (*after 21* highest, 204,512). The rank of N changes from one interval to the next, so no N is clearly best.
+- **No refresh interval is clearly best:** averaged over the *after N* rules, 9, 12 and 24 months end about 205,000, 15, 21
+  and 27 months 195,000 to 199,000, with no trend from short to long. The gaps come from which draw dates the interval hits
+  (4 overlapping periods), not from the interval as such.
+- **Rebalancing is the least steady:** from 174,263 (15 months) to 214,490 (12 months).
+- **The worst year is the same everywhere** (−37.7% to −42.8%, always 2008; the largest fall −53.7% to −58.4%).
+- **A simple rule does as well as any:** the list drawn every 12 months, and a stock off it at two draws in a row sold
+  (*12, after 12*): 211,473, the second best of 48 and about 10,000 above the current 27 / 28 (201,741). The best, *24, after 21*
+  (220,606), sells 3 months before the next draw, which has no reason to work better than 2 draws in a row.
+- **Caveat:** the differences between neighbouring settings (5,000 to 15,000 over 4 periods, about 0.3 to 1 point of IRR)
+  are within what the draw dates alone move; only *sell rather than never* holds across the board.

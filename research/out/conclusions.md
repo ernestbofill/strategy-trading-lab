@@ -846,3 +846,28 @@ list 236,704, SPY 174,173. The list alone on 3,000 + 500 (no new money) made 184
 - **So on a list, the bear is a signal to invest more at the lows, not a better place for the money.** Its value is the
   timing of the new money, and that timing would earn as much put straight into the list.
 - **The bad years don't change** (−0.7 to +2.1 points).
+
+### The bear as a signal to add money to the list: SPY against the Nasdaq
+
+`python research/leaders_bear.py --signals` (`out/leaders-bear-signals.md`): the list refreshed, 3,000 + 500 a month; each
+bear buy of the index (up to 5 a cycle, as the Bear rules make them) is an extra 500 put in the list that day. Nothing is
+bought in the index. *IRR of the extra*: that money's own rate a year, from its deposits to the period's end.
+
+| Signal | Cycles (4 periods) | Extra money | Profit above no extra | IRR of the extra | Its IRR by period |
+|---|---|---|---|---|---|
+| SPY | 3 | 7,500 | 13,723 | 19.0% | 18.2 / – / 19.6 / 23.5% |
+| Nasdaq | 5 | 12,500 | 17,337 | 19.1% | 18.2 / – / 18.1 / 23.0% |
+| All 3 (with the DAX) | 13 | 32,500 | 51,755 | 18.7% | 18.6 / 15.3 / 19.3 / 23.3% |
+
+(The list's own IRR on the regular deposits: 13.2 / 13.4 / 13.3 / 19.9%.)
+
+- **The crash money earns more than the regular deposits:** about 19% a year against 13% to 20%, 3 to 6 points more in
+  each period with a signal. Buying at the lows pays, as timing and not only as more money.
+- **SPY and the Nasdaq earn the same per unit of money** (19.0% against 19.1%). They differ in how often they ask: SPY 3
+  cycles (2008, 2020, 2022), the Nasdaq 5 (2008, 2020, 2022, and 2020 and 2022 again in the overlapping periods; the
+  Nasdaq fell 25% in 2022, SPY did not in 2015–22). The 2008 signal is the same day for both.
+- **The DAX adds the most cycles** (5 of 13, including 2011, when neither US index fell 25%), at a slightly lower rate.
+- **So the choice of index is about how much new money you want to put in,** not about the return: SPY asks about 7,500
+  over the 4 periods, the Nasdaq 12,500, all 3 32,500.
+- **Caveat:** 13 cycles in 4 crashes, all of which recovered within a few years; and the periods overlap, so the same
+  crash counts in two.

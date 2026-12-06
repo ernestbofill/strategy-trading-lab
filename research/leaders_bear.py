@@ -1,6 +1,6 @@
 """The leaders list refreshed, with the bear on top: the bear's buys are paid by selling the list.
 
-Usage: python research/leaders_bear.py [--initial 3000] [--monthly 500] [--bear-trade 500] [--new-money]
+Usage: python research/leaders_bear.py [--initial 3000] [--monthly 500] [--bear-trade 500] [--new-money | --signals]
 
 Each deposit (`initial` on the period's first trading day, `monthly` on each month's first) is bought equally in the 45
 leaders of the list in force, at that day's close; on each 27-month refresh the whole holding is sold and bought again
@@ -15,7 +15,9 @@ and the largest fall time-weighted on month-start values (research/combined_year
 --new-money: the bear is paid with new money put in that day instead, against the same deposits (the new money
 included) in the list and in SPY.
 
-Writes research/out/leaders-bear.md (--new-money: leaders-bear-new-money.md).
+--signals: no bear position; each bear buy of SPY, of the Nasdaq or of all 3 is a deposit into the list instead.
+
+Writes research/out/leaders-bear.md (--new-money: leaders-bear-new-money.md; --signals: leaders-bear-signals.md).
 """
 import argparse, bisect, json
 from collections import defaultdict
@@ -105,7 +107,10 @@ def main():
     ap.add_argument('--monthly', type=float, default=500)
     ap.add_argument('--bear-trade', type=float, default=500)
     ap.add_argument('--new-money', action='store_true', help='the bear is paid with new money, not by selling the list')
+    ap.add_argument('--signals', action='store_true', help='each bear buy of one index is a deposit into the list')
     a = ap.parse_args()
+    if a.signals:
+        return main_signals(a)
     if a.new_money:
         return main_new_money(a)
     conf = json.loads((RESEARCH / 'settings' / 'dip-leaders-8y-refresh27m.json').read_text(encoding='utf-8'))
@@ -208,6 +213,63 @@ def main_new_money(a):
            f"list {tot['list']:,.0f}, list + bear {tot['bear']:,.0f}, SPY {tot['SPY']:,.0f}."]
     (OUT / 'leaders-bear-new-money.md').write_text('\n'.join(md) + '\n', encoding='utf-8')
     print('Wrote research/out/leaders-bear-new-money.md')
+
+
+def main_signals(a):
+    """Each bear buy of one index (SPY, the Nasdaq, or all 3) becomes a deposit of `bear_trade` into the list that day."""
+    conf = json.loads((RESEARCH / 'settings' / 'dip-leaders-8y-refresh27m.json').read_text(encoding='utf-8'))
+    draft = json.loads((RESEARCH / 'data' / conf['draft']).read_text(encoding='utf-8'))
+    P = periods(length=conf['yearsAPeriod'], step=conf['periodStep'], count=conf['periodCount'])
+    bear = read_trades('bear')
+    sd = prices('SPY')[0]
+    signals = (('SPY', {'SPY'}), ('Nasdaq', {'^IXIC'}), ('All 3', {'SPY', '^IXIC', '^GDAXI'}))
+    md = ['# The bear as a signal to put more in the list', '',
+          f'From `research/leaders_bear.py --signals`: {a.initial:,.0f} at the start and {a.monthly:,.0f} a month into the 45 '
+          'leaders of the list in force, refreshed every 27 months. Each bear buy of the index (5 a cycle) '
+          f'is a deposit of {a.bear_trade:,.0f} into the list that day; nothing is bought in the index. *Gain on '
+          'the extra*: profit above the list with no extra money, per 1 of extra money; *IRR of the extra*: the rate a year of that money'
+          ' from its deposits to the end of the period (the account less the account with no extra money). IRR on all the deposits. Worst year: '
+          'time-weighted, month-start values, full years only.', '',
+          '| Period | Signal | Cycles | Extra money | Put in | Profit | Gain on the extra | IRR of the extra | IRR | Worst year | Largest fall |',
+          '|---|---|---|---|---|---|---|---|---|---|---|']
+    tot = defaultdict(lambda: defaultdict(float))
+    for p in P:
+        refresh = [add_months(p['start'], REFRESH * k) for k in range(conf['yearsAPeriod'] * 12 // REFRESH + 1)]
+        lists = {sd[bisect.bisect_left(sd, r)]: {x['symbol'] for x in draft[str(r)]['leaders']} for r in refresh if r <= p['end']}
+        base = run(p, lists, [], a, False)
+        base_profit = base['account'] - base['put_in']
+        rows = [('None', 0, base, {})]
+        for name, syms in signals:
+            mine = [t for t in bear[p['label']] if t['symbol'] in syms]
+            extra = defaultdict(float)
+            for t in mine:
+                extra[t['day']] += a.bear_trade
+            rows.append((name, sum(1 for t in mine if t['no'] == 1), run(p, lists, [], a, False, extra=dict(extra)), dict(extra)))
+        for name, cycles, r, extra in rows:
+            dep = r['all_deposits']
+            flows = sorted((k, -x) for k, x in dep.items())
+            irr = xirr(flows + [(p['end'], r['account'])])
+            rets = returns(r['monthly'])
+            full = [(y, g) for y, (g, c) in by_year(rets).items() if c == 12]
+            worst = min(full, key=lambda x: x[1])
+            ex = r['put_in'] - base['put_in']
+            profit = r['account'] - r['put_in']
+            gain = (profit - base_profit) / ex if ex else 0
+            ex_irr = xirr(sorted((k, -x) for k, x in extra.items()) + [(p['end'], r['account'] - base['account'])]) if ex else 0
+            t0 = tot[name].setdefault('flows', [])
+            t0 += [(k, -x) for k, x in extra.items()] + ([(p['end'], r['account'] - base['account'])] if ex else [])
+            t = tot[name]
+            t['cycles'] += cycles; t['extra'] += ex; t['put'] += r['put_in']; t['profit'] += profit; t['gain'] += profit - base_profit
+            md.append(f"| {p['label']} | {name} | {cycles} | {ex:,.0f} | {r['put_in']:,.0f} | {profit:,.0f} | "
+                      + (f'{gain:.2f} | {ex_irr:+.1%}' if ex else '– | –') + f" | {irr:+.1%} | {worst[1]:+.1%} ({worst[0]}) | {drawdown(rets)[0]:+.1%} |")
+    md += ['', '**The 4 periods added:**', '', '| Signal | Cycles | Extra money | Profit | Profit above no extra | Gain on the extra | IRR of the extra (pooled) |',
+           '|---|---|---|---|---|---|---|']
+    for name in ['None'] + [n for n, _ in signals]:
+        t = tot[name]
+        md.append(f"| {name} | {t['cycles']:.0f} | {t['extra']:,.0f} | {t['profit']:,.0f} | {t['gain']:,.0f} | "
+                  + (f"{t['gain'] / t['extra']:.2f} | {xirr(sorted(t['flows'])):+.1%}" if t['extra'] else '– | –') + ' |')
+    (OUT / 'leaders-bear-signals.md').write_text('\n'.join(md) + '\n', encoding='utf-8')
+    print('Wrote research/out/leaders-bear-signals.md')
 
 
 if __name__ == '__main__':

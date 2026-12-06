@@ -75,6 +75,9 @@ leaders and refreshed every 27 months made 207,222 against the plan's 194,463, w
 With the bear paid by selling the list (3,000 + 500, no new money), the bear adds +93 over the 4 periods.
 With the bear paid by new money (32,500 over the 4 periods), the same money put straight into the list on the same days
 ends 852 higher: on a list, the bear's value is the signal to invest more at the lows.
+Used as that signal (`out/leaders-bear-signals.md`), each bear buy an extra 500 into the list: the extra money earns about
+19% a year with SPY, the Nasdaq or all 3 as the signal, against 13% to 20% on the regular deposits. SPY asks 7,500 over the
+4 periods, the Nasdaq 12,500, all 3 32,500.
 
 Profit above the same deposits in SPY, the 4 periods added: 43,801 (bear 4 units), 42,229 (the plan), 41,470 (the plan with
 waiting buys). The plan's worst years (2008, 2011, 2018, 2022): −45.1, −10.7, −8.8, −21.3%; SPY −34.3, −0.1, −5.1, −19.0%.

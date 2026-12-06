@@ -27,6 +27,8 @@ With --index-trend, each fund follows the Index trend rules (runs combined-runs/
 out of its trend holds its share as cash; it is sold at the trend's sell and bought back with its share at the trend's buy,
 at those days' opens, still at no cost. --index-funds SPY: the index strategy holds SPY only. --bear-topup: a bear buy the
 budget can't pay is paid with new money put in that day (counted as put in, and in the SPY comparison).
+--comeback-topup: the same for a comeback buy, short of the budget or of the bear's reserve (the reserve is kept whole).
+--cap-comeback 0: no cap on the comeback.
 --cash-reserve 10: each month 10% of the money put in is kept as cash (earning --cash-rate) instead of in the funds; the
 bear pays from the cash first, the dip and the comeback from the funds first. --cash-rate: the cash outside the index funds earns this % a year (with --index-max).
 
@@ -167,7 +169,8 @@ def simulate(p, trades, lists, refresh_days, a, shared, trend=None):
     funds = tuple(a.index_funds.split(','))
     idx = dict.fromkeys(funds, 0.0)  # units of each index fund
     in_trend = {sym: trend is None for sym in funds}
-    topups = defaultdict(float)  # --bear-topup: new money put in to pay a bear buy the budget can't
+    topups = defaultdict(float)  # --bear-topup, --comeback-topup: new money put in to pay a buy the budget can't
+    topups_by = defaultdict(lambda: defaultdict(float))  # the same, by strategy
     idx_flows = []  # the index strategy's money: moved in (negative), drawn out (positive)
 
     def idx_value(day):
@@ -254,9 +257,11 @@ def simulate(p, trades, lists, refresh_days, a, shared, trend=None):
                     reason = 'reserve'
                 elif sum(cost[s].values()) + b['amount'] > put_in * a.caps[s] / 100 + 0.005:
                     reason = 'cap'
-                if reason == 'budget' and s == 'bear' and a.bear_topup:
-                    extra = b['amount'] - free
+                if (reason == 'budget' and s == 'bear' and a.bear_topup
+                        or reason in ('budget', 'reserve') and s == 'comeback' and a.comeback_topup):
+                    extra = b['amount'] - (free - reserve)  # the comeback leaves the bear's reserve whole
                     topups[today] += extra
+                    topups_by[s][today] += extra
                     put_in += extra
                     cash += extra
                     spy_units += extra / spy
@@ -318,7 +323,7 @@ def simulate(p, trades, lists, refresh_days, a, shared, trend=None):
         account = sum(endv.values()) + spy_units * last_close('SPY', end)
     return dict(flows=flows, endv=endv, end=last, refused=refused, sales=sales, trace=trace, monthly=monthly, paid=paid, put_in=put_in,
                 deposits={k: deposits.get(k, 0) + topups.get(k, 0) for k in sorted(set(deposits) | set(topups))},
-                topups=dict(topups), account=account, cash=cash)
+                topups=dict(topups), topups_by={k: dict(v) for k, v in topups_by.items()}, account=account, cash=cash)
 
 
 def spy_only(deposits, end):
@@ -345,10 +350,11 @@ def main():
     ap.add_argument('--cash-rate', type=float, default=0, help='%% a year the cash outside the index funds earns')
     ap.add_argument('--index-funds', default=','.join(IDX), help='funds of the index strategy, comma-separated')
     ap.add_argument('--bear-topup', action='store_true', help='a bear buy the budget cannot pay is paid with new money')
+    ap.add_argument('--comeback-topup', action='store_true', help='the same for a comeback buy (the bear reserve kept)')
     ap.add_argument('--cash-reserve', type=float, default=0, help='%% of the money put in kept as cash for the bear (with --index-max)')
     ap.add_argument('--seed', default='20261125')
     a = ap.parse_args()
-    a.caps = {s: a.cap for s in STRATS} | {'comeback': a.cap_comeback or a.cap, 'dip': a.cap_dip or a.cap}
+    a.caps = {s: a.cap for s in STRATS} | {'comeback': (a.cap_comeback or float('inf')) if a.cap_comeback is not None else a.cap, 'dip': a.cap_dip or a.cap}
     conf = json.loads((RESEARCH / 'settings' / 'dip-leaders-8y-refresh27m.json').read_text(encoding='utf-8'))
     draft = json.loads((RESEARCH / 'data' / conf['draft']).read_text(encoding='utf-8'))
     P = periods(length=conf['yearsAPeriod'], step=conf['periodStep'], count=conf['periodCount'])
@@ -419,14 +425,14 @@ FINDINGS = ['', '## What it shows', '',
 
 def write(a, P, rows, refused, results, trades):
     tag = ('combined' + ('' if (a.initial, a.monthly) == (1000, 500) else f'-{a.initial:g}-{a.monthly:g}')
-           + ('' if a.cap == 50 else f'-cap{a.cap:g}') + ('' if a.caps['comeback'] == a.cap else f'-comeback{a.caps["comeback"]:g}')
+           + ('' if a.cap == 50 else f'-cap{a.cap:g}') + ('' if a.caps['comeback'] == a.cap else (f'-comeback{a.caps["comeback"]:g}' if a.cap_comeback else '-comeback-nocap'))
            + ('' if a.caps['dip'] == a.cap else f'-dip{a.caps["dip"]:g}')
            + ('' if a.bear_trade == 100 else f'-bear{a.bear_trade:g}')
            + ('' if a.index_max is None else f'-index{a.index_min:g}-{a.index_max:g}') + ('-trend' if a.index_trend else '')
            + (f'-cash{a.cash_rate:g}' if a.cash_rate and a.index_max is not None else '')
            + ('' if a.index_funds == ','.join(IDX) or a.index_max is None else '-' + '-'.join(f.lstrip('^').lower() for f in a.index_funds.split(',')))
            + (f'-cashres{a.cash_reserve:g}' if a.cash_reserve and a.index_max is not None else '')
-           + ('-topup' if a.bear_topup else ''))
+           + ('-topup' if a.bear_topup else '') + ('-cbtopup' if a.comeback_topup else ''))
     with open(OUT / f'{tag}.csv', 'w', newline='', encoding='utf-8') as f:
         w = csv.DictWriter(f, list(rows[0]))
         w.writeheader()
@@ -443,7 +449,7 @@ def write(a, P, rows, refused, results, trades):
     R = {(r['period'], r['run'], r['strategy']): r for r in rows}
     md = ['# The dip, the comeback and the bear on one budget', '',
           f'From `research/combined.py`. {a.initial:,.0f} at the start and {a.monthly:,.0f} on each month\'s first trading day; '
-          f'no strategy holds more than {a.cap:g}% of the money put in so far (at cost)' + (f', the comeback {a.caps["comeback"]:g}%' if a.caps['comeback'] != a.cap else '') + (f', the dip {a.caps["dip"]:g}%' if a.caps['dip'] != a.cap else '') + '. ' + f'Dip 100 a trade (3 a stock), comeback '
+          f'no strategy holds more than {a.cap:g}% of the money put in so far (at cost)' + (('' if a.cap_comeback is None else f', the comeback {a.caps["comeback"]:g}%' if a.cap_comeback else ', the comeback no cap')) + (f', the dip {a.caps["dip"]:g}%' if a.caps['dip'] != a.cap else '') + '. ' + f'Dip 100 a trade (3 a stock), comeback '
           f'400 (1 a stock), both on the leaders list drawn again every 27 months; bear {a.bear_trade:,.0f} a trade (5 a cycle) on SPY, the '
           'Nasdaq and the DAX. Sells: dip and comeback 28 months after leaving the list, bear at the drop\'s old high. 8-year '
           'periods, 4 years apart. *Unlimited*: every signal paid. IRR on each strategy\'s buys, sales and the value held at '
@@ -508,12 +514,15 @@ def write(a, P, rows, refused, results, trades):
         md.append(f"| {p['label']} | {sum(1 for r in rf if r['reason'] in ('budget', 'reserve'))} | {sum(1 for r in rf if r['reason'] == 'cap')} | "
                   f"{by} | {len(low)} of {len(tr)} | {sum(1 for t in tr if t[1] < 400)} | {low[0][0] if low else '—'} | "
                   f"{max(t[1] for t in tr):,.0f} |")
-    if a.bear_topup:
-        md += ['', '**New money put in for the bear** (for bear buys the budget could not pay):', '']
+    for s, on in (('bear', a.bear_topup), ('comeback', a.comeback_topup)):
+        if not on:
+            continue
+        md += ['', f'**New money put in for the {s}** (for {s} buys the budget could not pay):', '']
         for p in P:
-            t = results[p['label'], 'shared']['topups']
-            md.append(f"- {p['label']}: " + (f"{sum(t.values()):,.0f} on {len(t)} day{'s' if len(t) > 1 else ''} ("
-                      + ', '.join(f'{k}: {v:,.0f}' for k, v in sorted(t.items())) + ')' if t else 'none'))
+            t = results[p['label'], 'shared']['topups_by'].get(s, {})
+            md.append(f"- {p['label']}: " + (f"{sum(t.values()):,.0f} on {len(t)} day{'s' if len(t) > 1 else ''}"
+                      + (' (' + ', '.join(f'{k}: {v:,.0f}' for k, v in sorted(t.items())) + ')' if len(t) <= 8 else '')
+                      if t else 'none'))
     md += ['', '**Refused by year** (budget / cap):', '', '| Period | ' + ' | '.join(str(y) for y in range(2007, 2027)) + ' |',
            '|---|' + '---|' * 20]
     for p in P:

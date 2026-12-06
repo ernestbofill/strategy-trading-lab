@@ -712,3 +712,37 @@ the dip capped at 40% of the money put in (`--cap-dip`, new).
 - **The cap bites late in a period** (65 of the 121 in 2019–26, 38 in 2011–18), when the dip has grown into its share;
   the comeback doesn't pick up the money (2 more), as it is limited by its signals and the crash budget, not by its cap.
 - **The bad years move both ways** (−2.5 to +1.0 points), not traced; no sign that a lower dip share protects the account.
+
+### The comeback without a cap, new money when it finds too little
+
+`python research/combined.py --initial 3000 --bear-trade 400 --cap-comeback 0 --comeback-topup --index-max 100 --index-min 10
+--index-funds SPY --bear-topup`, bad years from `out/combined-years-comeback-nocap.md`. As decided, but the comeback has no
+cap and, like the bear, a comeback buy the budget can't pay is paid with new money that day (`--comeback-topup`, new; it keeps
+the bear's 10% reserve whole). The dip keeps its 50% cap and no new money.
+
+| | Decided | Comeback no cap, new money |
+|---|---|---|
+| Paid: dip / comeback / bear | 741 / 205 / 65 | 772 / 308 / 65 |
+| New money: comeback / bear | – / 6,130 | 45,384 / 1,735 |
+| Put in (with the new money) | 208,130 | 249,119 |
+| Account at the end | 398,247 | 507,349 |
+| **Profit** | 190,117 | **258,230** |
+| The same deposits in SPY: profit | 146,316 | 206,475 |
+| **Profit above SPY** | 43,801 | **51,755** |
+| Account IRR by period | 14.9 / 12.6 / 12.8 / 18.6% | 15.0 / 12.6 / 13.5 / 19.0% |
+| Time-weighted a year | 9.4 / 13.5 / 14.1 / 20.9% | 8.8 / 12.7 / 14.5 / 19.8% |
+| Worst full year | −46.6 / −10.4 / −8.4 / −21.3% | −45.7 / −11.7 / −8.6 / −19.8% |
+| The comeback's share of the account (average; most at cost) | 23–36%; 45–49% | 33–48%; 58–69% |
+
+- **Every comeback is paid (308),** and the dip gets 31 more, as the comeback no longer takes its money in crashes.
+- **The new money is large and comes all at once:** 45,384 over the 4 periods, almost all in crashes: 13,491 in 2008
+  (8,741 in October alone), 6,716 in August–September 2011, 11,389 in March 2020, 5,850 in 2022. Comebacks signal in
+  bunches when the market falls, the same days the bear wants its money.
+- **Most of the extra profit is the extra money's:** +68,113 of profit on +40,989 more put in, but the same money in SPY on
+  the same days would have made +60,159. The comebacks paid with new money add about 8,000 over the 4 periods (2,000 a
+  period) above that.
+- **The account's own return falls a little:** time-weighted, which leaves out the timing of the new money, it is lower in 3
+  of 4 periods (−0.6 to −1.1 points), and the bad years move −1.3 to +1.5 points. The comeback grows to half the account.
+- **So it mostly asks you to invest more at the lows,** which SPY would reward almost as well, while making the account more
+  of the comeback's. The higher money-weighted IRR (+0.0 to +0.7) comes from the new money's timing, not from better
+  trades.

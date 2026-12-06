@@ -306,3 +306,26 @@ Of the seven exits tested it is the one that doesn't cost money: +4,658 (comebac
 refresh all cost money, because a dropped leader keeps pace with SPY or better until it has stayed off the list for more than
 two years. Recorded in `docs/decisions.md` and `docs/backtest.md`, *Refreshing the list and selling what leaves it*.
 
+
+## Bear markets: selling once the bear is over (2026-12-06)
+
+`bear-sell-6y.md`: the *Bear −25%* runs on the 9 indexes, 6-year periods 4 years apart (`bear-indexes-6y.md`), 5 buys of
+375 a period. A period's buys become a sell candidate at the first close back at the drop's peak (the 126-day high the index
+fell 25% from). 22 of 31 positions got back to it within their period; the other 9 are held whatever the rule.
+
+| Exit | Sale (as cash) − held to the end | Better than holding | Sold |
+|---|---|---|---|
+| **High:** sold at the peak | −14,893 (−20.1% of 74,107 held) | 5 of 22 | 22 |
+| **SMA 200 +3%:** sold at the first close below SMA 200 × 1.03 | −9,532 (−12.9%) | 10 of 22 | 20 |
+
+- **Selling at the old high gives up the recovery's second half.** The peak comes back 4 to 48 months after the buys, and
+  the index goes on: SPY 2009–14 sold at +59% against +186% held (−2,378), Nasdaq 2009–14 −2,888, NIFTY 2009–14 −2,429.
+- **The SMA exit is better than the high but still loses.** It wins where a new fall came before the period's end: the 2020
+  buys sold in 2021–22 (SPY +456, Nasdaq +870, KOSPI +908, DAX +245). It loses where the bull ran on (Nasdaq 2021–26 −1,306,
+  NIFTY 2009–14 −2,363) or whipsawed near the SMA (Bovespa 2013–18 −1,158).
+- **Freeing the budget doesn't make up for it.** In 5 of the 22 the index fell 25% again later in the period (DAX, Bovespa
+  and KOSPI 2011, IBEX 2010, Nasdaq 2022). Putting the sale money into those drops to the period's end would have added about
+  +2,800 for either exit, against gaps of −14,893 and −9,532. The other 17 had no second bear to buy.
+- **On this test, holding the bear buys to the end beats both exits.** Caveats: the sale money is kept at 0% (cash
+  interest of 2–4% a year would add a few hundred), the periods end the test (a 6-year period cuts the hold short too), and
+  2008–09 and 2020 are most of the sample.

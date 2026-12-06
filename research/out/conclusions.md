@@ -561,3 +561,26 @@ above 80%) earns 3% a year.
   (trend without interest: 352,152 against 339,739 with 1,000).
 - **The ranking holds:** the free money in SPY ends highest, then the always-in index, then the trend; all beat every
   deposit in SPY in all 4 periods.
+
+### Index trend against the always-in index: the bad years
+
+`out/combined-years.md`, from `research/combined_years.py` on the 2,000-start runs with cash at 3%. The account's
+time-weighted return a year (deposits are not gain), its worst full year and its largest fall (month-start values):
+
+| Period | Worst full year: always in | Index trend | Largest fall: always in | Index trend | A year: always in | Index trend |
+|---|---|---|---|---|---|---|
+| 2007–14 | −44.5% (2008) | **−38.5%** | −58.2% | **−52.6%** | +11.0% | +11.3% |
+| 2011–18 | −9.5% (2011) | **−6.9%** | −28.8% | **−25.5%** | +13.4% | +12.3% |
+| 2015–22 | −10.0% (2018) | **−8.1%** | −29.3% | **−24.8%** | +13.7% | +13.8% |
+| 2019–26 | −23.3% (2022) | **−21.5%** | −25.1% | **−23.5%** | +20.9% | +19.3% |
+
+- **Index trend does its job: every bad year and every fall is smaller,** by 1.8 to 6.0 points a year and 1.6 to 5.6 points
+  of fall, most in 2008 (−38.5% against −44.5%), when it was out of the market by September and held a quarter of the
+  account as cash.
+- **It costs in the rebounds:** 2019 +29.9% against +41.6% (still out after the late-2018 fall), 2012 −4.3 points, 2015 −3.9
+  and −5.4. It gains in 2020 (+37.0% against +32.2%): out in March, the cash bought nothing at the bottom but lost nothing.
+- **It can only protect its own share:** before each crash the index funds are 18% to 50% of the account; the dip and the
+  comeback stocks are the rest, and they fall harder than the indexes (2008: the account −44.5% always in, SPY −34.3%). The
+  account's worst years stay deeper than SPY's in every period.
+- **So Index trend trims the bad years by about 2 to 6 points for about 1,200 less a period** (355,758 against 360,614 over
+  the 4 periods). Protecting the account more would mean protecting the stock strategies, which hold most of it in a crash.

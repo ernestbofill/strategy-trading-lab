@@ -67,3 +67,5 @@ dotnet run --project research/backtest -- research/settings/dip-leaders-8y-refre
 dotnet run --project research/backtest -- research/settings/comeback-leaders-8y-refresh27m.json $U --set perTrade=400 --name combined-runs/comeback-unlimited
 dotnet run --project research/backtest -- research/settings/bear-indexes-6y.json $U --set perTrade=100 --set years=20 --set yearsAPeriod=8 --set periodCount=4 --set 'pool=["SPY","^IXIC","^GDAXI"]' --name combined-runs/bear-unlimited
 ```
+
+**The account's bad years:** `python research/combined_years.py [--runs <run>,<run>]` reads the monthly values of `combined.py` runs (`out/<run>-at-work.csv`) and gives each year's time-weighted return, the worst full year and the largest fall, with SPY and the three indexes for reference (`out/combined-years.md`; by default Index trend against the always-in index, 2,000 to start, cash at 3%).

@@ -161,12 +161,7 @@ STL's own backtest, planned with Ernest from 2026-11-19 to 2026-11-24: how it wo
 
 Roughly in the order they become useful (was *After launch*):
 
-- **AI comparison page**: results by AI model from the shared rounds (never a ranking of stocks). With one user it would compare only Ernest's own rounds; a fresh legal look only if the app is ever published (regulation note, section 6).
 - **Change a running strategy**: change the budget (Tune the settings and Edit list are built).
-- **Stock page**: chart with the zone shaded, status history, trades.
-- **Backtest engine**: now Milestone 4 (items 52–58).
-- Template texts, backtest figures and the index fund in the user's currency (today the index is SPY, in USD, for every strategy).
-- **A strategy's own worst year**, once it has run for 12 months; until then the strategy page shows the template's.
 - Summary settings (a time of your choice).
 - Store a daily result per strategy, once strategies get long or many (today results are worked out on every request, ended and archived ones too, though theirs are frozen: #91 review).
 - **Daily check, lighter reads** (#45 review): the evaluator loads each stock's whole history per strategy; load it once per stock per run when there are many strategies.
@@ -175,7 +170,6 @@ Roughly in the order they become useful (was *After launch*):
 - **Emails, small fixes** (#46 round 3, low priority): the 3-day alert lookback counts calendar days (a long weekend can drop one); with email not set up the loops still claim and release every row each hour; "close to the line" measures to the zone's top even when the zone has vanished; the overview checkbox shows no "Saved" message.
 - **Set your budget, with the ticked stocks** (low priority). "Enough for 6 stocks bought in full" ignores how many stocks are ticked, and can say "enough for 0 stocks" when a step is larger than a stock's maximum.
 - **Set your budget, out-of-range values** (low priority). A typed value outside the limits is changed without a word. Say what changed and why, next to the field.
-- **AI rounds, lighter reads** (low priority). `ChangesAsync` runs one price query per round session on every strategy page load; the dashboard GET sweeps each AI strategy with its own query (loading full answers); the round history returns every prompt and answer in one payload. Load closes once, sweep in one query, fetch a round's text when it opens.
 
 ## Ideas
 

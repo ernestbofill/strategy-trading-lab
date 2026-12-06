@@ -25,7 +25,7 @@ cash, then sells index funds pro rata, instantly and at no cost. The dip and the
 `index-min`% of the money put in (10%): that part is kept for the bear. Sales go to cash until the next month.
 With --index-trend, each fund follows the Index trend rules (runs combined-runs/trend-<index>, research/README.md): a fund
 out of its trend holds its share as cash; it is sold at the trend's sell and bought back with its share at the trend's buy,
-at those days' opens, still at no cost.
+at those days' opens, still at no cost. --cash-rate: the cash outside the index funds earns this % a year (with --index-max).
 
 Money-weighted: each strategy's IRR on its buys, sales and the value held at the period's end. The idle budget is assumed to
 sit in SPY (the index strategy), so the shared run's whole account (positions + idle money in SPY) is compared with putting
@@ -182,8 +182,12 @@ def simulate(p, trades, lists, refresh_days, a, shared, trend=None):
     pending = {}  # (strategy, symbol) -> sale day, for the dip and comeback
     trace, monthly = [], []
     paid = {s: 0 for s in STRATS}
+    prev = None
     for today in days:
         spy = last_close('SPY', today)
+        if use_idx and a.cash_rate and prev and cash > 0:  # Interest on the cash since the last day.
+            cash *= (1 + a.cash_rate / 100) ** ((today - prev).days / 365.25)
+        prev = today
         # Sales first, at today's open.
         for n in bear_sale_days.get(today, []):
             sh = hold['bear'].pop(n, 0)
@@ -317,6 +321,7 @@ def main():
     ap.add_argument('--index-max', type=float, help='the index strategy holds the free money up to this %% of the money put in')
     ap.add_argument('--index-min', type=float, default=10, help='%% of the money put in that only the bear may draw from the index')
     ap.add_argument('--index-trend', action='store_true', help='each index fund follows the Index trend rules')
+    ap.add_argument('--cash-rate', type=float, default=0, help='%% a year the cash outside the index funds earns')
     ap.add_argument('--seed', default='20261125')
     a = ap.parse_args()
     a.caps = {s: a.cap for s in STRATS} | {'comeback': a.cap_comeback or a.cap}
@@ -392,7 +397,8 @@ def write(a, P, rows, refused, results, trades):
     tag = ('combined' + ('' if (a.initial, a.monthly) == (1000, 500) else f'-{a.initial:g}-{a.monthly:g}')
            + ('' if a.cap == 50 else f'-cap{a.cap:g}') + ('' if a.caps['comeback'] == a.cap else f'-comeback{a.caps["comeback"]:g}')
            + ('' if a.bear_trade == 100 else f'-bear{a.bear_trade:g}')
-           + ('' if a.index_max is None else f'-index{a.index_min:g}-{a.index_max:g}') + ('-trend' if a.index_trend else ''))
+           + ('' if a.index_max is None else f'-index{a.index_min:g}-{a.index_max:g}') + ('-trend' if a.index_trend else '')
+           + (f'-cash{a.cash_rate:g}' if a.cash_rate and a.index_max is not None else ''))
     with open(OUT / f'{tag}.csv', 'w', newline='', encoding='utf-8') as f:
         w = csv.DictWriter(f, list(rows[0]))
         w.writeheader()

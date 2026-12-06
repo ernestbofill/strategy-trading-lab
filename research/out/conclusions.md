@@ -538,3 +538,26 @@ and the comeback can't take the free money below it. Against the same run with t
   in SPY (357,771), then the always-in index (about 346,500), then the trend (339,739).
 - **So on this data, Index trend as the cash allocation costs more than it saves.** Its crash protection matters for the
   money held in it, not for funding the other strategies, and the reserve, not the trend, decides what the bear can buy.
+
+### 2,000 to start, cash at 3% a year (bear 400, 20% kept for the bear)
+
+`python research/combined.py --initial 2000 --bear-trade 400 --index-max 80 --index-min 20 [--index-trend] --cash-rate 3`:
+2,000 at the start and 500 a month (49,500 a period); the cash outside the index funds (a fund out of its trend, money
+above 80%) earns 3% a year.
+
+| | Free money in SPY | Always-in index, cash 3% | Index trend, no interest | Index trend, cash 3% |
+|---|---|---|---|---|
+| Three strategies: IRR / gain | 16.7% / 131,786 | 16.5% / 121,202 | 16.2% / 119,614 | 16.2% / 119,385 |
+| Bear paid of 65 | 47 | 52 | 53 | 52 |
+| Index strategy: IRR / gain | – | 9.7% / 40,461 | 10.5% / 34,538 | 10.6% / 35,017 |
+| Account at the end, 4 periods added | 370,087 | 360,614 | 352,152 | 355,758 |
+| Account against every deposit in SPY (IRR points a year) | +2.2 to +3.0 | +1.4 to +3.3 | +0.5 to +2.8 | +0.8 to +3.1 |
+
+- **3% on the cash adds 3,606 over the 4 periods to the trend** (about 900 a period: it holds 2,500 to 5,500 cash on
+  average). It doesn't close the gap: the trend still ends 4,856 below the always-in index, behind in 3 of 4 periods
+  (−2,370, −1,724, −5,148) and ahead in 2015–22 (+4,386).
+- **The extra 1,000 at the start hardly reaches the bear:** 52 of 65 against 51 with 1,000, because the dip and the comeback
+  spend it in the first months and the bear's money is the 20% reserve. It adds about 4,000 a period to the account
+  (trend: 355,758 against 339,739 with 1,000 and no interest).
+- **The ranking holds:** the free money in SPY ends highest, then the always-in index, then the trend; all beat every
+  deposit in SPY in all 4 periods.

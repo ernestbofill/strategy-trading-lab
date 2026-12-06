@@ -613,4 +613,4 @@ put in is kept for the bear, and when a bear signal finds too little money he pu
   the dip and comeback (their caps and the reserve grow with the money put in) and the money in SPY.
 - **The account beats the same deposits in SPY in all 4 periods** by 2.0 to 3.1 points a year.
 - **What it asks of you:** up to about 3,500 of new money within two to three months of a crash, at a time when the
-  account is down 40% to 50% (2008) or 25% to 30% (2020).
+  account is falling too (in 2008–09 it fell 59.9% from its high, month-start values, against 52.9% for SPY).

@@ -1112,3 +1112,22 @@ account, with eToro's costs and the Nasdaq extra buys.
 - **Caveats:** trailing, not forward, P/E (a fast grower looks dear on trailing earnings); one era, 2011–2026, when growth
   beat value; 10 stocks are concentrated; 34 to 44 of the 45 have a P/E each draw (SEC tagging thin in 2010, a few
   filers missed), and a loss counts as no P/E.
+
+### Against QQQ (the Nasdaq-100)
+
+`python research/list_edge.py --bench QQQ [--exclude Momentum]` (`out/list-edge-vs-qqq.md`,
+`out/list-edge-no-momentum-vs-qqq.md`): the same one account, 2005 to today, against the same deposits in QQQ.
+
+| One account 2005–2026 | Account | IRR | QQQ | Edge | Years ahead | t | After all tax (QQQ) | Worst year (QQQ) |
+|---|---|---|---|---|---|---|---|---|
+| Chosen setting | 1,527,870 | 18.14% | 16.87% | 1.3 | 12 of 22 | 1.06 | 15.93% (14.82%) | −41.2% (−38.2%) |
+| Without momentum | 1,731,462 | 19.02% | 16.87% | 2.2 | 14 of 22 | — | 16.76% (14.82%) | −38.1% (−38.2%) |
+
+- **Most of the edge over SPY is owning what QQQ owns:** against QQQ it falls from 5.6 to 1.3 points of IRR. Beta 1.02 to
+  QQQ (1.18 to SPY), tracking error 6.2%.
+- **What is left isn't significant:** mean yearly excess +1.8% (t = 1.06), the list ahead in 12 of 22 years, a bootstrap
+  range of −0.9% to +4.6%.
+- **It comes from four years:** 2005, 2006, 2024 and 2025 give +58 points of excess; over the other 18 years the list
+  trails QQQ by about 1 point a year. 2024–25 is semiconductors and grid and power, the groups chosen in 2026.
+- **After tax the gap holds:** 15.93% against 14.82% held to the end and both sold (16.76% without momentum), as QQQ, like
+  SPY, is never sold until then.

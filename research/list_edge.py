@@ -1,6 +1,6 @@
 """How solid is the list's edge over SPY? The chosen setting as one account, 2005 to today.
 
-Usage: python research/list_edge.py [--min-trade 200] [--fee 1] [--spread 0.05] [--exclude Momentum] [--extra 0]
+Usage: python research/list_edge.py [--min-trade 200] [--fee 1] [--spread 0.05] [--exclude Momentum] [--extra 0] [--bench QQQ]
 
 The chosen setting (research/STL2.md): 3,000 at the start and 500 a month, 500 more on each Nasdaq bear buy, all bought in
 the 45 leaders drawn every January (data/draft-6y-refresh12m.json), trades of at least `min-trade` to the stocks in turn at
@@ -10,15 +10,16 @@ account from 1 January 2005 to the last price, against the same deposits in SPY 
 Measures, on the time-weighted monthly returns (deposits taken out): each calendar year's return and the excess over SPY;
 the mean excess, its standard error and t-statistic over the full years; how often the list wins; a bootstrap of the years
 (10,000 draws) for the chance the mean excess is above 0; beta and tracking error against SPY; the largest fall; the
-money-weighted IRR and profit of both; and the same run with no costs, for what the costs take.
+money-weighted IRR and profit of both; and the same run with no costs, for what the costs take. `--bench` puts another fund
+in SPY's place (QQQ: the Nasdaq-100), in every line.
 
-Writes research/out/list-edge[-no-<group>][-no-bear].md.
+Writes research/out/list-edge[-no-<group>][-no-bear][-vs-<bench>].md.
 """
 import argparse, bisect, json, random, statistics
 from types import SimpleNamespace
 
 from bear_sell import xirr
-from combined import OUT, RESEARCH, prices, read_trades, spy_only
+from combined import OUT, RESEARCH, last_close, prices, read_trades
 from combined_years import by_year, drawdown, reference, returns
 from list_sell import run, spain_tax
 from stl_data import periods
@@ -31,9 +32,11 @@ def main():
     ap.add_argument('--spread', type=float, default=0.05)
     ap.add_argument('--exclude', default='', help='leave out the stocks of these groups (comma-separated, e.g. Momentum)')
     ap.add_argument('--extra', type=float, default=500, help='the extra money a Nasdaq bear buy puts in (0: none)')
+    ap.add_argument('--bench', default='SPY', help='the fund to compare with (SPY, QQQ)')
     a = ap.parse_args()
+    B = a.bench
     groups = set(filter(None, a.exclude.split(',')))
-    report = 'list-edge' + ''.join('-no-' + g.lower().replace(' ', '-') for g in sorted(groups)) + ('' if a.extra else '-no-bear')
+    report = 'list-edge' + ''.join('-no-' + g.lower().replace(' ', '-') for g in sorted(groups)) + ('' if a.extra else '-no-bear') + ('' if B == 'SPY' else f'-vs-{B.lower()}')
     p = periods(length=22, step=1, count=1)[0]
     draft = json.loads((RESEARCH / 'data' / 'draft-6y-refresh12m.json').read_text(encoding='utf-8'))
     sd = prices('SPY')[0]
@@ -50,7 +53,7 @@ def main():
     r = res['costs']
     days = [d for d, _, _ in r['monthly']]
     lst = returns(r['monthly'])
-    spy = reference(days, ['SPY'])
+    spy = reference(days, [B])
     ly, sy = by_year(lst), by_year(spy)
     years = sorted(y for y in ly if ly[y][1] == 12)
     ex = [ly[y][0] - sy[y][0] for y in years]
@@ -65,7 +68,7 @@ def main():
     te = statistics.stdev([x - y for x, y in zip(m_l, m_s)]) * 12 ** 0.5
     alpha = (statistics.mean(m_l) - beta * statistics.mean(m_s)) * 12
     flows = sorted((k, -v) for k, v in r['deposits'].items())
-    spy_end = spy_only(r['deposits'], p['end'])
+    spy_end = sum(v / last_close(B, k) for k, v in r['deposits'].items()) * last_close(B, p['end'])
     irr = {n: xirr(flows + [(p['end'], x['account'])]) for n, x in res.items()}
     irr_spy = xirr(flows + [(p['end'], spy_end)])
     n_years = (p['end'] - p['start']).days / 365.25
@@ -131,6 +134,7 @@ def main():
            f'| Profit after all tax (less the tax paid on the way) | {t["after_tax"] - t["put_in"] - sum(t["tax_paid"].values()):,.0f} | {spy_after - t["put_in"]:,.0f} |',
            f'| IRR after all tax | {t_irr_after:.2%} | {spy_irr_after:.2%} |',
            '', 'Tax by year (list; the last is the sale of everything): ' + ', '.join(f'{y}: {v:,.0f}' for y, v in sorted(years_tax.items())) + '.']
+    md = [x.replace('SPY', B) for x in md]
     (OUT / f'{report}.md').write_text('\n'.join(md) + '\n', encoding='utf-8')
     print(f'Wrote research/out/{report}.md')
 

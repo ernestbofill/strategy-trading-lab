@@ -31,7 +31,7 @@ export const welcome: Record<keyof typeof welcomeEn, string> = {
   'welcome.builder.mock.t2Rule': '≥ 30% sota el màxim anual · +10% sobre el mínim de 50d + volum',
   'welcome.builder.mock.t2Budget': '150 € / operació · màx. 2 operacions',
   'welcome.builder.mock.t3Name': 'Mercats baixistes',
-  'welcome.builder.mock.t3Rule': 'Caiguda de l’S&P 500 ≥ 20% · rebot del +5% des del mínim',
+  'welcome.builder.mock.t3Rule': 'Caiguda de l’S&P 500 ≥ 25% · rebot del +5% des del mínim',
   'welcome.builder.mock.t3Budget': '200 € / operació · màx. 5 operacions',
   'welcome.builder.mock.ruleLabel': 'Regles del senyal',
   'welcome.builder.mock.budgetLabel': 'Import per operació',

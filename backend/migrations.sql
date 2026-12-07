@@ -2566,3 +2566,32 @@ BEGIN
 END $EF$;
 COMMIT;
 
+START TRANSACTION;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261207114431_BearTwentyFivePctDefault') THEN
+    DO $bear$
+    DECLARE active_row template_versions%ROWTYPE;
+    BEGIN
+        SELECT * INTO active_row FROM template_versions WHERE template_key = 'bear' AND active;
+        IF FOUND AND (active_row.defaults->>'drawdownPct')::numeric = 20 THEN
+            UPDATE template_versions SET active = false WHERE template_key = 'bear' AND version = active_row.version;
+            INSERT INTO template_versions (template_key, version, defaults, asset_ids, close_pct, active)
+            SELECT 'bear', max(version) + 1, jsonb_set(active_row.defaults, '{drawdownPct}', '25'), active_row.asset_ids,
+                   active_row.close_pct, true
+            FROM template_versions WHERE template_key = 'bear';
+        END IF;
+    END $bear$;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261207114431_BearTwentyFivePctDefault') THEN
+    INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
+    VALUES ('20261207114431_BearTwentyFivePctDefault', '10.0.4');
+    END IF;
+END $EF$;
+COMMIT;
+

@@ -121,7 +121,8 @@ Ernest's second question: the trades are spread so the first signal isn't taken 
 
 The longest spreads end some cycles later (rearm, data end), so they share fewer drops with 5 × 10.
 
-1. **No clear winner, as expected.** 3 to 10 trades over 20 to 45 days are all within 1.2% of today's on average, and the same at 20% and 30% drops.
+1. **About 40 days is best on average, by a small margin.** Against 5 × 10 (40 days), each of the other spans costs more on average in 29 of 30 comparisons (5 spans × both first trades × drops of 20, 25 and 30%). But the margin is 0.2% to 1.2% over 20 days and 0.6% to 2.8% over one trade, within the noise: per drop the gap's standard error is 0.7% to 2.4%, and a 20-day span is cheaper in about half the drops. A consistent lean, not a proven winner.
+   The low came within 40 days of the drop in 13 of 30 drops, and 76 to 245 days after it in the other 17. No span catches both: a short one buys before the late lows, a long one into the recovery after the early lows. 40 days sits between.
 2. **The number of trades hardly matters; the time span does.** Over about 40 days, 3 × 20, 5 × 10 and 10 × 5 cost the same within 0.6%.
 3. **Spans of 70 days or more cost more** (+0.5% to +3%) and are 1 to 6 points behind 3 years on. After a 25% drop the index was usually higher months later, and the money still waiting missed it. Cash earns nothing here; interest on it would close little of the gap.
 4. **One trade shows what the spread is for.** Its average is about the same (+2.0%), but per drop it runs from 18% cheaper to 26% dearer than 5 × 10, and its worst is 185% above the year's low (QQQ 2000) against 161%. Spreading doesn't lower the average cost; it limits how much a bad first signal costs.
@@ -132,7 +133,7 @@ The longest spreads end some cycles later (rearm, data end), so they share fewer
 - **Keep the bounce.** Same results, no change.
 - **Buy on the drop** (recommended): same results with one rule and one setting fewer (*Bounce off the low*), and the first signal comes on the day of the drop, which is easier to explain ("Down 25%: first trade"). An engine change, so high risk: the stock page's *Buy signal* check, the chart's bounce line and the backtest's figures change with it.
 
-The spread: keep 5 trades every 10 days. Any 3 to 10 trades over 20 to 45 days does the same; longer gives less.
+The spread: keep about 40 days, as today's 5 trades every 10 days. Shorter spans are a little worse on average; 70 days or more, clearly worse.
 
 Either way: the template's drop is 20% and Ernest's new default is 25%. The result is the same at both.
 

@@ -1070,6 +1070,25 @@ SPY.
   the 9 groups were picked knowing which sectors led. Dropping momentum makes the list fully the groups, so its better
   result is the part least likely to repeat. The 6-year test without the 4 tech groups (edge 0.7 points) is the warning.
 
+### Are the momentum seats better than SPY or random picks?
+
+`python research/momentum_seats.py --base 6y-refresh12m --hold 12` and `--base 8y-refresh27m --hold 27`
+(`out/momentum-seats-*.md`): each draw's 10 momentum seats held in equal parts until the next draw, against SPY, the 35 group
+seats, every drawable member in equal parts, and 2,000 random sets of 10 from the same members (not in a group seat, with a
+12-1 momentum, at most 3 per sector).
+
+| Draw | Draws | Momentum | Random | Groups (35) | All | SPY | Momentum beats random |
+|---|---|---|---|---|---|---|---|
+| Every January, held 12 months | 22 | +11.1% | +11.7% | +16.9% | +12.0% | +11.4% | 11 of 22, rank 49% |
+| Every 27 months, held 27 months | 16 | +10.1% | +11.8% | +15.1% | +12.1% | +11.8% | 5 of 16, rank 41% |
+
+- **The momentum seats are no better than chance:** they rank at the middle of the random draws, and trail SPY by 0.3 and
+  1.8 points a year. The 12-1 rank adds nothing over drawing 10 of the same stocks at random.
+- **They swing more:** 2008 −63.9% (random −34.6%), 2009 +0.3% (random +38.6%): momentum stocks before a turn are the ones
+  that fall hardest and recover last, the known momentum crash.
+- **The list's edge is the groups:** +16.9% and +15.1% a year against SPY's +11.4% and +11.8%; an equal-weight S&P 500
+  (*All*) adds only about 0.5 points. This matches the list without momentum doing better, and puts all of the edge on
+  the 9 groups chosen in 2026 (*Hindsight in the groups*).
 ### A trailing P/E list: the 10 cheapest leaders (2011–2026)
 
 `python research/pe_list.py` (`out/pe-list.md`): at each January draw from 2011, the 10 of the 45 leaders with the lowest
@@ -1093,3 +1112,45 @@ account, with eToro's costs and the Nasdaq extra buys.
 - **Caveats:** trailing, not forward, P/E (a fast grower looks dear on trailing earnings); one era, 2011–2026, when growth
   beat value; 10 stocks are concentrated; 34 to 44 of the 45 have a P/E each draw (SEC tagging thin in 2010, a few
   filers missed), and a loss counts as no P/E.
+
+### Against QQQ (the Nasdaq-100)
+
+`python research/list_edge.py --bench QQQ [--exclude Momentum]` (`out/list-edge-vs-qqq.md`,
+`out/list-edge-no-momentum-vs-qqq.md`): the same one account, 2005 to today, against the same deposits in QQQ.
+
+| One account 2005–2026 | Account | IRR | QQQ | Edge | Years ahead | t | After all tax (QQQ) | Worst year (QQQ) |
+|---|---|---|---|---|---|---|---|---|
+| Chosen setting | 1,527,870 | 18.14% | 16.87% | 1.3 | 12 of 22 | 1.06 | 15.93% (14.82%) | −41.2% (−38.2%) |
+| Without momentum | 1,731,462 | 19.02% | 16.87% | 2.2 | 14 of 22 | — | 16.76% (14.82%) | −38.1% (−38.2%) |
+
+- **Most of the edge over SPY is owning what QQQ owns:** against QQQ it falls from 5.6 to 1.3 points of IRR. Beta 1.02 to
+  QQQ (1.18 to SPY), tracking error 6.2%.
+- **What is left isn't significant:** mean yearly excess +1.8% (t = 1.06), the list ahead in 12 of 22 years, a bootstrap
+  range of −0.9% to +4.6%.
+- **It comes from four years:** 2005, 2006, 2024 and 2025 give +58 points of excess; over the other 18 years the list
+  trails QQQ by about 1 point a year. 2024–25 is semiconductors and grid and power, the groups chosen in 2026.
+- **After tax the gap holds:** 15.93% against 14.82% held to the end and both sold (16.76% without momentum), as QQQ, like
+  SPY, is never sold until then.
+
+### Index trend with monthly deposits, against always in (QQQ and SPY)
+
+`python research/trend_deposits.py` (`out/trend-deposits.md`): 3,000 + 500 a month into one fund. *Always in*: each deposit
+bought at the month's first open. *Trend*: the Index trend rules, deposits bought while in and kept as cash at 3% while
+out. $1 + 0.05% a trade; Spanish tax on sales and interest each year, everything sold and taxed at the end. A Python study of
+the rules, not the engine.
+
+| QQQ | IRR: always in | IRR: trend | After all tax: always in | After all tax: trend | Largest fall: always in | trend |
+|---|---|---|---|---|---|---|
+| 2000–2026 (164,500 put in) | 14.57% | 11.83% | 1,313,889 | 879,533 | −83.3% | −31.8% |
+| 2005–2026 (134,500) | 16.73% | 12.96% | 895,103 | 577,707 | −53.5% | −26.8% |
+| 2007–14 / 2011–18 / 2015–22 / 2019–26 (50,500 each) | 17.0 / 14.5 / 12.1 / 18.1% | 13.1 / 10.3 / 13.8 / 15.4% | | | | |
+
+- **The trend costs money with monthly deposits:** 2.7 to 3.8 points of IRR a year on QQQ over 2000–2026 and 2005–2026,
+  434,000 less after tax over 27 years. It wins one of the four 8-year periods (2015–22). SPY is the same: 11.06% against
+  9.48% over 2000–2026, the trend ahead only in 2007–14.
+- **Even with the 2000–02 crash in:** the trend avoids most of QQQ's −83% (−32%), and still ends a third lower.
+- **Why:** with monthly deposits a crash is when the money buys cheapest; the trend keeps the deposits in cash exactly then
+  and buys back once the price is 3% above the SMA 200, after the rebound has started (2009 −22 points, 2023 −21, 2019 −18).
+  Whipsaws add to it: 2015 and 2016 cost QQQ 29 points.
+- **What it buys is a smaller fall:** largest fall −27% to −32% against −53% to −83%, worst year −14% against −42%.
+- **3% on cash every year flatters the trend** (rates were near 0 in 2009–2021); the result is a ceiling for it.

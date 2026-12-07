@@ -56,6 +56,10 @@ Dollars, not euros: the tool runs with no exchange rate.
 
 **Selling a stock that leaves the list:** `python research/sell_on_leave.py [--tp 30] [--sl 10] [--base 6y-refresh27m]` takes each stock a refresh drops while held, sells it at a take profit or stop loss from its last close before the refresh, and compares the sale (as cash or into SPY) with holding it to the period's end, from the comeback and dip runs in `out/` (`out/sell-on-leave.md` and `.csv`). `--rule lower-highs [--short 40] [--long 110]` sells instead when the 40-day high of the closes is below the 110-day high (`out/sell-on-leave-lower-highs-40-110.md`). `--rule after --months 28` sells a stock still off the list 28 months after it left (`out/sell-on-leave-after-28m.md`). `--base 8y-refresh27m` runs any of them on the 8-year periods (`out/sell-on-leave-8y-*.md`); the periods and budget come from the run's settings.
 
+**The momentum seats:** `python research/momentum_seats.py [--base 6y-refresh12m] [--hold 12]` holds each draw's 10 momentum seats against SPY, the group seats, every member and 2,000 random sets of 10 from the same members (`out/momentum-seats-<base>.md`).
+
+**Index trend with deposits:** `python research/trend_deposits.py [--cash-rate 3]` runs 3,000 + 500 a month in QQQ and SPY, always in against the Index trend rules (cash at the rate while out), with Spanish tax (`out/trend-deposits.md`).
+
 **The sales by IRR:** `python research/sell_irr.py` pools the stocks each `sell-on-leave*.csv` sold, compares their IRR sold and held, and gives the rate the freed money must earn to match holding (`out/sell-on-leave-irr.md` and `.csv`).
 
 **Selling the Bear markets buys:** `python research/bear_sell.py [--settings bear-indexes-6y] [--only SPY,^IXIC,^KS11,^GDAXI] [--sma 200] [--above 3]` takes each period's bear buys from `out/<settings>-runs/` (run `index_tests.py` first), makes them a sell candidate once the index closes back at the drop's peak, and compares two exits with holding to the period's end, by IRR and in money: sold at once, or at the first close below the SMA 200 + 3% (`out/bear-sell-6y[-<indexes>].md` and `.csv`).

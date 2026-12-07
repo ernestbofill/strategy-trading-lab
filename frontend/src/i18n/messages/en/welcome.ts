@@ -29,7 +29,7 @@ export const welcome = {
   'welcome.builder.mock.t2Rule': '≥ 30% below 52w high · +10% above 50d low + volume',
   'welcome.builder.mock.t2Budget': '€150 / trade · max 2 trades',
   'welcome.builder.mock.t3Name': 'Bear markets',
-  'welcome.builder.mock.t3Rule': 'S&P 500 drop ≥ 20% · +5% bounce off low',
+  'welcome.builder.mock.t3Rule': 'S&P 500 drop ≥ 25% · +5% bounce off low',
   'welcome.builder.mock.t3Budget': '€200 / trade · max 5 trades',
   'welcome.builder.mock.ruleLabel': 'Trigger rules',
   'welcome.builder.mock.budgetLabel': 'Amount per trade',

@@ -201,6 +201,7 @@ Roughly in the order they become useful (was *After launch*):
 - **Saved tests in the backtest** (Ernest, 2026-11-23: not in v1): keep test results to compare strategies side by side on the same draft.
 - **Dividends after tax in the backtest** (pending, 2026-11-20): adjusted prices reinvest dividends before tax; the 15% US withholding tax isn't deducted.
 
+- **Index trend with a Bear markets switch** (Ernest, 2026-12-07; studied in [research/trend-bear](research/trend-bear/README.md)). After Trend sells, a 25% fall hands the cash to Bear's 5 trades until Trend's buy line is back. On the Nasdaq it helps in V-shaped crashes but buys into long bear markets (2000–02): on QQQ since 2000, +6.1% a year and a −77% fall, against Index trend's +8.0% and −40%. Not worth building as is; the README lists what to test next.
 - **A catch-up check pays by date** (found building item 53, #286). The daily check pays a run's new signals stock by stock, so a run that covers several days (the server down for a few days) spends the budget in the stocks' order, not by date as a day-by-day run and the backtest do. Rare; worth fixing with item 57, which changes how the budget is spent.
 
 ## Open decisions (Ernest)

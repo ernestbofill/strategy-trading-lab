@@ -431,3 +431,6 @@ FodyWeavers.xsd
 .neon
 .env.local
 .claude/worktrees/
+
+# Research price downloads (research/*/fetch.py): not ours to commit
+research/*/data/

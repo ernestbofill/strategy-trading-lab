@@ -1,6 +1,6 @@
 # Bear markets: the first trade, the spread and later trades
 
-A study from 2026-12-07, on Ernest's question (his new default drop is 25%, not yet in STL, where it is 20%): once the market is down 25%, should *Bear markets* wait for a +5% bounce off the low before its first trade, or start at once? Falling further, the next trades buy cheaper; recovering, they buy into the recovery. The +5% costs that much and the market can still fall after it. Then: how many trades, and how far apart (*The spread*); and whether a later trade under the last one should wait for a new bounce. The script is [bear-entry-study.py](bear-entry-study.py).
+A study from 2026-12-07, on Ernest's question (his new default drop is 25%; STL's was 20% until #303): once the market is down 25%, should *Bear markets* wait for a +5% bounce off the low before its first trade, or start at once? Falling further, the next trades buy cheaper; recovering, they buy into the recovery. The +5% costs that much and the market can still fall after it. Then: how many trades, and how far apart (*The spread*); and whether a later trade under the last one should wait for a new bounce. The script is [bear-entry-study.py](bear-entry-study.py).
 
 ## Method
 
@@ -34,7 +34,7 @@ The ladder's drops are the 20 it shares with Wait; its value columns compare wit
 
 Buy on the drop against Wait, by index (average cost mean / median, cheaper in): QQQ +0.3% / +0.5%, 4 of 10; KOSPI −0.5% / −0.8%, 8 of 12; DAX +1.2% / +1.0%, 3 of 8.
 
-**Other drops.** At 20% (the template's default, 48 drops) Buy on the drop costs 0.0% on average (median −0.8%, cheaper in 31 of 48); at 30% (22 drops) −0.3% (median −0.5%, 13 of 22). The ladder buys 9% cheaper and leaves about 30% in cash both times, again worse 1 and 3 years on.
+**Other drops.** At 20% (the template's default until #303, 48 drops) Buy on the drop costs 0.0% on average (median −0.8%, cheaper in 31 of 48); at 30% (22 drops) −0.3% (median −0.5%, 13 of 22). The ladder buys 9% cheaper and leaves about 30% in cash both times, again worse 1 and 3 years on.
 
 **A deeper bounce** is dearer in most drops (median +1.5% at +10%, +3.0% at +15%) and much cheaper in a few (up to 19% when the market fell far after the drop, as KOSPI 1998); the mean is the same. At 20% and 30% drops: medians +1.6% and +0.6% (+10%), +2.4% and +1.3% (+15%).
 
@@ -116,15 +116,15 @@ Ernest's second question: the trades are spread so the first signal isn't taken 
 | 8 × 10 | 70 days | +0.8% / +0.5% | +40.4% / +168% | +12.0% / +11.8% | +32.0% / +32.1% |
 | 5 × 20 | 80 days | +1.2% / +0.6% | +40.7% / +170% | +11.2% / +11.6% | +31.0% / +31.8% |
 | 10 × 10 | 90 days | +0.8% / +0.6% | +39.9% / +169% | +11.5% / +11.4% | +31.5% / +31.6% |
-| 5 × 40 | 160 days | +2.9% / +2.5% (19 drops) | +39.7% / +143% | +9.9% / +10.0% | +28.6% / +29.5% |
-| 10 × 20 | 180 days | +1.5% / +0.9% (17 drops) | +40.3% / +144% | +10.5% / +11.1% | +27.3% / +28.0% |
+| 5 × 40 | 160 days | +2.9% / +2.5% (19 drops) | +39.5% / +143% | +4.9% / +5.4% (5 × 10: +9.2% / +9.0%) | +25.9% / +26.5% (5 × 10: +30.1% / +30.0%) |
+| 10 × 20 | 180 days | +1.5% / +0.9% (17 drops) | +40.1% / +144% | +3.6% / +3.9% (5 × 10: +6.6% / +5.9%) | +21.4% / +21.7% (5 × 10: +23.0% / +22.3%) |
 
-The longest spreads end some cycles later (rearm, data end), so they share fewer drops with 5 × 10.
+Every figure is on the drops a spread shares with 5 × 10 (same start, all trades bought by both). The longest spreads end some cycles later (rearm, data end), so they share only 19 and 17; their value columns give 5 × 10's figures on those same drops.
 
 1. **About 40 days is best on average, by a small margin.** Against 5 × 10 (40 days), each of the other spans costs more on average in 29 of 30 comparisons (5 spans × both first trades × drops of 20, 25 and 30%). But the margin is 0.2% to 1.2% over 20 days and 0.6% to 2.8% over one trade, within the noise: per drop the gap's standard error is 0.7% to 2.4%, and a 20-day span is cheaper in about half the drops. A consistent lean, not a proven winner.
    The low came within 40 days of the drop in 13 of 30 drops, and 76 to 245 days after it in the other 17. No span catches both: a short one buys before the late lows, a long one into the recovery after the early lows. 40 days sits between.
 2. **The number of trades hardly matters; the time span does.** Over about 40 days, 3 × 20, 5 × 10 and 10 × 5 cost the same within 0.6%.
-3. **Spans of 70 days or more cost more** (+0.5% to +3%) and are 1 to 6 points behind 3 years on. After a 25% drop the index was usually higher months later, and the money still waiting missed it. Cash earns nothing here; interest on it would close little of the gap.
+3. **Spans of 70 days or more cost more** (+0.5% to +3%) and are behind 5 × 10 on the same drops in all 30 comparisons 1 year on (by 0.6 to 4.3 points), and by 0.1 to 4.2 points 3 years on. After a 25% drop the index was usually higher months later, and the money still waiting missed it. Cash earns nothing here; interest on it would close little of the gap.
 4. **One trade shows what the spread is for.** Its average is about the same (+2.0%), but per drop it runs from 18% cheaper to 26% dearer than 5 × 10, and its worst is 185% above the year's low (QQQ 2000) against 161%. Spreading doesn't lower the average cost; it limits how much a bad first signal costs.
 5. **The longest spreads lower the worst case** (143% above the low): they were still buying as QQQ fell for 2½ years after 2000. Every other drop pays for that.
 

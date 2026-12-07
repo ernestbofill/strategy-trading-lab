@@ -93,7 +93,7 @@ public record ComebackParams
 public record BearParams
 {
     /// <summary>A bear market: this % below the recent high.</summary>
-    [Range(5, 60)] public decimal DrawdownPct { get; init; } = 25;
+    [Range(5, 60)] public decimal DrawdownPct { get; init; } = 20;
 
     /// <summary>Recent high: the highest close of this many days (~6 months).</summary>
     [Range(20, 252)] public int HighDays { get; init; } = 126;

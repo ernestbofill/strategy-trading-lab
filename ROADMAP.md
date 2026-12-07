@@ -201,6 +201,7 @@ Roughly in the order they become useful (was *After launch*):
 - **Saved tests in the backtest** (Ernest, 2026-11-23: not in v1): keep test results to compare strategies side by side on the same draft.
 - **Dividends after tax in the backtest** (pending, 2026-11-20): adjusted prices reinvest dividends before tax; the 15% US withholding tax isn't deducted.
 
+- **#300's cooldown migration made strategies read as tuned** (found in the review of #303). `CooldownTenDaysDefault` rewrote version 1 of *The comeback* and *Index trend* in place (cooldown 5 → 10) instead of adding a version, so every strategy started from it at 5 now differs from "its" version: in production 5 running comebacks and 4 running (3 ended) index trends show the tuned mark with nothing changed. Fix: version 1 back to 5 and a new active version at 10, as #303 does for *Bear markets*; but `Version_1_is_the_catalogues_tested_template` wants version 1 to equal the catalogue (10 now), so the catalogue's cooldown goes back to the tested 5 too. Display only. Needs Ernest's yes (it rewrites production rows).
 - **A catch-up check pays by date** (found building item 53, #286). The daily check pays a run's new signals stock by stock, so a run that covers several days (the server down for a few days) spends the budget in the stocks' order, not by date as a day-by-day run and the backtest do. Rare; worth fixing with item 57, which changes how the budget is spent.
 
 ## Open decisions (Ernest)

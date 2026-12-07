@@ -4,7 +4,7 @@ Usage: python3 bear-entry-study.py DIR [DRAWDOWN_PCT ...]   (the first trade)
        python3 bear-entry-study.py --spread DIR [DRAWDOWN_PCT ...]   (the number of trades and their pace)
 DIR holds one Yahoo chart file per symbol (SYMBOL.json), from
 https://query2.finance.yahoo.com/v8/finance/chart/SYMBOL?period1=0&period2=<now>&interval=1d&events=div%2Csplit
-for QQQ, ^KS11 (KOSPI) and ^GDAXI (DAX). DRAWDOWN_PCT defaults to 25 (the drop asked about); 20 is the template's default.
+for QQQ, ^KS11 (KOSPI) and ^GDAXI (DAX). DRAWDOWN_PCT defaults to 25 (the template's default since #303; it was 20).
 
 It replays BearRules (backend/src/StrategyTradingLab.Api/Engine/BearRules.cs) per variant: a drop is the close at least
 DRAWDOWN_PCT under the 126-day high, a cycle ends when the close is back at the drop's peak or, once its trades are done and
@@ -179,20 +179,26 @@ def report(d, dd):
         print('| Drop began | Fell to (low) | Wait: 1st trade | Wait: avg cost vs drop | Buy on drop: avg cost vs drop '
               '| Shares, buy on drop vs wait | 3 years later: wait / on drop |')
         print('| --- | --- | --- | --- | --- | --- | --- |')
+        skipped = 0
         for r in rows:
             w, h = r['v']['wait'], r['v']['hit']
-            more = (h['shares'] / w['shares'] - 1) * 100 if w['n'] and h['n'] else None
+            if not (w['n'] and h and h['n']):
+                skipped += 1  # no matching cycle in Buy on the drop, or no trade before the data ends
+                continue
+            more = (h['shares'] / w['shares'] - 1) * 100
             tag = '' if r['recovered'] else (' (2nd leg next)' if r['rearmed'] else ' (open)')
             print(f"| {r['start']}{tag} | −{r['fell']:.0f}% ({r['low_date']}) | day {w['first_day']}, {pct(w['first_vs_hit'])} "
-                  f"| {pct((w['avg'] / r['hit'] - 1) * 100) if w['n'] else '–'} | {pct((h['avg'] / r['hit'] - 1) * 100)} "
+                  f"| {pct((w['avg'] / r['hit'] - 1) * 100)} | {pct((h['avg'] / r['hit'] - 1) * 100)} "
                   f"| **{pct(more)}** | {pct(w['3y'], 0)} / {pct(h['3y'], 0)} |")
+        if skipped:
+            print(f'\n{skipped} of Wait\'s cycles have no matching Buy on the drop cycle with trades: left out.')
         print()
     print('### All three, per variant\n')
     print('| Variant | Cycles | Average cost vs wait: mean | median | range | cheaper in | Value 1 year on | 3 years on '
           '| Worst paper loss (mean / worst) | Left in cash |')
     print('| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |')
     for k, v in VARIANTS.items():
-        rs = [r for _, r in allrows if r['v'][k] and r['v'][k]['n']]
+        rs = [r for _, r in allrows if r['v'][k] and r['v'][k]['n'] and r['v']['wait']['n']]
         cost = [(r['v'][k]['avg'] / r['v']['wait']['avg'] - 1) * 100 for r in rs]
         y1 = [r['v'][k]['1y'] for r in rs if r['v'][k]['1y'] is not None]
         y3 = [r['v'][k]['3y'] for r in rs if r['v'][k]['3y'] is not None]
@@ -204,9 +210,10 @@ def report(d, dd):
               f"| {pct(st.mean(worst), 0)} / {pct(min(worst), 0)} | {cash:.0f}% |")
     print('\nBuy on the drop (every 10 days) against wait, by index: average cost mean / median, cheaper in')
     for _, name in SYMBOLS:
-        cost = [(r['v']['hit']['avg'] / r['v']['wait']['avg'] - 1) * 100 for n, r in allrows if n == name]
+        cost = [(r['v']['hit']['avg'] / r['v']['wait']['avg'] - 1) * 100 for n, r in allrows
+                if n == name and r['v']['hit'] and r['v']['hit']['n'] and r['v']['wait']['n']]
         print(f"- {name}: {pct(st.mean(cost))} / {pct(st.median(cost))}, {sum(1 for m in cost if m < -0.05)} of {len(cost)}")
-    w = [r['v']['wait'] for _, r in allrows]
+    w = [r['v']['wait'] for _, r in allrows if r['v']['wait']['n']]
     print(f"\nWait: the first trade came {st.median([x['first_day'] for x in w])} trading days after the drop (median), "
           f"{pct(st.median([x['first_vs_hit'] for x in w]))} from the drop's price; "
           f"above it in {sum(1 for x in w if x['first_vs_hit'] > 0)} of {len(w)} cycles.")
@@ -220,35 +227,40 @@ def spread_report(d, dd):
     print(f'\n## The spread, drop of {dd}%\n')
     for first, entry in (('bounce', 'wait for +5%'), ('hit', 'buy on the drop')):
         print(f'### First trade: {entry}\n')
-        print('| Trades × every | Spread over | Drops | Avg cost above the year\'s low: mean | worst '
-              '| vs 5 × 10: mean | median | range | cheaper in | Value 1 year on | 3 years on | Worst paper loss (mean / worst) |')
-        print('| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |')
+        # Every column on the drops each spread shares with 5 × 10 (the same start day, all trades bought by both), so rows
+        # compare like with like; the value columns also give 5 × 10's figure on those drops.
+        print('| Trades × every | Spread over | Shared drops | Avg cost above the year\'s low: mean | worst '
+              '| vs 5 × 10: mean | median | range | cheaper in | Value 1 year on (5 × 10) | 3 years on (5 × 10) '
+              '| Worst paper loss (mean / worst) |')
+        print('| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |')
         data = [load(d, sym) for sym, _ in SYMBOLS]
         base = [{c['start']: c for c in replay(*x, dd, dict(first=first, rebound=5, every=10))} for x in data]
+
+        def avg_cost(c):
+            return c['amount'] * len(c['trades']) / sum(c['amount'] / f for _, f in c['trades'])
+
         for n, every in SPREADS:
             v = dict(first=first, rebound=5, every=every or 1, trades=n)
-            vs_drop, vs_base, y1, y3, worst = [], [], [], [], []
+            vs_low, vs_base, y1, y3, worst = [], [], [], [], []
             for (dates, opn, close), b in zip(data, base):
                 for c in replay(dates, opn, close, dd, v):
-                    if len(c['trades']) < n:
-                        continue  # still buying at the data's end
-                    avg = c['amount'] * n / sum(c['amount'] / f for _, f in c['trades'])
+                    bc = b.get(c['start'])
+                    if len(c['trades']) < n or not bc or len(bc['trades']) < TRADES:
+                        continue  # not shared with 5 × 10, or still buying at the data's end
                     s = c['start']
                     # Above the bottom: the lowest close of the year after the drop began.
-                    vs_drop.append((avg / min(close[s:s + YEAR]) - 1) * 100)
-                    bc = b.get(c['start'])
-                    if bc and len(bc['trades']) == TRADES:
-                        bavg = bc['amount'] * TRADES / sum(bc['amount'] / f for _, f in bc['trades'])
-                        vs_base.append((avg / bavg - 1) * 100)
-                    if s + YEAR < len(close):
-                        y1.append((value_at(c, close, s + YEAR) / TOTAL - 1) * 100)
-                    if s + 3 * YEAR < len(close):
-                        y3.append((value_at(c, close, s + 3 * YEAR) / TOTAL - 1) * 100)
+                    vs_low.append((avg_cost(c) / min(close[s:s + YEAR]) - 1) * 100)
+                    vs_base.append((avg_cost(c) / avg_cost(bc) - 1) * 100)
+                    for h, out in ((YEAR, y1), (3 * YEAR, y3)):
+                        if s + h < len(close):
+                            out.append(tuple((value_at(x, close, s + h) / TOTAL - 1) * 100 for x in (c, bc)))
                     worst.append(worst_paper_loss(c, close, s))
             over = f'{(n - 1) * every} days' if n > 1 else 'one trade'
-            print(f"| {n} × {every or '–'} | {over} | {len(vs_drop)} | {pct(st.mean(vs_drop))} | {pct(max(vs_drop))} "
+            print(f"| {n} × {every or '–'} | {over} | {len(vs_low)} | {pct(st.mean(vs_low))} | {pct(max(vs_low))} "
                   f"| {pct(st.mean(vs_base))} | {pct(st.median(vs_base))} | {pct(min(vs_base))} to {pct(max(vs_base))} "
-                  f"| {sum(1 for x in vs_base if x < -0.05)} of {len(vs_base)} | {pct(st.mean(y1))} | {pct(st.mean(y3))} "
+                  f"| {sum(1 for x in vs_base if x < -0.05)} of {len(vs_base)} "
+                  f"| {pct(st.mean(a for a, _ in y1))} ({pct(st.mean(b for _, b in y1))}) "
+                  f"| {pct(st.mean(a for a, _ in y3))} ({pct(st.mean(b for _, b in y3))}) "
                   f"| {pct(st.mean(worst), 0)} / {pct(min(worst), 0)} |")
         print()
 

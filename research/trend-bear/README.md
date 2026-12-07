@@ -9,7 +9,7 @@ A study from 2026-12-07, after Ernest's idea: *Index trend* sells 3% under the S
 
 Both hold: the switch pays in falls that end within months (1987, 1990, 2008, 2020, 2022) and costs a lot in the rare fall that lasts years. 2007–2026 has no fall like 2000–02, so it can't show that risk.
 
-Files: [study.py](study.py) (the long replay), [periods.py](periods.py) (the 6-year periods with deposits), [fetch.py](fetch.py) (downloads the prices), [results.md](results.md) and [results-6y.md](results-6y.md) (every table the scripts print; [results-6y-cash0.md](results-6y-cash0.md) with no interest on cash).
+Files: [study.py](study.py) (the long replay), [periods.py](periods.py) (the 6-year periods with deposits), [fetch.py](fetch.py) (downloads the prices), [results.md](results.md) and [results-6y.md](results-6y.md) (every table the scripts print; [results-6y-cash0.md](results-6y-cash0.md) with no interest on cash, [results-6y-from1999.md](results-6y-from1999.md) from 1999).
 
 ## 6-year periods from 2007
 
@@ -58,6 +58,26 @@ IRR by period:
 **KOSPI's data.** The research branch left KOSPI's 2026 prices out as wrong (4,300 to 8,800 and back to 5,300, a +18% day on 2026-07-31). Two other instruments, priced on other exchanges, follow the same path: the KODEX 200 ETF (069500.KS, Seoul) and EWY (iShares MSCI South Korea, New York, in dollars). Month ends 2026: KOSPI 5,224 (January), 8,476 (May), 6,595 (July), 5,224 (December); KODEX 200 77,305, 134,815, 108,820, 81,760; EWY 122, 206, 157, 148. On 2026-07-31 KOSPI closed +17.9% and KODEX 200 +24.2%, after EWY's +11.8% in New York the evening before. The prices are kept as they are. KOSPI is a price index, so its accounts get no dividends (about 2% a year).
 
 **One bug found while building this:** when Bear handed back before its 5th trade (2020), the cash for the trades left wasn't bought on Trend's next buy. Fixed before these figures; `study.py` never had it.
+
+## From 1999: always in against the switch
+
+Ernest's second check (2026-12-07): the same accounts and periods, 8 years earlier, so 7 periods per fund (1999–04, 2003–08, then as above). QQQ before 1999-03-10 is the Nasdaq-100 index (^NDX, price only), scaled to QQQ. All tables: [results-6y-from1999.md](results-6y-from1999.md).
+
+Averages over the 7 periods. "Largest fall" and "worst year" are time-weighted (deposits taken out). "Under money put in" is the account's lowest value against the money put in by that day: the loss a depositor sees.
+
+| Fund | IRR: always in / switch | Largest fall | Worst year | Under money put in |
+| --- | --- | --- | --- | --- |
+| QQQ | +12.2% / +10.2% | −41.8% / −33.9% | −20.9% / −16.4% | −22.5% / −16.2% |
+| SPY | +9.1% / +9.2% | −37.0% / −21.8% | −15.8% / −8.6% | −22.2% / −11.2% |
+| DAX | +6.7% / +10.3% | −43.4% / −22.1% | −23.8% / −6.3% | −29.4% / −11.7% |
+| KOSPI | +7.6% / +8.5% | −45.6% / −34.0% | −28.0% / −18.3% | −25.5% / −14.7% |
+| All 28 | +8.9% / +9.5% | −41.9% / −28.0% | −22.1% / −12.4% | −24.9% / −13.4% |
+
+- **Returns:** the switch is ahead in 14 of 28 periods. It wins most periods that hold 2000–02 or 2008 (DAX 1999–04: +7.5% against −2.0%; SPY 2003–08: +6.2% against −5.9%) and loses in bull runs, where Index trend's exits cost (QQQ 2011–16: +4.9% against +14.7%). On QQQ it is 2 points a year behind; on the DAX 3.6 ahead.
+- **Falls:** shallower in 24 of 28 periods, level in 1; on average −28% against −42%. The exception is the Nasdaq in 2000–02: QQQ 1999–04 falls −80% against −83%, and its worst year is −44% against −38%, because Bear bought from autumn 2000 into the rest of the fall (see *Each time Bear took over*).
+- **Money under water:** the account's worst point is 13% under the money put in, against 25% for always in, and better in 21 of 28 periods.
+
+So from 1999 the switch earns about what holding earns (ahead on the S&P 500, the DAX and KOSPI, behind on the Nasdaq-100) with a third less of the falls, except in a 2000-style Nasdaq crash, where it protects almost nothing.
 
 ## The rules replayed (one sum, 1972–2026)
 
@@ -139,7 +159,7 @@ From 2007 the switch is worth having: it beats Index trend on every fund tested.
 
 ```
 mkdir data && python3 fetch.py data && python3 study.py data > results.md
-python3 periods.py data && python3 periods.py data --cash-rate 0   # results-6y.md, results-6y-cash0.md
+python3 periods.py data && python3 periods.py data --cash-rate 0 && python3 periods.py data --start 1999
 ```
 
 `data/` is gitignored. Yahoo revises old prices now and then, so a later run may differ in the last decimal.

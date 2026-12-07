@@ -1116,12 +1116,15 @@ account, with eToro's costs and the Nasdaq extra buys.
 ### Against QQQ (the Nasdaq-100)
 
 `python research/list_edge.py --bench QQQ [--exclude Momentum]` (`out/list-edge-vs-qqq.md`,
-`out/list-edge-no-momentum-vs-qqq.md`): the same one account, 2005 to today, against the same deposits in QQQ.
+`out/list-edge-no-momentum-vs-qqq.md`): the same one account, 2005 to today, against the same deposits in QQQ. *Deposits only*: `--extra 0` (`out/list-edge-no-bear-vs-qqq.md`,
+`out/list-edge-no-momentum-no-bear-vs-qqq.md`), 3,000 + 500 a month and nothing else, 134,500 put in.
 
 | One account 2005–2026 | Account | IRR | QQQ | Edge | Years ahead | t | After all tax (QQQ) | Worst year (QQQ) |
 |---|---|---|---|---|---|---|---|---|
 | Chosen setting | 1,527,870 | 18.14% | 16.87% | 1.3 | 12 of 22 | 1.06 | 15.93% (14.82%) | −41.2% (−38.2%) |
 | Without momentum | 1,731,462 | 19.02% | 16.87% | 2.2 | 14 of 22 | — | 16.76% (14.82%) | −38.1% (−38.2%) |
+| Deposits only (no Nasdaq extra buys) | 1,449,133 | 18.07% | 16.62% | 1.5 | 13 of 22 | 1.17 | 15.86% (14.58%) | −41.0% (−38.2%) |
+| Deposits only, without momentum | 1,655,740 | 19.00% | 16.62% | 2.4 | 14 of 22 | 1.52 | 16.77% (14.58%) | −38.0% (−38.2%) |
 
 - **Most of the edge over SPY is owning what QQQ owns:** against QQQ it falls from 5.6 to 1.3 points of IRR. Beta 1.02 to
   QQQ (1.18 to SPY), tracking error 6.2%.
@@ -1129,6 +1132,8 @@ account, with eToro's costs and the Nasdaq extra buys.
   range of −0.9% to +4.6%.
 - **It comes from four years:** 2005, 2006, 2024 and 2025 give +58 points of excess; over the other 18 years the list
   trails QQQ by about 1 point a year. 2024–25 is semiconductors and grid and power, the groups chosen in 2026.
+- **Deposits only, the same picture:** without the Nasdaq extra buys the edge is 1.5 points (2.4 without momentum),
+  t = 1.17 (1.52), a bootstrap chance of 89% (94%) that the mean excess is above 0. Still not significant.
 - **After tax the gap holds:** 15.93% against 14.82% held to the end and both sold (16.76% without momentum), as QQQ, like
   SPY, is never sold until then.
 

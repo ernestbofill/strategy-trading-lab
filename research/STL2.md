@@ -99,6 +99,8 @@ SPY's 12.6% held); after selling everything and all tax, 15.9% against 10.8%. Th
 **Without the momentum seats** (`out/list-edge-no-momentum*.md`): 19.0% against 18.2%, worst year −38% against −41%, but
 the list is then only the groups chosen in 2026 with hindsight. **Without the Nasdaq extra buys**: the same edge to 0.1
 point; the extra 500s earn what any deposit earns, so the signal is optional.
+**Against QQQ, deposits only** (3,000 + 500 a month, no extra buys; `out/list-edge-no-bear-vs-qqq.md`): 18.1% against
+16.6% a year, ahead in 13 of 22 years, t = 1.17; 19.0% without momentum. Most of the edge over SPY is owning what QQQ owns.
 **A cheap trailing P/E list** (`out/pe-list.md`, 2011–2026): the 10 cheapest leaders made 10.5% a year against SPY's
 14.0% and the 45's 19.9%; the 10 dearest 20.1%. No case for P/E seats from this test.
 

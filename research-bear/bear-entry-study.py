@@ -1,6 +1,7 @@
 """The replay behind research-bear/README.md: Bear markets' first trade, after a bounce or on the drop itself.
 
-Usage: python3 bear-entry-study.py DIR [DRAWDOWN_PCT ...]
+Usage: python3 bear-entry-study.py DIR [DRAWDOWN_PCT ...]   (the first trade)
+       python3 bear-entry-study.py --spread DIR [DRAWDOWN_PCT ...]   (the number of trades and their pace)
 DIR holds one Yahoo chart file per symbol (SYMBOL.json), from
 https://query2.finance.yahoo.com/v8/finance/chart/SYMBOL?period1=0&period2=<now>&interval=1d&events=div%2Csplit
 for QQQ, ^KS11 (KOSPI) and ^GDAXI (DAX). DRAWDOWN_PCT defaults to 25 (the drop asked about); 20 is the template's default.
@@ -14,7 +15,7 @@ budget carried across cycles, no index fund to compare with.
 import json, sys, statistics as st, datetime as dt
 
 SYMBOLS = [('QQQ', 'QQQ (Nasdaq-100)'), ('^KS11', 'KOSPI'), ('^GDAXI', 'DAX')]
-HIGH_DAYS, TRADES, AMOUNT = 126, 5, 600.0
+HIGH_DAYS, TRADES, TOTAL = 126, 5, 3000.0
 YEAR = 252
 
 
@@ -36,7 +37,7 @@ def rolling_high(c, n):
 
 # Variants. `first`: when the first trade comes ('bounce' = the close ReboundPct above the drop's low, 'hit' = the day the
 # drop is detected). `every`: trading days between trades after the first. `ladder`: instead of a pace, one trade at each
-# of these % under the drop's peak (unfilled ones stay cash).
+# of these % under the drop's peak (unfilled ones stay cash). `trades`: how many trades the budget is split into (5 by default).
 VARIANTS = {
     'wait': dict(first='bounce', rebound=5, every=10, label='Now: wait for +5% off the low, then every 10 days'),
     'wait10': dict(first='bounce', rebound=10, every=10, label='Wait for +10% off the low, then every 10 days'),
@@ -54,7 +55,8 @@ def replay(dates, opn, close, dd, v):
     age = since = 0
     peak = low = 0.0
     rearmed = False
-    ladder = [dd + 5 * k for k in range(TRADES)] if 'ladder' in v else None
+    n_trades = v.get('trades', TRADES)
+    ladder = [dd + 5 * k for k in range(n_trades)] if 'ladder' in v else None
     for i in range(HIGH_DAYS - 1, len(close)):
         p, h = close[i], high[i]
         if phase != 'normal':
@@ -76,7 +78,7 @@ def replay(dates, opn, close, dd, v):
         if phase == 'normal' and not rearm_today and p <= h * (1 - dd / 100):
             phase, peak, low, age = 'drawdown', h, p, 0
             rearmed = False
-            cur = dict(start=i, peak=peak, hit=p, trades=[], end=None)
+            cur = dict(start=i, peak=peak, hit=p, trades=[], end=None, amount=TOTAL / n_trades)
             cycles.append(cur)
             if ladder is None and v.get('first') == 'hit':
                 phase, since = 'accumulating', 0
@@ -90,22 +92,36 @@ def replay(dates, opn, close, dd, v):
             for rung in ladder[len(cur['trades']):]:
                 if p <= peak * (1 - rung / 100) and i + 1 < len(close):
                     cur['trades'].append((i, opn[i + 1]))
-            if len(cur['trades']) == TRADES:
+            if len(cur['trades']) == n_trades:
                 phase = 'done'
         elif phase == 'accumulating':
             if (not cur['trades'] or since >= v['every']) and i + 1 < len(close):
                 cur['trades'].append((i, opn[i + 1]))
                 since = 0
-                if len(cur['trades']) == TRADES:
+                if len(cur['trades']) == n_trades:
                     phase = 'done'
     return cycles
 
 
 def value_at(cyc, close, j):
     """What the cycle's 3,000 is worth on day j: shares bought by then at that close, plus unspent cash."""
-    shares = sum(AMOUNT / f for i, f in cyc['trades'] if i + 1 <= j)
-    spent = AMOUNT * sum(1 for i, _ in cyc['trades'] if i + 1 <= j)
-    return shares * close[j] + TRADES * AMOUNT - spent
+    a = cyc['amount']
+    shares = sum(a / f for i, f in cyc['trades'] if i + 1 <= j)
+    spent = a * sum(1 for i, _ in cyc['trades'] if i + 1 <= j)
+    return shares * close[j] + TOTAL - spent
+
+
+def worst_paper_loss(cyc, close, s):
+    """The worst the position stood against the money in it, over the 3 years after the drop began."""
+    a, worst, k, sh = cyc['amount'], 0.0, 0, 0.0
+    trades = sorted(cyc['trades'])
+    for j in range(s, min(len(close), s + 3 * YEAR)):
+        while k < len(trades) and trades[k][0] + 1 <= j:
+            sh += a / trades[k][1]
+            k += 1
+        if k:
+            worst = min(worst, (sh * close[j] / (a * k) - 1) * 100)
+    return worst
 
 
 def summarise(dates, opn, close, dd):
@@ -125,21 +141,14 @@ def summarise(dates, opn, close, dd):
                 row['v'][k] = None
                 continue
             n = len(c['trades'])
-            shares = sum(AMOUNT / f for _, f in c['trades'])
-            r = dict(n=n, avg=(AMOUNT * n / shares) if n else None, shares=shares,
+            shares = sum(c['amount'] / f for _, f in c['trades'])
+            r = dict(n=n, avg=(c['amount'] * n / shares) if n else None, shares=shares,
                      first_day=c['trades'][0][0] - s if n else None,
                      first_vs_hit=(c['trades'][0][1] / w['hit'] - 1) * 100 if n else None)
             for label, h in (('1y', YEAR), ('3y', 3 * YEAR)):
                 j = s + h
-                r[label] = (value_at(c, close, j) / (TRADES * AMOUNT) - 1) * 100 if j < len(close) else None
-            # The worst the position stood against the money in it, over the 3 years after the drop began.
-            worst = 0.0
-            for j in range(s, min(len(close), s + 3 * YEAR)):
-                spent = AMOUNT * sum(1 for i, _ in c['trades'] if i + 1 <= j)
-                if spent:
-                    sh = sum(AMOUNT / f for i, f in c['trades'] if i + 1 <= j)
-                    worst = min(worst, (sh * close[j] / spent - 1) * 100)
-            r['worst'] = worst
+                r[label] = (value_at(c, close, j) / TOTAL - 1) * 100 if j < len(close) else None
+            r['worst'] = worst_paper_loss(c, close, s)
             row['v'][k] = r
         rows.append(row)
     return rows
@@ -178,7 +187,7 @@ def report(d, dd):
         y1 = [r['v'][k]['1y'] for r in rs if r['v'][k]['1y'] is not None]
         y3 = [r['v'][k]['3y'] for r in rs if r['v'][k]['3y'] is not None]
         worst = [r['v'][k]['worst'] for r in rs]
-        cash = sum(TRADES - r['v'][k]['n'] for r in rs) / (TRADES * len(rs)) * 100
+        cash = sum(v.get('trades', TRADES) - r['v'][k]['n'] for r in rs) / (v.get('trades', TRADES) * len(rs)) * 100
         cheaper = sum(1 for m in cost if m < -0.05)
         print(f"| {v['label']} | {len(rs)} | {pct(st.mean(cost))} | {pct(st.median(cost))} | {pct(min(cost))} to {pct(max(cost))} "
               f"| {cheaper} of {len(cost)} | {pct(st.mean(y1))} | {pct(st.mean(y3))} "
@@ -193,7 +202,53 @@ def report(d, dd):
           f"above it in {sum(1 for x in w if x['first_vs_hit'] > 0)} of {len(w)} cycles.")
 
 
+# The spread: the same 3,000 in N trades, one every D trading days, after either first trade.
+SPREADS = [(1, 0), (3, 10), (3, 20), (5, 5), (5, 10), (5, 20), (5, 40), (8, 10), (10, 5), (10, 10), (10, 20)]
+
+
+def spread_report(d, dd):
+    print(f'\n## The spread, drop of {dd}%\n')
+    for first, entry in (('bounce', 'wait for +5%'), ('hit', 'buy on the drop')):
+        print(f'### First trade: {entry}\n')
+        print('| Trades × every | Spread over | Drops | Avg cost above the year\'s low: mean | worst '
+              '| vs 5 × 10: mean | median | range | cheaper in | Value 1 year on | 3 years on | Worst paper loss (mean / worst) |')
+        print('| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |')
+        data = [load(d, sym) for sym, _ in SYMBOLS]
+        base = [{c['start']: c for c in replay(*x, dd, dict(first=first, rebound=5, every=10))} for x in data]
+        for n, every in SPREADS:
+            v = dict(first=first, rebound=5, every=every or 1, trades=n)
+            vs_drop, vs_base, y1, y3, worst = [], [], [], [], []
+            for (dates, opn, close), b in zip(data, base):
+                for c in replay(dates, opn, close, dd, v):
+                    if len(c['trades']) < n:
+                        continue  # still buying at the data's end
+                    avg = c['amount'] * n / sum(c['amount'] / f for _, f in c['trades'])
+                    s = c['start']
+                    # Above the bottom: the lowest close of the year after the drop began.
+                    vs_drop.append((avg / min(close[s:s + YEAR]) - 1) * 100)
+                    bc = b.get(c['start'])
+                    if bc and len(bc['trades']) == TRADES:
+                        bavg = bc['amount'] * TRADES / sum(bc['amount'] / f for _, f in bc['trades'])
+                        vs_base.append((avg / bavg - 1) * 100)
+                    if s + YEAR < len(close):
+                        y1.append((value_at(c, close, s + YEAR) / TOTAL - 1) * 100)
+                    if s + 3 * YEAR < len(close):
+                        y3.append((value_at(c, close, s + 3 * YEAR) / TOTAL - 1) * 100)
+                    worst.append(worst_paper_loss(c, close, s))
+            over = f'{(n - 1) * every} days' if n > 1 else 'one trade'
+            print(f"| {n} × {every or '–'} | {over} | {len(vs_drop)} | {pct(st.mean(vs_drop))} | {pct(max(vs_drop))} "
+                  f"| {pct(st.mean(vs_base))} | {pct(st.median(vs_base))} | {pct(min(vs_base))} to {pct(max(vs_base))} "
+                  f"| {sum(1 for x in vs_base if x < -0.05)} of {len(vs_base)} | {pct(st.mean(y1))} | {pct(st.mean(y3))} "
+                  f"| {pct(st.mean(worst), 0)} / {pct(min(worst), 0)} |")
+        print()
+
+
 if __name__ == '__main__':
+    if '--spread' in sys.argv:
+        sys.argv.remove('--spread')
+        for dd in [float(x) for x in sys.argv[2:]] or [25.0]:
+            spread_report(sys.argv[1], int(dd) if dd == int(dd) else dd)
+        sys.exit()
     D = sys.argv[1]
     for dd in [float(x) for x in sys.argv[2:]] or [25.0]:
         report(D, int(dd) if dd == int(dd) else dd)

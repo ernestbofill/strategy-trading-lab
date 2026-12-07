@@ -1,6 +1,6 @@
-# Bear markets: wait for the bounce, or buy on the drop?
+# Bear markets: the first trade and the spread
 
-A study from 2026-12-07, on Ernest's question (his new default drop is 25%, not yet in STL, where it is 20%): once the market is down 25%, should *Bear markets* wait for a +5% bounce off the low before its first trade, or start at once? Falling further, the next trades buy cheaper; recovering, they buy into the recovery. The +5% costs that much and the market can still fall after it. The script is [bear-entry-study.py](bear-entry-study.py).
+A study from 2026-12-07, on Ernest's question (his new default drop is 25%, not yet in STL, where it is 20%): once the market is down 25%, should *Bear markets* wait for a +5% bounce off the low before its first trade, or start at once? Falling further, the next trades buy cheaper; recovering, they buy into the recovery. The +5% costs that much and the market can still fall after it. Then: how many trades, and how far apart (*The spread*). The script is [bear-entry-study.py](bear-entry-study.py).
 
 ## Method
 
@@ -95,19 +95,50 @@ Buy on the drop against Wait, by index (average cost mean / median, cheaper in):
 2. **Why it washes out.** Wait only moves the whole schedule a few days (median 5). Its first trade, a fifth of the money, costs 2% more when the market bounces straight away. When the market keeps falling after the drop (KOSPI 1998, DAX 2002, QQQ autumn 2008), it buys lower, and those cases are the larger ones (up to 7.6% more shares).
 3. **Waiting longer finds a lower bottom only rarely.** A bear market has many 5–15% rallies before its low, and a bounce rule buys into the first one. +10% or +15% pays more in most drops for a big saving in a few; on average the same again.
 4. **Per drop the gap is small next to the market:** within ±8% of cost, where a drop's 3-year result runs from −69% to +132%.
-5. **Spreading to 20 days doesn't help** (+0.7% dearer on average, worse 1 and 3 years on).
+5. **A 20-day pace doesn't help** (+0.7% dearer on average, worse 1 and 3 years on).
 6. **A price ladder buys cheaper and ends with less.** Its trades cost 7.5% less, but 27% of the money is never invested when the market turns before −45%, and it is 4 to 6 points behind Wait 1 and 3 years on.
 7. **The real loss is buying too early in a long bear market,** and neither rule changes it: QQQ's 2000 drop is −69% three years on under both. The rearm buys every leg of 2000–2002 (six cycles on QQQ).
+
+## The spread: how many trades, how far apart
+
+Ernest's second question: the trades are spread so the first signal isn't taken as the best price. Does the number of trades or their pace matter? The same 3,000 in 1 to 10 trades, 5 to 40 trading days apart, after either first trade; drops of 25%. Run `bear-entry-study.py --spread DIR 25` for the full tables (also at 20% and 30%).
+
+**Measures:** the average cost against 5 trades every 10 days (today's), per drop; how far the average cost is above the lowest close of the year after the drop (the bottom no rule knows); the value 1 and 3 years on.
+
+| Trades × every | Over | Cost vs 5 × 10: mean, wait / on the drop | Above the year's low: mean / worst (wait) | Value 1 year on, wait / on the drop | 3 years on |
+| --- | --- | --- | --- | --- | --- |
+| 1 (all at once) | 1 day | +2.0% / +2.8% (range −18% to +26%) | +43.5% / +185% | +13.2% / +10.3% | +32.9% / +30.5% |
+| 3 × 10 | 20 days | +0.3% / +1.2% | +40.7% / +163% | +13.7% / +11.5% | +33.5% / +31.7% |
+| 5 × 5 | 20 days | +0.5% / +1.2% | +41.0% / +160% | +13.4% / +11.6% | +33.3% / +31.8% |
+| 3 × 20 | 40 days | +0.6% / 0.0% | +40.5% / +165% | +12.6% / +12.8% | +32.7% / +33.2% |
+| **5 × 10** (today) | 40 days | – | +39.8% / +161% | +13.3% / +12.7% | +33.5% / +33.1% |
+| 10 × 5 | 45 days | +0.1% / +0.3% | +39.6% / +160% | +12.9% / +12.4% | +33.2% / +32.7% |
+| 8 × 10 | 70 days | +0.8% / +0.5% | +40.4% / +168% | +12.0% / +11.8% | +32.0% / +32.1% |
+| 5 × 20 | 80 days | +1.2% / +0.6% | +40.7% / +170% | +11.2% / +11.6% | +31.0% / +31.8% |
+| 10 × 10 | 90 days | +0.8% / +0.6% | +39.9% / +169% | +11.5% / +11.4% | +31.5% / +31.6% |
+| 5 × 40 | 160 days | +2.9% / +2.5% (19 drops) | +39.7% / +143% | +9.9% / +10.0% | +28.6% / +29.5% |
+| 10 × 20 | 180 days | +1.5% / +0.9% (17 drops) | +40.3% / +144% | +10.5% / +11.1% | +27.3% / +28.0% |
+
+The longest spreads end some cycles later (rearm, data end), so they share fewer drops with 5 × 10.
+
+1. **No clear winner, as expected.** 3 to 10 trades over 20 to 45 days are all within 1.2% of today's on average, and the same at 20% and 30% drops.
+2. **The number of trades hardly matters; the time span does.** Over about 40 days, 3 × 20, 5 × 10 and 10 × 5 cost the same within 0.6%.
+3. **Spans of 70 days or more cost more** (+0.5% to +3%) and are 1 to 6 points behind 3 years on. After a 25% drop the index was usually higher months later, and the money still waiting missed it. Cash earns nothing here; interest on it would close little of the gap.
+4. **One trade shows what the spread is for.** Its average is about the same (+2.0%), but per drop it runs from 18% cheaper to 26% dearer than 5 × 10, and its worst is 185% above the year's low (QQQ 2000) against 161%. Spreading doesn't lower the average cost; it limits how much a bad first signal costs.
+5. **The longest spreads lower the worst case** (143% above the low): they were still buying as QQQ fell for 2½ years after 2000. Every other drop pays for that.
 
 ## Options
 
 - **Keep the bounce.** Same results, no change.
 - **Buy on the drop** (recommended): same results with one rule and one setting fewer (*Bounce off the low*), and the first signal comes on the day of the drop, which is easier to explain ("Down 25%: first trade"). An engine change, so high risk: the stock page's *Buy signal* check, the chart's bounce line and the backtest's figures change with it.
 
+The spread: keep 5 trades every 10 days. Any 3 to 10 trades over 20 to 45 days does the same; longer gives less.
+
 Either way: the template's drop is 20% and Ernest's new default is 25%. The result is the same at both.
 
 ## Limits
 
 - **Few drops, and related:** 30 across three indices, many in the same years (2000–03, 2008, 2020), and second legs of the same bear market.
-- **No fees and no dividends** (QQQ and KOSPI are price only); both affect the two variants alike.
+- **No fees and no dividends** (QQQ and KOSPI are price only); both affect the variants alike, except that more trades pay more fixed fees.
+- **No interest on cash** waiting for its trade, which slightly favours short spreads.
 - **Not the engine** (see *Method*): STL's backtest can confirm a change on SPY and these funds before it ships.

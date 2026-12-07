@@ -9,6 +9,8 @@ A study from 2026-12-07, after Ernest's idea: *Index trend* sells 3% under the S
 
 - **With Spanish tax, on 6 markets from 1999** (see *Spanish tax, Japan and Denmark*): a little under holding (+6.3% against +6.7% a year after tax, or +6.8% against +8.3% if holding is never sold), with largest falls of −30% against −42%. Better on the DAX, level on the S&P 500, worse on the Nikkei and Denmark.
 
+- **Which index** (from 2007, in euros, after tax; see *Which index, from 2007*): the Nasdaq-100 first (+13.8% a year from 2011), then the S&P 500 (+10.2%) and the DAX (+7.7%, where the switch matches holding with half the falls). Europe tech, Denmark and Japan are last: Index trend whipsaws there.
+
 Both hold: the switch pays in falls that end within months (1987, 1990, 2008, 2020, 2022) and costs a lot in the rare fall that lasts years. 2007–2026 has no fall like 2000–02, so it can't show that risk.
 
 Files: [study.py](study.py) (the long replay), [periods.py](periods.py) (the 6-year periods with deposits), [fetch.py](fetch.py) (downloads the prices), [results.md](results.md) and [results-6y.md](results-6y.md) (every table the scripts print; [results-6y-cash0.md](results-6y-cash0.md) with no interest on cash, [results-6y-from1999.md](results-6y-from1999.md) from 1999, with tax, Japan and Denmark).
@@ -120,6 +122,42 @@ Data notes:
 - Its 3 zero closes are dropped.
 - The Nikkei's 2026 prices were checked against the 1321.T fund.
 
+## Which index, from 2007
+
+Ernest's fourth question (2026-12-07): with Trend + Bear chosen, which index has worked best since 2007? Two funds were added:
+
+- **Europe tech:** iShares STOXX Europe 600 Technology (EXV3.DE). Yahoo has it from 2008, and the index's own history is behind STOXX's licence, so it has the 4 periods from 2011.
+- **China tech:** Invesco China Technology (CQQQ), from 2010, the longest China tech series found. It also has the 4 periods from 2011. KWEB (2013) and the Hang Seng TECH fund (2020) are shorter, and they confirm its 2026 fall: about −40% from January.
+
+A Spanish investor buys in euros, so `periods.py --eur` turns each series into euros at the day's rate ([results-6y-eur.md](results-6y-eur.md)). The DAX and Europe tech are already in euros, and Denmark's krone is pegged to the euro.
+
+The table is in euros, after Spanish tax, with everything sold at the end. "From 2011" is the 4 periods every fund has; "since 2007" adds 2007–12 where the fund has it. The falls are the averages over all periods, then the deepest.
+
+| Index | Trend + Bear, from 2011 | Always in, from 2011 | Trend + Bear, since 2007 | Largest fall: Trend + Bear / always in | Deepest fall: Trend + Bear / always in |
+| --- | --- | --- | --- | --- | --- |
+| Nasdaq-100 (QQQ) | **+13.8%** | +18.2% | +12.7% | −25% / −31% | −28% / −46% |
+| S&P 500 (SPY) | +10.2% | +13.7% | +8.9% | −26% / −32% | −42% / −51% |
+| DAX | +7.7% | +8.5% | +8.4% | −19% / −36% | −27% / −55% |
+| KOSPI | +7.1% | +7.6% | +6.9% | −37% / −45% | −68% / −69% |
+| China tech (CQQQ) | +5.0% | +4.4% | – | −43% / −50% | −63% / −71% |
+| Nikkei 225 | +4.0% | +9.4% | +2.6% | −27% / −32% | −39% / −52% |
+| OMX Copenhagen 20 | +3.6% | +5.8% | – | −29% / −35% | −42% / −54% |
+| Europe tech (EXV3.DE) | +2.2% | +9.3% | – | −29% / −33% | −36% / −40% |
+
+- **The Nasdaq-100 is first by a wide margin,** in euros and in dollars, with Trend + Bear and with holding. In euros it gains more still: the dollar rose against the euro from 2011.
+- **The S&P 500 is second.** It has the same ranking with less concentration: 500 stocks against 100, and less tech.
+- **The DAX suits the switch best.** It is the only index where Trend + Bear roughly matches holding (+8.4% against +7.8% since 2007), and it has the smallest falls of all: −19% on average against −36%.
+- **Europe tech and Japan are where the switch does worst:**
+  - **Europe tech:** +2.2% against +9.3% for holding. Index trend sold and bought back again and again (2023–26: −6.2% against +7.8%), and no fall reached 25%, so Bear had nothing to buy.
+  - **Japan:** +4.0% against +9.4%, for the same reason (see *Spanish tax, Japan and Denmark*).
+- **China tech:** the switch is ahead of holding (+5.0% against +4.4%), but both are low, and the falls are the deepest in the table (−63% against −71%).
+
+Caveats:
+
+- **Few periods:** each figure is 4 or 5 overlapping periods. The Nasdaq-100's lead is the US tech boom of 2009–2026, which these rules can't predict will continue.
+- **Dividends:** the Nikkei, KOSPI and the OMX Copenhagen 20 are price indexes, so their accounts miss about 1.5 to 2 points a year of dividends. The DAX (a total-return index) and the funds (QQQ, SPY, EXV3, CQQQ) have their dividends in.
+- **Costs:** fund fees and the cost of changing currency aren't in.
+
 ## The rules replayed (one sum, 1972–2026)
 
 The templates' defaults, as `Engine/TrendRules.cs` and `Engine/BearRules.cs` decide them:
@@ -201,6 +239,7 @@ From 2007 the switch is worth having: it beats Index trend on every fund tested.
 ```
 mkdir data && python3 fetch.py data && python3 study.py data > results.md
 python3 periods.py data && python3 periods.py data --cash-rate 0 && python3 periods.py data --start 1999
+python3 periods.py data --eur
 ```
 
 `data/` is gitignored. Yahoo revises old prices now and then, so a later run may differ in the last decimal.

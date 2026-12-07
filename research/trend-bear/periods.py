@@ -27,7 +27,7 @@ Accounts, signals at the close and trades at the next open (the templates' defau
     the close is back over Trend's buy line. Deposits: bought while in, spread over Bear's trades still to come, else cash.
   - Two budgets: half the money in Index trend, half in Bear markets (the sum of two half accounts).
 """
-import argparse, datetime as dt, sys
+import argparse, bisect, datetime as dt, json, sys
 from pathlib import Path
 
 from study import load, sma, rolling_high, index_of
@@ -37,7 +37,10 @@ SMA_DAYS, BAND, CHASE, COOLDOWN = 200, 0.03, 0.10, 10
 DROP, HIGH_DAYS, REBOUND, STEP_EVERY, STEPS = 0.25, 126, 0.05, 10, 5
 INITIAL, MONTHLY = 3000.0, 500.0
 FUNDS = [('QQQ', 'QQQ (Nasdaq-100 fund)'), ('SPY', 'SPY (S&P 500 fund)'), ('GDAXI', 'DAX (^GDAXI)'), ('KS11', 'KOSPI (^KS11)'),
-         ('N225', 'Nikkei 225 (^N225)'), ('OMXC20', 'OMX Copenhagen 20')]
+         ('N225', 'Nikkei 225 (^N225)'), ('OMXC20', 'OMX Copenhagen 20'),
+         ('EXV3', 'Europe tech (EXV3.DE, STOXX Europe 600 Technology fund)'), ('CQQQ', 'China tech (CQQQ fund)')]
+# Each series' currency; --eur turns it into euros with Yahoo's daily rate (the currency per euro).
+CURRENCY = {'QQQ': 'USD', 'SPY': 'USD', 'CQQQ': 'USD', 'KS11': 'KRW', 'N225': 'JPY', 'OMXC20': 'DKK'}
 
 
 class Bear:
@@ -158,6 +161,25 @@ def load_omxc20(folder):
     return [p[0] for p in pts], [p[1] for p in pts], [p[1] for p in pts]
 
 
+def in_eur(folder, key, d, o, c):
+    """The series in euros: each day's prices divided by that day's rate (or the last one before it). Days before the
+    rate's history are dropped; a rate more than 10% off the day before is a bad tick and is skipped."""
+    cur = CURRENCY.get(key, 'EUR')
+    if cur == 'EUR':
+        return d, o, c
+    r = json.load(open(f'{folder}/EUR{cur}.json'))['chart']['result'][0]
+    fd, fx = [], []
+    for t, v in zip(r['timestamp'], r['indicators']['quote'][0]['close']):
+        if v and (not fx or abs(v / fx[-1] - 1) < 0.1):
+            fd.append(dt.datetime.fromtimestamp(t, dt.timezone.utc).date()); fx.append(v)
+    out = ([], [], [])
+    for day, op, cl in zip(d, o, c):
+        k = bisect.bisect_right(fd, day) - 1
+        if k >= 0:
+            out[0].append(day); out[1].append(op / fx[k]); out[2].append(cl / fx[k])
+    return out
+
+
 def spliced(folder):
     """QQQ, with the Nasdaq-100 index before QQQ's first day, scaled to QQQ's first close."""
     d, o, c = load(f'{folder}/QQQ.json')
@@ -255,6 +277,7 @@ def main():
     ap.add_argument('folder')
     ap.add_argument('--cash-rate', type=float, default=3)
     ap.add_argument('--start', type=int, default=2007)
+    ap.add_argument('--eur', action='store_true', help='every series in euros (rates from 2003, so from 2007 only)')
     args = ap.parse_args()
     starts = list(range(args.start, 2024, 4))
     rate = args.cash_rate / 100
@@ -262,11 +285,14 @@ def main():
           f'From `periods.py`: {INITIAL:,.0f} at the start and {MONTHLY:,.0f} a month, 6-year periods 4 years apart from {args.start} '
           f'(the last one to the latest price). Costs {FEE:g} + {SPREAD * 100:g}% a trade, cash at {args.cash_rate:g}% a year, '
           'approximate Spanish tax (see periods.py). '
+          + ('Every series in euros, at the day\'s rate. ' if args.eur else 'Each series in its own currency. ') +
           'IRR on the money put in; worst year and largest fall time-weighted.', '']
     summary, versus = {}, {}
     for key, label in FUNDS:
         d, o, c = (spliced(args.folder) if key == 'QQQ' else load_omxc20(args.folder) if key == 'OMXC20'
                    else load(f'{args.folder}/{key}.json'))
+        if args.eur:
+            d, o, c = in_eur(args.folder, key, d, o, c)
         s, hi = sma(c, SMA_DAYS), rolling_high(c, HIGH_DAYS)
         rows = []
         for y in starts:
@@ -315,8 +341,23 @@ def main():
                       f"{pc(h['kept_irr'])} | {pc(w['kept_irr'])} | "
                       f"{pc(h['fall'])} | {pc(w['fall'])} | "
                       f"{pc(h['worst'])} | {pc(w['worst'])} | {pc(h['gap'])} | {pc(w['gap'])} |")
+    md += ['', '## By fund: Trend + Bear against always in', '',
+           'Averages of each fund\'s periods (all, and from 2011, the periods every fund has). IRR after tax with everything '
+           'sold at the end. Sorted by Trend + Bear from 2011.', '',
+           '| Fund | Periods | After tax: switch | always in | From 2011: switch | always in | Largest fall: switch | always in '
+           '| Deepest fall: switch | always in |', '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |']
+    avg = lambda xs: sum(xs) / len(xs)
+    pc = lambda x: f'{x * 100:+.1f}%'
+    rank = []
+    for label, per in versus.items():
+        late = [ms for name, ms in per.items() if int(name[:4]) >= 2011]
+        rank.append((avg([m['switch']['tax_irr'] for m in late]), label, list(per.values()), late))
+    for _, label, al, late in sorted(rank, key=lambda r: -r[0]):
+        col = lambda ms, f, k: ' | '.join(pc(f([m[a][k] for m in ms])) for a in ('switch', 'hold'))
+        md.append(f"| {label} | {len(al)} | {col(al, avg, 'tax_irr')} | {col(late, avg, 'tax_irr')} | "
+                  f"{col(al, avg, 'fall')} | {col(al, min, 'fall')} |")
     text = '\n'.join(md) + '\n'
-    name = 'results-6y' + ('' if args.cash_rate == 3 else f'-cash{args.cash_rate:g}') + ('' if args.start == 2007 else f'-from{args.start}') + '.md'
+    name = 'results-6y' + ('' if args.cash_rate == 3 else f'-cash{args.cash_rate:g}') + ('' if args.start == 2007 else f'-from{args.start}') + ('-eur' if args.eur else '') + '.md'
     (Path(__file__).parent / name).write_text(text, encoding='utf-8')
     print(text)
 

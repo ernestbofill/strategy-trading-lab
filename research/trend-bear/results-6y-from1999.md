@@ -1,6 +1,6 @@
 # Index trend, Bear markets and the switch, with monthly deposits, in 6-year periods
 
-From `periods.py`: 3,000 at the start and 500 a month, 6-year periods 4 years apart from 1999 (the last one to the latest price). Costs 1 + 0.05% a trade, cash at 3% a year, approximate Spanish tax (see periods.py). IRR on the money put in; worst year and largest fall time-weighted.
+From `periods.py`: 3,000 at the start and 500 a month, 6-year periods 4 years apart from 1999 (the last one to the latest price). Costs 1 + 0.05% a trade, cash at 3% a year, approximate Spanish tax (see periods.py). Each series in its own currency. IRR on the money put in; worst year and largest fall time-weighted.
 
 ## QQQ (Nasdaq-100 fund)
 
@@ -227,6 +227,56 @@ From `periods.py`: 3,000 at the start and 500 a month, 6-year periods 4 years ap
 | 2023–26 | Trend + Bear (switch) | -6.1% | -6.9% | 26,500 | 23,213 | 23,148 | 435 | -22.9% | -41.6% | 82% |
 | 2023–26 | Two budgets (½ Trend, ½ Bear) | -2.2% | -2.8% | 26,500 | 25,260 | 25,206 | 343 | -8.6% | -24.4% | 53% |
 
+## Europe tech (EXV3.DE, STOXX Europe 600 Technology fund)
+
+| Period | Account | IRR | IRR after tax | Put in | End | End after tax | Tax | Worst year | Largest fall | In the market |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2011–16 | Always in | +12.0% | +9.9% | 38,500 | 56,720 | 52,990 | 3,700 | -13.9% | -30.8% | 100% |
+| 2011–16 | Index trend | +5.0% | +4.0% | 38,500 | 45,176 | 45,045 | 1,299 | -3.1% | -23.1% | 72% |
+| 2011–16 | Bear markets | +7.7% | +6.3% | 38,500 | 49,405 | 47,592 | 2,133 | +3.3% | -12.6% | 90% |
+| 2011–16 | Trend + Bear (switch) | +5.7% | +4.6% | 38,500 | 46,341 | 46,206 | 1,523 | -1.6% | -23.1% | 80% |
+| 2011–16 | Two budgets (½ Trend, ½ Bear) | +6.4% | +5.2% | 38,500 | 47,290 | 46,368 | 1,667 | +1.0% | -14.2% | 81% |
+| 2015–20 | Always in | +13.4% | +11.1% | 38,500 | 59,322 | 55,045 | 4,246 | -10.2% | -36.7% | 100% |
+| 2015–20 | Index trend | +3.0% | +2.4% | 38,500 | 42,368 | 41,859 | 731 | -8.0% | -23.3% | 76% |
+| 2015–20 | Bear markets | +11.0% | +9.0% | 38,500 | 54,863 | 52,106 | 3,255 | +3.0% | -15.7% | 13% |
+| 2015–20 | Trend + Bear (switch) | +6.4% | +5.2% | 38,500 | 47,354 | 45,864 | 1,708 | -8.0% | -23.3% | 79% |
+| 2015–20 | Two budgets (½ Trend, ½ Bear) | +7.2% | +5.9% | 38,500 | 48,615 | 47,017 | 1,959 | -2.7% | -16.0% | 44% |
+| 2019–24 | Always in | +10.1% | +8.3% | 38,500 | 53,340 | 50,322 | 2,991 | -28.0% | -40.3% | 100% |
+| 2019–24 | Index trend | +5.3% | +4.4% | 38,500 | 45,746 | 45,373 | 1,377 | -16.7% | -22.6% | 70% |
+| 2019–24 | Bear markets | +9.6% | +7.9% | 38,500 | 52,498 | 49,839 | 2,799 | -20.8% | -32.4% | 80% |
+| 2019–24 | Trend + Bear (switch) | +6.2% | +5.0% | 38,500 | 47,032 | 46,645 | 1,621 | -19.3% | -33.1% | 84% |
+| 2019–24 | Two budgets (½ Trend, ½ Bear) | +7.5% | +6.2% | 38,500 | 49,122 | 47,647 | 2,047 | -18.9% | -24.0% | 75% |
+| 2023–26 | Always in | +9.5% | +7.8% | 26,500 | 32,453 | 31,308 | 1,128 | +4.1% | -23.9% | 100% |
+| 2023–26 | Index trend | -6.0% | -6.2% | 26,500 | 23,246 | 23,234 | 91 | -16.6% | -35.9% | 73% |
+| 2023–26 | Bear markets | +3.0% | +2.4% | 26,500 | 28,265 | 28,134 | 335 | +2.8% | +0.0% | 0% |
+| 2023–26 | Trend + Bear (switch) | -6.0% | -6.2% | 26,500 | 23,246 | 23,234 | 91 | -16.6% | -35.9% | 73% |
+| 2023–26 | Two budgets (½ Trend, ½ Bear) | -1.3% | -1.7% | 26,500 | 25,755 | 25,684 | 213 | -6.7% | -17.3% | 36% |
+
+## China tech (CQQQ fund)
+
+| Period | Account | IRR | IRR after tax | Put in | End | End after tax | Tax | Worst year | Largest fall | In the market |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2011–16 | Always in | +7.6% | +6.2% | 38,500 | 49,210 | 47,060 | 2,124 | -25.4% | -42.1% | 100% |
+| 2011–16 | Index trend | -0.5% | -0.9% | 38,500 | 37,894 | 37,817 | 530 | -19.1% | -36.9% | 58% |
+| 2011–16 | Bear markets | +7.2% | +5.9% | 38,500 | 48,540 | 46,838 | 1,955 | -5.1% | -24.1% | 90% |
+| 2011–16 | Trend + Bear (switch) | +1.5% | +0.9% | 38,500 | 40,360 | 40,331 | 630 | -19.1% | -43.5% | 79% |
+| 2011–16 | Two budgets (½ Trend, ½ Bear) | +3.6% | +2.9% | 38,500 | 43,217 | 42,677 | 892 | -9.1% | -26.7% | 74% |
+| 2015–20 | Always in | +20.4% | +17.1% | 38,500 | 74,274 | 66,852 | 7,385 | -34.8% | -43.0% | 100% |
+| 2015–20 | Index trend | +14.5% | +11.9% | 38,500 | 61,421 | 58,755 | 4,555 | -9.0% | -35.5% | 65% |
+| 2015–20 | Bear markets | +17.2% | +14.3% | 38,500 | 67,133 | 61,436 | 5,866 | -22.4% | -29.0% | 91% |
+| 2015–20 | Trend + Bear (switch) | +16.5% | +13.6% | 38,500 | 65,540 | 62,055 | 5,426 | -20.5% | -34.6% | 86% |
+| 2015–20 | Two budgets (½ Trend, ½ Bear) | +15.9% | +13.1% | 38,500 | 64,277 | 60,095 | 5,179 | -13.6% | -26.3% | 78% |
+| 2019–24 | Always in | -5.2% | -5.2% | 38,500 | 32,576 | 32,559 | 0 | -30.2% | -74.0% | 100% |
+| 2019–24 | Index trend | -3.1% | -3.6% | 38,500 | 34,864 | 34,761 | 624 | -19.1% | -52.6% | 47% |
+| 2019–24 | Bear markets | -7.1% | -7.2% | 38,500 | 30,604 | 30,577 | 111 | -27.6% | -66.1% | 100% |
+| 2019–24 | Trend + Bear (switch) | -5.7% | -6.2% | 38,500 | 32,050 | 31,988 | 632 | -30.2% | -70.6% | 80% |
+| 2019–24 | Two budgets (½ Trend, ½ Bear) | -5.0% | -5.4% | 38,500 | 32,734 | 32,669 | 367 | -17.9% | -57.2% | 73% |
+| 2023–26 | Always in | -5.4% | -5.4% | 26,500 | 23,575 | 23,562 | 0 | -29.5% | -44.8% | 100% |
+| 2023–26 | Index trend | +1.2% | +1.0% | 26,500 | 27,206 | 27,121 | 134 | -25.5% | -38.5% | 55% |
+| 2023–26 | Bear markets | -1.4% | -1.5% | 26,500 | 25,727 | 25,677 | 81 | -20.6% | -32.1% | 89% |
+| 2023–26 | Trend + Bear (switch) | +3.1% | +2.5% | 26,500 | 28,317 | 28,005 | 344 | -24.2% | -32.8% | 65% |
+| 2023–26 | Two budgets (½ Trend, ½ Bear) | -0.1% | -0.3% | 26,500 | 26,467 | 26,399 | 107 | -17.8% | -29.1% | 72% |
+
 ## IRR after tax by period, all funds
 
 | Fund | Account | 1999– | 2003– | 2007– | 2011– | 2015– | 2019– | 2023– | Average |
@@ -261,6 +311,16 @@ From `periods.py`: 3,000 at the start and 500 a month, 6-year periods 4 years ap
 | OMX Copenhagen 20 | Bear markets | – | – | – | +7.8% | +7.8% | +6.7% | -4.6% | +4.4% |
 | OMX Copenhagen 20 | Trend + Bear (switch) | – | – | – | +7.4% | +4.5% | +8.2% | -6.9% | +3.3% |
 | OMX Copenhagen 20 | Two budgets (½ Trend, ½ Bear) | – | – | – | +7.2% | +6.0% | +7.4% | -2.8% | +4.4% |
+| Europe tech (EXV3.DE, STOXX Europe 600 Technology fund) | Always in | – | – | – | +9.9% | +11.1% | +8.3% | +7.8% | +9.3% |
+| Europe tech (EXV3.DE, STOXX Europe 600 Technology fund) | Index trend | – | – | – | +4.0% | +2.4% | +4.4% | -6.2% | +1.1% |
+| Europe tech (EXV3.DE, STOXX Europe 600 Technology fund) | Bear markets | – | – | – | +6.3% | +9.0% | +7.9% | +2.4% | +6.4% |
+| Europe tech (EXV3.DE, STOXX Europe 600 Technology fund) | Trend + Bear (switch) | – | – | – | +4.6% | +5.2% | +5.0% | -6.2% | +2.2% |
+| Europe tech (EXV3.DE, STOXX Europe 600 Technology fund) | Two budgets (½ Trend, ½ Bear) | – | – | – | +5.2% | +5.9% | +6.2% | -1.7% | +3.9% |
+| China tech (CQQQ fund) | Always in | – | – | – | +6.2% | +17.1% | -5.2% | -5.4% | +3.2% |
+| China tech (CQQQ fund) | Index trend | – | – | – | -0.9% | +11.9% | -3.6% | +1.0% | +2.1% |
+| China tech (CQQQ fund) | Bear markets | – | – | – | +5.9% | +14.3% | -7.2% | -1.5% | +2.9% |
+| China tech (CQQQ fund) | Trend + Bear (switch) | – | – | – | +0.9% | +13.6% | -6.2% | +2.5% | +2.7% |
+| China tech (CQQQ fund) | Two budgets (½ Trend, ½ Bear) | – | – | – | +2.9% | +13.1% | -5.4% | -0.3% | +2.6% |
 
 ## Always in against Trend + Bear
 
@@ -307,3 +367,26 @@ Largest fall and worst year are time-weighted (deposits taken out). "Under money
 | OMX Copenhagen 20 | 2015–20 | +12.4% | +5.5% | +10.2% | +4.5% | +12.4% | +5.3% | -25.8% | -23.3% | -13.0% | -17.6% | -10.0% | -8.6% |
 | OMX Copenhagen 20 | 2019–24 | +10.9% | +9.9% | +8.9% | +8.2% | +10.9% | +8.2% | -31.6% | -28.0% | -8.0% | -19.8% | -6.0% | -5.9% |
 | OMX Copenhagen 20 | 2023–26 | -6.3% | -6.1% | -6.4% | -6.9% | -6.3% | -6.9% | -54.1% | -41.6% | -23.6% | -22.9% | -32.2% | -21.8% |
+| Europe tech (EXV3.DE, STOXX Europe 600 Technology fund) | 2011–16 | +12.0% | +5.7% | +9.9% | +4.6% | +12.0% | +4.7% | -30.8% | -23.1% | -13.9% | -1.6% | -24.4% | -8.0% |
+| Europe tech (EXV3.DE, STOXX Europe 600 Technology fund) | 2015–20 | +13.4% | +6.4% | +11.1% | +5.2% | +13.4% | +5.8% | -36.7% | -23.3% | -10.2% | -8.0% | -10.5% | -11.0% |
+| Europe tech (EXV3.DE, STOXX Europe 600 Technology fund) | 2019–24 | +10.1% | +6.2% | +8.3% | +5.0% | +10.1% | +5.0% | -40.3% | -33.1% | -28.0% | -19.3% | -18.6% | -6.2% |
+| Europe tech (EXV3.DE, STOXX Europe 600 Technology fund) | 2023–26 | +9.5% | -6.0% | +7.8% | -6.2% | +9.5% | -6.2% | -23.9% | -35.9% | +4.1% | -16.6% | -3.7% | -18.5% |
+| China tech (CQQQ fund) | 2011–16 | +7.6% | +1.5% | +6.2% | +0.9% | +7.6% | +1.0% | -42.1% | -43.5% | -25.4% | -19.1% | -31.5% | -17.1% |
+| China tech (CQQQ fund) | 2015–20 | +20.4% | +16.5% | +17.1% | +13.6% | +20.4% | +15.3% | -43.0% | -34.6% | -34.8% | -20.5% | -23.9% | -22.5% |
+| China tech (CQQQ fund) | 2019–24 | -5.2% | -5.7% | -5.2% | -6.2% | -5.2% | -6.2% | -74.0% | -70.6% | -30.2% | -30.2% | -43.0% | -47.8% |
+| China tech (CQQQ fund) | 2023–26 | -5.4% | +3.1% | -5.4% | +2.5% | -5.4% | +2.3% | -44.8% | -32.8% | -29.5% | -24.2% | -31.3% | -21.1% |
+
+## By fund: Trend + Bear against always in
+
+Averages of each fund's periods (all, and from 2011, the periods every fund has). IRR after tax with everything sold at the end. Sorted by Trend + Bear from 2011.
+
+| Fund | Periods | After tax: switch | always in | From 2011: switch | always in | Largest fall: switch | always in | Deepest fall: switch | always in |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| QQQ (Nasdaq-100 fund) | 7 | +8.4% | +10.0% | +12.6% | +16.8% | -33.9% | -41.8% | -80.4% | -83.1% |
+| SPY (S&P 500 fund) | 7 | +7.5% | +7.4% | +9.5% | +12.3% | -21.8% | -37.0% | -33.1% | -55.4% |
+| KOSPI (^KS11) | 7 | +6.6% | +6.3% | +8.6% | +7.5% | -34.0% | -45.6% | -47.8% | -55.5% |
+| DAX (^GDAXI) | 7 | +8.4% | +5.4% | +7.7% | +8.5% | -22.1% | -43.4% | -43.0% | -72.7% |
+| Nikkei 225 (^N225) | 7 | +2.2% | +4.9% | +6.8% | +11.8% | -37.1% | -43.4% | -52.6% | -63.5% |
+| OMX Copenhagen 20 | 4 | +3.3% | +5.8% | +3.3% | +5.8% | -28.6% | -35.3% | -41.6% | -54.1% |
+| China tech (CQQQ fund) | 4 | +2.7% | +3.2% | +2.7% | +3.2% | -45.3% | -51.0% | -70.6% | -74.0% |
+| Europe tech (EXV3.DE, STOXX Europe 600 Technology fund) | 4 | +2.2% | +9.3% | +2.2% | +9.3% | -28.9% | -32.9% | -35.9% | -40.3% |

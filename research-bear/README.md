@@ -1,6 +1,6 @@
-# Bear markets: the first trade and the spread
+# Bear markets: the first trade, the spread and later trades
 
-A study from 2026-12-07, on Ernest's question (his new default drop is 25%, not yet in STL, where it is 20%): once the market is down 25%, should *Bear markets* wait for a +5% bounce off the low before its first trade, or start at once? Falling further, the next trades buy cheaper; recovering, they buy into the recovery. The +5% costs that much and the market can still fall after it. Then: how many trades, and how far apart (*The spread*). The script is [bear-entry-study.py](bear-entry-study.py).
+A study from 2026-12-07, on Ernest's question (his new default drop is 25%, not yet in STL, where it is 20%): once the market is down 25%, should *Bear markets* wait for a +5% bounce off the low before its first trade, or start at once? Falling further, the next trades buy cheaper; recovering, they buy into the recovery. The +5% costs that much and the market can still fall after it. Then: how many trades, and how far apart (*The spread*); and whether a later trade under the last one should wait for a new bounce. The script is [bear-entry-study.py](bear-entry-study.py).
 
 ## Method
 
@@ -128,10 +128,26 @@ The longest spreads end some cycles later (rearm, data end), so they share fewer
 4. **One trade shows what the spread is for.** Its average is about the same (+2.0%), but per drop it runs from 18% cheaper to 26% dearer than 5 × 10, and its worst is 185% above the year's low (QQQ 2000) against 161%. Spreading doesn't lower the average cost; it limits how much a bad first signal costs.
 5. **The longest spreads lower the worst case** (143% above the low): they were still buying as QQQ fell for 2½ years after 2000. Every other drop pays for that.
 
+## A new bounce before each later trade
+
+Ernest's third question: when the market has fallen under the last trade, should the next trade wait for a new +5% bounce, so a further fall gets bought lower? The variant: trades come every 10 days as today, but a trade due while the close is under the last trade's close waits until the close is 5% above the lowest close since that trade. Compared with the same first trade without the rule (5 trades, drops of 25%):
+
+| First trade | Average cost vs no new bounce: mean | median | standard error | cheaper in | dearer in | Value 1 year on (with / without) | 3 years on |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Wait for +5% | +0.9% | +0.3% | 0.4% | 6 of 30 | 16 of 30 | +12.1% / +13.3% | +32.2% / +33.5% |
+| Buy on the drop | +0.8% | +0.8% | 0.3% | 4 of 30 | 18 of 30 | +11.8% / +12.7% | +32.0% / +33.1% |
+
+At 30% drops it is dearer again (+1.1% and +0.7%); at 20% it makes no difference (+0.2% and +0.1%). It held back 41 of 120 later trades; the 5 trades then took a median 45 days instead of 40, at most 83.
+
+1. **It makes the trades dearer, not cheaper.** The only rule in this study that is worse by more than its noise (about twice its standard error at 25%).
+2. **Why:** without the rule, a trade due in a falling market buys at the falling price. With it, the trade waits for the bounce and buys 5% above the new low, which is usually above where the pace would have bought. A further fall after that bounce is not avoided either. It is the first trade's bounce applied to every trade, and it loses a little each time it applies.
+
 ## Options
 
 - **Keep the bounce.** Same results, no change.
 - **Buy on the drop** (recommended): same results with one rule and one setting fewer (*Bounce off the low*), and the first signal comes on the day of the drop, which is easier to explain ("Down 25%: first trade"). An engine change, so high risk: the stock page's *Buy signal* check, the chart's bounce line and the backtest's figures change with it.
+
+Later trades: no new bounce; buy on the pace, falling or not.
 
 The spread: keep about 40 days, as today's 5 trades every 10 days. Shorter spans are a little worse on average; 70 days or more, clearly worse.
 

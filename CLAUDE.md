@@ -27,7 +27,7 @@ Read these before building a screen. Don't invent copy or behaviour that they al
 - `deploy/`: the Oracle server setup and deploy scripts.
 - `docs/`: the spec and product docs. Keep them in step with what was built.
 - `qa/`: the manual QA sessions an AI agent runs on production (`/qa-session <account email>`). Read [qa/README.md](qa/README.md) before running one. When a feature ships or goes, add or remove its row in `qa/STATE.md`'s coverage map in the same PR.
-- `research-bear/`: a study of *Bear markets*' first trade and spread (script and findings).
+- `research-bear/`: a study of *Bear markets*' first trade, spread and later trades (script and findings).
 - `wireframes/`, `design-system/`: reference material. Don't edit them unless asked.
 
 ## AI tools

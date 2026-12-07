@@ -37,12 +37,17 @@ def rolling_high(c, n):
 
 # Variants. `first`: when the first trade comes ('bounce' = the close ReboundPct above the drop's low, 'hit' = the day the
 # drop is detected). `every`: trading days between trades after the first. `ladder`: instead of a pace, one trade at each
-# of these % under the drop's peak (unfilled ones stay cash). `trades`: how many trades the budget is split into (5 by default).
+# of these % under the drop's peak (unfilled ones stay cash). `rebuy`: a later trade due on the pace while the close is under
+# the last trade's close waits until the close is this % above the lowest close since that trade. `trades`: how many trades the budget is split into (5 by default).
 VARIANTS = {
     'wait': dict(first='bounce', rebound=5, every=10, label='Now: wait for +5% off the low, then every 10 days'),
     'wait10': dict(first='bounce', rebound=10, every=10, label='Wait for +10% off the low, then every 10 days'),
     'wait15': dict(first='bounce', rebound=15, every=10, label='Wait for +15% off the low, then every 10 days'),
+    'wait_rebuy': dict(first='bounce', rebound=5, every=10, rebuy=5,
+                       label='Wait for +5%, then every 10 days; below the last trade, a new +5% bounce first'),
     'hit': dict(first='hit', every=10, label='Buy on the drop, then every 10 days'),
+    'hit_rebuy': dict(first='hit', every=10, rebuy=5,
+                      label='Buy on the drop, then every 10 days; below the last trade, a new +5% bounce first'),
     'hit20': dict(first='hit', every=20, label='Buy on the drop, then every 20 days'),
     'ladder': dict(ladder=None, label='Buy on the drop, then at each further 5% fall'),
 }
@@ -53,7 +58,7 @@ def replay(dates, opn, close, dd, v):
     high = rolling_high(close, HIGH_DAYS)
     phase, cycles, cur = 'normal', [], None
     age = since = 0
-    peak = low = 0.0
+    peak = low = since_low = 0.0
     rearmed = False
     n_trades = v.get('trades', TRADES)
     ladder = [dd + 5 * k for k in range(n_trades)] if 'ladder' in v else None
@@ -95,9 +100,14 @@ def replay(dates, opn, close, dd, v):
             if len(cur['trades']) == n_trades:
                 phase = 'done'
         elif phase == 'accumulating':
-            if (not cur['trades'] or since >= v['every']) and i + 1 < len(close):
+            since_low = min(since_low, p)
+            due = not cur['trades'] or since >= v['every']
+            if due and cur['trades'] and v.get('rebuy'):
+                if p < close[cur['trades'][-1][0]] and p < since_low * (1 + v['rebuy'] / 100):
+                    due = False  # fell under the last trade: wait for a new bounce off the low since then
+            if due and i + 1 < len(close):
                 cur['trades'].append((i, opn[i + 1]))
-                since = 0
+                since, since_low = 0, p
                 if len(cur['trades']) == n_trades:
                     phase = 'done'
     return cycles

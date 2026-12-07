@@ -39,6 +39,8 @@ def rolling_high(c, n):
 # of these % under the drop's peak (unfilled ones stay cash).
 VARIANTS = {
     'wait': dict(first='bounce', rebound=5, every=10, label='Now: wait for +5% off the low, then every 10 days'),
+    'wait10': dict(first='bounce', rebound=10, every=10, label='Wait for +10% off the low, then every 10 days'),
+    'wait15': dict(first='bounce', rebound=15, every=10, label='Wait for +15% off the low, then every 10 days'),
     'hit': dict(first='hit', every=10, label='Buy on the drop, then every 10 days'),
     'hit20': dict(first='hit', every=20, label='Buy on the drop, then every 20 days'),
     'ladder': dict(ladder=None, label='Buy on the drop, then at each further 5% fall'),

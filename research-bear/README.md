@@ -1,6 +1,6 @@
 # Bear markets: wait for the bounce, or buy on the drop?
 
-A study from 2026-12-07, on Ernest's question: once the market is down 25%, should *Bear markets* wait for a +5% bounce off the low before its first trade, or start at once? Falling further, the next trades buy cheaper; recovering, they buy into the recovery. The +5% costs that much and the market can still fall after it. The script is [bear-entry-study.py](bear-entry-study.py).
+A study from 2026-12-07, on Ernest's question (his new default drop is 25%, not yet in STL, where it is 20%): once the market is down 25%, should *Bear markets* wait for a +5% bounce off the low before its first trade, or start at once? Falling further, the next trades buy cheaper; recovering, they buy into the recovery. The +5% costs that much and the market can still fall after it. The script is [bear-entry-study.py](bear-entry-study.py).
 
 ## Method
 
@@ -9,6 +9,7 @@ A study from 2026-12-07, on Ernest's question: once the market is down 25%, shou
 - **Each drop gets fresh money** (3,000), so drops compare one to one. The app keeps one budget for the strategy's life.
 - **Variants:**
   - **Wait** (today): the first trade once the close is 5% above the drop's low, then every 10 days.
+  - **Wait for +10% or +15%:** a deeper bounce, to find a lower bottom.
   - **Buy on the drop:** the first trade on the day the close is 25% down, then every 10 days.
   - **Buy on the drop, every 20 days:** the same, spread over 4 months.
   - **Ladder:** a trade at −25, −30, −35, −40 and −45% from the peak; rungs not reached stay cash.
@@ -23,6 +24,8 @@ A study, not the engine: no fees, no budget across drops, no index fund to compa
 | Variant | Drops | Average cost vs Wait: mean | median | range | Cheaper in | Value 1 year on | 3 years on | Worst paper loss (mean / worst) | Left in cash |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | **Wait** for +5%, every 10 days (today) | 30 | – | – | – | – | +13.3% | +33.5% | −25% / −77% | 0% |
+| Wait for +10% | 30 | +0.3% | +1.5% | −19.3% to +7.0% | 7 of 30 | +12.7% | +32.9% | −24% / −77% | 0% |
+| Wait for +15% | 27 | +1.0% | +3.0% | −16.4% to +9.2% | 8 of 27 | +13.1% | +32.4% | −23% / −77% | 0% |
 | **Buy on the drop**, every 10 days | 30 | +0.2% | 0.0% | −5.6% to +8.2% | 15 of 30 | +12.7% | +33.1% | −26% / −77% | 0% |
 | Buy on the drop, every 20 days | 30 | +0.7% | +1.0% | −9.8% to +10.1% | 11 of 30 | +11.6% | +31.8% | −26% / −78% | 0% |
 | Ladder, −25% to −45% | 20 | −7.5% | −6.8% | −24.8% to +20.9% | 18 of 20 | +12.4% (Wait: +16.3%) | +23.9% (Wait: +29.5%) | −20% / −73% | 27% |
@@ -32,6 +35,8 @@ The ladder's drops are the 20 it shares with Wait; its value columns compare wit
 Buy on the drop against Wait, by index (average cost mean / median, cheaper in): QQQ +0.3% / +0.5%, 4 of 10; KOSPI −0.5% / −0.8%, 8 of 12; DAX +1.2% / +1.0%, 3 of 8.
 
 **Other drops.** At 20% (the template's default, 48 drops) Buy on the drop costs 0.0% on average (median −0.8%, cheaper in 31 of 48); at 30% (22 drops) −0.3% (median −0.5%, 13 of 22). The ladder buys 9% cheaper and leaves about 30% in cash both times, again worse 1 and 3 years on.
+
+**A deeper bounce** is dearer in most drops (median +1.5% at +10%, +3.0% at +15%) and much cheaper in a few (up to 19% when the market fell far after the drop, as KOSPI 1998); the mean is the same. At 20% and 30% drops: medians +1.6% and +0.6% (+10%), +2.4% and +1.3% (+15%).
 
 **Wait's first trade** came a median 5 trading days after the drop, 2.0% above the drop's price (above it in 19 of 30). It is 5% above the *low*, not above the drop's price, and the market often fell further before bouncing.
 
@@ -88,17 +93,18 @@ Buy on the drop against Wait, by index (average cost mean / median, cheaper in):
 
 1. **Waiting for +5% neither helps nor hurts.** Over 30 drops the two cost the same on average (+0.2%, median 0.0%), each cheaper in half of them. It holds at 20% and 30% drops and on each index (within about 1%).
 2. **Why it washes out.** Wait only moves the whole schedule a few days (median 5). Its first trade, a fifth of the money, costs 2% more when the market bounces straight away. When the market keeps falling after the drop (KOSPI 1998, DAX 2002, QQQ autumn 2008), it buys lower, and those cases are the larger ones (up to 7.6% more shares).
-3. **Per drop the gap is small next to the market:** within ±8% of cost, where a drop's 3-year result runs from −69% to +132%.
-4. **Spreading to 20 days doesn't help** (+0.7% dearer on average, worse 1 and 3 years on).
-5. **A price ladder buys cheaper and ends with less.** Its trades cost 7.5% less, but 27% of the money is never invested when the market turns before −45%, and it is 4 to 6 points behind Wait 1 and 3 years on.
-6. **The real loss is buying too early in a long bear market,** and neither rule changes it: QQQ's 2000 drop is −69% three years on under both. The rearm buys every leg of 2000–2002 (six cycles on QQQ).
+3. **Waiting longer finds a lower bottom only rarely.** A bear market has many 5–15% rallies before its low, and a bounce rule buys into the first one. +10% or +15% pays more in most drops for a big saving in a few; on average the same again.
+4. **Per drop the gap is small next to the market:** within ±8% of cost, where a drop's 3-year result runs from −69% to +132%.
+5. **Spreading to 20 days doesn't help** (+0.7% dearer on average, worse 1 and 3 years on).
+6. **A price ladder buys cheaper and ends with less.** Its trades cost 7.5% less, but 27% of the money is never invested when the market turns before −45%, and it is 4 to 6 points behind Wait 1 and 3 years on.
+7. **The real loss is buying too early in a long bear market,** and neither rule changes it: QQQ's 2000 drop is −69% three years on under both. The rearm buys every leg of 2000–2002 (six cycles on QQQ).
 
 ## Options
 
 - **Keep the bounce.** Same results, no change.
 - **Buy on the drop** (recommended): same results with one rule and one setting fewer (*Bounce off the low*), and the first signal comes on the day of the drop, which is easier to explain ("Down 25%: first trade"). An engine change, so high risk: the stock page's *Buy signal* check, the chart's bounce line and the backtest's figures change with it.
 
-Either way, the template's drop is 20%; the question was asked at 25%, and the result is the same at both.
+Either way: the template's drop is 20% and Ernest's new default is 25%. The result is the same at both.
 
 ## Limits
 

@@ -9,7 +9,7 @@ A study from 2026-12-07, after Ernest's idea: *Index trend* sells 3% under the S
 
 - **With Spanish tax, on 6 markets from 1999** (see *Spanish tax, Japan and Denmark*): a little under holding (+6.3% against +6.7% a year after tax, or +6.8% against +8.3% if holding is never sold), with largest falls of −30% against −42%. Better on the DAX, level on the S&P 500, worse on the Nikkei and Denmark.
 
-- **Which index** (from 2007, in euros, after tax; see *Which index, from 2007*): the Nasdaq-100 first (+13.8% a year from 2011), then the S&P 500 (+10.2%) and the DAX (+7.7%, where the switch matches holding with half the falls). Europe tech, Denmark and Japan are last: Index trend whipsaws there.
+- **Which index** (from 2007, in euros, after tax; see *Which index, from 2007*): the Nasdaq-100 first (+13.8% a year from 2011), then the S&P 500 (+10.2%) and the DAX (+7.7%, where the switch matches holding with half the falls). From 1999 the DAX ties the Nasdaq-100 (+8.4% each after tax, in local currency). Europe tech, Denmark and Japan are last: Index trend whipsaws there.
 
 Both hold: the switch pays in falls that end within months (1987, 1990, 2008, 2020, 2022) and costs a lot in the rare fall that lasts years. 2007–2026 has no fall like 2000–02, so it can't show that risk.
 
@@ -144,7 +144,21 @@ The table is in euros, after Spanish tax, with everything sold at the end. "From
 | OMX Copenhagen 20 | +3.6% | +5.8% | – | −29% / −35% | −42% / −54% |
 | Europe tech (EXV3.DE) | +2.2% | +9.3% | – | −29% / −33% | −36% / −40% |
 
-- **The Nasdaq-100 is first by a wide margin,** in euros and in dollars, with Trend + Bear and with holding. In euros it gains more still: the dollar rose against the euro from 2011.
+- **The Nasdaq-100 is first by a wide margin from 2011,** in euros and in dollars, with Trend + Bear and with holding. In euros it gains more still: the dollar rose against the euro from 2011.
+- **The window decides most of that lead.** For Trend + Bear on QQQ:
+
+  | Window | Currency | Tax | Trend + Bear | Always in |
+  | --- | --- | --- | --- | --- |
+  | From 1999 | Dollars | Before tax | +10.2% | +12.2% |
+  | From 1999 | Dollars | After tax | +8.4% | +10.0% |
+  | From 2007 | Dollars | After tax | +11.4% | +15.3% |
+  | From 2011 | Dollars | After tax | +12.6% | +16.8% |
+  | From 2011 | Euros | After tax | +13.8% | +18.2% |
+
+  Dropping 1999–04 and 2003–08 (the dot-com crash and its aftermath) adds about 4 points. Euros add about 1.2, and tax takes away about 2.
+
+  From 1999 (in dollars, after tax), the DAX ties the Nasdaq-100 for Trend + Bear: +8.4% each, against +7.5% for the S&P 500. The DAX does it with half the falls. So the Nasdaq-100's lead depends on the US tech run of 2009–2026.
+- **Holding gains more than Trend + Bear the later the start:** the gap is 1.6 points from 1999 and 4.2 from 2011, because only the early periods have the long crashes where Trend + Bear helped.
 - **The S&P 500 is second.** It has the same ranking with less concentration: 500 stocks against 100, and less tech.
 - **The DAX suits the switch best.** It is the only index where Trend + Bear roughly matches holding (+8.4% against +7.8% since 2007), and it has the smallest falls of all: −19% on average against −36%.
 - **Europe tech and Japan are where the switch does worst:**

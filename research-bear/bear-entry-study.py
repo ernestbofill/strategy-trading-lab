@@ -59,7 +59,6 @@ def replay(dates, opn, close, dd, v):
     phase, cycles, cur = 'normal', [], None
     age = since = 0
     peak = low = since_low = 0.0
-    rearmed = False
     n_trades = v.get('trades', TRADES)
     ladder = [dd + 5 * k for k in range(n_trades)] if 'ladder' in v else None
     for i in range(HIGH_DAYS - 1, len(close)):
@@ -76,13 +75,10 @@ def replay(dates, opn, close, dd, v):
             phase = 'normal'
         elif phase == 'done' and age >= HIGH_DAYS:
             cur['end'] = i
-            phase, rearmed, rearm_today = 'normal', True, True
-        elif phase == 'normal' and rearmed and p >= peak:
-            rearmed = False
+            phase, rearm_today = 'normal', True
 
         if phase == 'normal' and not rearm_today and p <= h * (1 - dd / 100):
             phase, peak, low, age = 'drawdown', h, p, 0
-            rearmed = False
             cur = dict(start=i, peak=peak, hit=p, trades=[], end=None, amount=TOTAL / n_trades)
             cycles.append(cur)
             if ladder is None and v.get('first') == 'hit':
@@ -225,6 +221,7 @@ SPREADS = [(1, 0), (3, 10), (3, 20), (5, 5), (5, 10), (5, 20), (5, 40), (8, 10),
 
 def spread_report(d, dd):
     print(f'\n## The spread, drop of {dd}%\n')
+    data = [load(d, sym) for sym, _ in SYMBOLS]
     for first, entry in (('bounce', 'wait for +5%'), ('hit', 'buy on the drop')):
         print(f'### First trade: {entry}\n')
         # Every column on the drops each spread shares with 5 × 10 (the same start day, all trades bought by both), so rows
@@ -233,7 +230,6 @@ def spread_report(d, dd):
               '| vs 5 × 10: mean | median | range | cheaper in | Value 1 year on (5 × 10) | 3 years on (5 × 10) '
               '| Worst paper loss (mean / worst) |')
         print('| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |')
-        data = [load(d, sym) for sym, _ in SYMBOLS]
         base = [{c['start']: c for c in replay(*x, dd, dict(first=first, rebound=5, every=10))} for x in data]
 
         def avg_cost(c):

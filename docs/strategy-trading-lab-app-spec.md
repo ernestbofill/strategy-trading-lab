@@ -126,7 +126,7 @@ Five templates. The first four exist in the POC; *Your AI's top picks* is new. U
 - Later steps: while the close is above the last step's price (the open it was bought at), so a step is only added while the turn is working, and at most 10% above it (`stepChasePct`, the chase limit; further above it waits for a pullback). The cooldown sets the pace (STL's own rule, Ernest 2026-11-21; the chase limit replaced the 10-trading-day timer, Ernest 2026-12-05). The POC earns them by milestones instead (back above the SMA 200, golden cross, within 15% of the 52-week high, a breakout after an 8% pullback, each within 8% above its level); STL removed them (#268). Cooldown 10 calendar days (the POC's 5; Ernest, 2026-12-05).
 
 **Bear markets (Bear-market accumulation)**
-- Normal → Drawdown (−25% from the high of the last 6 months for new strategies since 2026-12-07: template version 2, research-bear/; the catalogue's tested 20% is version 1) → track the new low → Signal (+5% above the lowest low; first step) → Accumulating (one step every 2 weeks, 5 steps by default) → Done.
+- Normal → Drawdown (−25% from the high of the last 6 months for new strategies since 2026-12-07: a new template version, research-bear/; the catalogue's tested 20% is version 1) → track the new low → Signal (+5% above the lowest low; first step) → Accumulating (one step every 2 weeks, 5 steps by default) → Done.
 - Resets on a new high, or once the cycle's buys are done and the drop was first seen at least 126 trading days ago; then a new fall of the same size starts a new cycle.
 
 **Index trend (`index_trend`)**
@@ -278,7 +278,7 @@ Five templates. The first four exist in the POC; *Your AI's top picks* is new. U
 | --- | --- | --- |
 | Winners at a discount | "Buy the dip" | "A stock on a strong run takes a small step back. The strategy signals that dip." |
 | The comeback | "Stocks on the rise" | "A stock that fell a lot starts to recover. The strategy looks for a confirmed turnaround." |
-| Bear markets | "When the market is on sale" | "When the whole market falls 25%, the strategy signals buys of a broad S&P 500 fund a little at a time as it recovers." |
+| Bear markets | "When the market is on sale" | "When the whole market falls hard, the strategy signals buys of a broad S&P 500 fund a little at a time as it recovers." |
 | Index trend | "Take the wins, dodge the losses" | "The strategy signals a buy of a broad index fund when the market moves into an uptrend, and a sale when the trend turns down." |
 | Your AI's top picks | "Let your AI do the reading" | "Every 2 weeks the AI scores each stock from 0 to 100, and the top score should get a position. Use your own AI." |
 

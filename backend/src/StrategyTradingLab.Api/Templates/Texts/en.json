@@ -284,7 +284,7 @@
   "bear": {
     "name": "Bear markets",
     "tagline": "When the market is on sale",
-    "idea": "When the whole market falls 20%, the strategy signals buys of a broad S&P 500 fund a little at a time as it recovers.",
+    "idea": "When the whole market falls 25%, the strategy signals buys of a broad S&P 500 fund a little at a time as it recovers.",
     "rationale": "Big market crashes are rare and scary, and most people sell. Instead of guessing the bottom, the strategy waits for the first bounce and then signals buys a little at a time while prices are still low.",
     "rules": [
       {
@@ -304,7 +304,7 @@
       "scope": "An S&P 500 fund (SPY), 2011–2026. Big drops are rare: it may not signal for years.",
       "years": "2011–2026 (traded 2019–22)",
       "universe": "An S&P 500 fund (SPY)",
-      "testedDefaults": "The tested defaults: €3,000 budget, 5 trades of €600.",
+      "testedDefaults": "The tested defaults: €3,000 budget, 5 trades of €600, a drop of 20% (25% now).",
       "stories": {
         "2011–14": "No 20% fall: no trade",
         "2015–18": "No 20% fall: no trade",

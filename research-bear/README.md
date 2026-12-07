@@ -151,7 +151,7 @@ Later trades: no new bounce; buy on the pace, falling or not.
 
 The spread: keep about 40 days, as today's 5 trades every 10 days. Shorter spans are a little worse on average; 70 days or more, clearly worse.
 
-Either way: the template's drop is 20% and Ernest's new default is 25%. The result is the same at both.
+The drop: 25%, STL's default since #303 (it was 20%). The results above are the same at both.
 
 ## Limits
 

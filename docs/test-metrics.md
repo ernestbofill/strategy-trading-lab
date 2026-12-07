@@ -28,6 +28,7 @@ Newest first. *Where* is `local` or `CI`. *Test* is the file and test name (or t
 
 | Date | PR | Where | Suite | Test | Tests | Verdict | Cause and fix |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-07 | #303 | local | Backend (xUnit) | `BacktestSimulatorTests.With_money_for_every_signal_it_trades_the_POCs_signals_at_the_next_open` (bear-SPY-3800) | 1 | FP | It compares with the POC's signals, made at a 20% drop; the default became 25%. The test pins 20%, as the golden test does. |
 | 2026-12-05 | #300 | CI | Backend (xUnit) | `StrategyEvaluatorTests.A_trend_strategy_buys_all_in_sells_all_out_and_reinvests_the_proceeds_on_the_next_buy` | 1 | FP | Its prices put the next buy 6 days after the sale, built for the old 5-day cooldown; the default became 10. The test pins a 5-day cooldown. |
 | 2026-12-05 | #300 | local | Backend (xUnit) | `RuleChecksTests.The_comeback` (VRT-800, NOW-2400) | 2 | FP | The widened window check compared closes with the lastStep levels rounded to the cent; closes within half a cent of the chase limit read the wrong side. Half-cent tolerance at the bounds. |
 | 2026-11-26 | #291 | local | Backend (xUnit) | `ModelTests.Budget_is_a_complex_type_in_three_columns` | 1 | FP | The budget gained its fourth column, `budget_monthly_limit` (item 57); the test names the four. |

@@ -2566,3 +2566,23 @@ BEGIN
 END $EF$;
 COMMIT;
 
+START TRANSACTION;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261207114431_BearTwentyFivePctDefault') THEN
+    UPDATE template_versions
+    SET defaults = jsonb_set(defaults, '{drawdownPct}', '25')
+    WHERE template_key = 'bear' AND (defaults->>'drawdownPct')::numeric = 20;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261207114431_BearTwentyFivePctDefault') THEN
+    INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
+    VALUES ('20261207114431_BearTwentyFivePctDefault', '10.0.4');
+    END IF;
+END $EF$;
+COMMIT;
+

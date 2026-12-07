@@ -81,7 +81,8 @@ public class EngineGoldenTests
         var golden = Load(name);
         var bars = Bars(golden);
 
-        var days = RulesRunner.Run(new BearRules(bars, new BearParams()), bars, new StepPlan(5));
+        // The POC's drop: 20% (the template's default is 25% since research-bear/).
+        var days = RulesRunner.Run(new BearRules(bars, new BearParams { DrawdownPct = 20 }), bars, new StepPlan(5));
 
         Matches(golden, days);
     }

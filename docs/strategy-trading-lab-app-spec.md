@@ -126,8 +126,8 @@ Five templates. The first four exist in the POC; *Your AI's top picks* is new. U
 - Later steps: while the close is above the last step's price (the open it was bought at), so a step is only added while the turn is working, and at most 10% above it (`stepChasePct`, the chase limit; further above it waits for a pullback). The cooldown sets the pace (STL's own rule, Ernest 2026-11-21; the chase limit replaced the 10-trading-day timer, Ernest 2026-12-05). The POC earns them by milestones instead (back above the SMA 200, golden cross, within 15% of the 52-week high, a breakout after an 8% pullback, each within 8% above its level); STL removed them (#268). Cooldown 10 calendar days (the POC's 5; Ernest, 2026-12-05).
 
 **Bear markets (Bear-market accumulation)**
-- Normal → Drawdown (−20% from the high of the last 6 months) → track the new low → Signal (+5% above the lowest low; first step) → Accumulating (one step every 2 weeks, 5 steps by default) → Done.
-- Resets on a new high, or once the cycle's buys are done and the drop was first seen at least 126 trading days ago; then a new 20% fall starts a new cycle.
+- Normal → Drawdown (−25% from the high of the last 6 months for new strategies since 2026-12-07: a new template version, research-bear/; the catalogue's tested 20% is version 1) → track the new low → Signal (+5% above the lowest low; first step) → Accumulating (one step every 2 weeks, 5 steps by default) → Done.
+- Resets on a new high, or once the cycle's buys are done and the drop was first seen at least 126 trading days ago; then a new fall of the same size starts a new cycle.
 
 **Index trend (`index_trend`)**
 - Buy signal: the close is more than 3% above the SMA 200. Sell signal: the close is more than 3% below it. In between, the trend stays what it was.
@@ -278,7 +278,7 @@ Five templates. The first four exist in the POC; *Your AI's top picks* is new. U
 | --- | --- | --- |
 | Winners at a discount | "Buy the dip" | "A stock on a strong run takes a small step back. The strategy signals that dip." |
 | The comeback | "Stocks on the rise" | "A stock that fell a lot starts to recover. The strategy looks for a confirmed turnaround." |
-| Bear markets | "When the market is on sale" | "When the whole market falls 20%, the strategy signals buys of a broad S&P 500 fund a little at a time as it recovers." |
+| Bear markets | "When the market is on sale" | "When the whole market falls hard, the strategy signals buys of a broad S&P 500 fund a little at a time as it recovers." |
 | Index trend | "Take the wins, dodge the losses" | "The strategy signals a buy of a broad index fund when the market moves into an uptrend, and a sale when the trend turns down." |
 | Your AI's top picks | "Let your AI do the reading" | "Every 2 weeks the AI scores each stock from 0 to 100, and the top score should get a position. Use your own AI." |
 
@@ -338,7 +338,7 @@ Five templates. The first four exist in the POC; *Your AI's top picks* is new. U
 *Bear markets* (`ReviewDrop`)
 - The idea: "Big market crashes are rare and scary, and most people sell. Instead of guessing the bottom, the strategy waits for the first bounce and then signals buys in small trades while prices are still low."
 - It signals when:
-  1. "**The market fell hard:** the S&P 500 is 20% or more below its high."
+  1. "**The market fell hard:** the S&P 500 is 25% or more below its high."
   2. "**The first bounce:** it climbs 5% off its low. That's the first trade."
   3. "**Then at a pace:** one more trade every 2 weeks, until the budget is used."
 - Fund: "[S&P 500 fund name]" / "Tracks the 500 largest US companies" / "Change".
@@ -422,7 +422,7 @@ Five templates. The first four exist in the POC; *Your AI's top picks* is new. U
 
 | Group | Sentence | Default | Step | Min–max |
 | --- | --- | --- | --- | --- |
-| Candidate (the drop) | "A drop is at least [n]% below the recent high." | 20% | 5 | 10–40 |
+| Candidate (the drop) | "A drop is at least [n]% below the recent high." | 25% | 5 | 10–40 |
 | Candidate (the drop) | "The recent high is the highest close of the last [n] trading days." | 126 | 21 | 63–252 |
 | Buy signal | "The first trade comes [n]% above the drop's lowest close." | 5% | 1 | 1–15 |
 | Pace | "Then one trade every [n] trading days." | 10 | 5 | 5–30 |
@@ -460,7 +460,7 @@ The settings are available when starting a strategy and on a running one (Tune t
 - H1: "How we tested"
 - Intro: "We ran the template's rules on past prices, day by day, as if it had been running then. Here's exactly how."
 - Two columns from 1024px: the main column (left, 3fr) holds **"By period"** and **"How a test runs"** so the results table has full width; the aside column (right, 2fr) holds **"The data"** and the warning box **"What a backtest can't show"**.
-- **"By period"**: a table "Period", then "A year, on average" and "Worst year" (each with "Template" and the index name), "Alpha" (with an "i" explaining direct alpha), and an optional "Story" column; rows "2011–14", "2015–18", "2019–22", "2023–26", "All" (STL's own backtest, `docs/backtest.md`, *The templates' figures*). For *Bear markets*, a period with no 20% fall reads "No 20% fall: no trade". For *Index trend*, tabs above the table switch between the 6 tested indexes (S&P 500 first).
+- **"By period"**: a table "Period", then "A year, on average" and "Worst year" (each with "Template" and the index name), "Alpha" (with an "i" explaining direct alpha), and an optional "Story" column; rows "2011–14", "2015–18", "2019–22", "2023–26", "All" (STL's own backtest, `docs/backtest.md`, *The templates' figures*). For *Bear markets*, a period with no fall reads "No 20% fall: no trade" (its figures were tested at a 20% drop; to re-run at 25%). For *Index trend*, tabs above the table switch between the 6 tested indexes (S&P 500 first).
 - Caption under table: "All figures are yearly averages. Each period is an independent test that starts with fresh money."
 - **"How a test runs"**:
   - "The rules are checked once a day, after the close, as in the app."
@@ -620,7 +620,7 @@ The same three settings can be changed later from the strategy page (not drawn).
     - "CANDIDATE" with "No budget left for its trades" when the rules call for a trade the budget has no room for today (no signal was made; it signals once there is money, while the window stays open).
     - Rows are ordered: waiting for you, signal, building, holding, watching, then the rest; by name within each.
     - Every row opens the stock's page; a waiting signal is answered from there ("Answer the signal").
-    - *Bear markets* shows "NOT A CANDIDATE" with "[n]% below its high (drop at 20%)" in normal markets and "CANDIDATE" with "[n]% above its low (needs 5%)" once a 20% drop is underway, "BUILDING" ("[n] of [max] trades"), and "DONE" ("This drop's trades are bought") once all steps of the drop are bought. Each drop counts only the signals and buys from that drop's first step (`cycleStart`), so a later drop after the budget is used up shows "CANDIDATE" with "No budget left for its trades".
+    - *Bear markets* shows "NOT A CANDIDATE" with "[n]% below its high (drop at 25%)" in normal markets and "CANDIDATE" with "[n]% above its low (needs 5%)" once a 25% drop is underway, "BUILDING" ("[n] of [max] trades"), and "DONE" ("This drop's trades are bought") once all steps of the drop are bought. Each drop counts only the signals and buys from that drop's first step (`cycleStart`), so a later drop after the budget is used up shows "CANDIDATE" with "No budget left for its trades".
     - *Index trend* shows "CANDIDATE" ("[n]% from the buy line", or "Below its long trend" before the checks are stored) when not holding, like the other templates, and "HOLDING" ("In the market") when holding. (It said "OUT OF THE MARKET" until #156, which read like a verdict on the market next to a fund close to its buy line.)
     - Live, the pill says where the user is: a step skipped or missed isn't held. When the rules still read a step held that the user's trades don't show (*Bear markets*' own step count, a trade deleted), an all-in or *Index trend* stock is "CANDIDATE" and a stepped one a candidate.
   - On the right: the stock's own result "[+X.X%]" with "You €[invested] in" (simulation: "€[invested] in"), or "–" with "No buys yet".

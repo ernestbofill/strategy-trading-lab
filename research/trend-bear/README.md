@@ -7,9 +7,11 @@ A study from 2026-12-07, after Ernest's idea: *Index trend* sells 3% under the S
 - **From 2007, with monthly deposits** (6-year periods, QQQ, SPY, DAX and KOSPI; see *6-year periods from 2007*): the switch beats Index trend on average on all four funds (+13.8% against +12.6% a year on QQQ, +11.0% against +9.8% on SPY). By period it is ahead in 13 of 20, level in 6 (no 25% fall) and 0.7 points behind in 1. The cost: a deeper fall in 2007–12 (SPY −30% against −13%).
 - **From 1972 to 2026 on the Nasdaq** (one sum, no deposits; the sections after the 6-year one): it loses to Index trend, because it buys too early in long bear markets (1973–74, 2000–02). On QQQ since 2000: +6.1% a year against +8.0%, deepest fall −77% against −40%.
 
+- **With Spanish tax, on 6 markets from 1999** (see *Spanish tax, Japan and Denmark*): a little under holding (+6.3% against +6.7% a year after tax, or +6.8% against +8.3% if holding is never sold), with largest falls of −30% against −42%. Better on the DAX, level on the S&P 500, worse on the Nikkei and Denmark.
+
 Both hold: the switch pays in falls that end within months (1987, 1990, 2008, 2020, 2022) and costs a lot in the rare fall that lasts years. 2007–2026 has no fall like 2000–02, so it can't show that risk.
 
-Files: [study.py](study.py) (the long replay), [periods.py](periods.py) (the 6-year periods with deposits), [fetch.py](fetch.py) (downloads the prices), [results.md](results.md) and [results-6y.md](results-6y.md) (every table the scripts print; [results-6y-cash0.md](results-6y-cash0.md) with no interest on cash, [results-6y-from1999.md](results-6y-from1999.md) from 1999).
+Files: [study.py](study.py) (the long replay), [periods.py](periods.py) (the 6-year periods with deposits), [fetch.py](fetch.py) (downloads the prices), [results.md](results.md) and [results-6y.md](results-6y.md) (every table the scripts print; [results-6y-cash0.md](results-6y-cash0.md) with no interest on cash, [results-6y-from1999.md](results-6y-from1999.md) from 1999, with tax, Japan and Denmark).
 
 ## 6-year periods from 2007
 
@@ -79,6 +81,45 @@ Averages over the 7 periods. "Largest fall" and "worst year" are time-weighted (
 
 So from 1999 the switch earns about what holding earns (ahead on the S&P 500, the DAX and KOSPI, behind on the Nasdaq-100) with a third less of the falls, except in a 2000-style Nasdaq crash, where it protects almost nothing.
 
+## Spanish tax, Japan and Denmark
+
+Ernest's third check (2026-12-07): approximate Spanish tax, and the Nikkei 225 and the OMX Copenhagen 20 (Denmark's main index) next to the four funds. Same periods from 1999. All tables: [results-6y-from1999.md](results-6y-from1999.md).
+
+The tax, as in the research branch's `trend_deposits.py`:
+
+- Gains on sales and the cash's interest are taxed at the savings rates (19% to 6,000, 21% to 50,000, 23% to 200,000, 27% to 300,000, 30% above).
+- Losses offset gains, carried 4 years.
+- The tax is paid on 1 July of the next year from outside money, counted as money put in.
+- At the end, two cases:
+  - **sold**: everything is sold and taxed;
+  - **kept**: the holding is kept and its gains are left untaxed. This is holding's best case: always in never pays tax, while the switch pays on each of Trend's exits.
+
+Averages over the periods (switch / always in):
+
+| Fund | Periods | IRR | After tax, sold | After tax, kept | Largest fall | Under money put in |
+| --- | --- | --- | --- | --- | --- | --- |
+| QQQ | 7 | +10.2% / +12.2% | +8.4% / +10.0% | +9.1% / +12.2% | −33.9% / −41.8% | −16.2% / −22.5% |
+| SPY | 7 | +9.2% / +9.1% | +7.5% / +7.4% | +8.2% / +9.1% | −21.8% / −37.0% | −11.2% / −22.2% |
+| DAX | 7 | +10.3% / +6.7% | +8.4% / +5.4% | +9.0% / +6.7% | −22.1% / −43.4% | −11.7% / −29.4% |
+| KOSPI | 7 | +8.5% / +7.6% | +6.6% / +6.3% | +6.9% / +7.6% | −34.0% / −45.6% | −14.7% / −25.5% |
+| Nikkei 225 | 7 | +3.3% / +6.4% | +2.2% / +4.9% | +2.5% / +6.4% | −37.1% / −43.4% | −22.2% / −28.5% |
+| OMX Copenhagen 20 | 4 | +4.6% / +7.4% | +3.3% / +5.7% | +3.5% / +7.4% | −28.6% / −35.3% | −11.3% / −18.8% |
+| All 39 | | +7.9% / +8.3% | +6.3% / +6.7% | +6.8% / +8.3% | −29.7% / −41.5% | −14.8% / −24.9% |
+
+- **Tax** takes about 1.6 points a year from both when everything is sold at the end. When the holding is kept, the switch trails holding by 1.5 points instead of 0.4: Trend's exits make taxable sales.
+- **Japan and Denmark** are worse for the switch than holding: Index trend whipsaws there. Nikkei 2019–24: +0.3% against +12.8%. OMX Copenhagen 20 2015–20: +5.5% against +12.4%. Falls are still shallower: the Nikkei −37% against −43%, Denmark −29% against −35%. Both are in Denmark's 2023–26 Novo Nordisk fall (−42% against −54%), with returns level (−6.1% against −6.3%).
+- **Against Index trend alone** (from 2007, after tax, sold), the switch is ahead on five of the six: QQQ +11.4% against +10.4%, SPY +9.1% against +8.1%, DAX +8.4% against +5.8%, KOSPI +7.4% against +5.5%, Nikkei +4.5% against +3.8%. Denmark is the exception: +3.3% against +4.4%.
+
+So with tax, across 6 markets, the switch earns a little less than holding: 0.4 points a year less if everything is sold at the end, 1.5 if the holding is kept. Its largest falls are about 30% smaller (−30% against −42%), and shallower in 33 of 39 periods. It is clearly better on the DAX, level on the S&P 500, and worse on the Nikkei and Denmark.
+
+Data notes:
+
+- The Nikkei 225 and the OMX Copenhagen 20 are price indexes: there are no dividends in either account.
+- The OMX Copenhagen 20's history (the Nasdaq index site's export) starts on 2008-11-17, so Denmark has 4 periods, from 2011.
+- The Copenhagen export has no opening prices, so its trades fill at the next day's close.
+- Its 3 zero closes are dropped.
+- The Nikkei's 2026 prices were checked against the 1321.T fund.
+
 ## The rules replayed (one sum, 1972–2026)
 
 The templates' defaults, as `Engine/TrendRules.cs` and `Engine/BearRules.cs` decide them:
@@ -146,14 +187,14 @@ All on QQQ, 2000–2026 (the other two indexes in [results.md](results.md)).
 
 ## What it leaves out
 
-It is a study, not the engine: one fund, all in or all out, no monthly limit, no dividends on the indexes, no interest on cash (which flatters both hybrids and holding against Index trend, out of the market 28% of the time). Few episodes decide each figure: 7 to 13 switches per series. The S&P 500 isn't tested: its crashes are shallower, so a 25% switch would fire less often.
+It is a study, not the engine: one fund, all in or all out, no monthly limit, no dividends on the indexes, no tax (except in the 6-year periods), no interest on cash (which flatters both hybrids and holding against Index trend, out of the market 28% of the time). Few episodes decide each figure: 7 to 13 switches per series. The S&P 500 isn't tested: its crashes are shallower, so a 25% switch would fire less often.
 
 ## If Ernest wants to take it further
 
 From 2007 the switch is worth having: it beats Index trend on every fund tested. Its risk is a fall that lasts years, which only the longer test shows (2000–02 on the Nasdaq). Before it becomes a template or a setting of Index trend:
 
 - **A guard for long bear markets,** tested on both windows: Bear's trades only once the SMA 50 turns up again, or Bear with half the cash and Trend's rules for the rest. A guard that keeps most of 2007–2026's gain and avoids most of 2000–02's loss is the one to build.
-- **Tax** isn't in these figures. The research branch's `trend_deposits.py` adds Spanish tax; the switch could run through it the same way.
+- **Tax:** approximate Spanish tax is in `periods.py` (see *Spanish tax, Japan and Denmark*). The open question is whether the switch's taxable exits are worth their cost against a holding kept for decades.
 
 ## Running it
 

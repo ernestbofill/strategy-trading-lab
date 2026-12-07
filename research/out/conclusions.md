@@ -1131,3 +1131,26 @@ account, with eToro's costs and the Nasdaq extra buys.
   trails QQQ by about 1 point a year. 2024–25 is semiconductors and grid and power, the groups chosen in 2026.
 - **After tax the gap holds:** 15.93% against 14.82% held to the end and both sold (16.76% without momentum), as QQQ, like
   SPY, is never sold until then.
+
+### Index trend with monthly deposits, against always in (QQQ and SPY)
+
+`python research/trend_deposits.py` (`out/trend-deposits.md`): 3,000 + 500 a month into one fund. *Always in*: each deposit
+bought at the month's first open. *Trend*: the Index trend rules, deposits bought while in and kept as cash at 3% while
+out. $1 + 0.05% a trade; Spanish tax on sales and interest each year, everything sold and taxed at the end. A Python study of
+the rules, not the engine.
+
+| QQQ | IRR: always in | IRR: trend | After all tax: always in | After all tax: trend | Largest fall: always in | trend |
+|---|---|---|---|---|---|---|
+| 2000–2026 (164,500 put in) | 14.57% | 11.83% | 1,313,889 | 879,533 | −83.3% | −31.8% |
+| 2005–2026 (134,500) | 16.73% | 12.96% | 895,103 | 577,707 | −53.5% | −26.8% |
+| 2007–14 / 2011–18 / 2015–22 / 2019–26 (50,500 each) | 17.0 / 14.5 / 12.1 / 18.1% | 13.1 / 10.3 / 13.8 / 15.4% | | | | |
+
+- **The trend costs money with monthly deposits:** 2.7 to 3.8 points of IRR a year on QQQ over 2000–2026 and 2005–2026,
+  434,000 less after tax over 27 years. It wins one of the four 8-year periods (2015–22). SPY is the same: 11.06% against
+  9.48% over 2000–2026, the trend ahead only in 2007–14.
+- **Even with the 2000–02 crash in:** the trend avoids most of QQQ's −83% (−32%), and still ends a third lower.
+- **Why:** with monthly deposits a crash is when the money buys cheapest; the trend keeps the deposits in cash exactly then
+  and buys back once the price is 3% above the SMA 200, after the rebound has started (2009 −22 points, 2023 −21, 2019 −18).
+  Whipsaws add to it: 2015 and 2016 cost QQQ 29 points.
+- **What it buys is a smaller fall:** largest fall −27% to −32% against −53% to −83%, worst year −14% against −42%.
+- **3% on cash every year flatters the trend** (rates were near 0 in 2009–2021); the result is a ceiling for it.

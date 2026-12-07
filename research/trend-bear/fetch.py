@@ -6,7 +6,7 @@ The data folder is gitignored: Yahoo's prices are not ours to commit.
 """
 import sys, time, urllib.request
 
-SYMBOLS = {'QQQ': 'QQQ', 'NDX': '%5ENDX', 'IXIC': '%5EIXIC', 'SPY': 'SPY', 'GDAXI': '%5EGDAXI', 'KS11': '%5EKS11',
+SYMBOLS = {'QQQ': 'QQQ', 'NDX': '%5ENDX', 'IXIC': '%5EIXIC', 'SPY': 'SPY', 'GDAXI': '%5EGDAXI', 'TECDAX': '%5ETECDAX', 'KS11': '%5EKS11',
            'N225': '%5EN225', 'EXV3': 'EXV3.DE', 'CQQQ': 'CQQQ', 'KODEX200': '069500.KS', 'EWY': 'EWY', 'NIKKEI_ETF': '1321.T',
            'EWJ': 'EWJ', 'KWEB': 'KWEB', 'EURUSD': 'EURUSD%3DX', 'EURJPY': 'EURJPY%3DX', 'EURKRW': 'EURKRW%3DX',
            'EURDKK': 'EURDKK%3DX'}

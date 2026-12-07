@@ -36,7 +36,7 @@ FEE, SPREAD = 1.0, 0.0005
 SMA_DAYS, BAND, CHASE, COOLDOWN = 200, 0.03, 0.10, 10
 DROP, HIGH_DAYS, REBOUND, STEP_EVERY, STEPS = 0.25, 126, 0.05, 10, 5
 INITIAL, MONTHLY = 3000.0, 500.0
-FUNDS = [('QQQ', 'QQQ (Nasdaq-100 fund)'), ('SPY', 'SPY (S&P 500 fund)'), ('GDAXI', 'DAX (^GDAXI)'), ('KS11', 'KOSPI (^KS11)'),
+FUNDS = [('QQQ', 'QQQ (Nasdaq-100 fund)'), ('SPY', 'SPY (S&P 500 fund)'), ('GDAXI', 'DAX (^GDAXI)'), ('TECDAX', 'TecDAX (^TECDAX)'), ('KS11', 'KOSPI (^KS11)'),
          ('N225', 'Nikkei 225 (^N225)'), ('OMXC20', 'OMX Copenhagen 20'),
          ('EXV3', 'Europe tech (EXV3.DE, STOXX Europe 600 Technology fund)'), ('CQQQ', 'China tech (CQQQ fund)')]
 # Each series' currency; --eur turns it into euros with Yahoo's daily rate (the currency per euro).

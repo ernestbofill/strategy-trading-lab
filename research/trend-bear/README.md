@@ -142,6 +142,7 @@ The table is in euros, after Spanish tax, with everything sold at the end. "From
 | China tech (CQQQ) | +5.0% | +4.4% | – | −43% / −50% | −63% / −71% |
 | Nikkei 225 | +4.0% | +9.4% | +2.6% | −27% / −32% | −39% / −52% |
 | OMX Copenhagen 20 | +3.6% | +5.8% | – | −29% / −35% | −42% / −54% |
+| TecDAX | +3.1% | +8.1% | +3.6% | −30% / −36% | −59% / −61% |
 | Europe tech (EXV3.DE) | +2.2% | +9.3% | – | −29% / −33% | −36% / −40% |
 
 - **The Nasdaq-100 is first by a wide margin from 2011,** in euros and in dollars, with Trend + Bear and with holding. In euros it gains more still: the dollar rose against the euro from 2011.
@@ -164,6 +165,10 @@ The table is in euros, after Spanish tax, with everything sold at the end. "From
 - **Europe tech and Japan are where the switch does worst:**
   - **Europe tech:** +2.2% against +9.3% for holding. Index trend sold and bought back again and again (2023–26: −6.2% against +7.8%), and no fall reached 25%, so Bear had nothing to buy.
   - **Japan:** +4.0% against +9.4%, for the same reason (see *Spanish tax, Japan and Denmark*).
+- **TecDAX (German tech, 30 stocks)** does worse than the DAX on every measure. It is on Yahoo from 1998 (the years before its 2003 launch are back-calculated) and matches its iShares fund within fees from 2008.
+  - **From 2011:** +3.1% against +8.1% for holding, because Index trend whipsawed (2019–24: −1.2%; 2023–26: −5.1%).
+  - **From 1999:** −0.3% a year against +8.4% on the DAX. In 2000–02 it fell 97%, and Bear bought into that fall (1999–04: −14.3%).
+  - **Index trend alone** did better there: +3.9% from 1999.
 - **China tech:** the switch is ahead of holding (+5.0% against +4.4%), but both are low, and the falls are the deepest in the table (−63% against −71%).
 
 Caveats:

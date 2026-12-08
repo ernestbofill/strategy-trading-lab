@@ -129,6 +129,44 @@ Each value moved one at a time (`out/trend-bear-tests.md`, sections 2 and 3):
 - **Trades a day late** (at the next close) cost the DAX 0.6 points and help QQQ by 0.3: no sign that the results depend
   on trading at the signal's close.
 
+## Against a fixed mix of 70% stock and 30% cash
+
+The simplest way to be safer than always in: 70% of each deposit bought, 30% kept as cash at 3%, the account brought back to
+70/30 each January (a sale is taxed). No signals (`out/trend-bear-tests.md`, section 5).
+
+| Index | Line | Average IRR | After tax | Profit | After tax | Worst year | Largest fall |
+|---|---|---|---|---|---|---|---|
+| DAX | Always in | 7.4% | 7.4% | 64,169 | 64,169 | −44% (2002) | −73% |
+| DAX | 70/30 | 6.4% | 6.3% | 54,022 | 52,868 | −31% (2002) | −58% |
+| DAX | Trend + Bear | 10.8% | 10.1% | 96,252 | 89,818 | −21% (2002) | −43% |
+| QQQ | Always in | 13.3% | 13.3% | 128,381 | 128,381 | −42% (2008) | −83% |
+| QQQ | 70/30 | 10.8% | 10.6% | 98,019 | 96,525 | −29% (2008) | −68% |
+| QQQ | Trend + Bear | 12.4% | 11.8% | 115,491 | 111,046 | −35% (2001) | −72% |
+| SPY | Always in | 10.1% | 10.1% | 90,691 | 90,691 | −37% (2008) | −55% |
+| SPY | 70/30 | 8.3% | 8.1% | 71,216 | 70,029 | −26% (2008) | −41% |
+| SPY | Trend + Bear | 11.0% | 10.6% | 100,275 | 96,565 | −16% (2022) | −29% |
+
+One account, 1999 to today:
+
+| Index | Line | IRR | After tax | Profit | After tax | Worst year | Largest fall |
+|---|---|---|---|---|---|---|---|
+| DAX | 70/30 | 6.7% | 6.4% | 321,505 | 307,846 | −31% (2002) | −58% |
+| DAX | Trend + Bear | 10.3% | 8.9% | 759,563 | 669,923 | −21% (2002) | −43% |
+| QQQ | 70/30 | 11.4% | 11.0% | 963,926 | 915,393 | −29% (2008) | −68% |
+| QQQ | Trend + Bear | 11.7% | 10.3% | 1,024,588 | 857,523 | −35% (2001) | −72% |
+| SPY | 70/30 | 8.7% | 8.4% | 530,334 | 506,660 | −25% (2008) | −41% |
+| SPY | Trend + Bear | 9.8% | 8.3% | 684,464 | 562,038 | −16% (2022) | −29% |
+
+- **On the DAX and SPY, Trend + Bear beats the mix on every measure:** more return and smaller falls. On the DAX: 10.8%
+  against 6.4% a year, the worst year −21% against −31%. The mix only cuts the falls by holding less stock; the trend
+  rules cut them more and keep more of the return.
+- **On QQQ it is a trade-off.** Over the 5-year periods Trend + Bear returns more (11.8% against 10.6% after tax), but
+  the mix has the milder worst year (−29% against −35%) and fall (−68% against −72%). Over 27 years the mix ends ahead
+  after tax (915,393 against 857,523 of profit), because it sells little and pays little tax along the way.
+- **The weak spot is the same as before:** the 2000–02 bust on QQQ, where the bear state invested its cash too early.
+  The mix's 30% cash and yearly rebalancing (buying stock each January after a fall) held up better there.
+- **On the Nikkei** the mix keeps most of always in's return (6.7% against 7.8%) and Trend + Bear doesn't (3.6%).
+
 ## Variants: a broken rebound pauses the steps
 
 A close below the crash low pauses the steps, with the count kept, until a new 5% rebound from the new low. *Pause*: that

@@ -10,6 +10,7 @@ The same accounts (3,000 + 500 a month, cash at 3%, 20% tax paid each July, the 
   3. The SMA's length in finer steps, and the periods started in 2000 or 2001 instead of 1999.
   4. Variants: a close below the crash low pauses the bear's steps (the count kept) until a new 5% rebound, which resumes
      them at once, or at least 10 trading days after the last step.
+  5. Against a fixed mix: 70% of each deposit bought, 30% kept as cash at 3%, back to 70/30 each January.
 
 Costs a buy or sale: 0.15% on QQQ and SPY, 0 on the DAX and the Nikkei. Writes research/out/trend-bear-tests.md.
 """
@@ -163,6 +164,23 @@ def main():
         for name, over in (('Always in', None), ('Trend + Bear', {}), ('Variant: pause', dict(PAUSE='now')),
                            ('Variant: pause, 10 days apart', dict(PAUSE='spaced'))):
             per, full = evaluate(days, close, COST[index], 'hold' if over is None else 'rules', **(over or {}))
+            sm = summary(per)
+            rows.append([NAME[index], name, f'{sm["irr"]:.1%}', f'{sm["irr_after"]:.1%}', f'{sm["profit"]:,.0f}',
+                         f'{sm["profit_after"]:,.0f}', f'{sm["worst_year"][1]:+.0%} ({sm["worst_year"][0]})', f'{sm["dd_max"]:.0%}'])
+            rows_full.append([NAME[index], name, f'{full["irr"]:.1%}', f'{full["irr_after"]:.1%}', f'{full["profit"]:,.0f}',
+                              f'{full["profit_after"]:,.0f}', f'{full["worst"][1]:+.0%} ({full["worst"][0]})', f'{full["max_dd"]:.0%}'])
+    md.append(md_table(['Index', 'Line', 'Average IRR', 'After tax', 'Profit', 'After tax', 'Worst year', 'Largest fall'], rows))
+    md += ['', 'One account, 1999 to today:', '']
+    md.append(md_table(['Index', 'Line', 'IRR', 'After tax', 'Profit', 'After tax', 'Worst year', 'Largest fall'], rows_full))
+    md += ['', '## 5. Against a fixed mix of 70% stock and 30% cash', '',
+           '*70/30*: 70% of each deposit bought, 30% kept as cash at 3%; on the first trading day of each year the account is '
+           'brought back to 70% stock (a sale is taxed). No signals. Same measures as section 1; the one account from 1999 '
+           'below.', '']
+    rows, rows_full = [], []
+    for index in COST:
+        days, close = data[index]
+        for name, mode in (('Always in', 'hold'), ('70/30', 'mix'), ('Trend + Bear', 'rules')):
+            per, full = evaluate(days, close, COST[index], mode)
             sm = summary(per)
             rows.append([NAME[index], name, f'{sm["irr"]:.1%}', f'{sm["irr_after"]:.1%}', f'{sm["profit"]:,.0f}',
                          f'{sm["profit_after"]:,.0f}', f'{sm["worst_year"][1]:+.0%} ({sm["worst_year"][0]})', f'{sm["dd_max"]:.0%}'])

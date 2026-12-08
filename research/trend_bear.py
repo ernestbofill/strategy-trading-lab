@@ -38,6 +38,7 @@ SMA, BUY, SELL, CHASE = 200, 3.0, 3.0, 20.0
 CRASH, REBOUND, STEPS, EVERY = 25.0, 5.0, 5, 10
 PAUSE = None  # Variants (trend_bear_tests.py): a close below the crash low pauses the steps until a new 5% rebound;
 # 'now' resumes at that rebound, 'spaced' at the rebound but at least 10 days after the last step.
+MIX = 70  # Stock share of the 'mix' line (trend_bear_tests.py).
 DELAY = 0  # Trading days between the signal's close and the trade's close (trend_bear_tests.py sets 1).
 INDEXES = {'QQQ': 0.15, 'DAX': 0.0}  # cost % a buy or sale
 CURRENCY = {'QQQ': 'USD', 'DAX': 'EUR'}
@@ -71,8 +72,9 @@ def settle(gain, carry, year, rate):
 
 
 def run(days, close, sma, i0, i1, cost, a, mode, log=None):
-    """One account from day index i0 to i1 (exclusive). mode: 'hold' (always in), 'rules' (Trend + Bear) or
-    'trend' (the trend rules alone, no bear state)."""
+    """One account from day index i0 to i1 (exclusive). mode: 'hold' (always in), 'rules' (Trend + Bear),
+    'trend' (the trend rules alone, no bear state) or 'mix' (MIX% of each deposit bought, the rest kept as cash, brought
+    back to MIX% stock on the first trading day of each year)."""
     cash = units = basis = 0.0
     state, low, steps_left, next_step, last_step = 'trend', None, STEPS, None, None
     shadow = None  # In a rebound: 'crash' once it has broken below the low, 'rebound' again 5% above the new low. Only a start reads it.
@@ -97,22 +99,23 @@ def run(days, close, sma, i0, i1, cost, a, mode, log=None):
         if log is not None:
             log.append(dict(mode=mode, day=days[i], side='buy', why=why, price=round(close[i], 4), amount=round(amount, 2)))
 
-    def sell(i, why):
+    def sell(i, why, share=1.0):
         nonlocal cash, units, basis, trades, fees
         if units <= 0 or i < i0:
             return
         px = close[min(i + DELAY, i1 - 1)]
-        proceeds = units * px * (1 - cost / 100)
-        gains[days[i].year] += proceeds - basis
-        fees += units * px * cost / 100
+        proceeds = share * units * px * (1 - cost / 100)
+        gain = proceeds - share * basis
+        gains[days[i].year] += gain
+        fees += share * units * px * cost / 100
         if log is not None:
             log.append(dict(mode=mode, day=days[i], side='sell', why=why, price=round(close[i], 4), amount=round(proceeds, 2),
-                            gain=round(proceeds - basis, 2)))
+                            gain=round(gain, 2)))
         cash += proceeds
-        units = basis = 0.0
+        units, basis = units * (1 - share), basis * (1 - share)
         trades += 1
 
-    start_rules = SMA - 1 if mode != 'hold' else i0
+    start_rules = SMA - 1 if mode not in ('hold', 'mix') else i0
     for i in range(start_rules, i1):
         c, s = close[i], sma[i]
         dep = 0.0
@@ -141,6 +144,14 @@ def run(days, close, sma, i0, i1, cost, a, mode, log=None):
                 deposits.append((days[i], dep))
         if mode == 'hold':
             buy(cash, i, 'deposit')
+        elif mode == 'mix':
+            if i > i0 and days[i].year != days[i - 1].year:  # Back to MIX% stock once a year.
+                target = (cash + units * c) * MIX / 100
+                if units * c > target:
+                    sell(i, 'rebalance', (units * c - target) / (units * c))
+                else:
+                    buy(min(cash, target - units * c), i, 'rebalance')
+            buy(dep * MIX / 100, i, 'deposit')
         elif state == 'trend':
             if c < s * (1 - SELL / 100):
                 sell(i, 'trend down')

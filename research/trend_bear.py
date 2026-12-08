@@ -44,6 +44,7 @@ LEG1_CASH = 50  # Two legs (None: one leg, the spec before 2026-12-08): the firs
 # (waiting for a new rebound) invest all the cash. Leg 1's unbought steps are dropped; its deposits after the steps wait.
 LEG2_DROP = 20.0  # The second leg's drop %, below the close that set off the crash.
 MIX = 70  # Stock share of the 'mix' line (trend_bear_tests.py).
+TER = 0.0  # Yearly fund fee %, taken from the units held by calendar day (trend_bear_tests.py, eToro's ETFs).
 DELAY = 0  # Trading days between the signal's close and the trade's close (trend_bear_tests.py sets 1).
 INDEXES = {'QQQ': 0.15, 'DAX': 0.0}  # cost % a buy or sale
 CURRENCY = {'QQQ': 'USD', 'DAX': 'EUR'}
@@ -139,6 +140,8 @@ def run(days, close, sma, i0, i1, cost, a, mode, log=None):
             if days[i].year != days[i - 1].year and i > i0:
                 owed += settle(gains[days[i - 1].year], carry, days[i - 1].year, a.tax)
                 due = D(days[i].year, 7, 1)
+            if i > i0 and units > 0 and TER:
+                units *= (1 - TER / 100) ** ((days[i] - days[i - 1]).days / 365)
             if i > i0 and cash > 0:
                 interest = cash * ((1 + a.cash_rate / 100) ** ((days[i] - days[i - 1]).days / 365) - 1)
                 cash += interest

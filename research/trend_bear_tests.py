@@ -23,7 +23,7 @@ from stl_data import OUT, md_table
 D = dt.date
 COST = {'QQQ': 0.15, 'DAX': 0.0, 'SPY': 0.15, 'N225': 0.0}
 NAME = {'QQQ': 'QQQ', 'DAX': 'DAX', 'SPY': 'SPY', 'N225': 'Nikkei 225'}
-BASE = dict(PAUSE=None, LEG1_CASH=50, LEG2_DROP=20.0, SMA=200, BUY=3.0, SELL=3.0, CHASE=20.0, CRASH=25.0, REBOUND=5.0, STEPS=5, EVERY=10, DELAY=0)
+BASE = dict(TER=0.0, PAUSE=None, LEG1_CASH=50, LEG2_DROP=20.0, SMA=200, BUY=3.0, SELL=3.0, CHASE=20.0, CRASH=25.0, REBOUND=5.0, STEPS=5, EVERY=10, DELAY=0)
 
 
 def sma_of(close, n):
@@ -253,6 +253,38 @@ def main():
                         'Largest fall', 'Worst year'], per_rows))
     md += ['', 'One account, 2007 to today:', '']
     md.append(md_table(['Index', 'Line', 'IRR', 'After tax', 'Profit', 'After tax', 'Worst year', 'Largest fall'], rows_full))
+    md.append('')
+    md += ["## 8. With the costs of eToro's ETFs", '',
+           'Each index as the ETF Ernest would buy on eToro, with its TER and spread. *TER* is taken from the units held, by '
+           "calendar day; QQQ's and SPY's adjusted closes already carry their own fees (0.20% and 0.0945%), so only the "
+           "difference is added (CSPX.L's 0.07% is below SPY's: none). *Spread*: the high end of the spec's estimate, paid on "
+           "each buy and sale; eToro's live spreads on 8 December 2026 at midday were lower (CNDX.L 0.03%, CSPX.L 0.02%, "
+           "CG1.PA 0.02%, FLXK.DE 0.12%). FLRK.L isn't on eToro; the same fund trades there as FLXK.DE (Xetra, euros). "
+           'The KOSPI stands in for FTSE Korea. *Before*: the costs of the sections above.', '']
+    etfs = [('QQQ', 'CNDX.L', 0.30, 0.10, 0.08, 1999), ('SPY', 'CSPX.L', 0.07, 0.0, 0.06, 1999),
+            ('DAX', 'CG1.PA', 0.10, 0.10, 0.12, 1999), ('KOSPI', 'FLXK.DE', 0.09, 0.09, 0.15, 2007)]
+    md.append(md_table(['Index', 'ETF', 'TER', 'Fee added', 'Spread a trade', 'From'],
+                       [[NAME.get(ix, ix), t, f'{ter:.2f}%', f'{add:.2f}%', f'{sp:.2f}%', str(y)] for ix, t, ter, add, sp, y in etfs]))
+    md.append('')
+    rows, rows_full = [], []
+    for ix, t, ter, add, sp, y in etfs:
+        if ix in data:
+            days, close = data[ix]
+        else:
+            s = tb.series(ix)
+            days, close = [d for d, _ in s], [c for _, c in s]
+        before = COST.get(ix, 0.0)
+        for name, mode, cost, fee in (('Always in, before', 'hold', before, 0.0), ('Always in', 'hold', sp, add),
+                                      ('Trend + Bear, before', 'rules', before, 0.0), ('Trend + Bear', 'rules', sp, add)):
+            per, full = evaluate(days, close, cost, mode, first=y, TER=fee)
+            sm = summary(per)
+            rows.append([f'{NAME.get(ix, ix)} ({t})', name, f'{sm["irr"]:.1%}', f'{sm["irr_after"]:.1%}', f'{sm["profit"]:,.0f}',
+                         f'{sm["profit_after"]:,.0f}', f'{sm["worst_year"][1]:+.0%} ({sm["worst_year"][0]})', f'{sm["dd_max"]:.0%}'])
+            rows_full.append([f'{NAME.get(ix, ix)} ({t})', name, f'{full["irr"]:.1%}', f'{full["irr_after"]:.1%}', f'{full["profit"]:,.0f}',
+                              f'{full["profit_after"]:,.0f}', f'{full["fees"]:,.0f}', f'{full["max_dd"]:.0%}'])
+    md.append(md_table(['Index', 'Line', 'Average IRR', 'After tax', 'Profit', 'After tax', 'Worst year', 'Largest fall'], rows))
+    md += ['', 'One account, from the first year to today (spread paid in the last column; the TER is in the returns):', '']
+    md.append(md_table(['Index', 'Line', 'IRR', 'After tax', 'Profit', 'After tax', 'Spread paid', 'Largest fall'], rows_full))
     md.append('')
     (OUT / 'trend-bear-tests.md').write_text('\n'.join(md) + '\n', encoding='utf-8')
     print('Wrote research/out/trend-bear-tests.md')

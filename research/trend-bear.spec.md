@@ -32,7 +32,7 @@ Nasdaq 100 (QQQ), SPY and German DAX
 Prices from Yahoo Finance: QQQ's adjusted closes (dividends included), and before QQQ's first day (10 March 1999) the
 Nasdaq-100 index scaled to it, so that 1999 has an SMA 200; the DAX (^GDAXI), a total-return index.
 
-I will invest 30% spy, 30% dax and 40% qqq. But the tests are run on each index separately.
+I will invest 20% spy, 25% dax, 40% qqq and 15% KOSPI. But the tests are run on each index separately.
 
 ## Budget and deposits
 
@@ -54,7 +54,7 @@ its last step invests all of it: with 1000 of cash, the first step is 1000/5 = 2
 These are not rules of the strategy, only of the tests.
 
 - Idle cash earns 3% a year, by calendar day.
-- Costs a buy or sale: 0.15% on QQQ, 0 on the DAX.
+- Costs a buy or sale: 0.15% on QQQ, 0 on the DAX. A second run uses the eToro ETFs' TER and spread (below).
 - Tax: 20% of each calendar year's gains less losses on the sales plus the interest, losses carried 4 years, paid on the
   first trading day of July of the next year from outside money. At the end of a test the account is held, not sold:
   only the tax paid along the way counts.
@@ -121,3 +121,17 @@ tickers:
 - CNDX.L for nasdaq
 - CSPX.L for S&P 500
 - CG1.PA for DAX
+- FLRK.L for KOSPI
+
+USD cash gives 3% on etoro so I'll use USD tickers except for the DAX, which is in euros.
+
+| Index / Region | Ticker (Exchange) | Trading Currency | Annual TER | Est. Market Spread (% / per 1,000) |
+| :--- | :--- | :--- | :--- | :--- |
+| **Nasdaq-100** | **CNDX.L** (LSE) | **USD** | **0.30%** | ~0.04% – 0.08% (~$0.40 – $0.80) |
+| **S&P 500** *(Physical)* | **CSPX.L** (LSE) | **USD** | **0.07%** | ~0.03% – 0.06% (~$0.30 – $0.60) |
+| **S&P 500** *(Swap)* | **SP5C.L** (LSE) / **SP5C.PA** (Paris) | **USD** / **EUR** | **0.05%** | ~0.05% – 0.10% (~0.50 – 1.00) |
+| **DAX 40** | **CG1.PA** (Euronext Paris) | **EUR** | **0.10%** | ~0.06% – 0.12% (~€0.60 – €1.20) |
+| **KOSPI / Korea** | **FLXK** (Xetra) / **FLRK.L** (LSE) | **EUR** / **USD** | **0.09%** | ~0.10% – 0.15% (~1.00 – 1.50) |
+
+On eToro (checked 2026-12-08): FLRK.L isn't listed; the same fund trades as FLXK.DE (Xetra, EUR, whole units only).
+Live spreads at midday: CNDX.L 0.03%, CSPX.L 0.02%, CG1.PA 0.02%, FLXK.DE 0.12%.

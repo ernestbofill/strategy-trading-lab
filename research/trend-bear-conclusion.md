@@ -208,6 +208,29 @@ One account from 2007: Trend + Bear 9.6% (9.0% after tax) and 221,130 of profit 
   20 November at 4,870, and the first leg bought steps 1 and 2 on 24 November and 8 December. These prices are past the
   knowledge of the model that wrote this and weren't checked against a second source.
 
+## With the costs of eToro's ETFs
+
+Each index as the ETF in the spec, with its TER taken from the units held and the high end of the spec's spread estimate
+paid on each trade (`out/trend-bear-tests.md`, section 8). QQQ's and SPY's prices already carry their own fees, so only the
+difference is added. FLRK.L isn't on eToro; the same fund trades as FLXK.DE.
+
+| ETF | TER (added) | Spread a trade | Always in | Trend + Bear | After tax | Worst year | Largest fall |
+|---|---|---|---|---|---|---|---|
+| CNDX.L (QQQ) | 0.30% (0.10%) | 0.08% | 13.2% | 12.8% | 12.3% | −21% (2000) | −64% |
+| CSPX.L (SPY) | 0.07% (0) | 0.06% | 10.1% | 10.9% | 10.5% | −16% (2022) | −27% |
+| CG1.PA (DAX) | 0.10% | 0.12% | 7.2% | 10.1% | 9.5% | −17% (2002) | −40% |
+| FLXK.DE (KOSPI, from 2007) | 0.09% | 0.15% | 8.0% | 8.5% | 8.0% | −14% (2012) | −37% |
+
+Average IRR over the periods; worst year and largest fall of Trend + Bear.
+
+- **The costs don't change the verdict.** Against the tests above, Trend + Bear moves by −0.3 to +0.1 points and always
+  in by −0.2 to 0: the edge is +2.9 points on the DAX, +0.8 on SPY, +0.5 on the KOSPI and −0.4 on QQQ.
+- **The spread costs the DAX and the KOSPI about 0.2 points a year** (0.12% and 0.15% a trade, with the fund fee another
+  0.1). On QQQ and SPY it is below the 0.15% used before, so Trend + Bear gains a little there.
+- **Not counted:** the 15% tax on US dividends inside Irish funds such as CNDX.L and CSPX.L (about 0.1 and 0.2 points a
+  year, for both lines), eToro's currency conversion if the account's cash is in another currency, and FTSE Korea's
+  difference from the KOSPI.
+
 ## Two crash legs
 
 The spec against one leg (all the cash in the first leg's 5 steps) and against a second leg at 25% or 15% below the crash
@@ -271,8 +294,8 @@ days after the last one (`out/trend-bear-tests.md`, section 4).
 
 - **One index carries the case:** the DAX, over 27 years and three big crashes (2000–03, 2008, 2020). 4 of 9 periods
   ahead is little evidence, and the periods overlap.
-- **The DAX at 0 cost is optimistic.** A DAX fund or CFD at eToro has a spread, and a CFD also has overnight fees. Not
-  checked. At about 10 trades a year, 0.15% a trade would take about 0.15 points.
+- **Costs are the ETFs' TER and an estimated spread** (see *With the costs of eToro's ETFs*); the other sections use 0.15%
+  a trade on QQQ and SPY and 0 on the DAX, the Nikkei and the KOSPI.
 - **Trades at the signal day's close.** A real order fills later; the test with trades a day late changes little.
 - **Euros and dollars aren't converted:** QQQ in dollars, as a euro investor would earn it, also carries the exchange
   rate.
@@ -280,6 +303,5 @@ days after the last one (`out/trend-bear-tests.md`, section 4).
 
 ## Ideas to test next
 
-1. **The 40/30/30 plan as one account** (QQQ, SPY, the DAX).
-2. **The DAX with eToro's real costs** for the instrument that would be used.
-3. **CNDX.L** (eToro's Nasdaq 100 fund, in the spec) on its own prices, against QQQ's.
+1. **The plan as one account:** 40% QQQ, 20% SPY, 25% the DAX and 15% the KOSPI, with the eToro costs.
+2. **CNDX.L** (eToro's Nasdaq 100 fund, in the spec) on its own prices, against QQQ's.

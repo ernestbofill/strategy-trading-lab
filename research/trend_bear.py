@@ -38,6 +38,9 @@ SMA, BUY, SELL, CHASE = 200, 3.0, 3.0, 20.0
 CRASH, REBOUND, STEPS, EVERY = 25.0, 5.0, 5, 10
 PAUSE = None  # Variants (trend_bear_tests.py): a close below the crash low pauses the steps until a new 5% rebound;
 # 'now' resumes at that rebound, 'spaced' at the rebound but at least 10 days after the last step.
+LEGS = None  # Variant (trend_bear_tests.py), a share % such as 50: the first leg's steps invest that share of the cash
+# at its first step; a second leg starts when the close is CRASH% below the close that set off the crash, and its steps
+# (waiting for a new rebound) invest all the cash. Leg 1's unbought steps are dropped; its deposits after the steps wait.
 MIX = 70  # Stock share of the 'mix' line (trend_bear_tests.py).
 DELAY = 0  # Trading days between the signal's close and the trade's close (trend_bear_tests.py sets 1).
 INDEXES = {'QQQ': 0.15, 'DAX': 0.0}  # cost % a buy or sale
@@ -77,6 +80,7 @@ def run(days, close, sma, i0, i1, cost, a, mode, log=None):
     back to MIX% stock on the first trading day of each year)."""
     cash = units = basis = 0.0
     state, low, steps_left, next_step, last_step = 'trend', None, STEPS, None, None
+    leg, crash_px, pool = 1, None, None  # LEGS: the leg, the close that set off the crash, leg 1's cash still to buy.
     shadow = None  # In a rebound: 'crash' once it has broken below the low, 'rebound' again 5% above the new low. Only a start reads it.
     deposits, tax_flows = [], []
     gains = defaultdict(float)
@@ -124,7 +128,7 @@ def run(days, close, sma, i0, i1, cost, a, mode, log=None):
             if state != 'trend':  # A fresh budget: 5 steps; in a rebound the first one now, in a broken one wait.
                 if state == 'rebound' and shadow == 'crash':
                     state = 'crash'
-                steps_left = STEPS
+                steps_left, pool = STEPS, None
                 next_step = i if state == 'rebound' else None
         elif i > i0 and days[i].month != days[i - 1].month:
             dep = a.monthly
@@ -157,6 +161,7 @@ def run(days, close, sma, i0, i1, cost, a, mode, log=None):
                 sell(i, 'trend down')
             if mode == 'rules' and c <= s * (1 - CRASH / 100):
                 state, low, steps_left, next_step, last_step = 'crash', c, STEPS, None, None
+                leg, crash_px, pool = 1, c, None
                 if log is not None and i >= i0:
                     log.append(dict(mode=mode, day=days[i], side='', why='crash', price=round(c, 4)))
             elif s * (1 + BUY / 100) < c <= s * (1 + CHASE / 100):
@@ -169,6 +174,11 @@ def run(days, close, sma, i0, i1, cost, a, mode, log=None):
                 if c <= s * (1 + CHASE / 100):
                     buy(cash, i, 'trend up')
             else:
+                if LEGS and leg == 1 and c <= crash_px * (1 - CRASH / 100):  # The second leg: a fresh crash, all the cash.
+                    state, low, steps_left, next_step, last_step, shadow = 'crash', c, STEPS, None, None, None
+                    leg, pool = 2, None
+                    if log is not None and i >= i0:
+                        log.append(dict(mode=mode, day=days[i], side='', why='second leg', price=round(c, 4)))
                 if state == 'crash':
                     low = min(low, c)
                     if c >= low * (1 + REBOUND / 100):
@@ -182,10 +192,17 @@ def run(days, close, sma, i0, i1, cost, a, mode, log=None):
                     low = min(low, c)
                     if c >= low * (1 + REBOUND / 100):
                         shadow = 'rebound'
-                if not steps_left:
+                if not steps_left and not (LEGS and leg == 1):
                     buy(cash, i, 'deposit after the steps')
                 if state == 'rebound' and i == next_step and steps_left:
-                    buy(cash / steps_left, i, f'bear step {STEPS - steps_left + 1}')
+                    if LEGS and leg == 1:
+                        if pool is None:
+                            pool = cash * LEGS / 100
+                        amount = pool / steps_left
+                        pool -= amount
+                    else:
+                        amount = cash / steps_left
+                    buy(amount, i, f'bear step {STEPS - steps_left + 1}' + (f', leg {leg}' if LEGS else ''))
                     steps_left -= 1
                     last_step, next_step = i, i + EVERY
         if i >= i0:

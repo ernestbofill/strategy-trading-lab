@@ -23,7 +23,7 @@ from stl_data import OUT, md_table
 D = dt.date
 COST = {'QQQ': 0.15, 'DAX': 0.0, 'SPY': 0.15, 'N225': 0.0}
 NAME = {'QQQ': 'QQQ', 'DAX': 'DAX', 'SPY': 'SPY', 'N225': 'Nikkei 225'}
-BASE = dict(PAUSE=None, SMA=200, BUY=3.0, SELL=3.0, CHASE=20.0, CRASH=25.0, REBOUND=5.0, STEPS=5, EVERY=10, DELAY=0)
+BASE = dict(PAUSE=None, LEGS=None, SMA=200, BUY=3.0, SELL=3.0, CHASE=20.0, CRASH=25.0, REBOUND=5.0, STEPS=5, EVERY=10, DELAY=0)
 
 
 def sma_of(close, n):
@@ -189,6 +189,37 @@ def main():
     md.append(md_table(['Index', 'Line', 'Average IRR', 'After tax', 'Profit', 'After tax', 'Worst year', 'Largest fall'], rows))
     md += ['', 'One account, 1999 to today:', '']
     md.append(md_table(['Index', 'Line', 'IRR', 'After tax', 'Profit', 'After tax', 'Worst year', 'Largest fall'], rows_full))
+    md += ['', '## 6. Variant: two crash legs', '',
+           '*Two legs*: the first leg\'s 5 steps invest 50% of the cash held at its first step; the rest, and the deposits '
+           'during the bear, wait. A second leg starts when the close is 25% below the close that set off the crash: leg 1\'s '
+           'steps still to buy are dropped, and after a new 5% rebound from the new low 5 steps invest all the cash (cash / '
+           'steps left), with deposits after them bought on arrival. Without a second leg the cash waits for the end of the '
+           'bear, when the trend rules buy it. Same measures as section 1; the one account from 1999 below.', '']
+    rows, rows_full, legs = [], [], []
+    for index in COST:
+        days, close = data[index]
+        for name, over in (('Always in', None), ('Trend + Bear', {}), ('Two legs, 50%', dict(LEGS=50))):
+            per, full = evaluate(days, close, COST[index], 'hold' if over is None else 'rules', **(over or {}))
+            sm = summary(per)
+            rows.append([NAME[index], name, f'{sm["irr"]:.1%}', f'{sm["irr_after"]:.1%}', f'{sm["profit"]:,.0f}',
+                         f'{sm["profit_after"]:,.0f}', f'{sm["worst_year"][1]:+.0%} ({sm["worst_year"][0]})', f'{sm["dd_max"]:.0%}'])
+            rows_full.append([NAME[index], name, f'{full["irr"]:.1%}', f'{full["irr_after"]:.1%}', f'{full["profit"]:,.0f}',
+                              f'{full["profit_after"]:,.0f}', f'{full["worst"][1]:+.0%} ({full["worst"][0]})', f'{full["max_dd"]:.0%}'])
+        log = []
+        for k, v in {**BASE, 'LEGS': 50}.items():
+            setattr(tb, k, v)
+        i0 = bisect.bisect_left(days, D(1999, 1, 1))
+        tb.run(days, close, sma_of(close, tb.SMA), i0, len(days), COST[index],
+               SimpleNamespace(initial=3000, monthly=500, cash_rate=3.0, tax=20), 'rules', log)
+        tb.LEGS = None
+        for e in log:
+            if e['why'] in ('crash', 'second leg', 'bear ends'):
+                legs.append([NAME[index], str(e['day']), e['why']])
+    md.append(md_table(['Index', 'Line', 'Average IRR', 'After tax', 'Profit', 'After tax', 'Worst year', 'Largest fall'], rows))
+    md += ['', 'One account, 1999 to today:', '']
+    md.append(md_table(['Index', 'Line', 'IRR', 'After tax', 'Profit', 'After tax', 'Worst year', 'Largest fall'], rows_full))
+    md += ['', 'Crashes, second legs and bear ends since 1999:', '']
+    md.append(md_table(['Index', 'Day', 'Event'], legs))
     md.append('')
     (OUT / 'trend-bear-tests.md').write_text('\n'.join(md) + '\n', encoding='utf-8')
     print('Wrote research/out/trend-bear-tests.md')

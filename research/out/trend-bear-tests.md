@@ -183,3 +183,74 @@ One account, 1999 to today:
 | Nikkei 225 | 70/30 | 7.2% | 7.0% | 364,087 | 351,912 | -29% (2008) | -49% |
 | Nikkei 225 | Trend + Bear | 4.1% | 3.6% | 146,087 | 131,697 | -33% (2008) | -54% |
 
+## 6. Variant: two crash legs
+
+*Two legs*: the first leg's 5 steps invest 50% of the cash held at its first step; the rest, and the deposits during the bear, wait. A second leg starts when the close is 25% below the close that set off the crash: leg 1's steps still to buy are dropped, and after a new 5% rebound from the new low 5 steps invest all the cash (cash / steps left), with deposits after them bought on arrival. Without a second leg the cash waits for the end of the bear, when the trend rules buy it. Same measures as section 1; the one account from 1999 below.
+
+| Index | Line | Average IRR | After tax | Profit | After tax | Worst year | Largest fall |
+|---|---|---|---|---|---|---|---|
+| QQQ | Always in | 13.3% | 13.3% | 128,381 | 128,381 | -42% (2008) | -83% |
+| QQQ | Trend + Bear | 12.4% | 11.8% | 115,491 | 111,046 | -35% (2001) | -72% |
+| QQQ | Two legs, 50% | 12.2% | 11.7% | 113,772 | 109,671 | -21% (2000) | -64% |
+| DAX | Always in | 7.4% | 7.4% | 64,169 | 64,169 | -44% (2002) | -73% |
+| DAX | Trend + Bear | 10.8% | 10.1% | 96,252 | 89,818 | -21% (2002) | -43% |
+| DAX | Two legs, 50% | 9.8% | 9.3% | 86,226 | 80,994 | -17% (2002) | -39% |
+| SPY | Always in | 10.1% | 10.1% | 90,691 | 90,691 | -37% (2008) | -55% |
+| SPY | Trend + Bear | 11.0% | 10.6% | 100,275 | 96,565 | -16% (2022) | -29% |
+| SPY | Two legs, 50% | 10.9% | 10.4% | 98,747 | 95,023 | -16% (2022) | -21% |
+| Nikkei 225 | Always in | 7.8% | 7.8% | 69,110 | 69,110 | -42% (2008) | -63% |
+| Nikkei 225 | Trend + Bear | 3.6% | 3.3% | 29,241 | 27,142 | -34% (2008) | -54% |
+| Nikkei 225 | Two legs, 50% | 4.6% | 4.3% | 36,747 | 34,391 | -15% (2011) | -38% |
+
+One account, 1999 to today:
+
+| Index | Line | IRR | After tax | Profit | After tax | Worst year | Largest fall |
+|---|---|---|---|---|---|---|---|
+| QQQ | Always in | 14.1% | 14.1% | 1,687,441 | 1,687,441 | -42% (2008) | -83% |
+| QQQ | Trend + Bear | 11.7% | 10.3% | 1,024,588 | 857,523 | -35% (2001) | -72% |
+| QQQ | Two legs, 50% | 11.6% | 10.2% | 1,006,955 | 842,853 | -21% (2000) | -64% |
+| DAX | Always in | 7.8% | 7.8% | 427,258 | 427,258 | -44% (2002) | -73% |
+| DAX | Trend + Bear | 10.3% | 8.9% | 759,563 | 669,923 | -21% (2002) | -43% |
+| DAX | Two legs, 50% | 9.4% | 8.1% | 615,511 | 544,898 | -17% (2002) | -39% |
+| SPY | Always in | 10.7% | 10.7% | 831,500 | 831,500 | -37% (2008) | -55% |
+| SPY | Trend + Bear | 9.8% | 8.3% | 684,464 | 562,038 | -16% (2022) | -29% |
+| SPY | Two legs, 50% | 9.7% | 8.1% | 660,431 | 542,399 | -16% (2022) | -21% |
+| Nikkei 225 | Always in | 8.5% | 8.5% | 496,012 | 496,012 | -42% (2008) | -66% |
+| Nikkei 225 | Trend + Bear | 4.1% | 3.6% | 146,087 | 131,697 | -33% (2008) | -54% |
+| Nikkei 225 | Two legs, 50% | 4.8% | 4.2% | 185,209 | 164,866 | -14% (2011) | -40% |
+
+Crashes, second legs and bear ends since 1999:
+
+| Index | Day | Event |
+|---|---|---|
+| QQQ | 2000-11-22 | crash |
+| QQQ | 2001-02-27 | second leg |
+| QQQ | 2001-12-05 | bear ends |
+| QQQ | 2002-06-21 | crash |
+| QQQ | 2003-03-13 | bear ends |
+| QQQ | 2008-10-07 | crash |
+| QQQ | 2009-05-04 | bear ends |
+| DAX | 2001-09-11 | crash |
+| DAX | 2002-03-08 | bear ends |
+| DAX | 2002-07-23 | crash |
+| DAX | 2002-10-08 | second leg |
+| DAX | 2003-06-02 | bear ends |
+| DAX | 2008-10-09 | crash |
+| DAX | 2009-06-01 | bear ends |
+| DAX | 2011-09-06 | crash |
+| DAX | 2012-02-01 | bear ends |
+| DAX | 2020-03-12 | crash |
+| DAX | 2020-06-03 | bear ends |
+| SPY | 2002-07-23 | crash |
+| SPY | 2003-04-22 | bear ends |
+| SPY | 2008-10-08 | crash |
+| SPY | 2009-03-02 | second leg |
+| SPY | 2009-06-01 | bear ends |
+| SPY | 2020-03-23 | crash |
+| SPY | 2020-06-02 | bear ends |
+| Nikkei 225 | 2001-09-12 | crash |
+| Nikkei 225 | 2002-03-07 | bear ends |
+| Nikkei 225 | 2008-03-17 | crash |
+| Nikkei 225 | 2008-10-10 | second leg |
+| Nikkei 225 | 2009-06-01 | bear ends |
+

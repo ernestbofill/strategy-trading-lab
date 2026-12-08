@@ -191,6 +191,35 @@ days after the last one (`out/trend-bear-tests.md`, section 4).
   gain.
 - **Keep the spec's rule.** Steps every 10 days whatever the price are the simplest and do as well or better.
 
+## Variant: two crash legs
+
+The first leg's 5 steps invest 50% of the cash held at its first step; the rest and the deposits during the bear wait. A
+second leg starts when the close is 25% below the close that set off the crash: leg 1's unbought steps are dropped, and
+after a new 5% rebound 5 steps invest all the cash. Without a second leg the cash waits for the end of the bear, when the
+trend rules buy it (`out/trend-bear-tests.md`, section 6, 2026-12-08).
+
+| Index | Line | Average IRR | After tax | Profit | After tax | Worst year | Largest fall |
+|---|---|---|---|---|---|---|---|
+| QQQ | Trend + Bear | 12.4% | 11.8% | 115,491 | 111,046 | −35% (2001) | −72% |
+| QQQ | Two legs | 12.2% | 11.7% | 113,772 | 109,671 | −21% (2000) | −64% |
+| DAX | Trend + Bear | 10.8% | 10.1% | 96,252 | 89,818 | −21% (2002) | −43% |
+| DAX | Two legs | 9.8% | 9.3% | 86,226 | 80,994 | −17% (2002) | −39% |
+| SPY | Trend + Bear | 11.0% | 10.6% | 100,275 | 96,565 | −16% (2022) | −29% |
+| SPY | Two legs | 10.9% | 10.4% | 98,747 | 95,023 | −16% (2022) | −21% |
+| Nikkei 225 | Trend + Bear | 3.6% | 3.3% | 29,241 | 27,142 | −34% (2008) | −54% |
+| Nikkei 225 | Two legs | 4.6% | 4.3% | 36,747 | 34,391 | −15% (2011) | −38% |
+
+- **Smaller falls on every index.** QQQ's worst year goes from −35% to −21% and its largest fall from −72% to −64%; SPY's
+  largest fall from −29% to −21%.
+- **The cost is small on QQQ and SPY (0.1–0.2 points of IRR), 0.8 on the DAX.** Most bears have one leg, and then half the
+  cash waits for the bear's end and is bought higher. On the DAX in 2001–02 the trend bought that half in March 2002, near
+  a top, and sold it in May at a loss.
+- **Second legs are rare:** 4 in 27 years on 4 indexes (QQQ February 2001, the DAX October 2002, SPY March 2009, the
+  Nikkei October 2008). None on QQQ in 2008 or in 2002, which the rules treat as a new bear after the trend's sale.
+- **A second leg isn't the bottom.** QQQ's came in February 2001 and its steps were done by May; QQQ fell about 50% more
+  until October 2002. The gain on QQQ comes from holding back half, not from timing the second leg.
+- **For a turbulent market it buys protection cheaply on QQQ and SPY.** On the DAX it costs about a point a year.
+
 ## Tax
 
 - **It costs 0.4 to 0.7 points of IRR** over 5 years and 1.4 to 1.5 points over 27 years. Each trend sale realizes the
@@ -212,6 +241,7 @@ days after the last one (`out/trend-bear-tests.md`, section 4).
 
 ## Ideas to test next
 
-1. **A cap on the bear's buys** (for example half the cash), to soften multi-leg bears like 2000–02 and 2008.
+1. **Two legs on QQQ and SPY only, the spec on the DAX**, where holding back half costs about a point, as one
+   40/30/30 plan.
 2. **Trend + Bear on the DAX, always in on QQQ**, as one plan; see how the mix behaves.
 3. **The DAX with eToro's real costs** for the instrument that would be used.

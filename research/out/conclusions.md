@@ -1159,3 +1159,32 @@ the rules, not the engine.
   Whipsaws add to it: 2015 and 2016 cost QQQ 29 points.
 - **What it buys is a smaller fall:** largest fall −27% to −32% against −53% to −83%, worst year −14% against −42%.
 - **3% on cash every year flatters the trend** (rates were near 0 in 2009–2021); the result is a ceiling for it.
+
+## Trend + Bear on QQQ and the DAX (`out/trend-bear.md`)
+
+`python research/trend_bear.py`, rules in `research/trend-bear.spec.md`: the trend rules (all in more than 3% above the SMA
+200, at most 20% above; all out more than 3% below), and a bear state from a close 25% below the SMA 200 (variant: below the
+126-day high) that buys the cash in 5 steps from a 5% rebound off the low, 10 trading days apart, until the close is back 3%
+above the SMA 200. 3,000 + 500 a month, 9 periods of 5 years from 1999 (one every 3 years, the last to today), each index in
+its own currency; costs 0.15% on QQQ, 0 on the DAX; cash earns nothing; 20% tax on each year's gains, paid every July.
+
+| Index | Always in: profit (after tax) | Trend + Bear | Variant (126-day high) | Periods ahead (IRR) |
+|---|---|---|---|---|
+| QQQ | 127,759 (101,430) | 106,543 (85,235) | 104,558 (82,936) | 3 of 9 |
+| DAX | 64,169 (50,186) | 85,735 (68,588) | 86,283 (69,027) | 5 of 9 |
+
+- **On QQQ it costs money:** 17% less profit, ahead only in 1999–03, 2005–09 and 2020–24. In the rising periods it trails
+  by 4 to 8 points of IRR (2011–15: 10.5% against 17.3%; 2008–12: 5.7% against 13.0%): it is out after each dip and buys
+  back 3% above the SMA.
+- **On the DAX it pays:** 34% more profit, ahead in 5 of 9 and about even in the rest. The DAX's bears (2000–03, 2008,
+  2011, 2018) are long next to its growth, so being out of them matters more.
+- **It halves the falls on both:** worst year −19% against −41% (QQQ, 2008), −8% against −40% (DAX, 2008); largest fall
+  −21% against −52% (QQQ 2002–06).
+- **The variant changes little:** the trend sale has emptied the account before either crash line in most bears; it
+  differs in 4 QQQ and 3 DAX periods, −2,000 and +550 in all. On QQQ in 1999–03 it entered the bear early (0.6% against
+  5.5%).
+- **Tax keeps the order:** about 1 to 2 points of IRR off every line; Trend + Bear pays 0 to 1,150 a period on the way,
+  always in only at the end.
+- **Limits:** trades at the signal's close (the next open would be a little worse); cash at 0 (at 3% the trend, out 6% to
+  41% of the days, would gain a little); the bear's 5 steps aren't renewed after a new low, so later deposits wait for the
+  bear's end; 2023–26 is 4 years.

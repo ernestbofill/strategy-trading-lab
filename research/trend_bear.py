@@ -1,0 +1,254 @@
+"""Trend + Bear on one index with monthly deposits (research/trend-bear.spec.md), against the same deposits always in.
+
+Usage: python research/trend_bear.py [--initial 3000] [--monthly 500] [--tax 20]
+
+Indexes, each in its own currency: QQQ (adjusted closes; before its first day, 10 March 1999, the Nasdaq-100 index scaled to
+it, so 1999 has an SMA 200) and the DAX (^GDAXI, a total-return index). Costs a buy or sale: 0.15% on QQQ, 0 on the DAX.
+Periods of 5 years from 1999, one every 3 years (2 years overlap); the last runs to the last price.
+
+Deposits: `initial` on the period's first trading day, `monthly` on the first trading day of each later month. Trades at the
+close of the signal day. Idle cash earns nothing.
+
+Trend state (the default):
+  - sell everything once the close is more than 3% below the SMA 200;
+  - buy with all the cash while the close is more than 3% and at most 20% above it (a deposit then is bought that day).
+Bear state: entered from the trend state when the close is 25% or more below the SMA 200 (variant: below the highest close
+of the last 126 trading days). Its crash low is the lowest close since. Once the close is 5% above the crash low (rebound),
+it buys cash / steps left, then a step every 10 trading days. A close below the crash low pauses the steps (crash again);
+the next rebound resumes them, at least 10 trading days after the last step. 5 steps a bear; the count isn't reset by a new low, so after the 5th step deposits
+wait in cash. The bear ends when the close is more than 3% above the SMA 200: the trend rules take over that day. No sales
+in the bear state (the trend sale has run by then; in the variant a crash can start before it, and what is held is kept).
+Start: the state at the period's start comes from running the rules on the history before it; in a crash it waits for the
+rebound, in a rebound the first step is bought at once and the rest every 10 days (5 steps, a fresh budget).
+Always in: every deposit bought at that close, never sold.
+
+Tax (`tax`%, flat): each calendar year's gains less losses on the sales, losses carried 4 years, paid on the first trading
+day of July of the next year from outside money (counted as money put in, earning nothing). At the end everything is sold
+(at the cost) and the gains still held are taxed at once, with any tax still owed.
+
+A study in Python, not the app's engine. Writes research/out/trend-bear.md and research/out/trend-bear-trades.csv.
+"""
+import argparse, bisect, datetime as dt
+from collections import defaultdict
+
+from bear_sell import xirr
+from stl_data import OUT, chart, md_table, write_csv
+
+D = dt.date
+SMA, BUY, SELL, CHASE = 200, 3.0, 3.0, 20.0
+CRASH, REBOUND, STEPS, EVERY, HIGH = 25.0, 5.0, 5, 10, 126
+INDEXES = {'QQQ': 0.15, 'DAX': 0.0}  # cost % a buy or sale
+CURRENCY = {'QQQ': 'USD', 'DAX': 'EUR'}
+
+
+def series(index):
+    """[(day, close)]: QQQ's adjusted closes, the Nasdaq-100 scaled to them before QQQ's start; the DAX's closes."""
+    if index == 'QQQ':
+        ndx, _ = chart('^NDX', D(1985, 1, 1))
+        qqq, _ = chart('QQQ', D(1985, 1, 1))
+        q0 = qqq[0]
+        f = q0['adj'] / next(b['close'] for b in ndx if b['date'] == q0['date'])
+        return [(b['date'], b['close'] * f) for b in ndx if b['date'] < q0['date']] + [(b['date'], b['adj']) for b in qqq]
+    return [(b['date'], b['adj']) for b in chart('^GDAXI', D(1985, 1, 1))[0]]
+
+
+def settle(gain, carry, year, rate):
+    """Tax on a year's net gain after the losses carried (oldest first, 4 years); a loss is carried."""
+    carry[:] = [c for c in carry if year - c[0] <= 4]
+    if gain < 0:
+        carry.append([year, -gain])
+        return 0.0
+    for c in carry:
+        use = min(c[1], gain)
+        c[1] -= use
+        gain -= use
+    carry[:] = [c for c in carry if c[1] > 1e-9]
+    return gain * rate / 100
+
+
+def run(days, close, sma, high, i0, i1, cost, a, mode, log=None):
+    """One account from day index i0 to i1 (exclusive). mode: 'hold', 'sma' or 'high' (the crash reference)."""
+    cash = units = basis = 0.0
+    state, low, steps_left, next_step, last_step = 'trend', None, STEPS, None, -EVERY
+    deposits, tax_flows = [], []
+    gains = defaultdict(float)
+    carry, owed, due = [], 0.0, None
+    trades = fees = 0
+    invested_days = 0
+    nav, peak, max_dd, prev_v = 1.0, 1.0, 0.0, None
+    year_nav = {}
+
+    def buy(amount, i, why):
+        nonlocal cash, units, basis, trades, fees
+        if amount <= 0.005 or i < i0:
+            return
+        units += amount * (1 - cost / 100) / close[i]
+        basis += amount
+        cash -= amount
+        trades += 1
+        fees += amount * cost / 100
+        if log is not None:
+            log.append(dict(mode=mode, day=days[i], side='buy', why=why, price=round(close[i], 4), amount=round(amount, 2)))
+
+    def sell(i, why):
+        nonlocal cash, units, basis, trades, fees
+        if units <= 0 or i < i0:
+            return
+        proceeds = units * close[i] * (1 - cost / 100)
+        gains[days[i].year] += proceeds - basis
+        fees += units * close[i] * cost / 100
+        if log is not None:
+            log.append(dict(mode=mode, day=days[i], side='sell', why=why, price=round(close[i], 4), amount=round(proceeds, 2),
+                            gain=round(proceeds - basis, 2)))
+        cash += proceeds
+        units = basis = 0.0
+        trades += 1
+
+    start_rules = SMA - 1 if mode != 'hold' else i0
+    for i in range(start_rules, i1):
+        c, s = close[i], sma[i]
+        dep = 0.0
+        if i == i0:
+            dep = a.initial
+            if state != 'trend':  # A fresh budget: 5 steps; in a rebound the first one now.
+                steps_left, last_step = STEPS, -EVERY
+                next_step = i if state == 'rebound' else None
+        elif i > i0 and days[i].month != days[i - 1].month:
+            dep = a.monthly
+        if i >= i0:
+            if days[i].year != days[i - 1].year and i > i0:
+                owed += settle(gains[days[i - 1].year], carry, days[i - 1].year, a.tax)
+                due = D(days[i].year, 7, 1)
+            if owed and due and days[i] >= due:
+                tax_flows.append((days[i], owed))
+                owed, due = 0.0, None
+            cash += dep
+            if dep:
+                deposits.append((days[i], dep))
+        if mode == 'hold':
+            buy(cash, i, 'deposit')
+        elif state == 'trend':
+            if c < s * (1 - SELL / 100):
+                sell(i, 'trend down')
+            ref = s if mode == 'sma' else high[i]
+            if c <= ref * (1 - CRASH / 100):
+                state, low, steps_left, next_step, last_step = 'crash', c, STEPS, None, -EVERY
+                if log is not None and i >= i0:
+                    log.append(dict(mode=mode, day=days[i], side='', why='crash', price=round(c, 4)))
+            elif s * (1 + BUY / 100) < c <= s * (1 + CHASE / 100):
+                buy(cash, i, 'trend up')
+        else:
+            if c > s * (1 + BUY / 100):
+                state = 'trend'
+                if log is not None and i >= i0:
+                    log.append(dict(mode=mode, day=days[i], side='', why='bear ends', price=round(c, 4)))
+                if c <= s * (1 + CHASE / 100):
+                    buy(cash, i, 'trend up')
+            else:
+                if state == 'crash':
+                    low = min(low, c)
+                    if c >= low * (1 + REBOUND / 100):
+                        state, next_step = 'rebound', max(i, last_step + EVERY)
+                elif c < low:
+                    state, low, next_step = 'crash', c, None
+                if state == 'rebound' and i >= next_step and steps_left:
+                    buy(cash / steps_left, i, f'bear step {STEPS - steps_left + 1}')
+                    steps_left -= 1
+                    last_step = next_step = i
+                    next_step = i + EVERY
+        if i >= i0:
+            v = cash + units * c
+            nav_before = nav
+            if prev_v:
+                nav *= (v - dep) / prev_v
+            prev_v = v
+            peak = max(peak, nav)
+            max_dd = min(max_dd, nav / peak - 1)
+            year_nav.setdefault(days[i].year, [nav_before, nav])[1] = nav
+            invested_days += units > 0
+    end = days[i1 - 1]
+    value = cash + units * close[i1 - 1] * (1 - cost / 100)
+    unrealized = units * close[i1 - 1] * (1 - cost / 100) - basis
+    final_tax = owed + settle(gains[end.year] + unrealized, carry, end.year, a.tax)
+    put_in = sum(v for _, v in deposits)
+    tax_paid = sum(v for _, v in tax_flows)
+    flows = [(d, -v) for d, v in deposits]
+    t_flows = sorted(flows + [(d, -v) for d, v in tax_flows])
+    first = days[i0]
+    years = {y: e / b - 1 for y, (b, e) in year_nav.items()}
+    full = {y: r for y, r in years.items() if y > first.year or (first.month == 1 and first.day <= 7)}
+    full = {y: r for y, r in full.items() if y < end.year or end.month == 12}
+    return dict(put_in=put_in, value=value, profit=value - put_in, irr=xirr(flows + [(end, value)]),
+                tax_paid=tax_paid, final_tax=final_tax, after=value - final_tax,
+                profit_after=value - final_tax - put_in - tax_paid, irr_after=xirr(t_flows + [(end, value - final_tax)]),
+                trades=trades, fees=fees, max_dd=max_dd, worst=min(full.items(), key=lambda x: x[1]) if full else None,
+                invested=invested_days / (i1 - i0), cash_end=cash)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--initial', type=float, default=3000)
+    ap.add_argument('--monthly', type=float, default=500)
+    ap.add_argument('--tax', type=float, default=20)
+    a = ap.parse_args()
+    modes = [('hold', 'Always in'), ('sma', 'Trend + Bear'), ('high', 'Variant: crash from the 126-day high')]
+    md = ['# Trend + Bear on QQQ and the DAX, with monthly deposits', '',
+          f'From `research/trend_bear.py` (rules: `research/trend-bear.spec.md`). {a.initial:,.0f} at the start and '
+          f'{a.monthly:,.0f} a month, in each index\'s own currency (QQQ in dollars, the DAX in euros, no conversion). '
+          'Periods of 5 years from 1999, one every 3 years; the last runs to the last price. Costs 0.15% a buy or sale on '
+          'QQQ, 0 on the DAX, for every line. Trades at the close; idle cash earns nothing. *Always in*: every deposit bought '
+          'that day, never sold. *Trend + Bear*: the crash is 25% below the SMA 200; *Variant*: 25% below the highest close '
+          f'of the last 126 trading days. Tax: {a.tax:g}% of each year\'s net gains on sales (losses carried 4 years), paid '
+          'every July from outside money (counted as money put in); at the end everything is sold and the gains still held '
+          'are taxed. IRR: money-weighted, a year. Largest fall and worst year: time-weighted (deposits taken out).', '']
+    log = []
+    for index, cost in INDEXES.items():
+        s = series(index)
+        days = [d for d, _ in s]
+        close = [c for _, c in s]
+        sma = [None] * len(close)
+        run_sum = 0.0
+        for i, c in enumerate(close):
+            run_sum += c - (close[i - SMA] if i >= SMA else 0)
+            if i >= SMA - 1:
+                sma[i] = run_sum / SMA
+        high = [max(close[max(0, i - HIGH + 1):i + 1]) for i in range(len(close))]
+        res = []
+        for y in range(1999, days[-1].year - 2, 3):  # The last period has at least 3 years.
+            i0 = bisect.bisect_left(days, D(y, 1, 1))
+            i1 = bisect.bisect_left(days, D(y + 5, 1, 1))
+            label = f'{y}–{str(y + 4)[2:]}' if i1 < len(days) else f'{y}–{str(days[-1].year)[2:]} (to {days[-1]})'
+            res.append((label, {m: run(days, close, sma, high, i0, i1, cost, a, m, log if m != 'hold' else None)
+                                for m, _ in modes}))
+            for e in log:
+                e.setdefault('index', index)
+                e.setdefault('period', label)
+        cur = CURRENCY[index]
+        md += [f'## {index} ({cur})', '', '### Without tax', '']
+        md.append(md_table(['Period', 'Put in'] + [f'{n}: profit / IRR' for _, n in modes],
+                           [[p, f'{r["hold"]["put_in"]:,.0f}'] + [f'{r[m]["profit"]:,.0f} / {r[m]["irr"]:.1%}' for m, _ in modes]
+                            for p, r in res]))
+        tot = {m: sum(r[m]['profit'] for _, r in res) for m, _ in modes}
+        wins = {m: sum(r[m]['irr'] > r['hold']['irr'] for _, r in res) for m, _ in modes if m != 'hold'}
+        md += ['', f'Profit, all periods added: ' + '; '.join(f'{n} {tot[m]:,.0f}' for m, n in modes) + '. Periods ahead of '
+               'always in (IRR): ' + '; '.join(f'{n} {wins[m]} of {len(res)}' for m, n in modes if m != 'hold') + '.', '',
+               f'### With {a.tax:g}% tax', '']
+        md.append(md_table(['Period'] + [f'{n}: profit after tax / IRR' for _, n in modes] + [f'{n}: tax paid on the way' for m, n in modes if m != 'hold'],
+                           [[p] + [f'{r[m]["profit_after"]:,.0f} / {r[m]["irr_after"]:.1%}' for m, _ in modes]
+                            + [f'{r[m]["tax_paid"]:,.0f}' for m, _ in modes if m != 'hold'] for p, r in res]))
+        tot = {m: sum(r[m]['profit_after'] for _, r in res) for m, _ in modes}
+        wins = {m: sum(r[m]['irr_after'] > r['hold']['irr_after'] for _, r in res) for m, _ in modes if m != 'hold'}
+        md += ['', f'Profit after tax, all periods added: ' + '; '.join(f'{n} {tot[m]:,.0f}' for m, n in modes)
+               + '. Periods ahead of always in (IRR after tax): ' + '; '.join(f'{n} {wins[m]} of {len(res)}' for m, n in modes if m != 'hold') + '.',
+               '', '### Risk and activity', '']
+        md.append(md_table(['Period'] + [f'{n}: largest fall / worst year' for _, n in modes] + [f'{n}: trades / days invested' for m, n in modes if m != 'hold'],
+                           [[p] + [f'{r[m]["max_dd"]:.1%} / ' + (f'{r[m]["worst"][1]:+.1%} ({r[m]["worst"][0]})' if r[m]['worst'] else '—') for m, _ in modes]
+                            + [f'{r[m]["trades"]} / {r[m]["invested"]:.0%}' for m, _ in modes if m != 'hold'] for p, r in res]))
+        md.append('')
+    (OUT / 'trend-bear.md').write_text('\n'.join(md) + '\n', encoding='utf-8')
+    write_csv(OUT / 'trend-bear-trades.csv', log, ['index', 'period', 'mode', 'day', 'side', 'why', 'price', 'amount', 'gain'])
+    print('Wrote research/out/trend-bear.md and trend-bear-trades.csv')
+
+
+if __name__ == '__main__':
+    main()

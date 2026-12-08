@@ -118,7 +118,7 @@ Define how the initial budget is invested. The state on the first day comes from
 
 ## Etoro
 tickers: 
-- CNDX.L for nasdaq
+- EQQS.L for nasdaq
 - CSPX.L for S&P 500
 - CG1.PA for DAX
 - FLXK.L for KOSPI
@@ -127,7 +127,7 @@ USD cash gives 3% on etoro so I'll use USD tickers except for the DAX, which is 
 
 | Index / Region | Ticker (Exchange) | Trading Currency | Annual TER | eToro spread (bid–ask) |
 | :--- | :--- | :--- | :--- | :--- |
-| **Nasdaq-100** | **CNDX.L** (LSE) | **USD** | **0.30%** | 0.01% – 0.03% |
+| **Nasdaq-100** | **EQQS.L** (LSE) | **USD** | **0.20%** | xxx |
 | **S&P 500** *(Physical)* | **CSPX.L** (LSE) | **USD** | **0.07%** | 0.01% – 0.02% |
 | **S&P 500** *(Swap)* | **SP5C.L** (LSE) / **SP5C.PA** (Paris) | **USD** / **EUR** | **0.05%** | 0.06% / 0.41% |
 | **DAX 40** | **CG1.PA** (Euronext Paris) | **EUR** | **0.10%** | 0.02% |

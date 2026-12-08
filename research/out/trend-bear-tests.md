@@ -4,7 +4,7 @@ From `research/trend_bear_tests.py`. 3,000 + 500 a month in each index's own cur
 
 ## 1. The parts, on four indexes
 
-*Trend only*: the trend rules with no bear state (out below the SMA 200 − 3% until it is 3% above). *Ahead*: periods with a higher IRR than always in.
+*Trend + Bear*: the spec, with two crash legs. *Trend only*: the trend rules with no bear state (out below the SMA 200 − 3% until it is 3% above). *Ahead*: periods with a higher IRR than always in.
 
 ### The headline measures
 
@@ -14,16 +14,16 @@ Average IRR over the 9 periods, before and after tax; profit, the 9 periods adde
 |---|---|---|---|---|---|---|---|
 | QQQ | Always in | 13.3% | 13.3% | 128,381 | 128,381 | -42% (2008) | -83% |
 | QQQ | Trend only | 12.2% | 11.7% | 113,390 | 109,447 | -18% (2000) | -44% |
-| QQQ | Trend + Bear | 12.4% | 11.8% | 115,491 | 111,046 | -35% (2001) | -72% |
+| QQQ | Trend + Bear | 12.8% | 12.3% | 119,858 | 115,420 | -21% (2000) | -64% |
 | DAX | Always in | 7.4% | 7.4% | 64,169 | 64,169 | -44% (2002) | -73% |
 | DAX | Trend only | 9.1% | 8.6% | 79,135 | 74,097 | -10% (2020) | -20% |
-| DAX | Trend + Bear | 10.8% | 10.1% | 96,252 | 89,818 | -21% (2002) | -43% |
+| DAX | Trend + Bear | 10.4% | 9.8% | 92,507 | 86,929 | -17% (2002) | -39% |
 | SPY | Always in | 10.1% | 10.1% | 90,691 | 90,691 | -37% (2008) | -55% |
 | SPY | Trend only | 10.0% | 9.6% | 89,560 | 86,191 | -16% (2022) | -21% |
-| SPY | Trend + Bear | 11.0% | 10.6% | 100,275 | 96,565 | -16% (2022) | -29% |
+| SPY | Trend + Bear | 10.8% | 10.3% | 97,671 | 93,989 | -16% (2022) | -27% |
 | Nikkei 225 | Always in | 7.8% | 7.8% | 69,110 | 69,110 | -42% (2008) | -63% |
 | Nikkei 225 | Trend only | 4.5% | 4.2% | 36,190 | 33,918 | -15% (2011) | -34% |
-| Nikkei 225 | Trend + Bear | 3.6% | 3.3% | 29,241 | 27,142 | -34% (2008) | -54% |
+| Nikkei 225 | Trend + Bear | 4.6% | 4.3% | 36,747 | 34,391 | -15% (2011) | -38% |
 
 ### More detail
 
@@ -31,16 +31,16 @@ Average IRR over the 9 periods, before and after tax; profit, the 9 periods adde
 |---|---|---|---|---|---|---|---|---|---|
 | QQQ | Always in | 13.3% | 13.3% | 128,381 | — | -4.6% | -42% (2008) | -40% | — |
 | QQQ | Trend only | 12.2% | 11.7% | 113,390 | 3 of 9 | 5.0% | -18% (2000) | -24% | 49 / 74% |
-| QQQ | Trend + Bear | 12.4% | 11.8% | 115,491 | 3 of 9 | 6.3% | -35% (2001) | -29% | 55 / 82% |
+| QQQ | Trend + Bear | 12.8% | 12.3% | 119,858 | 3 of 9 | 6.0% | -21% (2000) | -27% | 55 / 82% |
 | DAX | Always in | 7.4% | 7.4% | 64,169 | — | -6.1% | -44% (2002) | -44% | — |
 | DAX | Trend only | 9.1% | 8.6% | 79,135 | 4 of 9 | 2.9% | -10% (2020) | -18% | 44 / 69% |
-| DAX | Trend + Bear | 10.8% | 10.1% | 96,252 | 5 of 9 | 2.9% | -21% (2002) | -24% | 53 / 79% |
+| DAX | Trend + Bear | 10.4% | 9.8% | 92,507 | 4 of 9 | 2.9% | -17% (2002) | -22% | 53 / 79% |
 | SPY | Always in | 10.1% | 10.1% | 90,691 | — | -0.6% | -37% (2008) | -35% | — |
 | SPY | Trend only | 10.0% | 9.6% | 89,560 | 2 of 9 | 7.1% | -16% (2022) | -14% | 46 / 75% |
-| SPY | Trend + Bear | 11.0% | 10.6% | 100,275 | 2 of 9 | 7.1% | -16% (2022) | -18% | 52 / 82% |
+| SPY | Trend + Bear | 10.8% | 10.3% | 97,671 | 3 of 9 | 7.1% | -16% (2022) | -17% | 51 / 82% |
 | Nikkei 225 | Always in | 7.8% | 7.8% | 69,110 | — | -6.5% | -42% (2008) | -40% | — |
 | Nikkei 225 | Trend only | 4.5% | 4.2% | 36,190 | 2 of 9 | -2.6% | -15% (2011) | -24% | 40 / 59% |
-| Nikkei 225 | Trend + Bear | 3.6% | 3.3% | 29,241 | 2 of 9 | -3.3% | -34% (2008) | -31% | 45 / 66% |
+| Nikkei 225 | Trend + Bear | 4.6% | 4.3% | 36,747 | 2 of 9 | -2.6% | -15% (2011) | -26% | 44 / 66% |
 
 ### One account, 1999 to today
 
@@ -48,40 +48,43 @@ Average IRR over the 9 periods, before and after tax; profit, the 9 periods adde
 |---|---|---|---|---|---|---|---|---|
 | QQQ | Always in | 170,500 | 1,857,941 | 14.1% | 14.1% | 0 | -83% | -42% (2008) |
 | QQQ | Trend only | 170,500 | 1,156,865 | 11.5% | 10.1% | 160,642 | -44% | -18% (2000) |
-| QQQ | Trend + Bear | 170,500 | 1,195,088 | 11.7% | 10.3% | 167,065 | -72% | -35% (2001) |
+| QQQ | Trend + Bear | 170,500 | 1,249,902 | 11.9% | 10.4% | 176,277 | -64% | -21% (2000) |
 | DAX | Always in | 170,500 | 597,758 | 7.8% | 7.8% | 0 | -73% | -44% (2002) |
 | DAX | Trend only | 170,500 | 663,409 | 8.4% | 7.3% | 54,419 | -20% | -9% (2018) |
-| DAX | Trend + Bear | 170,500 | 930,063 | 10.3% | 8.9% | 89,640 | -43% | -21% (2002) |
+| DAX | Trend + Bear | 170,500 | 838,915 | 9.7% | 8.4% | 77,601 | -39% | -17% (2002) |
 | SPY | Always in | 170,500 | 1,002,000 | 10.7% | 10.7% | 0 | -55% | -37% (2008) |
 | SPY | Trend only | 170,500 | 731,013 | 9.0% | 7.6% | 99,766 | -21% | -16% (2022) |
-| SPY | Trend + Bear | 170,500 | 854,964 | 9.8% | 8.3% | 122,425 | -29% | -16% (2022) |
+| SPY | Trend + Bear | 170,500 | 818,317 | 9.6% | 8.1% | 115,726 | -27% | -16% (2022) |
 | Nikkei 225 | Always in | 170,500 | 666,512 | 8.5% | 8.5% | 0 | -66% | -42% (2008) |
 | Nikkei 225 | Trend only | 170,500 | 367,006 | 5.0% | 4.3% | 22,061 | -34% | -14% (2011) |
-| Nikkei 225 | Trend + Bear | 170,500 | 316,587 | 4.1% | 3.6% | 14,390 | -54% | -33% (2008) |
+| Nikkei 225 | Trend + Bear | 170,500 | 355,709 | 4.8% | 4.2% | 20,342 | -40% | -14% (2011) |
 
 ## 2. Robustness on QQQ and the DAX
 
-Trend + Bear against always in, the average IRR of the 9 periods, one change at a time from the spec's values (SMA 200, buy and sell bands 3%, chase 20%, crash 25%, rebound 5%, 5 steps 10 days apart). *Edge*: points of IRR above always in (which only changes with the delay).
+Trend + Bear against always in, the average IRR of the 9 periods, one change at a time from the spec's values (SMA 200, buy and sell bands 3%, chase 20%, crash 25%, rebound 5%, 5 steps 10 days apart, the first leg 50% of the cash, a second leg 20% below the crash point). *Edge*: points of IRR above always in (which only changes with the delay).
 
 | Change | QQQ: IRR (edge) | QQQ: after tax | QQQ: average largest fall | DAX: IRR (edge) | DAX: after tax | DAX: average largest fall |
 |---|---|---|---|---|---|---|
-| The spec | 12.4% (-0.9%) | 11.8% | -29% | 10.8% (+3.4%) | 10.1% | -24% |
-| Cash at 0% | 11.8% (-1.5%) | 11.3% | -30% | 10.1% (+2.7%) | 9.5% | -25% |
-| Trades a day after the signal | 12.7% (-0.5%) | 12.1% | -27% | 10.2% (+2.8%) | 9.6% | -26% |
-| SMA 150 | 12.3% (-1.0%) | 11.8% | -30% | 8.3% (+0.9%) | 7.6% | -26% |
-| SMA 250 | 10.3% (-3.0%) | 9.9% | -34% | 8.0% (+0.7%) | 7.6% | -31% |
-| Bands 1% | 12.1% (-1.1%) | 11.7% | -28% | 9.4% (+2.0%) | 8.6% | -26% |
-| Bands 5% | 10.6% (-2.7%) | 10.1% | -32% | 10.8% (+3.5%) | 10.3% | -25% |
-| Chase 10% | 12.2% (-1.1%) | 11.7% | -28% | 10.9% (+3.5%) | 10.2% | -24% |
-| No chase limit | 12.4% (-0.9%) | 11.8% | -29% | 10.8% (+3.4%) | 10.1% | -24% |
-| Crash 20% | 11.6% (-1.7%) | 11.1% | -31% | 10.3% (+3.0%) | 9.7% | -26% |
-| Crash 30% | 12.4% (-0.9%) | 11.8% | -29% | 10.4% (+3.0%) | 9.7% | -24% |
-| Rebound 3% | 12.4% (-0.9%) | 11.8% | -29% | 10.9% (+3.5%) | 10.2% | -24% |
-| Rebound 10% | 12.7% (-0.6%) | 12.1% | -28% | 10.6% (+3.2%) | 9.9% | -25% |
-| 3 steps | 12.2% (-1.0%) | 11.7% | -30% | 10.9% (+3.5%) | 10.2% | -26% |
-| 10 steps | 12.9% (-0.4%) | 12.3% | -28% | 10.6% (+3.3%) | 10.0% | -23% |
-| Steps 5 days apart | 12.2% (-1.1%) | 11.6% | -30% | 10.8% (+3.5%) | 10.1% | -26% |
-| Steps 20 days apart | 12.6% (-0.7%) | 12.0% | -29% | 10.4% (+3.0%) | 9.8% | -24% |
+| The spec | 12.8% (-0.5%) | 12.3% | -27% | 10.4% (+3.0%) | 9.8% | -22% |
+| Cash at 0% | 12.2% (-1.1%) | 11.7% | -28% | 9.6% (+2.2%) | 9.1% | -23% |
+| Trades a day after the signal | 13.2% (-0.0%) | 12.5% | -25% | 9.9% (+2.6%) | 9.4% | -23% |
+| SMA 150 | 12.8% (-0.5%) | 12.3% | -28% | 7.8% (+0.4%) | 7.1% | -23% |
+| SMA 250 | 10.7% (-2.6%) | 10.3% | -33% | 8.4% (+1.0%) | 8.0% | -25% |
+| Bands 1% | 12.5% (-0.7%) | 12.1% | -26% | 9.0% (+1.7%) | 8.4% | -23% |
+| Bands 5% | 11.0% (-2.2%) | 10.5% | -31% | 10.3% (+2.9%) | 9.7% | -22% |
+| Chase 10% | 12.6% (-0.6%) | 12.1% | -26% | 10.5% (+3.1%) | 9.9% | -21% |
+| No chase limit | 12.8% (-0.4%) | 12.3% | -27% | 10.4% (+3.0%) | 9.8% | -22% |
+| Crash 20% | 12.2% (-1.0%) | 11.7% | -29% | 10.3% (+2.9%) | 9.7% | -23% |
+| Crash 30% | 12.2% (-1.0%) | 11.7% | -26% | 9.6% (+2.3%) | 9.1% | -21% |
+| Rebound 3% | 12.9% (-0.4%) | 12.3% | -27% | 10.5% (+3.1%) | 9.9% | -21% |
+| Rebound 10% | 12.8% (-0.5%) | 12.3% | -27% | 10.2% (+2.8%) | 9.6% | -22% |
+| 3 steps | 13.0% (-0.3%) | 12.4% | -27% | 10.7% (+3.4%) | 10.1% | -22% |
+| 10 steps | 13.0% (-0.3%) | 12.5% | -26% | 10.3% (+2.9%) | 9.7% | -21% |
+| Steps 5 days apart | 12.9% (-0.4%) | 12.3% | -28% | 10.8% (+3.4%) | 10.2% | -21% |
+| Steps 20 days apart | 13.1% (-0.2%) | 12.5% | -26% | 10.2% (+2.9%) | 9.6% | -21% |
+| First leg 30% | 13.0% (-0.3%) | 12.4% | -27% | 10.2% (+2.9%) | 9.7% | -22% |
+| First leg 70% | 12.6% (-0.6%) | 12.1% | -28% | 10.5% (+3.2%) | 9.9% | -22% |
+| One leg (the spec before 2026-12-08) | 12.4% (-0.9%) | 11.8% | -29% | 10.8% (+3.4%) | 10.1% | -24% |
 
 ## 3. The length of the SMA, and other period starts
 
@@ -89,19 +92,19 @@ The average IRR of Trend + Bear and its edge over always in. Left: the SMA (for 
 
 | SMA | QQQ: IRR (edge) | DAX: IRR (edge) |
 |---|---|---|
-| SMA 150 | 12.3% (-1.0%) | 8.3% (+0.9%) |
-| SMA 175 | 11.5% (-1.7%) | 10.7% (+3.3%) |
-| SMA 190 | 12.1% (-1.1%) | 10.5% (+3.1%) |
-| SMA 200 | 12.4% (-0.9%) | 10.8% (+3.4%) |
-| SMA 210 | 10.8% (-2.4%) | 10.8% (+3.4%) |
-| SMA 225 | 10.5% (-2.8%) | 9.9% (+2.6%) |
-| SMA 250 | 10.3% (-3.0%) | 8.0% (+0.7%) |
+| SMA 150 | 12.8% (-0.5%) | 7.8% (+0.4%) |
+| SMA 175 | 11.9% (-1.3%) | 10.3% (+3.0%) |
+| SMA 190 | 12.5% (-0.7%) | 10.1% (+2.7%) |
+| SMA 200 | 12.8% (-0.5%) | 10.4% (+3.0%) |
+| SMA 210 | 11.3% (-2.0%) | 10.4% (+3.0%) |
+| SMA 225 | 10.9% (-2.4%) | 9.5% (+2.1%) |
+| SMA 250 | 10.7% (-2.6%) | 8.4% (+1.0%) |
 
 | First period | QQQ: Trend + Bear against always in | DAX | SPY |
 |---|---|---|---|
-| 1999 | 12.4% against 13.3%, ahead 3 of 9 | 10.8% against 7.4%, ahead 5 of 9 | 11.0% against 10.1%, ahead 2 of 9 |
-| 2000 | 11.6% against 13.3%, ahead 3 of 8 | 11.8% against 9.6%, ahead 4 of 8 | 10.4% against 10.9%, ahead 2 of 8 |
-| 2001 | 11.4% against 13.4%, ahead 3 of 8 | 10.2% against 6.9%, ahead 4 of 8 | 9.9% against 9.4%, ahead 3 of 8 |
+| 1999 | 12.8% against 13.3%, ahead 3 of 9 | 10.4% against 7.4%, ahead 4 of 9 | 10.8% against 10.1%, ahead 3 of 9 |
+| 2000 | 11.9% against 13.3%, ahead 3 of 8 | 11.4% against 9.6%, ahead 4 of 8 | 10.2% against 10.9%, ahead 2 of 8 |
+| 2001 | 11.5% against 13.4%, ahead 3 of 8 | 9.5% against 6.9%, ahead 3 of 8 | 9.7% against 9.4%, ahead 3 of 8 |
 
 ## 4. Variants: a broken rebound pauses the steps
 
@@ -110,42 +113,42 @@ In the spec, once the first rebound has started the steps go on every 10 days wh
 | Index | Line | Average IRR | After tax | Profit | After tax | Worst year | Largest fall |
 |---|---|---|---|---|---|---|---|
 | QQQ | Always in | 13.3% | 13.3% | 128,381 | 128,381 | -42% (2008) | -83% |
-| QQQ | Trend + Bear | 12.4% | 11.8% | 115,491 | 111,046 | -35% (2001) | -72% |
-| QQQ | Variant: pause | 12.2% | 11.6% | 113,349 | 108,966 | -37% (2001) | -72% |
-| QQQ | Variant: pause, 10 days apart | 12.3% | 11.8% | 114,775 | 110,358 | -35% (2001) | -72% |
+| QQQ | Trend + Bear | 12.8% | 12.3% | 119,858 | 115,420 | -21% (2000) | -64% |
+| QQQ | Variant: pause | 12.7% | 12.1% | 118,599 | 114,208 | -22% (2000) | -64% |
+| QQQ | Variant: pause, 10 days apart | 12.7% | 12.2% | 118,933 | 114,511 | -23% (2001) | -65% |
 | DAX | Always in | 7.4% | 7.4% | 64,169 | 64,169 | -44% (2002) | -73% |
-| DAX | Trend + Bear | 10.8% | 10.1% | 96,252 | 89,818 | -21% (2002) | -43% |
-| DAX | Variant: pause | 10.7% | 10.1% | 95,552 | 89,146 | -21% (2002) | -43% |
-| DAX | Variant: pause, 10 days apart | 10.7% | 10.0% | 95,080 | 88,691 | -21% (2002) | -43% |
+| DAX | Trend + Bear | 10.4% | 9.8% | 92,507 | 86,929 | -17% (2002) | -39% |
+| DAX | Variant: pause | 10.5% | 9.9% | 93,884 | 88,233 | -16% (2002) | -39% |
+| DAX | Variant: pause, 10 days apart | 10.3% | 9.8% | 91,959 | 86,403 | -17% (2002) | -39% |
 | SPY | Always in | 10.1% | 10.1% | 90,691 | 90,691 | -37% (2008) | -55% |
-| SPY | Trend + Bear | 11.0% | 10.6% | 100,275 | 96,565 | -16% (2022) | -29% |
-| SPY | Variant: pause | 11.0% | 10.5% | 100,059 | 96,357 | -16% (2022) | -30% |
-| SPY | Variant: pause, 10 days apart | 10.9% | 10.5% | 99,362 | 95,690 | -16% (2022) | -31% |
+| SPY | Trend + Bear | 10.8% | 10.3% | 97,671 | 93,989 | -16% (2022) | -27% |
+| SPY | Variant: pause | 10.8% | 10.3% | 97,284 | 93,619 | -16% (2022) | -28% |
+| SPY | Variant: pause, 10 days apart | 10.8% | 10.3% | 97,284 | 93,619 | -16% (2022) | -28% |
 | Nikkei 225 | Always in | 7.8% | 7.8% | 69,110 | 69,110 | -42% (2008) | -63% |
-| Nikkei 225 | Trend + Bear | 3.6% | 3.3% | 29,241 | 27,142 | -34% (2008) | -54% |
-| Nikkei 225 | Variant: pause | 3.6% | 3.3% | 29,342 | 27,227 | -34% (2008) | -54% |
-| Nikkei 225 | Variant: pause, 10 days apart | 3.6% | 3.3% | 29,241 | 27,142 | -34% (2008) | -54% |
+| Nikkei 225 | Trend + Bear | 4.6% | 4.3% | 36,747 | 34,391 | -15% (2011) | -38% |
+| Nikkei 225 | Variant: pause | 4.6% | 4.3% | 36,773 | 34,413 | -15% (2011) | -38% |
+| Nikkei 225 | Variant: pause, 10 days apart | 4.6% | 4.3% | 36,747 | 34,391 | -15% (2011) | -38% |
 
 One account, 1999 to today:
 
 | Index | Line | IRR | After tax | Profit | After tax | Worst year | Largest fall |
 |---|---|---|---|---|---|---|---|
 | QQQ | Always in | 14.1% | 14.1% | 1,687,441 | 1,687,441 | -42% (2008) | -83% |
-| QQQ | Trend + Bear | 11.7% | 10.3% | 1,024,588 | 857,523 | -35% (2001) | -72% |
-| QQQ | Variant: pause | 11.5% | 10.1% | 994,154 | 832,203 | -37% (2001) | -72% |
-| QQQ | Variant: pause, 10 days apart | 11.6% | 10.2% | 1,013,482 | 848,283 | -35% (2001) | -72% |
+| QQQ | Trend + Bear | 11.9% | 10.4% | 1,079,402 | 903,125 | -21% (2000) | -64% |
+| QQQ | Variant: pause | 11.8% | 10.4% | 1,061,693 | 888,392 | -22% (2000) | -64% |
+| QQQ | Variant: pause, 10 days apart | 11.9% | 10.4% | 1,067,075 | 892,870 | -23% (2001) | -65% |
 | DAX | Always in | 7.8% | 7.8% | 427,258 | 427,258 | -44% (2002) | -73% |
-| DAX | Trend + Bear | 10.3% | 8.9% | 759,563 | 669,923 | -21% (2002) | -43% |
-| DAX | Variant: pause | 10.3% | 8.8% | 751,355 | 662,799 | -21% (2002) | -43% |
-| DAX | Variant: pause, 10 days apart | 10.2% | 8.8% | 747,311 | 659,290 | -21% (2002) | -43% |
+| DAX | Trend + Bear | 9.7% | 8.4% | 668,415 | 590,814 | -17% (2002) | -39% |
+| DAX | Variant: pause | 9.8% | 8.4% | 678,401 | 599,481 | -16% (2002) | -39% |
+| DAX | Variant: pause, 10 days apart | 9.7% | 8.3% | 663,285 | 586,362 | -17% (2002) | -39% |
 | SPY | Always in | 10.7% | 10.7% | 831,500 | 831,500 | -37% (2008) | -55% |
-| SPY | Trend + Bear | 9.8% | 8.3% | 684,464 | 562,038 | -16% (2022) | -29% |
-| SPY | Variant: pause | 9.8% | 8.3% | 681,788 | 559,852 | -16% (2022) | -30% |
-| SPY | Variant: pause, 10 days apart | 9.8% | 8.3% | 673,879 | 553,388 | -16% (2022) | -31% |
+| SPY | Trend + Bear | 9.6% | 8.1% | 647,817 | 532,091 | -16% (2022) | -27% |
+| SPY | Variant: pause | 9.6% | 8.1% | 643,624 | 528,664 | -16% (2022) | -28% |
+| SPY | Variant: pause, 10 days apart | 9.6% | 8.1% | 643,624 | 528,664 | -16% (2022) | -28% |
 | Nikkei 225 | Always in | 8.5% | 8.5% | 496,012 | 496,012 | -42% (2008) | -66% |
-| Nikkei 225 | Trend + Bear | 4.1% | 3.6% | 146,087 | 131,697 | -33% (2008) | -54% |
-| Nikkei 225 | Variant: pause | 4.1% | 3.6% | 146,087 | 131,697 | -33% (2008) | -54% |
-| Nikkei 225 | Variant: pause, 10 days apart | 4.1% | 3.6% | 146,087 | 131,697 | -33% (2008) | -54% |
+| Nikkei 225 | Trend + Bear | 4.8% | 4.2% | 185,209 | 164,866 | -14% (2011) | -40% |
+| Nikkei 225 | Variant: pause | 4.8% | 4.2% | 185,209 | 164,866 | -14% (2011) | -40% |
+| Nikkei 225 | Variant: pause, 10 days apart | 4.8% | 4.2% | 185,209 | 164,866 | -14% (2011) | -40% |
 
 ## 5. Against a fixed mix of 70% stock and 30% cash
 
@@ -155,16 +158,16 @@ One account, 1999 to today:
 |---|---|---|---|---|---|---|---|
 | QQQ | Always in | 13.3% | 13.3% | 128,381 | 128,381 | -42% (2008) | -83% |
 | QQQ | 70/30 | 10.8% | 10.6% | 98,019 | 96,525 | -29% (2008) | -68% |
-| QQQ | Trend + Bear | 12.4% | 11.8% | 115,491 | 111,046 | -35% (2001) | -72% |
+| QQQ | Trend + Bear | 12.8% | 12.3% | 119,858 | 115,420 | -21% (2000) | -64% |
 | DAX | Always in | 7.4% | 7.4% | 64,169 | 64,169 | -44% (2002) | -73% |
 | DAX | 70/30 | 6.4% | 6.3% | 54,022 | 52,868 | -31% (2002) | -58% |
-| DAX | Trend + Bear | 10.8% | 10.1% | 96,252 | 89,818 | -21% (2002) | -43% |
+| DAX | Trend + Bear | 10.4% | 9.8% | 92,507 | 86,929 | -17% (2002) | -39% |
 | SPY | Always in | 10.1% | 10.1% | 90,691 | 90,691 | -37% (2008) | -55% |
 | SPY | 70/30 | 8.3% | 8.1% | 71,216 | 70,029 | -26% (2008) | -41% |
-| SPY | Trend + Bear | 11.0% | 10.6% | 100,275 | 96,565 | -16% (2022) | -29% |
+| SPY | Trend + Bear | 10.8% | 10.3% | 97,671 | 93,989 | -16% (2022) | -27% |
 | Nikkei 225 | Always in | 7.8% | 7.8% | 69,110 | 69,110 | -42% (2008) | -63% |
 | Nikkei 225 | 70/30 | 6.7% | 6.5% | 56,085 | 54,962 | -30% (2008) | -49% |
-| Nikkei 225 | Trend + Bear | 3.6% | 3.3% | 29,241 | 27,142 | -34% (2008) | -54% |
+| Nikkei 225 | Trend + Bear | 4.6% | 4.3% | 36,747 | 34,391 | -15% (2011) | -38% |
 
 One account, 1999 to today:
 
@@ -172,89 +175,89 @@ One account, 1999 to today:
 |---|---|---|---|---|---|---|---|
 | QQQ | Always in | 14.1% | 14.1% | 1,687,441 | 1,687,441 | -42% (2008) | -83% |
 | QQQ | 70/30 | 11.4% | 11.0% | 963,926 | 915,393 | -29% (2008) | -68% |
-| QQQ | Trend + Bear | 11.7% | 10.3% | 1,024,588 | 857,523 | -35% (2001) | -72% |
+| QQQ | Trend + Bear | 11.9% | 10.4% | 1,079,402 | 903,125 | -21% (2000) | -64% |
 | DAX | Always in | 7.8% | 7.8% | 427,258 | 427,258 | -44% (2002) | -73% |
 | DAX | 70/30 | 6.7% | 6.4% | 321,505 | 307,846 | -31% (2002) | -58% |
-| DAX | Trend + Bear | 10.3% | 8.9% | 759,563 | 669,923 | -21% (2002) | -43% |
+| DAX | Trend + Bear | 9.7% | 8.4% | 668,415 | 590,814 | -17% (2002) | -39% |
 | SPY | Always in | 10.7% | 10.7% | 831,500 | 831,500 | -37% (2008) | -55% |
 | SPY | 70/30 | 8.7% | 8.4% | 530,334 | 506,660 | -25% (2008) | -41% |
-| SPY | Trend + Bear | 9.8% | 8.3% | 684,464 | 562,038 | -16% (2022) | -29% |
+| SPY | Trend + Bear | 9.6% | 8.1% | 647,817 | 532,091 | -16% (2022) | -27% |
 | Nikkei 225 | Always in | 8.5% | 8.5% | 496,012 | 496,012 | -42% (2008) | -66% |
 | Nikkei 225 | 70/30 | 7.2% | 7.0% | 364,087 | 351,912 | -29% (2008) | -49% |
-| Nikkei 225 | Trend + Bear | 4.1% | 3.6% | 146,087 | 131,697 | -33% (2008) | -54% |
+| Nikkei 225 | Trend + Bear | 4.8% | 4.2% | 185,209 | 164,866 | -14% (2011) | -40% |
 
-## 6. Variant: two crash legs
+## 6. Two crash legs, and the bar for the second
 
-*Two legs*: the first leg's 5 steps invest 50% of the cash held at its first step; the rest, and the deposits during the bear, wait. A second leg starts when the close is 25% (or 20%, 15%) below the close that set off the crash: leg 1's steps still to buy are dropped, and after a new 5% rebound from the new low 5 steps invest all the cash (cash / steps left), with deposits after them bought on arrival. Without a second leg the cash waits for the end of the bear, when the trend rules buy it. Same measures as section 1; the one account from 1999 below.
+The spec: the first leg's 5 steps invest 50% of the cash held at its first step; the rest, and the deposits during the bear, wait. A second leg starts when the close is 20% below the close that set off the crash: leg 1's steps still to buy are dropped, and after a new 5% rebound from the new low 5 steps invest all the cash (cash / steps left), with deposits after them bought on arrival. Without a second leg the cash waits for the end of the bear, when the trend rules buy it. Against: one leg (all the cash in 5 steps, the spec before 2026-12-08) and a second leg at 25% or 15%. Same measures as section 1; the one account from 1999 below.
 
 | Index | Line | Average IRR | After tax | Profit | After tax | Worst year | Largest fall |
 |---|---|---|---|---|---|---|---|
 | QQQ | Always in | 13.3% | 13.3% | 128,381 | 128,381 | -42% (2008) | -83% |
-| QQQ | Trend + Bear | 12.4% | 11.8% | 115,491 | 111,046 | -35% (2001) | -72% |
-| QQQ | Two legs, second at 25% | 12.2% | 11.7% | 113,772 | 109,671 | -21% (2000) | -64% |
-| QQQ | Two legs, second at 20% | 12.8% | 12.3% | 119,858 | 115,420 | -21% (2000) | -64% |
-| QQQ | Two legs, second at 15% | 12.8% | 12.2% | 119,620 | 115,018 | -33% (2001) | -70% |
+| QQQ | One leg (the spec before) | 12.4% | 11.8% | 115,491 | 111,046 | -35% (2001) | -72% |
+| QQQ | Second leg at 25% | 12.2% | 11.7% | 113,772 | 109,671 | -21% (2000) | -64% |
+| QQQ | Trend + Bear (second leg at 20%) | 12.8% | 12.3% | 119,858 | 115,420 | -21% (2000) | -64% |
+| QQQ | Second leg at 15% | 12.8% | 12.2% | 119,620 | 115,018 | -33% (2001) | -70% |
 | DAX | Always in | 7.4% | 7.4% | 64,169 | 64,169 | -44% (2002) | -73% |
-| DAX | Trend + Bear | 10.8% | 10.1% | 96,252 | 89,818 | -21% (2002) | -43% |
-| DAX | Two legs, second at 25% | 9.8% | 9.3% | 86,226 | 80,994 | -17% (2002) | -39% |
-| DAX | Two legs, second at 20% | 10.4% | 9.8% | 92,507 | 86,929 | -17% (2002) | -39% |
-| DAX | Two legs, second at 15% | 10.2% | 9.6% | 90,655 | 85,151 | -17% (2002) | -39% |
+| DAX | One leg (the spec before) | 10.8% | 10.1% | 96,252 | 89,818 | -21% (2002) | -43% |
+| DAX | Second leg at 25% | 9.8% | 9.3% | 86,226 | 80,994 | -17% (2002) | -39% |
+| DAX | Trend + Bear (second leg at 20%) | 10.4% | 9.8% | 92,507 | 86,929 | -17% (2002) | -39% |
+| DAX | Second leg at 15% | 10.2% | 9.6% | 90,655 | 85,151 | -17% (2002) | -39% |
 | SPY | Always in | 10.1% | 10.1% | 90,691 | 90,691 | -37% (2008) | -55% |
-| SPY | Trend + Bear | 11.0% | 10.6% | 100,275 | 96,565 | -16% (2022) | -29% |
-| SPY | Two legs, second at 25% | 10.9% | 10.4% | 98,747 | 95,023 | -16% (2022) | -21% |
-| SPY | Two legs, second at 20% | 10.8% | 10.3% | 97,671 | 93,989 | -16% (2022) | -27% |
-| SPY | Two legs, second at 15% | 10.8% | 10.3% | 97,671 | 93,989 | -16% (2022) | -27% |
+| SPY | One leg (the spec before) | 11.0% | 10.6% | 100,275 | 96,565 | -16% (2022) | -29% |
+| SPY | Second leg at 25% | 10.9% | 10.4% | 98,747 | 95,023 | -16% (2022) | -21% |
+| SPY | Trend + Bear (second leg at 20%) | 10.8% | 10.3% | 97,671 | 93,989 | -16% (2022) | -27% |
+| SPY | Second leg at 15% | 10.8% | 10.3% | 97,671 | 93,989 | -16% (2022) | -27% |
 | Nikkei 225 | Always in | 7.8% | 7.8% | 69,110 | 69,110 | -42% (2008) | -63% |
-| Nikkei 225 | Trend + Bear | 3.6% | 3.3% | 29,241 | 27,142 | -34% (2008) | -54% |
-| Nikkei 225 | Two legs, second at 25% | 4.6% | 4.3% | 36,747 | 34,391 | -15% (2011) | -38% |
-| Nikkei 225 | Two legs, second at 20% | 4.6% | 4.3% | 36,747 | 34,391 | -15% (2011) | -38% |
-| Nikkei 225 | Two legs, second at 15% | 4.6% | 4.3% | 36,747 | 34,391 | -15% (2011) | -38% |
+| Nikkei 225 | One leg (the spec before) | 3.6% | 3.3% | 29,241 | 27,142 | -34% (2008) | -54% |
+| Nikkei 225 | Second leg at 25% | 4.6% | 4.3% | 36,747 | 34,391 | -15% (2011) | -38% |
+| Nikkei 225 | Trend + Bear (second leg at 20%) | 4.6% | 4.3% | 36,747 | 34,391 | -15% (2011) | -38% |
+| Nikkei 225 | Second leg at 15% | 4.6% | 4.3% | 36,747 | 34,391 | -15% (2011) | -38% |
 
 One account, 1999 to today:
 
 | Index | Line | IRR | After tax | Profit | After tax | Worst year | Largest fall |
 |---|---|---|---|---|---|---|---|
 | QQQ | Always in | 14.1% | 14.1% | 1,687,441 | 1,687,441 | -42% (2008) | -83% |
-| QQQ | Trend + Bear | 11.7% | 10.3% | 1,024,588 | 857,523 | -35% (2001) | -72% |
-| QQQ | Two legs, second at 25% | 11.6% | 10.2% | 1,006,955 | 842,853 | -21% (2000) | -64% |
-| QQQ | Two legs, second at 20% | 11.9% | 10.4% | 1,079,402 | 903,125 | -21% (2000) | -64% |
-| QQQ | Two legs, second at 15% | 11.9% | 10.4% | 1,067,078 | 892,872 | -33% (2001) | -70% |
+| QQQ | One leg (the spec before) | 11.7% | 10.3% | 1,024,588 | 857,523 | -35% (2001) | -72% |
+| QQQ | Second leg at 25% | 11.6% | 10.2% | 1,006,955 | 842,853 | -21% (2000) | -64% |
+| QQQ | Trend + Bear (second leg at 20%) | 11.9% | 10.4% | 1,079,402 | 903,125 | -21% (2000) | -64% |
+| QQQ | Second leg at 15% | 11.9% | 10.4% | 1,067,078 | 892,872 | -33% (2001) | -70% |
 | DAX | Always in | 7.8% | 7.8% | 427,258 | 427,258 | -44% (2002) | -73% |
-| DAX | Trend + Bear | 10.3% | 8.9% | 759,563 | 669,923 | -21% (2002) | -43% |
-| DAX | Two legs, second at 25% | 9.4% | 8.1% | 615,511 | 544,898 | -17% (2002) | -39% |
-| DAX | Two legs, second at 20% | 9.7% | 8.4% | 668,415 | 590,814 | -17% (2002) | -39% |
-| DAX | Two legs, second at 15% | 9.6% | 8.2% | 647,831 | 572,949 | -17% (2002) | -39% |
+| DAX | One leg (the spec before) | 10.3% | 8.9% | 759,563 | 669,923 | -21% (2002) | -43% |
+| DAX | Second leg at 25% | 9.4% | 8.1% | 615,511 | 544,898 | -17% (2002) | -39% |
+| DAX | Trend + Bear (second leg at 20%) | 9.7% | 8.4% | 668,415 | 590,814 | -17% (2002) | -39% |
+| DAX | Second leg at 15% | 9.6% | 8.2% | 647,831 | 572,949 | -17% (2002) | -39% |
 | SPY | Always in | 10.7% | 10.7% | 831,500 | 831,500 | -37% (2008) | -55% |
-| SPY | Trend + Bear | 9.8% | 8.3% | 684,464 | 562,038 | -16% (2022) | -29% |
-| SPY | Two legs, second at 25% | 9.7% | 8.1% | 660,431 | 542,399 | -16% (2022) | -21% |
-| SPY | Two legs, second at 20% | 9.6% | 8.1% | 647,817 | 532,091 | -16% (2022) | -27% |
-| SPY | Two legs, second at 15% | 9.6% | 8.1% | 647,817 | 532,091 | -16% (2022) | -27% |
+| SPY | One leg (the spec before) | 9.8% | 8.3% | 684,464 | 562,038 | -16% (2022) | -29% |
+| SPY | Second leg at 25% | 9.7% | 8.1% | 660,431 | 542,399 | -16% (2022) | -21% |
+| SPY | Trend + Bear (second leg at 20%) | 9.6% | 8.1% | 647,817 | 532,091 | -16% (2022) | -27% |
+| SPY | Second leg at 15% | 9.6% | 8.1% | 647,817 | 532,091 | -16% (2022) | -27% |
 | Nikkei 225 | Always in | 8.5% | 8.5% | 496,012 | 496,012 | -42% (2008) | -66% |
-| Nikkei 225 | Trend + Bear | 4.1% | 3.6% | 146,087 | 131,697 | -33% (2008) | -54% |
-| Nikkei 225 | Two legs, second at 25% | 4.8% | 4.2% | 185,209 | 164,866 | -14% (2011) | -40% |
-| Nikkei 225 | Two legs, second at 20% | 4.8% | 4.2% | 185,209 | 164,866 | -14% (2011) | -40% |
-| Nikkei 225 | Two legs, second at 15% | 4.8% | 4.2% | 185,209 | 164,866 | -14% (2011) | -40% |
+| Nikkei 225 | One leg (the spec before) | 4.1% | 3.6% | 146,087 | 131,697 | -33% (2008) | -54% |
+| Nikkei 225 | Second leg at 25% | 4.8% | 4.2% | 185,209 | 164,866 | -14% (2011) | -40% |
+| Nikkei 225 | Trend + Bear (second leg at 20%) | 4.8% | 4.2% | 185,209 | 164,866 | -14% (2011) | -40% |
+| Nikkei 225 | Second leg at 15% | 4.8% | 4.2% | 185,209 | 164,866 | -14% (2011) | -40% |
 
-Crashes, second legs (at 15%) and bear ends since 1999:
+Crashes, second legs (at 20%) and bear ends since 1999:
 
 | Index | Day | Event |
 |---|---|---|
 | QQQ | 2000-11-22 | crash |
-| QQQ | 2000-12-20 | second leg |
+| QQQ | 2001-02-20 | second leg |
 | QQQ | 2001-12-05 | bear ends |
 | QQQ | 2002-06-21 | crash |
-| QQQ | 2002-08-05 | second leg |
+| QQQ | 2002-10-04 | second leg |
 | QQQ | 2003-03-13 | bear ends |
 | QQQ | 2008-10-07 | crash |
-| QQQ | 2008-11-19 | second leg |
+| QQQ | 2008-11-20 | second leg |
 | QQQ | 2009-05-04 | bear ends |
 | DAX | 2001-09-11 | crash |
 | DAX | 2002-03-08 | bear ends |
 | DAX | 2002-07-23 | crash |
-| DAX | 2002-09-23 | second leg |
+| DAX | 2002-09-30 | second leg |
 | DAX | 2003-06-02 | bear ends |
 | DAX | 2008-10-09 | crash |
-| DAX | 2008-11-21 | second leg |
+| DAX | 2009-02-24 | second leg |
 | DAX | 2009-06-01 | bear ends |
 | DAX | 2011-09-06 | crash |
 | DAX | 2012-02-01 | bear ends |
@@ -263,7 +266,7 @@ Crashes, second legs (at 15%) and bear ends since 1999:
 | SPY | 2002-07-23 | crash |
 | SPY | 2003-04-22 | bear ends |
 | SPY | 2008-10-08 | crash |
-| SPY | 2008-11-19 | second leg |
+| SPY | 2008-11-20 | second leg |
 | SPY | 2009-06-01 | bear ends |
 | SPY | 2020-03-23 | crash |
 | SPY | 2020-06-02 | bear ends |

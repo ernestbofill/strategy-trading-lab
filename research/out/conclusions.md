@@ -1165,17 +1165,19 @@ the rules, not the engine.
 The full evaluation, with further tests, is in `research/trend-bear-conclusion.md`.
 
 `python research/trend_bear.py`, rules in `research/trend-bear.spec.md`: the trend rules (all in more than 3% above the SMA
-200, at most 20% above; all out more than 3% below), and a bear state from a close 25% below the SMA 200 that buys the cash
-in 5 steps from the first 5% rebound off the low, then every 10 trading days whatever the price, until the close is back 3%
-above the SMA 200. 3,000 + 500 a month, 9 periods of 5 years from 1999 (one every 3 years, the last to today), each index in
-its own currency; costs 0.15% on QQQ, 0 on the DAX; idle cash earns 3% a year. Tax: 20% of each year's net gains on sales
-and interest, paid every July; the account is held at the end, so only the tax paid on the way counts (always in pays none).
+200, at most 20% above; all out more than 3% below), and a bear state from a close 25% below the SMA 200 with two legs: the
+first buys 50% of the cash in 5 steps from the first 5% rebound off the low, every 10 trading days; a close 20% below the
+crash point starts a second leg, whose 5 steps buy all the cash. The bear ends when the close is back 3% above the SMA 200.
+3,000 + 500 a month, 9 periods of 5 years from 1999 (one every 3 years, the last to today), each index in its own currency;
+costs 0.15% on QQQ, 0 on the DAX; idle cash earns 3% a year. Tax: 20% of each year's net gains on sales and interest, paid
+every July; the account is held at the end, so only the tax paid on the way counts (always in pays none).
 
 | Index | Always in: profit / average IRR | Trend + Bear | After tax | Periods ahead (IRR) |
 |---|---|---|---|---|
-| QQQ | 128,381 / 13.3% | 115,491 / 12.4% | 111,046 / 11.8% | 3 of 9 |
-| DAX | 64,169 / 7.4% | 96,252 / 10.8% | 89,818 / 10.1% | 5 of 9 |
+| QQQ | 128,381 / 13.3% | 119,858 / 12.8% | 115,420 / 12.3% | 3 of 9 |
+| DAX | 64,169 / 7.4% | 92,507 / 10.4% | 86,929 / 9.8% | 4 of 9 |
 
-On the DAX it works (+3.4 points a year, the worst year −21% against −44%) and holds up when each rule's value is moved;
-on QQQ it costs about 1 point a year; it halves the falls on both. The 126-day-high variant was dropped. Details, the
-tests on SPY and the Nikkei, the parts and the robustness checks: `research/trend-bear-conclusion.md`.
+On the DAX it works (+3.0 points a year, the worst year −17% against −44%) and holds up when each rule's value is moved;
+on QQQ it costs about 0.5 points a year for a worst year of −21% against −42%. The 126-day-high variant was dropped; the
+one-leg bear (the spec before 2026-12-08) is compared in the conclusion file. Details, the tests on SPY and the Nikkei, the
+parts and the robustness checks: `research/trend-bear-conclusion.md`.

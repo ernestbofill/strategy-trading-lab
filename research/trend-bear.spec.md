@@ -23,11 +23,8 @@ Prices on close: a signal is read on a day's close and its trade is made at that
 - `crash_ends`: `trend_buy_sma_pct` above the `trend_sma_period` SMA (it ends when the price is back to the buy zone of the trend strategy, at this point the trend rules take over)
 - `crash_low`: the lowest close of the current crash substate (since the crash started, or since the price fell back below the previous `crash_low`).
 - `crash_point`: the close on the day the crash is detected.
-- `crash_leg1_pct`: 50% Share of the cash the first leg's steps invest, measured at its first step.
-- `crash_leg2_pct`: 20% The drop below the `crash_point` that starts a second leg, which invests all the cash.
-
-Variation tested and dropped: a crash below the highest close of the last 126 days instead of the SMA. It changed 4 of 9
-periods on QQQ and 3 on the DAX, by little either way (`research/trend-bear-conclusion.md`).
+- `crash_leg1_cash_pct`: 50% Share of the cash the first leg's steps invest, measured at its first step.
+- `crash_leg2_drop_pct`: 20% The drop below the `crash_point` that starts a second leg, which invests all the cash.
 
 ## Index
 
@@ -93,9 +90,9 @@ Bear market rules: A crash is detected, from the trend state only, when the pric
 
 A bear plans for up to 2 crash legs, since a bear often falls again after a first rebound (2000–02, 2008).
 
-- **First leg**: its steps invest `crash_leg1_pct` of the cash held at its first step. The rest of the cash, and the
+- **First leg**: its steps invest `crash_leg1_cash_pct` of the cash held at its first step. The rest of the cash, and the
   deposits during the bear, wait for a second leg.
-- **Second leg**: it starts when the close is `crash_leg2_pct` below the `crash_point`. The first leg's steps not yet
+- **Second leg**: it starts when the close is `crash_leg2_drop_pct` below the `crash_point`. The first leg's steps not yet
   bought are dropped, and the bear goes back to the crash substate, with this close as the new `crash_low`. At the next
   rebound a fresh `crash_rebound_steps` steps start and invest all the cash. There is no third leg.
 - **No second leg**: the cash left waits until the bear market ends, when the trend rules buy it.
@@ -117,4 +114,10 @@ Define how the initial budget is invested. The state on the first day comes from
 - In a crash state, including a rebound that has broken back into a crash: wait for the rebound and then invest in steps according to the bear market rules.
 - In a rebound state: invest the first step immediately and then the remaining steps every `crash_step_every_days` days until all steps are invested or the bear market ends. The steps start again from `crash_rebound_steps`, as the budget is new.
 - The leg is the one the rules reached on the prices before the first day: in a first leg, its steps invest
-  `crash_leg1_pct` of the budget; in a second leg, all of it.
+  `crash_leg1_cash_pct` of the budget; in a second leg, all of it.
+
+## Etoro
+tickers: 
+- CNDX.L for nasdaq
+- CSPX.L for S&P 500
+- CG1.PA for DAX

@@ -14,7 +14,7 @@ Trend state (the default):
   - buy with all the cash while the close is more than 3% and at most 20% above it (a deposit then is bought that day).
 Bear state: entered from the trend state when the close is 25% or more below the SMA 200. Its crash low is the lowest close since. Once the close is 5% above the crash low (rebound),
 it buys cash / steps left, then a step every 10 trading days whatever the price (a new low doesn't stop them), 5 steps a
-bear; after the 5th, each deposit is bought the day it arrives. Two legs (LEGS): the first leg's steps invest 50%
+bear; after the 5th, each deposit is bought the day it arrives. Two legs (LEG1_CASH, LEG2_DROP): the first leg's steps invest 50%
 of the cash; a close 20% below the crash's first close starts a second leg, whose 5 steps invest all the cash. The bear ends when the close is more than 3% above the SMA 200: the trend rules take over that day. No sales
 in the bear state (the trend sale has run by then).
 Start: the state at the period's start comes from running the rules on the history before it; in a crash it waits for the
@@ -39,10 +39,10 @@ SMA, BUY, SELL, CHASE = 200, 3.0, 3.0, 20.0
 CRASH, REBOUND, STEPS, EVERY = 25.0, 5.0, 5, 10
 PAUSE = None  # Variants (trend_bear_tests.py): a close below the crash low pauses the steps until a new 5% rebound;
 # 'now' resumes at that rebound, 'spaced' at the rebound but at least 10 days after the last step.
-LEGS = 50  # Two legs (None: one leg, the spec before 2026-12-08): the first leg's steps invest that share of the cash
-# at its first step; a second leg starts when the close is LEG2% below the close that set off the crash, and its steps
+LEG1_CASH = 50  # Two legs (None: one leg, the spec before 2026-12-08): the first leg's steps invest that share of the cash
+# at its first step; a second leg starts when the close is LEG2_DROP% below the close that set off the crash, and its steps
 # (waiting for a new rebound) invest all the cash. Leg 1's unbought steps are dropped; its deposits after the steps wait.
-LEG2 = 20.0  # LEGS: the second leg's drop %, below the close that set off the crash.
+LEG2_DROP = 20.0  # The second leg's drop %, below the close that set off the crash.
 MIX = 70  # Stock share of the 'mix' line (trend_bear_tests.py).
 DELAY = 0  # Trading days between the signal's close and the trade's close (trend_bear_tests.py sets 1).
 INDEXES = {'QQQ': 0.15, 'DAX': 0.0}  # cost % a buy or sale
@@ -82,7 +82,7 @@ def run(days, close, sma, i0, i1, cost, a, mode, log=None):
     back to MIX% stock on the first trading day of each year)."""
     cash = units = basis = 0.0
     state, low, steps_left, next_step, last_step = 'trend', None, STEPS, None, None
-    leg, crash_px, pool = 1, None, None  # LEGS: the leg, the close that set off the crash, leg 1's cash still to buy.
+    leg, crash_px, pool = 1, None, None  # Two legs: the leg, the close that set off the crash, leg 1's cash still to buy.
     shadow = None  # In a rebound: 'crash' once it has broken below the low, 'rebound' again 5% above the new low. Only a start reads it.
     deposits, tax_flows = [], []
     gains = defaultdict(float)
@@ -176,7 +176,7 @@ def run(days, close, sma, i0, i1, cost, a, mode, log=None):
                 if c <= s * (1 + CHASE / 100):
                     buy(cash, i, 'trend up')
             else:
-                if LEGS and leg == 1 and c <= crash_px * (1 - LEG2 / 100):  # The second leg: a fresh crash, all the cash.
+                if LEG1_CASH and leg == 1 and c <= crash_px * (1 - LEG2_DROP / 100):  # The second leg: a fresh crash, all the cash.
                     state, low, steps_left, next_step, last_step, shadow = 'crash', c, STEPS, None, None, None
                     leg, pool = 2, None
                     if log is not None and i >= i0:
@@ -194,17 +194,17 @@ def run(days, close, sma, i0, i1, cost, a, mode, log=None):
                     low = min(low, c)
                     if c >= low * (1 + REBOUND / 100):
                         shadow = 'rebound'
-                if not steps_left and not (LEGS and leg == 1):
+                if not steps_left and not (LEG1_CASH and leg == 1):
                     buy(cash, i, 'deposit after the steps')
                 if state == 'rebound' and i == next_step and steps_left:
-                    if LEGS and leg == 1:
+                    if LEG1_CASH and leg == 1:
                         if pool is None:
-                            pool = cash * LEGS / 100
+                            pool = cash * LEG1_CASH / 100
                         amount = pool / steps_left
                         pool -= amount
                     else:
                         amount = cash / steps_left
-                    buy(amount, i, f'bear step {STEPS - steps_left + 1}' + (f', leg {leg}' if LEGS else ''))
+                    buy(amount, i, f'bear step {STEPS - steps_left + 1}' + (f', leg {leg}' if LEG1_CASH else ''))
                     steps_left -= 1
                     last_step, next_step = i, i + EVERY
         if i >= i0:

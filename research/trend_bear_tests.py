@@ -23,7 +23,7 @@ from stl_data import OUT, md_table
 D = dt.date
 COST = {'QQQ': 0.15, 'DAX': 0.0, 'SPY': 0.15, 'N225': 0.0}
 NAME = {'QQQ': 'QQQ', 'DAX': 'DAX', 'SPY': 'SPY', 'N225': 'Nikkei 225'}
-BASE = dict(PAUSE=None, LEGS=50, LEG2=20.0, SMA=200, BUY=3.0, SELL=3.0, CHASE=20.0, CRASH=25.0, REBOUND=5.0, STEPS=5, EVERY=10, DELAY=0)
+BASE = dict(PAUSE=None, LEG1_CASH=50, LEG2_DROP=20.0, SMA=200, BUY=3.0, SELL=3.0, CHASE=20.0, CRASH=25.0, REBOUND=5.0, STEPS=5, EVERY=10, DELAY=0)
 
 
 def sma_of(close, n):
@@ -114,8 +114,8 @@ def main():
              ('Rebound 3%', dict(REBOUND=3.0), 3.0), ('Rebound 10%', dict(REBOUND=10.0), 3.0),
              ('3 steps', dict(STEPS=3), 3.0), ('10 steps', dict(STEPS=10), 3.0),
              ('Steps 5 days apart', dict(EVERY=5), 3.0), ('Steps 20 days apart', dict(EVERY=20), 3.0),
-             ('First leg 30%', dict(LEGS=30), 3.0), ('First leg 70%', dict(LEGS=70), 3.0),
-             ('One leg (the spec before 2026-12-08)', dict(LEGS=None), 3.0)]
+             ('First leg 30%', dict(LEG1_CASH=30), 3.0), ('First leg 70%', dict(LEG1_CASH=70), 3.0),
+             ('One leg (the spec before 2026-12-08)', dict(LEG1_CASH=None), 3.0)]
     rows = []
     hold = {}
     for name, over, rate in tests:
@@ -201,9 +201,9 @@ def main():
     rows, rows_full, legs = [], [], []
     for index in COST:
         days, close = data[index]
-        for name, over in (('Always in', None), ('One leg (the spec before)', dict(LEGS=None)),
-                           ('Second leg at 25%', dict(LEG2=25.0)), ('Trend + Bear (second leg at 20%)', {}),
-                           ('Second leg at 15%', dict(LEG2=15.0))):
+        for name, over in (('Always in', None), ('One leg (the spec before)', dict(LEG1_CASH=None)),
+                           ('Second leg at 25%', dict(LEG2_DROP=25.0)), ('Trend + Bear (second leg at 20%)', {}),
+                           ('Second leg at 15%', dict(LEG2_DROP=15.0))):
             per, full = evaluate(days, close, COST[index], 'hold' if over is None else 'rules', **(over or {}))
             sm = summary(per)
             rows.append([NAME[index], name, f'{sm["irr"]:.1%}', f'{sm["irr_after"]:.1%}', f'{sm["profit"]:,.0f}',

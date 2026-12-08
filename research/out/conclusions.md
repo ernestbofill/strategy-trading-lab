@@ -1163,27 +1163,25 @@ the rules, not the engine.
 ## Trend + Bear on QQQ and the DAX (`out/trend-bear.md`)
 
 `python research/trend_bear.py`, rules in `research/trend-bear.spec.md`: the trend rules (all in more than 3% above the SMA
-200, at most 20% above; all out more than 3% below), and a bear state from a close 25% below the SMA 200 (variant: below the
-126-day high) that buys the cash in 5 steps from the first 5% rebound off the low, then every 10 trading days whatever the
-price, until the close is back 3% above the SMA 200. 3,000 + 500 a month, 9 periods of 5 years from 1999 (one every 3 years, the last to today), each index in
-its own currency; costs 0.15% on QQQ, 0 on the DAX; cash earns nothing; 20% tax on each year's gains, paid every July.
+200, at most 20% above; all out more than 3% below), and a bear state from a close 25% below the SMA 200 that buys the cash
+in 5 steps from the first 5% rebound off the low, then every 10 trading days whatever the price, until the close is back 3%
+above the SMA 200. 3,000 + 500 a month, 9 periods of 5 years from 1999 (one every 3 years, the last to today), each index in
+its own currency; costs 0.15% on QQQ, 0 on the DAX; idle cash earns 3% a year. Tax: 20% of each year's net gains on sales
+and interest, paid every July; the account is held at the end, so only the tax paid on the way counts (always in pays none).
 
-| Index | Always in: profit (after tax) | Trend + Bear | Variant (126-day high) | Periods ahead (IRR) |
+| Index | Always in: profit | Trend + Bear | After tax | Periods ahead (IRR) |
 |---|---|---|---|---|
-| QQQ | 127,759 (101,430) | 107,243 (85,795) | 105,047 (83,174) | 3 of 9 |
-| DAX | 64,169 (50,186) | 86,883 (69,506) | 89,009 (71,207) | 5 of 9 |
+| QQQ | 128,381 | 113,869 | 109,557 | 3 of 9 |
+| DAX | 64,169 | 93,933 | 87,723 | 5 of 9 |
 
-- **On QQQ it costs money:** 16% less profit, ahead only in 1999–03, 2005–09 and 2020–24. In the rising periods it trails
-  by 4 to 8 points of IRR (2011–15: 10.5% against 17.3%; 2008–12: 5.9% against 13.0%): it is out after each dip and buys
-  back 3% above the SMA.
-- **On the DAX it pays:** 35% more profit, ahead in 5 of 9 and about even in the rest. The DAX's bears (2000–03, 2008,
-  2011, 2018) are long next to its growth, so being out of them matters more.
-- **It halves the falls on both:** worst year −19% against −42% (QQQ, 2008), −6% against −40% (DAX, 2008); largest fall
-  −21% against −52% (QQQ 2002–06).
-- **The variant changes little:** the trend sale has emptied the account before either crash line in most bears; it
-  differs in 4 QQQ and 3 DAX periods, −2,200 and +2,100 in all. On QQQ in 1999–03 it entered the bear early (−0.3% against
-  5.5%).
-- **Tax keeps the order:** about 1 to 2 points of IRR off every line; Trend + Bear pays 0 to 1,150 a period on the way,
-  always in only at the end.
-- **Limits:** trades at the signal's close (the next open would be a little worse); cash at 0 (at 3% the trend, out 6% to
-  41% of the days, would gain a little); after the bear's 5th step, deposits wait in cash for the bear's end; 2023–26 is 4 years.
+- **On the DAX it pays:** 46% more profit (37% after tax), ahead in 5 of 9 and about even in the rest. The DAX's bears
+  (2000–03, 2008, 2011, 2018) are long next to its growth, so being out of them matters more.
+- **On QQQ it costs money:** 11% less (15% after tax), ahead only in 1999–03, 2005–09 and 2020–24. In the rising periods
+  it trails by 2 to 7 points of IRR (2011–15: 10.9% against 17.4%): it is out after each dip and buys back 3% above the SMA.
+- **It halves the falls on both:** worst year in 2008 −17% against −42% (QQQ) and −4% against −40% (DAX); largest fall
+  −20% against −52% (QQQ 2002–06).
+- **Tax costs it 0.3 to 1.2 points of IRR** (0 to 1,300 a period), as it sells; always in, held, pays nothing until sold.
+- **Dropped: the crash from the 126-day high** instead of the SMA 200. It differed in 4 QQQ and 3 DAX periods only (the
+  trend sale empties the account before either line in most bears): −2,200 on QQQ, +2,100 on the DAX.
+- **Limits:** trades at the signal's close (the next open would be a little worse); 3% on cash every year flatters it (rates
+  were near 0 in 2009–2021); after the bear's 5th step, deposits wait in cash for the bear's end; 2023–26 is 4 years.

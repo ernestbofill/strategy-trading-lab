@@ -1,29 +1,28 @@
 """Trend + Bear on one index with monthly deposits (research/trend-bear.spec.md), against the same deposits always in.
 
-Usage: python research/trend_bear.py [--initial 3000] [--monthly 500] [--tax 20]
+Usage: python research/trend_bear.py [--initial 3000] [--monthly 500] [--cash-rate 3] [--tax 20]
 
 Indexes, each in its own currency: QQQ (adjusted closes; before its first day, 10 March 1999, the Nasdaq-100 index scaled to
 it, so 1999 has an SMA 200) and the DAX (^GDAXI, a total-return index). Costs a buy or sale: 0.15% on QQQ, 0 on the DAX.
 Periods of 5 years from 1999, one every 3 years (2 years overlap); the last runs to the last price.
 
 Deposits: `initial` on the period's first trading day, `monthly` on the first trading day of each later month. Trades at the
-close of the signal day. Idle cash earns nothing.
+close of the signal day. Idle cash earns `cash-rate`% a year, by calendar day.
 
 Trend state (the default):
   - sell everything once the close is more than 3% below the SMA 200;
   - buy with all the cash while the close is more than 3% and at most 20% above it (a deposit then is bought that day).
-Bear state: entered from the trend state when the close is 25% or more below the SMA 200 (variant: below the highest close
-of the last 126 trading days). Its crash low is the lowest close since. Once the close is 5% above the crash low (rebound),
+Bear state: entered from the trend state when the close is 25% or more below the SMA 200. Its crash low is the lowest close since. Once the close is 5% above the crash low (rebound),
 it buys cash / steps left, then a step every 10 trading days whatever the price (a new low doesn't stop them), 5 steps a
 bear; after the 5th, deposits wait in cash. The bear ends when the close is more than 3% above the SMA 200: the trend rules take over that day. No sales
-in the bear state (the trend sale has run by then; in the variant a crash can start before it, and what is held is kept).
+in the bear state (the trend sale has run by then).
 Start: the state at the period's start comes from running the rules on the history before it; in a crash it waits for the
 rebound, in a rebound the first step is bought at once and the rest every 10 days (5 steps, a fresh budget).
 Always in: every deposit bought at that close, never sold.
 
-Tax (`tax`%, flat): each calendar year's gains less losses on the sales, losses carried 4 years, paid on the first trading
-day of July of the next year from outside money (counted as money put in, earning nothing). At the end everything is sold
-(at the cost) and the gains still held are taxed at once, with any tax still owed.
+Tax (`tax`%, flat): each calendar year's gains less losses on the sales plus the interest, losses carried 4 years, paid on
+the first trading day of July of the next year from outside money (counted as money put in, earning nothing). At the end
+the account is held: only the tax paid on the way counts (none on the gains still held, nor on the last sales not yet due).
 
 A study in Python, not the app's engine. Writes research/out/trend-bear.md and research/out/trend-bear-trades.csv.
 """
@@ -35,7 +34,7 @@ from stl_data import OUT, chart, md_table, write_csv
 
 D = dt.date
 SMA, BUY, SELL, CHASE = 200, 3.0, 3.0, 20.0
-CRASH, REBOUND, STEPS, EVERY, HIGH = 25.0, 5.0, 5, 10, 126
+CRASH, REBOUND, STEPS, EVERY = 25.0, 5.0, 5, 10
 INDEXES = {'QQQ': 0.15, 'DAX': 0.0}  # cost % a buy or sale
 CURRENCY = {'QQQ': 'USD', 'DAX': 'EUR'}
 
@@ -65,8 +64,8 @@ def settle(gain, carry, year, rate):
     return gain * rate / 100
 
 
-def run(days, close, sma, high, i0, i1, cost, a, mode, log=None):
-    """One account from day index i0 to i1 (exclusive). mode: 'hold', 'sma' or 'high' (the crash reference)."""
+def run(days, close, sma, i0, i1, cost, a, mode, log=None):
+    """One account from day index i0 to i1 (exclusive). mode: 'hold' (always in) or 'rules' (Trend + Bear)."""
     cash = units = basis = 0.0
     state, low, steps_left, next_step = 'trend', None, STEPS, None
     deposits, tax_flows = [], []
@@ -118,6 +117,10 @@ def run(days, close, sma, high, i0, i1, cost, a, mode, log=None):
             if days[i].year != days[i - 1].year and i > i0:
                 owed += settle(gains[days[i - 1].year], carry, days[i - 1].year, a.tax)
                 due = D(days[i].year, 7, 1)
+            if i > i0 and cash > 0:
+                interest = cash * ((1 + a.cash_rate / 100) ** ((days[i] - days[i - 1]).days / 365) - 1)
+                cash += interest
+                gains[days[i].year] += interest
             if owed and due and days[i] >= due:
                 tax_flows.append((days[i], owed))
                 owed, due = 0.0, None
@@ -129,8 +132,7 @@ def run(days, close, sma, high, i0, i1, cost, a, mode, log=None):
         elif state == 'trend':
             if c < s * (1 - SELL / 100):
                 sell(i, 'trend down')
-            ref = s if mode == 'sma' else high[i]
-            if c <= ref * (1 - CRASH / 100):
+            if c <= s * (1 - CRASH / 100):
                 state, low, steps_left, next_step = 'crash', c, STEPS, None
                 if log is not None and i >= i0:
                     log.append(dict(mode=mode, day=days[i], side='', why='crash', price=round(c, 4)))
@@ -163,9 +165,7 @@ def run(days, close, sma, high, i0, i1, cost, a, mode, log=None):
             year_nav.setdefault(days[i].year, [nav_before, nav])[1] = nav
             invested_days += units > 0
     end = days[i1 - 1]
-    value = cash + units * close[i1 - 1] * (1 - cost / 100)
-    unrealized = units * close[i1 - 1] * (1 - cost / 100) - basis
-    final_tax = owed + settle(gains[end.year] + unrealized, carry, end.year, a.tax)
+    value = cash + units * close[i1 - 1]  # Held, not sold.
     put_in = sum(v for _, v in deposits)
     tax_paid = sum(v for _, v in tax_flows)
     flows = [(d, -v) for d, v in deposits]
@@ -175,8 +175,7 @@ def run(days, close, sma, high, i0, i1, cost, a, mode, log=None):
     full = {y: r for y, r in years.items() if y > first.year or (first.month == 1 and first.day <= 7)}
     full = {y: r for y, r in full.items() if y < end.year or end.month == 12}
     return dict(put_in=put_in, value=value, profit=value - put_in, irr=xirr(flows + [(end, value)]),
-                tax_paid=tax_paid, final_tax=final_tax, after=value - final_tax,
-                profit_after=value - final_tax - put_in - tax_paid, irr_after=xirr(t_flows + [(end, value - final_tax)]),
+                tax_paid=tax_paid, profit_after=value - put_in - tax_paid, irr_after=xirr(t_flows + [(end, value)]),
                 trades=trades, fees=fees, max_dd=max_dd, worst=min(full.items(), key=lambda x: x[1]) if full else None,
                 invested=invested_days / (i1 - i0), cash_end=cash)
 
@@ -185,18 +184,20 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--initial', type=float, default=3000)
     ap.add_argument('--monthly', type=float, default=500)
+    ap.add_argument('--cash-rate', type=float, default=3)
     ap.add_argument('--tax', type=float, default=20)
     a = ap.parse_args()
-    modes = [('hold', 'Always in'), ('sma', 'Trend + Bear'), ('high', 'Variant: crash from the 126-day high')]
+    modes = [('hold', 'Always in'), ('rules', 'Trend + Bear')]
     md = ['# Trend + Bear on QQQ and the DAX, with monthly deposits', '',
           f'From `research/trend_bear.py` (rules: `research/trend-bear.spec.md`). {a.initial:,.0f} at the start and '
-          f'{a.monthly:,.0f} a month, in each index\'s own currency (QQQ in dollars, the DAX in euros, no conversion). '
+          f'{a.monthly:,.0f} a month, each index in its own currency (QQQ in dollars, the DAX in euros, no conversion). '
           'Periods of 5 years from 1999, one every 3 years; the last runs to the last price. Costs 0.15% a buy or sale on '
-          'QQQ, 0 on the DAX, for every line. Trades at the close; idle cash earns nothing. *Always in*: every deposit bought '
-          'that day, never sold. *Trend + Bear*: the crash is 25% below the SMA 200; *Variant*: 25% below the highest close '
-          f'of the last 126 trading days. Tax: {a.tax:g}% of each year\'s net gains on sales (losses carried 4 years), paid '
-          'every July from outside money (counted as money put in); at the end everything is sold and the gains still held '
-          'are taxed. IRR: money-weighted, a year. Largest fall and worst year: time-weighted (deposits taken out).', '']
+          f'QQQ, 0 on the DAX, for both lines. Trades at the close; idle cash earns {a.cash_rate:g}% a year. *Always in*: '
+          'every deposit bought that day, never sold. *Trend + Bear*: the crash is 25% below the SMA 200. The account is '
+          f'held at the end, not sold. Tax: {a.tax:g}% of the net gains on sales and the interest of each year (losses carried 4 '
+          'years), paid every July from outside money (counted as money put in); only the tax paid on the way counts, none '
+          'on the gains still held. IRR: money-weighted, a year. Largest fall and worst year: time-weighted (deposits taken '
+          'out).', '']
     log = []
     for index, cost in INDEXES.items():
         s = series(index)
@@ -208,13 +209,12 @@ def main():
             run_sum += c - (close[i - SMA] if i >= SMA else 0)
             if i >= SMA - 1:
                 sma[i] = run_sum / SMA
-        high = [max(close[max(0, i - HIGH + 1):i + 1]) for i in range(len(close))]
         res = []
         for y in range(1999, days[-1].year - 2, 3):  # The last period has at least 3 years.
             i0 = bisect.bisect_left(days, D(y, 1, 1))
             i1 = bisect.bisect_left(days, D(y + 5, 1, 1))
             label = f'{y}–{str(y + 4)[2:]}' if i1 < len(days) else f'{y}–{str(days[-1].year)[2:]} (to {days[-1]})'
-            res.append((label, {m: run(days, close, sma, high, i0, i1, cost, a, m, log if m != 'hold' else None)
+            res.append((label, {m: run(days, close, sma, i0, i1, cost, a, m, log if m != 'hold' else None)
                                 for m, _ in modes}))
             for e in log:
                 e.setdefault('index', index)

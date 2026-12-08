@@ -1181,3 +1181,26 @@ On the DAX it works (+3.0 points a year, the worst year −17% against −44%) a
 on QQQ it costs about 0.5 points a year for a worst year of −21% against −42%. The 126-day-high variant was dropped; the
 one-leg bear (the spec before 2026-12-08) is compared in the conclusion file. Details, the tests on SPY and the Nikkei, the
 parts and the robustness checks: `research/trend-bear-conclusion.md`.
+
+## The comeback on random Nasdaq lists, every signal paid (2026-12-08)
+
+Per 4-year period from 2007, 5 random lists of 20 stocks from the S&P 500 members listed on the Nasdaq. Every comeback signal
+is paid, 200 a buy, one buy a stock. Against: 200 of each stock on the list bought at the period's first close and held
+(`out/comeback-nasdaq-draws.md`, `research/nasdaq_draws.py`).
+
+| Period | Buys (of 20) | Comeback: IRR | Bought at the start: IRR | Comeback ahead | Comeback: profit | At the start: profit |
+|---|---|---|---|---|---|---|
+| 2007–10 | 19.2 | 6.4% | 2.8% | 5 of 5 | 736 | 483 |
+| 2011–14 | 12.0 | 26.7% | 16.3% | 5 of 5 | 2,730 | 3,321 |
+| 2015–18 | 11.2 | 10.8% | 11.6% | 2 of 5 | 701 | 2,220 |
+| 2019–22 | 18.8 | 17.1% | 15.4% | 4 of 5 | 2,306 | 3,103 |
+| 2023–26 | 17.0 | 23.0% | 22.3% | 4 of 5 | 3,321 | 4,889 |
+| All | 15.6 | 16.8% | 13.7% | 20 of 25 | | |
+
+- **The comeback beats buying the list at the start by 3.1 points of IRR,** and in 20 of 25 lists. Most of the edge is
+  2007–10 and 2011–14, where the falls of 2008 and 2011 gave cheap buys; in 2015–18 it is behind.
+- **It makes less money:** it buys 16 of the 20 stocks on average, later and for less time, so its profit is lower in 4 of
+  5 periods. The IRR leaves out the money waiting for a signal; that money has to earn elsewhere.
+- **The rules work without the leaders list:** random large Nasdaq stocks are enough for an edge in IRR.
+- **Limits:** large caps only (S&P 500 members), the Nasdaq by today's listing, delisted stocks without Yahoo prices left
+  out, and 5 lists a period.

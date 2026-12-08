@@ -58,6 +58,25 @@ def held(symbols, start, end, per_trade):
     return put_in, value, xirr(sorted(flows))
 
 
+def nasdaq(buys, end):
+    """The same money into QQQ: buys is [(day, amount)], valued at QQQ's last close on or before end."""
+    bars = prices('QQQ')
+    days = [d for d, _ in bars]
+    import bisect
+    def close_on(d):
+        i = bisect.bisect_left(days, d)
+        return bars[min(i, len(bars) - 1)]
+    units, flows, put_in = 0.0, [], 0.0
+    for d, amount in buys:
+        day, px = close_on(d)
+        units += amount * (1 - COSTS) / px
+        flows.append((day, -amount))
+        put_in += amount
+    last = bars[bisect.bisect_right(days, end) - 1]
+    value = units * last[1]
+    return put_in, value, xirr(sorted(flows + [(last[0], value)]))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--draws', type=int, default=5)
@@ -82,7 +101,7 @@ def main():
                         '--set', 'budget=1000000000', '--set', 'monthlyLimit=1000000000', '--name', f'comeback-nasdaq-{n}'],
                        check=True, stdout=subprocess.DEVNULL)
 
-    rows, per_period = [], {}
+    rows, per_period, ndx = [], {}, {}
     for n in lists:
         with open(HERE / 'out' / f'comeback-nasdaq-{n}-periods.csv', encoding='utf-8') as f:
             strat = {r['period']: r for r in csv.DictReader(f) if r['line'] == 'Strategy'}
@@ -95,6 +114,11 @@ def main():
             s_in, s_val = (float(s['invested']), float(s['end_value'])) if s else (0.0, 0.0)
             buys = int(s['trades']) if s else 0
             per_period.setdefault(label, []).append((s_irr, irr, buys, s_in, s_val, put_in, value))
+            with open(HERE / 'out' / f'comeback-nasdaq-{n}-trades.csv', encoding='utf-8') as f:
+                days_in = [(dt.date.fromisoformat(r['date']), float(r['amount'])) for r in csv.DictReader(f)
+                           if r['period'] == label and r['side'] == 'Buy']
+            q_in, q_val, q_irr = nasdaq(days_in, end) if days_in else (0.0, 0.0, None)
+            ndx.setdefault(label, []).append((s_irr, q_irr, s_val - s_in, q_val - q_in))
             rows.append([label, str(n), ', '.join(syms), str(buys), f'{s_in:,.0f}', f'{s_val - s_in:,.0f}',
                          f'{s_irr:.1%}' if s_irr is not None else '–', f'{value - put_in:,.0f}', f'{irr:.1%}',
                          f'{(s_irr - irr) * 100:+.1f}' if s_irr is not None else '–'])
@@ -111,6 +135,15 @@ def main():
     summary.append(['All', '', f'{statistics.mean(r[2] for rs in per_period.values() for r in rs):.1f}', '',
                     f'{statistics.mean(r[0] for r in allr):.1%}', f'{statistics.mean(r[1] for rs in per_period.values() for r in rs):.1%}',
                     f'{sum(r[0] > r[1] for r in allr)} of {sum(len(rs) for rs in per_period.values())}', '', ''])
+    nrows = []
+    for label, rs in ndx.items():
+        p = draft[label]
+        start, end = dt.date.fromisoformat(p['start']), dt.date.fromisoformat(p['end'])
+        q_in, q_val, q_irr = nasdaq([(start, args.size * args.per_trade)], end)
+        got = [r for r in rs if r[1] is not None]
+        nrows.append([label, f'{q_irr:.1%}', f'{q_val - q_in:,.0f}', f'{statistics.mean(r[0] for r in got):.1%}',
+                      f'{statistics.mean(r[1] for r in got):.1%}', f'{sum(r[0] > r[1] for r in got)} of {len(got)}',
+                      f'{statistics.mean(r[2] for r in got):,.0f}', f'{statistics.mean(r[3] for r in got):,.0f}'])
     md = ['# The comeback on random Nasdaq lists', '',
           f'From `research/nasdaq_draws.py` (seed {args.seed}). Per 4-year period, {args.draws} random lists of {args.size} stocks '
           'from the drawable S&P 500 members listed on the Nasdaq (Yahoo\'s exchange today). The comeback rules of '
@@ -121,6 +154,11 @@ def main():
           '## Each period, the average of the draws', '',
           md_table(['Period', 'Nasdaq members', 'Buys', 'Put in', 'Comeback: IRR', 'Bought at the start: IRR',
                     'Comeback ahead', 'Comeback: profit', 'Bought at the start: profit'], summary), '',
+          '## Against the Nasdaq (QQQ)', '',
+          f"*QQQ at the start*: {args.size * args.per_trade:,.0f} (a list's worth) bought at the period's first close and held. "
+          "*QQQ, same days*: each comeback buy's money put in QQQ that day instead. Averages of the draws.", '',
+          md_table(['Period', 'QQQ at the start: IRR', 'Profit', 'Comeback: IRR', 'QQQ, same days: IRR', 'Comeback ahead',
+                    'Comeback: profit', 'QQQ, same days: profit'], nrows), '',
           '## Each draw', '',
           md_table(['Period', 'Draw', 'Stocks', 'Buys', 'Put in', 'Profit', 'Comeback: IRR', 'At the start: profit',
                     'At the start: IRR', 'Points'], rows), '']

@@ -13,6 +13,18 @@ From `research/nasdaq_draws.py` (seed 20261208). Per 4-year period, 5 random lis
 | 2023–26 | 142 | 17.0 | 3,400 | 23.0% | 22.3% | 4 of 5 | 3,321 | 4,889 |
 | All |  | 15.6 |  | 16.8% | 13.7% | 20 of 25 |  |  |
 
+## Against the Nasdaq (QQQ)
+
+*QQQ at the start*: 4,000 (a list's worth) bought at the period's first close and held. *QQQ, same days*: each comeback buy's money put in QQQ that day instead. Averages of the draws.
+
+| Period | QQQ at the start: IRR | Profit | Comeback: IRR | QQQ, same days: IRR | Comeback ahead | Comeback: profit | QQQ, same days: profit |
+|---|---|---|---|---|---|---|---|
+| 2007–10 | 6.5% | 1,136 | 6.4% | 10.9% | 0 of 5 | 736 | 1,287 |
+| 2011–14 | 18.3% | 3,823 | 26.7% | 22.2% | 5 of 5 | 2,730 | 2,135 |
+| 2015–18 | 11.7% | 2,218 | 10.8% | 12.9% | 1 of 5 | 701 | 852 |
+| 2019–22 | 15.2% | 3,044 | 17.1% | 14.0% | 5 of 5 | 2,306 | 1,819 |
+| 2023–26 | 26.6% | 6,090 | 23.0% | 22.9% | 3 of 5 | 3,321 | 3,105 |
+
 ## Each draw
 
 | Period | Draw | Stocks | Buys | Put in | Profit | Comeback: IRR | At the start: profit | At the start: IRR | Points |

@@ -1202,5 +1202,21 @@ is paid, 200 a buy, one buy a stock. Against: 200 of each stock on the list boug
 - **It makes less money:** it buys 16 of the 20 stocks on average, later and for less time, so its profit is lower in 4 of
   5 periods. The IRR leaves out the money waiting for a signal; that money has to earn elsewhere.
 - **The rules work without the leaders list:** random large Nasdaq stocks are enough for an edge in IRR.
+Against the Nasdaq itself (QQQ): *at the start*, a list's 4,000 bought at the period's first close; *same days*, each
+comeback buy's money put in QQQ that day instead.
+
+| Period | QQQ at the start: IRR | Profit | Comeback: IRR | QQQ, same days: IRR | Comeback ahead | Comeback: profit | QQQ, same days: profit |
+|---|---|---|---|---|---|---|---|
+| 2007–10 | 6.5% | 1,136 | 6.4% | 10.9% | 0 of 5 | 736 | 1,287 |
+| 2011–14 | 18.3% | 3,823 | 26.7% | 22.2% | 5 of 5 | 2,730 | 2,135 |
+| 2015–18 | 11.7% | 2,218 | 10.8% | 12.9% | 1 of 5 | 701 | 852 |
+| 2019–22 | 15.2% | 3,044 | 17.1% | 14.0% | 5 of 5 | 2,306 | 1,819 |
+| 2023–26 | 26.6% | 6,090 | 23.0% | 22.9% | 3 of 5 | 3,321 | 3,105 |
+| All | 15.7% | | 16.8% | 16.6% | 14 of 25 | | |
+
+- **QQQ beats the random lists bought at the start** (15.7% against 13.7%): its weight in the largest winners counts.
+- **On the same days, QQQ almost matches the comeback** (16.6% against 16.8%, the comeback ahead in 14 of 25). Most of the
+  comeback's edge over buying at the start is buying after a fall, which QQQ bought on those days gets too. The stocks
+  themselves add little: they win in 2011–14 and 2019–22, and lose in 2007–10 and 2015–18.
 - **Limits:** large caps only (S&P 500 members), the Nasdaq by today's listing, delisted stocks without Yahoo prices left
   out, and 5 lists a period.

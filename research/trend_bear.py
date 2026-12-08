@@ -14,9 +14,8 @@ Trend state (the default):
   - buy with all the cash while the close is more than 3% and at most 20% above it (a deposit then is bought that day).
 Bear state: entered from the trend state when the close is 25% or more below the SMA 200 (variant: below the highest close
 of the last 126 trading days). Its crash low is the lowest close since. Once the close is 5% above the crash low (rebound),
-it buys cash / steps left, then a step every 10 trading days. A close below the crash low pauses the steps (crash again);
-the next rebound resumes them, at least 10 trading days after the last step. 5 steps a bear; the count isn't reset by a new low, so after the 5th step deposits
-wait in cash. The bear ends when the close is more than 3% above the SMA 200: the trend rules take over that day. No sales
+it buys cash / steps left, then a step every 10 trading days whatever the price (a new low doesn't stop them), 5 steps a
+bear; after the 5th, deposits wait in cash. The bear ends when the close is more than 3% above the SMA 200: the trend rules take over that day. No sales
 in the bear state (the trend sale has run by then; in the variant a crash can start before it, and what is held is kept).
 Start: the state at the period's start comes from running the rules on the history before it; in a crash it waits for the
 rebound, in a rebound the first step is bought at once and the rest every 10 days (5 steps, a fresh budget).
@@ -69,7 +68,7 @@ def settle(gain, carry, year, rate):
 def run(days, close, sma, high, i0, i1, cost, a, mode, log=None):
     """One account from day index i0 to i1 (exclusive). mode: 'hold', 'sma' or 'high' (the crash reference)."""
     cash = units = basis = 0.0
-    state, low, steps_left, next_step, last_step = 'trend', None, STEPS, None, -EVERY
+    state, low, steps_left, next_step = 'trend', None, STEPS, None
     deposits, tax_flows = [], []
     gains = defaultdict(float)
     carry, owed, due = [], 0.0, None
@@ -111,7 +110,7 @@ def run(days, close, sma, high, i0, i1, cost, a, mode, log=None):
         if i == i0:
             dep = a.initial
             if state != 'trend':  # A fresh budget: 5 steps; in a rebound the first one now.
-                steps_left, last_step = STEPS, -EVERY
+                steps_left = STEPS
                 next_step = i if state == 'rebound' else None
         elif i > i0 and days[i].month != days[i - 1].month:
             dep = a.monthly
@@ -132,7 +131,7 @@ def run(days, close, sma, high, i0, i1, cost, a, mode, log=None):
                 sell(i, 'trend down')
             ref = s if mode == 'sma' else high[i]
             if c <= ref * (1 - CRASH / 100):
-                state, low, steps_left, next_step, last_step = 'crash', c, STEPS, None, -EVERY
+                state, low, steps_left, next_step = 'crash', c, STEPS, None
                 if log is not None and i >= i0:
                     log.append(dict(mode=mode, day=days[i], side='', why='crash', price=round(c, 4)))
             elif s * (1 + BUY / 100) < c <= s * (1 + CHASE / 100):
@@ -148,13 +147,10 @@ def run(days, close, sma, high, i0, i1, cost, a, mode, log=None):
                 if state == 'crash':
                     low = min(low, c)
                     if c >= low * (1 + REBOUND / 100):
-                        state, next_step = 'rebound', max(i, last_step + EVERY)
-                elif c < low:
-                    state, low, next_step = 'crash', c, None
-                if state == 'rebound' and i >= next_step and steps_left:
+                        state, next_step = 'rebound', i
+                if state == 'rebound' and i == next_step and steps_left:
                     buy(cash / steps_left, i, f'bear step {STEPS - steps_left + 1}')
                     steps_left -= 1
-                    last_step = next_step = i
                     next_step = i + EVERY
         if i >= i0:
             v = cash + units * c

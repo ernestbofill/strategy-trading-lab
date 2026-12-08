@@ -22,24 +22,35 @@ to today. Costs: 0.15% a trade on QQQ and SPY, 0 on the DAX and the Nikkei.
    −28% against −40% on QQQ, and −18% against −35% on SPY. No period loses money on QQQ, the DAX or SPY; always in lost in
    1999–03.
 4. **It is crash insurance, not a better engine.** The edge comes from the crash periods; in rising ones it trails by 1 to 7
-   points. On the DAX:
+   points. Each period's IRR, with its worst calendar year (time-weighted, deposits taken out) in brackets:
 
-   | Period | 1999–03 | 2002–06 | 2005–09 | 2008–12 | 2011–15 | 2014–18 | 2017–21 | 2020–24 | 2023–26 |
-   |---|---|---|---|---|---|---|---|---|---|
-   | Edge (IRR points) | +16.2 | −2.1 | +11.9 | +4.9 | −2.8 | +3.7 | +1.5 | −0.7 | −3.6 |
+   | Period | DAX always in | DAX Trend + Bear | QQQ always in | QQQ Trend + Bear |
+   |---|---|---|---|---|
+   | 1999–03 | −6.1% (−44% in 2002) | 10.1% (−21% in 2002) | −4.6% (−37% in 2002) | 6.3% (−35% in 2001) |
+   | 2002–06 | 16.7% (−44% in 2002) | 14.6% (−17% in 2002) | 8.9% (−39% in 2002) | 6.1% (−7% in 2005) |
+   | 2005–09 | 2.9% (−40% in 2008) | 14.8% (−4% in 2008) | 5.2% (−42% in 2008) | 13.9% (−17% in 2008) |
+   | 2008–12 | 7.8% (−40% in 2008) | 12.7% (−3% in 2008) | 13.1% (−41% in 2008) | 6.6% (−16% in 2008) |
+   | 2011–15 | 10.9% (−16% in 2011) | 8.1% (−4% in 2014) | 17.4% (+2% in 2011) | 10.9% (−8% in 2011) |
+   | 2014–18 | −0.8% (−18% in 2018) | 2.9% (−9% in 2018) | 11.8% (0% in 2018) | 9.7% (−7% in 2016) |
+   | 2017–21 | 8.6% (−18% in 2018) | 10.1% (−9% in 2018) | 29.5% (0% in 2018) | 22.3% (+7% in 2018) |
+   | 2020–24 | 11.6% (−12% in 2022) | 10.9% (−5% in 2022) | 19.0% (−33% in 2022) | 21.6% (−9% in 2022) |
+   | 2023–26 | 14.7% (+6% in 2026) | 11.1% (0% in 2026) | 19.0% (+5% in 2026) | 12.5% (−2% in 2026) |
+   | Average IRR / worst year | 7.4% / −44% | 10.6% / −21% | 13.3% / −42% | 12.2% / −35% |
 
-   On QQQ: +10.9, −2.8, +8.7, −6.5, −6.5, −2.1, −7.2, +2.6, −6.5.
+   Trend + Bear's worst year is milder in 8 of 9 periods on the DAX and 6 of 9 on QQQ. In calm periods (QQQ 2011–15,
+   2014–18 and 2023–26; DAX 2023–26) it is deeper: a whipsaw sale and buy back costs more than the dip it avoids.
 
 ## Its parts
 
 | Index | Always in | Trend only | Trend + Bear | Trend + Bear, one account (always in) |
 |---|---|---|---|---|
-| QQQ | 13.3% | 12.2% | 12.2% | 11.6% (14.1%) |
-| DAX | 7.4% | 9.1% | 10.6% | 10.3% (7.8%) |
-| SPY | 10.1% | 10.0% | 10.9% | 9.8% (10.7%) |
-| Nikkei 225 | 7.8% | 4.5% | 3.6% | 4.1% (8.5%) |
+| QQQ | 13.3% / −42% (2008) | 12.2% / −18% (2000) | 12.2% / −35% (2001) | 11.6% / −35% (14.1% / −42%) |
+| DAX | 7.4% / −44% (2002) | 9.1% / −10% (2020) | 10.6% / −21% (2002) | 10.3% / −21% (7.8% / −44%) |
+| SPY | 10.1% / −37% (2008) | 10.0% / −16% (2022) | 10.9% / −16% (2022) | 9.8% / −16% (10.7% / −37%) |
+| Nikkei 225 | 7.8% / −42% (2008) | 4.5% / −15% (2011) | 3.6% / −30% (2008) | 4.1% / −32% (8.5% / −42%) |
 
-The figures are average IRRs over the 9 periods; the Nikkei is a price index, so always in misses its dividends there.
+Average IRR over the 9 periods / the worst calendar year in any of them (time-weighted). The Nikkei is a price index, so
+always in misses its dividends there.
 
 - **The trend rules** help only on the DAX (+1.7 points). They are about even on SPY, −1.1 on QQQ and −3.3 on the Nikkei,
   where the index went sideways for years.

@@ -51,7 +51,7 @@ def evaluate(days, close, cost, mode, cash_rate=3.0, first=1999, **over):
 def summary(per):
     return dict(irr=statistics.mean(r['irr'] for r in per), irr_after=statistics.mean(r['irr_after'] for r in per),
                 profit=sum(r['profit'] for r in per), worst=min(r['irr'] for r in per),
-                dd=statistics.mean(r['max_dd'] for r in per), trades=statistics.mean(r['trades'] for r in per),
+                dd=statistics.mean(r['max_dd'] for r in per), worst_year=min((r['worst'] for r in per if r['worst']), key=lambda w: w[1]), trades=statistics.mean(r['trades'] for r in per),
                 invested=statistics.mean(r['invested'] for r in per))
 
 
@@ -80,13 +80,14 @@ def main():
             sm = summary(per)
             ahead = sum(r['irr'] > h['irr'] for r, h in zip(per, hold)) if m != 'hold' else None
             rows.append([NAME[index], n, f'{sm["irr"]:.1%}', f'{sm["irr_after"]:.1%}', f'{sm["profit"]:,.0f}',
-                         '—' if ahead is None else f'{ahead} of {len(per)}', f'{sm["worst"]:.1%}', f'{sm["dd"]:.0%}',
+                         '—' if ahead is None else f'{ahead} of {len(per)}', f'{sm["worst"]:.1%}',
+                         f'{sm["worst_year"][1]:+.0%} ({sm["worst_year"][0]})', f'{sm["dd"]:.0%}',
                          f'{sm["trades"]:.0f} / {sm["invested"]:.0%}' if m != 'hold' else '—'])
             rows_full.append([NAME[index], n, f'{full["put_in"]:,.0f}', f'{full["value"]:,.0f}', f'{full["irr"]:.1%}',
                               f'{full["irr_after"]:.1%}', f'{full["tax_paid"]:,.0f}', f'{full["max_dd"]:.0%}',
                               f'{full["worst"][1]:+.0%} ({full["worst"][0]})'])
     md.append(md_table(['Index', 'Line', 'Average IRR', 'After tax', 'Profit, 9 periods', 'Ahead', 'Worst period',
-                        'Average largest fall', 'Trades a period / days invested'], rows))
+                        'Worst year', 'Average largest fall', 'Trades a period / days invested'], rows))
     md += ['', '### One account, 1999 to today', '']
     md.append(md_table(['Index', 'Line', 'Put in', 'Account', 'IRR', 'After tax', 'Tax paid', 'Largest fall', 'Worst year'],
                        rows_full))

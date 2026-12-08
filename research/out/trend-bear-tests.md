@@ -6,20 +6,20 @@ From `research/trend_bear_tests.py`. 3,000 + 500 a month in each index's own cur
 
 *Trend only*: the trend rules with no bear state (out below the SMA 200 − 3% until it is 3% above). *Ahead*: periods with a higher IRR than always in.
 
-| Index | Line | Average IRR | After tax | Profit, 9 periods | Ahead | Worst period | Average largest fall | Trades a period / days invested |
-|---|---|---|---|---|---|---|---|---|
-| QQQ | Always in | 13.3% | 13.3% | 128,381 | — | -4.6% | -40% | — |
-| QQQ | Trend only | 12.2% | 11.7% | 113,390 | 3 of 9 | 5.0% | -24% | 49 / 74% |
-| QQQ | Trend + Bear | 12.2% | 11.7% | 113,869 | 3 of 9 | 6.1% | -28% | 51 / 82% |
-| DAX | Always in | 7.4% | 7.4% | 64,169 | — | -6.1% | -44% | — |
-| DAX | Trend only | 9.1% | 8.6% | 79,135 | 4 of 9 | 2.9% | -18% | 44 / 69% |
-| DAX | Trend + Bear | 10.6% | 9.9% | 93,933 | 5 of 9 | 2.9% | -23% | 49 / 79% |
-| SPY | Always in | 10.1% | 10.1% | 90,691 | — | -0.6% | -35% | — |
-| SPY | Trend only | 10.0% | 9.6% | 89,560 | 2 of 9 | 7.1% | -14% | 46 / 75% |
-| SPY | Trend + Bear | 10.9% | 10.4% | 98,971 | 2 of 9 | 7.1% | -18% | 49 / 82% |
-| Nikkei 225 | Always in | 7.8% | 7.8% | 69,110 | — | -6.5% | -40% | — |
-| Nikkei 225 | Trend only | 4.5% | 4.2% | 36,190 | 2 of 9 | -2.6% | -24% | 40 / 59% |
-| Nikkei 225 | Trend + Bear | 3.6% | 3.4% | 29,382 | 2 of 9 | -3.0% | -29% | 42 / 66% |
+| Index | Line | Average IRR | After tax | Profit, 9 periods | Ahead | Worst period | Worst year | Average largest fall | Trades a period / days invested |
+|---|---|---|---|---|---|---|---|---|---|
+| QQQ | Always in | 13.3% | 13.3% | 128,381 | — | -4.6% | -42% (2008) | -40% | — |
+| QQQ | Trend only | 12.2% | 11.7% | 113,390 | 3 of 9 | 5.0% | -18% (2000) | -24% | 49 / 74% |
+| QQQ | Trend + Bear | 12.2% | 11.7% | 113,869 | 3 of 9 | 6.1% | -35% (2001) | -28% | 51 / 82% |
+| DAX | Always in | 7.4% | 7.4% | 64,169 | — | -6.1% | -44% (2002) | -44% | — |
+| DAX | Trend only | 9.1% | 8.6% | 79,135 | 4 of 9 | 2.9% | -10% (2020) | -18% | 44 / 69% |
+| DAX | Trend + Bear | 10.6% | 9.9% | 93,933 | 5 of 9 | 2.9% | -21% (2002) | -23% | 49 / 79% |
+| SPY | Always in | 10.1% | 10.1% | 90,691 | — | -0.6% | -37% (2008) | -35% | — |
+| SPY | Trend only | 10.0% | 9.6% | 89,560 | 2 of 9 | 7.1% | -16% (2022) | -14% | 46 / 75% |
+| SPY | Trend + Bear | 10.9% | 10.4% | 98,971 | 2 of 9 | 7.1% | -16% (2022) | -18% | 49 / 82% |
+| Nikkei 225 | Always in | 7.8% | 7.8% | 69,110 | — | -6.5% | -42% (2008) | -40% | — |
+| Nikkei 225 | Trend only | 4.5% | 4.2% | 36,190 | 2 of 9 | -2.6% | -15% (2011) | -24% | 40 / 59% |
+| Nikkei 225 | Trend + Bear | 3.6% | 3.4% | 29,382 | 2 of 9 | -3.0% | -30% (2008) | -29% | 42 / 66% |
 
 ### One account, 1999 to today
 

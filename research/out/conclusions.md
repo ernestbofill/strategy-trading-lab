@@ -1220,3 +1220,25 @@ comeback buy's money put in QQQ that day instead.
   themselves add little: they win in 2011–14 and 2019–22, and lose in 2007–10 and 2015–18.
 - **Limits:** large caps only (S&P 500 members), the Nasdaq by today's listing, delisted stocks without Yahoo prices left
   out, and 5 lists a period.
+
+### A picker 10% better than random
+
+Each list is kept only if, bought at the start and held, it ends at least 10% above the period's average Nasdaq member
+(equal money in each); otherwise it is drawn again. 1 random list in 3 to 9 passes (`out/comeback-nasdaq-draws-edge10.md`,
+`python research/nasdaq_draws.py --edge 10`).
+
+| Period | Comeback: IRR | The list at the start: IRR | QQQ at the start: IRR | QQQ, same days: IRR | Comeback ahead of QQQ, same days |
+|---|---|---|---|---|---|
+| 2007–10 | 12.6% | 6.6% | 6.5% | 12.5% | 2 of 5 |
+| 2011–14 | 28.7% | 21.5% | 18.3% | 22.0% | 5 of 5 |
+| 2015–18 | 16.6% | 16.1% | 11.7% | 12.9% | 3 of 5 |
+| 2019–22 | 19.8% | 18.3% | 15.2% | 13.1% | 5 of 5 |
+| 2023–26 | 30.0% | 25.9% | 26.6% | 23.0% | 5 of 5 |
+| All | 21.5% | 17.7% | 15.7% | 16.7% | 20 of 25 |
+
+- **The picker's edge carries into the comeback:** 21.5% against 16.8% on random lists, and 4.8 points a year over the
+  same money in QQQ on the same days (0.2 with random lists). Ahead in 20 of 25 lists.
+- **Bought at the start, the better lists beat QQQ** too (17.7% against 15.7%), but the comeback adds 3.8 points to them.
+- **Profit is still lower than the list bought at the start** in 4 of 5 periods: less money is in, for less time.
+- **The filter is hindsight:** it stands for a picker who is right about the period's winners, not a rule the app can
+  apply. It shows the comeback pays off only with stocks better than the average.

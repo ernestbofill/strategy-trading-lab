@@ -1173,17 +1173,9 @@ and interest, paid every July; the account is held at the end, so only the tax p
 
 | Index | Always in: profit / average IRR | Trend + Bear | After tax | Periods ahead (IRR) |
 |---|---|---|---|---|
-| QQQ | 128,381 / 13.3% | 113,869 / 12.2% | 109,557 / 11.7% | 3 of 9 |
-| DAX | 64,169 / 7.4% | 93,933 / 10.6% | 87,723 / 9.9% | 5 of 9 |
+| QQQ | 128,381 / 13.3% | 115,491 / 12.4% | 111,046 / 11.8% | 3 of 9 |
+| DAX | 64,169 / 7.4% | 96,252 / 10.8% | 89,818 / 10.1% | 5 of 9 |
 
-- **On the DAX it pays:** 46% more profit (37% after tax), ahead in 5 of 9 and about even in the rest. The DAX's bears
-  (2000–03, 2008, 2011, 2018) are long next to its growth, so being out of them matters more.
-- **On QQQ it costs money:** 11% less (15% after tax), ahead only in 1999–03, 2005–09 and 2020–24. In the rising periods
-  it trails by 2 to 7 points of IRR (2011–15: 10.9% against 17.4%): it is out after each dip and buys back 3% above the SMA.
-- **It halves the falls on both:** worst year in 2008 −17% against −42% (QQQ) and −4% against −40% (DAX); largest fall
-  −20% against −52% (QQQ 2002–06).
-- **Tax costs it 0.3 to 1.2 points of IRR** (0 to 1,300 a period), as it sells; always in, held, pays nothing until sold.
-- **Dropped: the crash from the 126-day high** instead of the SMA 200. It differed in 4 QQQ and 3 DAX periods only (the
-  trend sale empties the account before either line in most bears): −2,200 on QQQ, +2,100 on the DAX.
-- **Limits:** trades at the signal's close (the next open would be a little worse); 3% on cash every year flatters it (rates
-  were near 0 in 2009–2021); after the bear's 5th step, deposits wait in cash for the bear's end; 2023–26 is 4 years.
+On the DAX it works (+3.4 points a year, the worst year −21% against −44%) and holds up when each rule's value is moved;
+on QQQ it costs about 1 point a year; it halves the falls on both. The 126-day-high variant was dropped. Details, the
+tests on SPY and the Nikkei, the parts and the robustness checks: `research/trend-bear-conclusion.md`.

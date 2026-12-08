@@ -20,27 +20,27 @@ to today. Costs: 0.15% a trade on QQQ and SPY, 0 on the DAX and the Nikkei.
 | Index | Line | Average IRR | After tax | Profit | After tax | Worst year | Largest fall |
 |---|---|---|---|---|---|---|---|
 | DAX | Always in | 7.4% | 7.4% | 64,169 | 64,169 | −44% (2002) | −73% |
-| DAX | **Trend + Bear** | **10.6%** | **9.9%** | **93,933** | **87,723** | **−21% (2002)** | **−41%** |
+| DAX | **Trend + Bear** | **10.8%** | **10.1%** | **96,252** | **89,818** | **−21% (2002)** | **−43%** |
 | QQQ | Always in | 13.3% | 13.3% | 128,381 | 128,381 | −42% (2008) | −83% |
-| QQQ | **Trend + Bear** | **12.2%** | **11.7%** | **113,869** | **109,557** | **−35% (2001)** | **−69%** |
+| QQQ | **Trend + Bear** | **12.4%** | **11.8%** | **115,491** | **111,046** | **−35% (2001)** | **−72%** |
 | SPY | Always in | 10.1% | 10.1% | 90,691 | 90,691 | −37% (2008) | −55% |
-| SPY | Trend + Bear | 10.9% | 10.4% | 98,971 | 95,381 | −16% (2022) | −28% |
+| SPY | Trend + Bear | 11.0% | 10.6% | 100,275 | 96,565 | −16% (2022) | −29% |
 | Nikkei 225 | Always in | 7.8% | 7.8% | 69,110 | 69,110 | −42% (2008) | −63% |
-| Nikkei 225 | Trend + Bear | 3.6% | 3.4% | 29,382 | 27,288 | −30% (2008) | −50% |
+| Nikkei 225 | Trend + Bear | 3.6% | 3.3% | 29,241 | 27,142 | −34% (2008) | −54% |
 
 The DAX in euros, QQQ and SPY in dollars, the Nikkei in yen units. The Nikkei is a price index, so always in misses its
 dividends there.
 
 ## Verdict
 
-1. **On the DAX it works.** 10.6% against 7.4% a year (9.9% after tax), 37% more profit after tax, and the worst year
-   halved (−21% against −44%). The edge stays at +2.9 to +3.2 points for any SMA from 175 to 210 days, for periods
-   starting in 1999, 2000 or 2001, with cash at 0%, and with trades a day late.
-2. **On QQQ it costs about 1 point a year** (12.2% against 13.3%; 11.7% after tax), 15% less profit after tax. No setting
-   tested turns the edge positive; the best is −0.5 points (10 steps). QQQ's dips have been short and its uptrend strong,
+1. **On the DAX it works.** 10.8% against 7.4% a year (10.1% after tax), 40% more profit after tax, and the worst year
+   halved (−21% against −44%). The edge stays at +3.1 to +3.4 points for any SMA from 175 to 210 days, +2.2 to +3.4 for
+   periods starting in 1999, 2000 or 2001, +2.7 with cash at 0%, and +2.8 with trades a day late.
+2. **On QQQ it costs about 1 point a year** (12.4% against 13.3%; 11.8% after tax), 14% less profit after tax. No setting
+   tested turns the edge positive; the best is −0.4 points (10 steps). QQQ's dips have been short and its uptrend strong,
    so selling below the SMA and buying back 3% above it costs more than the crashes it avoids. It still softens the falls:
-   −35% against −42% in the worst year, −69% against −83% at the bottom.
-3. **On SPY it is about even** (+0.8 points, ahead in 2 of 9 periods) with the falls halved. **On the Nikkei it loses**
+   −35% against −42% in the worst year, −72% against −83% at the bottom.
+3. **On SPY it is about even** (+0.9 points, ahead in 2 of 9 periods) with the falls halved. **On the Nikkei it loses**
    4 points a year: the index went sideways for years, and the rules sold and bought back at a loss.
 4. **It is crash insurance, not a better engine.** The edge comes from the crash periods; in rising ones it trails by 1 to 7
    points.
@@ -51,24 +51,24 @@ dividends there.
 
 | Period | Always in: IRR | Profit | Worst year | Largest fall | Trend + Bear: IRR (after tax) | Profit (after tax) | Worst year | Largest fall |
 |---|---|---|---|---|---|---|---|---|
-| 1999–03 | −6.1% | −5,010 | −44% (2002) | −73% | 10.1% (9.2%) | 10,188 (9,320) | −21% (2002) | −41% |
-| 2002–06 | 16.7% | 18,352 | −44% (2002) | −60% | 14.6% (14.2%) | 15,588 (15,245) | −17% (2002) | −36% |
-| 2005–09 | 2.9% | 2,674 | −40% (2008) | −55% | 14.8% (13.7%) | 15,932 (14,634) | −4% (2008) | −27% |
-| 2008–12 | 7.8% | 7,650 | −39% (2008) | −54% | 12.7% (11.6%) | 13,222 (12,023) | −3% (2008) | −25% |
-| 2011–15 | 10.9% | 11,089 | −16% (2011) | −33% | 8.1% (6.9%) | 7,950 (6,764) | −4% (2014) | −18% |
+| 1999–03 | −6.1% | −5,010 | −44% (2002) | −73% | 10.4% (9.5%) | 10,572 (9,688) | −21% (2002) | −43% |
+| 2002–06 | 16.7% | 18,352 | −44% (2002) | −60% | 14.9% (14.5%) | 16,032 (15,631) | −18% (2002) | −43% |
+| 2005–09 | 2.9% | 2,674 | −40% (2008) | −55% | 15.2% (14.1%) | 16,443 (15,144) | −4% (2008) | −27% |
+| 2008–12 | 7.8% | 7,650 | −39% (2008) | −54% | 13.3% (12.2%) | 14,027 (12,711) | −3% (2008) | −27% |
+| 2011–15 | 10.9% | 11,089 | −16% (2011) | −33% | 8.2% (7.0%) | 8,072 (6,864) | −4% (2014) | −18% |
 | 2014–18 | −0.8% | −736 | −18% (2018) | −29% | 2.9% (2.8%) | 2,666 (2,565) | −9% (2018) | −16% |
-| 2017–21 | 8.6% | 8,562 | −18% (2018) | −39% | 10.1% (9.7%) | 10,257 (9,785) | −9% (2018) | −17% |
-| 2020–24 | 11.6% | 11,939 | −12% (2022) | −39% | 10.9% (10.2%) | 11,093 (10,373) | −5% (2022) | −14% |
+| 2017–21 | 8.6% | 8,562 | −18% (2018) | −39% | 10.2% (9.7%) | 10,280 (9,804) | −9% (2018) | −17% |
+| 2020–24 | 11.6% | 11,939 | −12% (2022) | −39% | 10.9% (10.2%) | 11,122 (10,398) | −5% (2022) | −14% |
 | 2023–26 | 14.7% | 9,648 | +6% (2026) | −16% | 11.1% (11.0%) | 7,037 (7,014) | 0% (2026) | −16% |
 
 **QQQ (USD)**
 
 | Period | Always in: IRR | Profit | Worst year | Largest fall | Trend + Bear: IRR (after tax) | Profit (after tax) | Worst year | Largest fall |
 |---|---|---|---|---|---|---|---|---|
-| 1999–03 | −4.6% | −3,843 | −37% (2002) | −83% | 6.3% (5.8%) | 6,032 (5,573) | −35% (2001) | −69% |
-| 2002–06 | 8.9% | 8,849 | −39% (2002) | −52% | 6.1% (5.2%) | 5,853 (4,966) | −7% (2005) | −20% |
-| 2005–09 | 5.2% | 4,915 | −42% (2008) | −53% | 13.9% (13.9%) | 14,720 (14,720) | −17% (2008) | −32% |
-| 2008–12 | 13.1% | 13,796 | −41% (2008) | −49% | 6.6% (5.9%) | 6,373 (5,693) | −16% (2008) | −26% |
+| 1999–03 | −4.6% | −3,843 | −37% (2002) | −83% | 6.6% (6.1%) | 6,421 (5,963) | −35% (2001) | −72% |
+| 2002–06 | 8.9% | 8,849 | −39% (2002) | −52% | 6.3% (5.3%) | 6,040 (5,117) | −7% (2005) | −22% |
+| 2005–09 | 5.2% | 4,915 | −42% (2008) | −53% | 14.3% (14.3%) | 15,228 (15,228) | −17% (2008) | −33% |
+| 2008–12 | 13.1% | 13,796 | −41% (2008) | −49% | 7.1% (6.3%) | 6,910 (6,132) | −16% (2008) | −27% |
 | 2011–15 | 17.4% | 19,363 | +2% (2011) | −16% | 10.9% (10.9%) | 11,146 (11,146) | −8% (2011) | −15% |
 | 2014–18 | 11.8% | 12,226 | 0% (2018) | −23% | 9.7% (9.5%) | 9,796 (9,589) | −7% (2016) | −22% |
 | 2017–21 | 29.5% | 38,502 | 0% (2018) | −29% | 22.3% (21.8%) | 26,541 (26,080) | +7% (2018) | −28% |
@@ -86,34 +86,34 @@ dividends there.
 | Index | Line | IRR | After tax | Profit | After tax | Worst year | Largest fall |
 |---|---|---|---|---|---|---|---|
 | DAX | Always in | 7.8% | 7.8% | 427,258 | 427,258 | −44% (2002) | −73% |
-| DAX | Trend + Bear | 10.3% | 8.8% | 753,008 | 664,234 | −21% (2002) | −41% |
+| DAX | Trend + Bear | 10.3% | 8.9% | 759,563 | 669,923 | −21% (2002) | −43% |
 | QQQ | Always in | 14.1% | 14.1% | 1,687,441 | 1,687,441 | −42% (2008) | −83% |
-| QQQ | Trend + Bear | 11.6% | 10.2% | 1,016,592 | 850,870 | −35% (2001) | −69% |
+| QQQ | Trend + Bear | 11.7% | 10.3% | 1,024,588 | 857,523 | −35% (2001) | −72% |
 | SPY | Always in | 10.7% | 10.7% | 831,500 | 831,500 | −37% (2008) | −55% |
-| SPY | Trend + Bear | 9.8% | 8.3% | 681,077 | 559,271 | −16% (2022) | −29% |
+| SPY | Trend + Bear | 9.8% | 8.3% | 684,464 | 562,039 | −16% (2022) | −29% |
 | Nikkei 225 | Always in | 8.5% | 8.5% | 496,012 | 496,012 | −42% (2008) | −66% |
-| Nikkei 225 | Trend + Bear | 4.1% | 3.6% | 146,005 | 131,628 | −32% (2008) | −52% |
+| Nikkei 225 | Trend + Bear | 4.1% | 3.6% | 146,087 | 131,697 | −33% (2008) | −54% |
 
-Over 27 years only the DAX stays ahead after tax. On QQQ always in ends with 1.69 million of profit against 0.85 million.
+Over 27 years only the DAX stays ahead after tax. On QQQ always in ends with 1.69 million of profit against 0.86 million.
 
 ## Its parts
 
 | Index | Always in | Trend only | Trend + Bear |
 |---|---|---|---|
-| DAX | 7.4% / −44% | 9.1% / −10% | 10.6% / −21% |
-| QQQ | 13.3% / −42% | 12.2% / −18% | 12.2% / −35% |
-| SPY | 10.1% / −37% | 10.0% / −16% | 10.9% / −16% |
-| Nikkei 225 | 7.8% / −42% | 4.5% / −15% | 3.6% / −30% |
+| DAX | 7.4% / −44% | 9.1% / −10% | 10.8% / −21% |
+| QQQ | 13.3% / −42% | 12.2% / −18% | 12.4% / −35% |
+| SPY | 10.1% / −37% | 10.0% / −16% | 11.0% / −16% |
+| Nikkei 225 | 7.8% / −42% | 4.5% / −15% | 3.6% / −34% |
 
 Average IRR / worst year.
 
 - **The trend rules** help only on the DAX (+1.7 points). They are about even on SPY, −1.1 on QQQ and −3.3 on the Nikkei.
   They give the mildest worst years everywhere.
-- **The bear state adds** +1.5 points on the DAX and +0.9 on SPY, 0 on QQQ and −0.9 on the Nikkei. It buys the deposits
+- **The bear state adds** +1.7 points on the DAX, +1.0 on SPY, +0.2 on QQQ and −0.9 on the Nikkei. It buys the deposits
   saved in cash near the low instead of waiting for the trend's buy line.
 - **The bear state deepens the falls.** It invests all the cash during the crash, so in a bear market with several legs it
-  buys too early: in the one account from 1999 the largest fall (in 2000–02) is −69% on QQQ with the bear state, against
-  −44% with the trend only; on the DAX, −41% against −20%.
+  buys too early: in the one account from 1999 the largest fall (in 2000–02) is −72% on QQQ with the bear state, against
+  −44% with the trend only; on the DAX, −43% against −20%.
 
 ## Robustness (QQQ and the DAX)
 
@@ -122,16 +122,16 @@ Each value moved one at a time (`out/trend-bear-tests.md`, sections 2 and 3):
 - **Stable:** the chase limit (10%, 20% or none), the rebound (3% to 10%), the number of steps (3 to 10), the days between
   steps (5 to 20) and the crash line (20% to 30%) each move the DAX's average IRR by 0.5 points or less. The spec's values
   are in the middle of a flat area, not tuned to a peak.
-- **Sensitive:** the SMA length. On the DAX, 150 or 250 days cut the edge to +0.8 points, while 175 to 210 days hold
-  +2.9 to +3.2. Keep 200.
-- **The bands:** on the DAX, 1% costs 1.4 points (more whipsaw sales) and 5% is equal to 3%. On QQQ, 5% costs 1.2 points.
+- **Sensitive:** the SMA length. On the DAX, 150 or 250 days cut the edge to under +1 point, while 175 to 210 days hold
+  +3.1 to +3.4. Keep 200.
+- **The bands:** on the DAX, 1% costs 1.4 points (more whipsaw sales) and 5% is equal to 3%. On QQQ, 5% costs 1.8 points.
 - **Cash at 0%** costs 0.6 to 0.7 points. Rates were near 0 from 2009 to 2021, so 3% every year flatters the strategy.
-- **Trades a day late** (at the next close) cost the DAX 0.6 points and help QQQ by 0.4: no sign that the results depend
+- **Trades a day late** (at the next close) cost the DAX 0.6 points and help QQQ by 0.3: no sign that the results depend
   on trading at the signal's close.
 
 ## Tax
 
-- **It costs 0.5 to 0.7 points of IRR** over 5 years and 1.4 to 1.5 points over 27 years. Each trend sale realizes the
+- **It costs 0.4 to 0.7 points of IRR** over 5 years and 1.4 to 1.5 points over 27 years. Each trend sale realizes the
   gains, while always in defers its tax until sold.
 - **Selling at the end** would cost always in 20% of its gains at once, which the "held" comparison leaves out. On the
   DAX over 27 years, always in's 427,258 of profit would be about 342,000 after that tax.
@@ -142,14 +142,11 @@ Each value moved one at a time (`out/trend-bear-tests.md`, sections 2 and 3):
   ahead is little evidence, and the periods overlap.
 - **The DAX at 0 cost is optimistic.** A DAX fund or CFD at eToro has a spread, and a CFD also has overnight fees. Not
   checked. At about 10 trades a year, 0.15% a trade would take about 0.15 points.
-- **Rules where the spec is open**, decided in the scripts:
-  - steps of cash / steps left;
-  - after the bear's 5th step, deposits wait in cash until the bear ends;
-  - what is held when a crash starts is kept;
-  - the state at a period's start comes from running the rules on the history before it;
-  - trades at the signal day's close.
+- **Trades at the signal day's close.** A real order fills later; the test with trades a day late changes little.
 - **Euros and dollars aren't converted:** QQQ in dollars, as a euro investor would earn it, also carries the exchange
   rate.
+- **The spec now states every rule the scripts use** (2026-12-08): steps of cash ÷ steps left, deposits bought on arrival
+  after the last step, and a fresh start in a broken rebound waiting for a new rebound.
 
 ## Ideas to test next
 

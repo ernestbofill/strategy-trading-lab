@@ -39,8 +39,9 @@ CRASH, REBOUND, STEPS, EVERY = 25.0, 5.0, 5, 10
 PAUSE = None  # Variants (trend_bear_tests.py): a close below the crash low pauses the steps until a new 5% rebound;
 # 'now' resumes at that rebound, 'spaced' at the rebound but at least 10 days after the last step.
 LEGS = None  # Variant (trend_bear_tests.py), a share % such as 50: the first leg's steps invest that share of the cash
-# at its first step; a second leg starts when the close is CRASH% below the close that set off the crash, and its steps
+# at its first step; a second leg starts when the close is LEG2% below the close that set off the crash, and its steps
 # (waiting for a new rebound) invest all the cash. Leg 1's unbought steps are dropped; its deposits after the steps wait.
+LEG2 = 25.0  # LEGS: the second leg's drop %, below the close that set off the crash.
 MIX = 70  # Stock share of the 'mix' line (trend_bear_tests.py).
 DELAY = 0  # Trading days between the signal's close and the trade's close (trend_bear_tests.py sets 1).
 INDEXES = {'QQQ': 0.15, 'DAX': 0.0}  # cost % a buy or sale
@@ -174,7 +175,7 @@ def run(days, close, sma, i0, i1, cost, a, mode, log=None):
                 if c <= s * (1 + CHASE / 100):
                     buy(cash, i, 'trend up')
             else:
-                if LEGS and leg == 1 and c <= crash_px * (1 - CRASH / 100):  # The second leg: a fresh crash, all the cash.
+                if LEGS and leg == 1 and c <= crash_px * (1 - LEG2 / 100):  # The second leg: a fresh crash, all the cash.
                     state, low, steps_left, next_step, last_step, shadow = 'crash', c, STEPS, None, None, None
                     leg, pool = 2, None
                     if log is not None and i >= i0:

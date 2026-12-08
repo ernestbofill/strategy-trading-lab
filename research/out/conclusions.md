@@ -1181,3 +1181,105 @@ On the DAX it works (+3.0 points a year, the worst year −17% against −44%) a
 on QQQ it costs about 0.5 points a year for a worst year of −21% against −42%. The 126-day-high variant was dropped; the
 one-leg bear (the spec before 2026-12-08) is compared in the conclusion file. Details, the tests on SPY and the Nikkei, the
 parts and the robustness checks: `research/trend-bear-conclusion.md`.
+
+## The comeback on random Nasdaq lists, every signal paid (2026-12-08)
+
+Per 4-year period from 2007, 5 random lists of 20 stocks from the S&P 500 members listed on the Nasdaq. Every comeback signal
+is paid, 200 a buy, one buy a stock. Against: 200 of each stock on the list bought at the period's first close and held
+(`out/comeback-nasdaq-draws.md`, `research/nasdaq_draws.py`).
+
+| Period | Buys (of 20) | Comeback: IRR | Bought at the start: IRR | Comeback ahead | Comeback: profit | At the start: profit |
+|---|---|---|---|---|---|---|
+| 2007–10 | 19.2 | 6.4% | 2.8% | 5 of 5 | 736 | 483 |
+| 2011–14 | 12.0 | 26.7% | 16.3% | 5 of 5 | 2,730 | 3,321 |
+| 2015–18 | 11.2 | 10.8% | 11.6% | 2 of 5 | 701 | 2,220 |
+| 2019–22 | 18.8 | 17.1% | 15.4% | 4 of 5 | 2,306 | 3,103 |
+| 2023–26 | 17.0 | 23.0% | 22.3% | 4 of 5 | 3,321 | 4,889 |
+| All | 15.6 | 16.8% | 13.7% | 20 of 25 | | |
+
+- **The comeback beats buying the list at the start by 3.1 points of IRR,** and in 20 of 25 lists. Most of the edge is
+  2007–10 and 2011–14, where the falls of 2008 and 2011 gave cheap buys; in 2015–18 it is behind.
+- **It makes less money:** it buys 16 of the 20 stocks on average, later and for less time, so its profit is lower in 4 of
+  5 periods. The IRR leaves out the money waiting for a signal; that money has to earn elsewhere.
+- **The rules work without the leaders list:** random large Nasdaq stocks are enough for an edge in IRR.
+Against the Nasdaq itself (QQQ): *at the start*, a list's 4,000 bought at the period's first close; *same days*, each
+comeback buy's money put in QQQ that day instead.
+
+| Period | QQQ at the start: IRR | Profit | Comeback: IRR | QQQ, same days: IRR | Comeback ahead | Comeback: profit | QQQ, same days: profit |
+|---|---|---|---|---|---|---|---|
+| 2007–10 | 6.5% | 1,136 | 6.4% | 10.9% | 0 of 5 | 736 | 1,287 |
+| 2011–14 | 18.3% | 3,823 | 26.7% | 22.2% | 5 of 5 | 2,730 | 2,135 |
+| 2015–18 | 11.7% | 2,218 | 10.8% | 12.9% | 1 of 5 | 701 | 852 |
+| 2019–22 | 15.2% | 3,044 | 17.1% | 14.0% | 5 of 5 | 2,306 | 1,819 |
+| 2023–26 | 26.6% | 6,090 | 23.0% | 22.9% | 3 of 5 | 3,321 | 3,105 |
+| All | 15.7% | | 16.8% | 16.6% | 14 of 25 | | |
+
+- **QQQ beats the random lists bought at the start** (15.7% against 13.7%): its weight in the largest winners counts.
+- **On the same days, QQQ almost matches the comeback** (16.6% against 16.8%, the comeback ahead in 14 of 25). Most of the
+  comeback's edge over buying at the start is buying after a fall, which QQQ bought on those days gets too. The stocks
+  themselves add little: they win in 2011–14 and 2019–22, and lose in 2007–10 and 2015–18.
+- **Limits:** large caps only (S&P 500 members), the Nasdaq by today's listing, delisted stocks without Yahoo prices left
+  out, and 5 lists a period.
+
+### A picker 10% better than random
+
+Each list is kept only if, bought at the start and held, it ends at least 10% above the period's average Nasdaq member
+(equal money in each); otherwise it is drawn again. 1 random list in 3 to 9 passes (`out/comeback-nasdaq-draws-edge10.md`,
+`python research/nasdaq_draws.py --edge 10`).
+
+| Period | Comeback: IRR | The list at the start: IRR | QQQ at the start: IRR | QQQ, same days: IRR | Comeback ahead of QQQ, same days |
+|---|---|---|---|---|---|
+| 2007–10 | 12.6% | 6.6% | 6.5% | 12.5% | 2 of 5 |
+| 2011–14 | 28.7% | 21.5% | 18.3% | 22.0% | 5 of 5 |
+| 2015–18 | 16.6% | 16.1% | 11.7% | 12.9% | 3 of 5 |
+| 2019–22 | 19.8% | 18.3% | 15.2% | 13.1% | 5 of 5 |
+| 2023–26 | 30.0% | 25.9% | 26.6% | 23.0% | 5 of 5 |
+| All | 21.5% | 17.7% | 15.7% | 16.7% | 20 of 25 |
+
+- **The picker's edge carries into the comeback:** 21.5% against 16.8% on random lists, and 4.8 points a year over the
+  same money in QQQ on the same days (0.2 with random lists). Ahead in 20 of 25 lists.
+- **Bought at the start, the better lists beat QQQ** too (17.7% against 15.7%), but the comeback adds 3.8 points to them.
+- **Profit is still lower than the list bought at the start** in 4 of 5 periods: less money is in, for less time.
+- **The filter is hindsight:** it stands for a picker who is right about the period's winners, not a rule the app can
+  apply. It shows the comeback pays off only with stocks better than the average.
+
+### Repeat comebacks
+
+A comeback ends with its trade, and the stock stays watched. A new beatdown is a close 30% below the highest close since
+that trade, and below the SMA 200; the rules' next turn after it buys again, 200 each time, with no cap
+(`python research/nasdaq_draws.py --repeat [--edge 10]`, `out/comeback-nasdaq-draws-repeat.md` and `-edge10-repeat.md`).
+
+| Lists | Buys a period (20 stocks) | Comeback: IRR | QQQ, same days: IRR | Ahead of QQQ, same days | List at the start: IRR | QQQ at the start: IRR |
+|---|---|---|---|---|---|---|
+| Random, one comeback a stock | 15.6 | 16.8% | 16.6% | 14 of 25 | 13.7% | 15.7% |
+| Random, repeat comebacks | 38.9 | 23.8% | 16.7% | 20 of 25 | 13.7% | 15.7% |
+| 10% better, one comeback a stock | 15.5 | 21.5% | 16.7% | 20 of 25 | 17.7% | 15.7% |
+| 10% better, repeat comebacks | 38.4 | 25.1% | 16.7% | 24 of 25 | 17.7% | 15.7% |
+
+- **Repeats add 5 to 7 points a year** on random lists and 3.6 on the better ones, and on random lists they beat QQQ on
+  the same days by 7 points (0.2 with one comeback a stock). Only 2015–18 stays behind, with fewer falls to buy.
+- **They put more money in:** about 2.5 times the buys (9,600 to 12,200 a period in 2007–10, 2019–22 and 2023–26), so
+  the profit now beats the list bought at the start in 4 of 5 periods on random lists.
+- **A falling stock buys again and again:** a new 30% fall from the last high triggers each time, up to 7 buys of one stock
+  in 4 years (LUMN and NWL in 2023–26, EBAY and SLM in 2007–10). A cap on trades a stock would bound it; untested.
+
+#### At most 3 or 4 comebacks a stock
+
+`--repeat --cap 3` or `--cap 4` (`out/comeback-nasdaq-draws[-edge10]-repeat-cap<n>.md`):
+
+| Lists | Buys a period | Comeback: IRR | QQQ, same days: IRR | Ahead of QQQ, same days |
+|---|---|---|---|---|
+| Random, no cap | 38.9 | 23.8% | 16.7% | 20 of 25 |
+| Random, at most 3 | 32.0 | 20.7% | 16.7% | 15 of 25 |
+| Random, at most 4 | 35.6 | 22.5% | 16.8% | 19 of 25 |
+| 10% better, no cap | 38.4 | 25.1% | 16.7% | 24 of 25 |
+| 10% better, at most 3 | 31.0 | 24.4% | 16.9% | 22 of 25 |
+| 10% better, at most 4 | 34.6 | 25.2% | 16.9% | 24 of 25 |
+
+- **A cap of 3 costs return:** 3.1 points on random lists and 0.7 on the better ones. The 4th and later buys of a stock that
+  kept falling came near its low, mostly in 2008–09 (2007–10: 61 buys a period without the cap, 46 with it), so they paid.
+- **It bounds the money a stock takes** (600 at most), which matters for a falling stock that never comes back, such as
+  NWL; in these periods the uncapped buys still paid on average.
+- **A cap of 4 keeps most of it:** 1.3 points below no cap on random lists, and the same as no cap on the better ones
+  (25.2% against 25.1%), while a stock that keeps falling takes 800 at most. The 4th buy still catches most of the 2008–09
+  lows; the 5th to 7th were few. 4 is the better cap of the two.

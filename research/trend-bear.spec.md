@@ -6,39 +6,54 @@ It unifies the Trend and Bear strategies.
 
 Values are defaults.
 Days are trading days, not calendar days.
-Prices on close.
+Prices on close: a signal is read on a day's close and its trade is made at that close.
 
 - `trend_sma_period`: 200 days The period of the SMA to use for trend detection
 - `trend_buy_sma_pct`: 3% Percentage above the SMA at which to buy
 - `trend_sell_sma_pct`: 3% Percentage below the SMA at which to sell
 - `trend_sell_pct`: 100% Percentage of the investment to sell when the trend is down
-- `trend_buy_pct`: 100% Percentage of the investment to buy when the trend is up
+- `trend_buy_pct`: 100% Percentage of the available cash to buy when the trend is up
 - `trend_max_chase_pct`: 20% Maximum percentage above the SMA to chase a trend
 
-- `crash_pct`: 25% The percentage drop from the last high to consider a crash
+- `crash_pct`: 25% The percentage drop below the `crash_sma_period` SMA to consider a crash
 - `crash_sma_period`: 200 days The period of the SMA to use for crash detection
-- `crash_rebound_pct`: 5% The percentage increase from the last low to consider a rebound
+- `crash_rebound_pct`: 5% The percentage increase from the `crash_low` to consider a rebound
 - `crash_rebound_steps`: 5 How many steps to buy after a rebound is detected
 - `crash_step_every_days`: 10 days between steps (total spread of 40 days for 5 steps)
-- `crash_ends`: `trend_buy_sma_pct` of the `trend_sma_period` (it ends when the price is back to the buy zone of the trend strategy, at this point the trend rules take over)
-- `crash_low`: the lowest price after the crash started.
+- `crash_ends`: `trend_buy_sma_pct` above the `trend_sma_period` SMA (it ends when the price is back to the buy zone of the trend strategy, at this point the trend rules take over)
+- `crash_low`: the lowest close of the current crash substate (since the crash started, or since the price fell back below the previous `crash_low`).
 
-Variation to test: crash below the recent high of 126 days instead of the SMA.
+Variation tested and dropped: a crash below the highest close of the last 126 days instead of the SMA. It changed 4 of 9
+periods on QQQ and 3 on the DAX, by little either way (`research/trend-bear-conclusion.md`).
 
 ## Index
 
 Nasdaq 100 (QQQ) and German DAX
-Prices from Yahoo Finance
+Prices from Yahoo Finance: QQQ's adjusted closes (dividends included), and before QQQ's first day (10 March 1999) the
+Nasdaq-100 index scaled to it, so that 1999 has an SMA 200; the DAX (^GDAXI), a total-return index.
 
 ## Budget and deposits
 
 In the index currency for simplicity (qqq dollars, dax euros).
 
 Default budget for the tests:
-- Initial budget: 3000
-- Monthly deposits: 500
+- Initial budget: 3000, on the first trading day.
+- Monthly deposits: 500, on the first trading day of each later month.
 
-The trades are made based on the available cash, for example 1 trade of 5 when the cash is 1000 will be 1000/5, but if by the next trade the cash has increased to 2000 because of a deposit, the trade will be 2000/5. The trades are always based on the available cash at the time of the trade.
+The trades are made based on the available cash at the time of the trade. A trend buy invests all the cash. A bear step
+invests the cash divided by the steps left, so the last step invests all of it. For example, with 5 steps and 1000 of
+cash, the first step is 1000/5 = 200; if a deposit has brought the cash to 1300 by the second step, it is 1300/4 = 325.
+
+## Test settings
+
+These are not rules of the strategy, only of the tests.
+
+- Idle cash earns 3% a year, by calendar day.
+- Costs a buy or sale: 0.15% on QQQ, 0 on the DAX.
+- Tax: 20% of each calendar year's gains less losses on the sales plus the interest, losses carried 4 years, paid on the
+  first trading day of July of the next year from outside money. At the end of a test the account is held, not sold:
+  only the tax paid along the way counts.
+- Compared with the same deposits always in the same index (each deposit bought that day, never sold).
 
 ## Strategy
 
@@ -52,19 +67,29 @@ Trend then has 4 substates:
 
 Trend rules: Buy when the price is above the `trend_sma_period` SMA by `trend_buy_sma_pct` up to `trend_max_chase_pct` and sell when it is below the SMA by `trend_sell_sma_pct`. The band in the middle is a no-trade zone, made to prevent whipsawing.
 
-Bear has 2 substates:
-- crash when the price drops by `crash_pct` from the `crash_sma_period` SMA
-- rebound when the price rebounds by `crash_rebound_pct` from the `crash_low`. The rebound can break back into a crash if the price falls to a lower `crash_low`.
+- A buy invests all the available cash. On every day in the uptrend zone the cash is bought, so a deposit that arrives then
+  is bought the same day.
+- In the no-trade, downtrend and expensive zones, deposits wait in cash.
+- A sale sells everything.
+- Each day in the trend state: first the sale (if in the downtrend zone), then the crash check, then the buy.
 
-Bear market rules: A crash is detected when the price drops by `crash_pct` from the crash `crash_sma_period` SMA. The budget is then divided into `crash_rebound_steps` and invested in equal steps when the price rebounds by `crash_rebound_pct` from the `crash_low`. After the first rebound step, the remaining steps are invested every `crash_step_every_days` days until all steps are invested or the bear market ends. The bear market ends when the price is back to the buy zone of the trend strategy, at which point the trend rules take over.
+Bear has 2 substates:
+- crash when the price drops by `crash_pct` below the `crash_sma_period` SMA
+- rebound when the price rebounds by `crash_rebound_pct` from the `crash_low`. The rebound can break back into a crash if the price falls below the `crash_low`, which then becomes the new low; a new rebound is again `crash_rebound_pct` above it.
+
+The substates only describe the price. The steps follow their own schedule: once the first step is bought, the rest follow every `crash_step_every_days` days whatever the substate. Going back into a crash doesn't stop or delay them, and a new rebound doesn't buy an extra step or restart the count.
+
+Bear market rules: A crash is detected, from the trend state only, when the price drops by `crash_pct` below the `crash_sma_period` SMA. By then the trend rules have already sold everything, so the bear starts in cash. At the first rebound, the first step is bought; the remaining steps follow every `crash_step_every_days` days, whatever the price and the substate, until all steps are invested or the bear market ends. The bear market ends when the price is back to the buy zone of the trend strategy (more than `trend_buy_sma_pct` above the SMA), at which point the trend rules take over the same day: the cash is bought unless the price is in the expensive zone. No sales in the bear state.
 
 ### Steps
 
-A deposit during a rebound is not invested immediately, but is added to the available cash for the remaining steps to invest.
+- A deposit while steps remain is not invested immediately, but is added to the available cash for the remaining steps to invest.
+- After the last step, each deposit is bought the day it arrives, until the bear market ends.
+- Each new bear market has `crash_rebound_steps` steps again.
 
 ### Start conditions
 
-Define how the initial budget is invested. If the budget is invested in the trend state, it will be invested according to the trend rules. But if the budget is invested in the bear market state, there are diffrent possibilities.
+Define how the initial budget is invested. The state on the first day comes from applying the rules to the prices before it (with no money). If the budget is invested in the trend state, it will be invested according to the trend rules. But if the budget is invested in the bear market state, there are different possibilities.
 
-- In a crash state: wait for the rebound and then invest in steps according to the bear market rules.
-- In a rebound state: invest the first step immediately and then the remaining steps every `crash_step_every_days` days until all steps are invested or the bear market ends.
+- In a crash state, including a rebound that has broken back into a crash: wait for the rebound and then invest in steps according to the bear market rules.
+- In a rebound state: invest the first step immediately and then the remaining steps every `crash_step_every_days` days until all steps are invested or the bear market ends. The steps start again from `crash_rebound_steps`, as the budget is new.

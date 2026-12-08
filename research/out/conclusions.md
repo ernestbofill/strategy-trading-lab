@@ -1169,10 +1169,10 @@ above the SMA 200. 3,000 + 500 a month, 9 periods of 5 years from 1999 (one ever
 its own currency; costs 0.15% on QQQ, 0 on the DAX; idle cash earns 3% a year. Tax: 20% of each year's net gains on sales
 and interest, paid every July; the account is held at the end, so only the tax paid on the way counts (always in pays none).
 
-| Index | Always in: profit | Trend + Bear | After tax | Periods ahead (IRR) |
+| Index | Always in: profit / average IRR | Trend + Bear | After tax | Periods ahead (IRR) |
 |---|---|---|---|---|
-| QQQ | 128,381 | 113,869 | 109,557 | 3 of 9 |
-| DAX | 64,169 | 93,933 | 87,723 | 5 of 9 |
+| QQQ | 128,381 / 13.3% | 113,869 / 12.2% | 109,557 / 11.7% | 3 of 9 |
+| DAX | 64,169 / 7.4% | 93,933 / 10.6% | 87,723 / 9.9% | 5 of 9 |
 
 - **On the DAX it pays:** 46% more profit (37% after tax), ahead in 5 of 9 and about even in the rest. The DAX's bears
   (2000–03, 2008, 2011, 2018) are long next to its growth, so being out of them matters more.

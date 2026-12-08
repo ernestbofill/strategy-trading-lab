@@ -18,7 +18,7 @@ From `research/trend_bear.py` (rules: `research/trend-bear.spec.md`). 3,000 at t
 | 2020–24 | 32,500 | 21,571 / 19.0% | 25,374 / 21.6% |
 | 2023–26 (to 2026-12-07) | 26,500 | 13,003 / 19.0% | 8,034 / 12.5% |
 
-Profit, all periods added: Always in 128,381; Trend + Bear 113,869. Periods ahead of always in (IRR): Trend + Bear 3 of 9.
+Profit, all periods added: Always in 128,381; Trend + Bear 113,869. Periods ahead of always in (IRR): Trend + Bear 3 of 9. Average IRR over the periods: Always in 13.3%; Trend + Bear 12.2%.
 
 ### With 20% tax
 
@@ -34,7 +34,7 @@ Profit, all periods added: Always in 128,381; Trend + Bear 113,869. Periods ahea
 | 2020–24 | 21,571 / 19.0% | 24,582 / 20.9% | 792 |
 | 2023–26 (to 2026-12-07) | 13,003 / 19.0% | 7,208 / 11.3% | 826 |
 
-Profit after tax, all periods added: Always in 128,381; Trend + Bear 109,557. Periods ahead of always in (IRR after tax): Trend + Bear 3 of 9.
+Profit after tax, all periods added: Always in 128,381; Trend + Bear 109,557. Periods ahead of always in (IRR after tax): Trend + Bear 3 of 9. Average IRR after tax over the periods: Always in 13.3%; Trend + Bear 11.7%.
 
 ### Risk and activity
 
@@ -66,7 +66,7 @@ Profit after tax, all periods added: Always in 128,381; Trend + Bear 109,557. Pe
 | 2020–24 | 32,500 | 11,939 / 11.6% | 11,093 / 10.9% |
 | 2023–26 (to 2026-12-08) | 26,500 | 9,648 / 14.7% | 7,037 / 11.1% |
 
-Profit, all periods added: Always in 64,169; Trend + Bear 93,933. Periods ahead of always in (IRR): Trend + Bear 5 of 9.
+Profit, all periods added: Always in 64,169; Trend + Bear 93,933. Periods ahead of always in (IRR): Trend + Bear 5 of 9. Average IRR over the periods: Always in 7.4%; Trend + Bear 10.6%.
 
 ### With 20% tax
 
@@ -82,7 +82,7 @@ Profit, all periods added: Always in 64,169; Trend + Bear 93,933. Periods ahead 
 | 2020–24 | 11,939 / 11.6% | 10,373 / 10.2% | 720 |
 | 2023–26 (to 2026-12-08) | 9,648 / 14.7% | 7,014 / 11.0% | 23 |
 
-Profit after tax, all periods added: Always in 64,169; Trend + Bear 87,723. Periods ahead of always in (IRR after tax): Trend + Bear 5 of 9.
+Profit after tax, all periods added: Always in 64,169; Trend + Bear 87,723. Periods ahead of always in (IRR after tax): Trend + Bear 5 of 9. Average IRR after tax over the periods: Always in 7.4%; Trend + Bear 9.9%.
 
 ### Risk and activity
 

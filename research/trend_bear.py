@@ -227,7 +227,8 @@ def main():
         tot = {m: sum(r[m]['profit'] for _, r in res) for m, _ in modes}
         wins = {m: sum(r[m]['irr'] > r['hold']['irr'] for _, r in res) for m, _ in modes if m != 'hold'}
         md += ['', f'Profit, all periods added: ' + '; '.join(f'{n} {tot[m]:,.0f}' for m, n in modes) + '. Periods ahead of '
-               'always in (IRR): ' + '; '.join(f'{n} {wins[m]} of {len(res)}' for m, n in modes if m != 'hold') + '.', '',
+               'always in (IRR): ' + '; '.join(f'{n} {wins[m]} of {len(res)}' for m, n in modes if m != 'hold') + '. Average IRR '
+               'over the periods: ' + '; '.join(f'{n} {sum(r[m]["irr"] for _, r in res) / len(res):.1%}' for m, n in modes) + '.', '',
                f'### With {a.tax:g}% tax', '']
         md.append(md_table(['Period'] + [f'{n}: profit after tax / IRR' for _, n in modes] + [f'{n}: tax paid on the way' for m, n in modes if m != 'hold'],
                            [[p] + [f'{r[m]["profit_after"]:,.0f} / {r[m]["irr_after"]:.1%}' for m, _ in modes]
@@ -235,7 +236,8 @@ def main():
         tot = {m: sum(r[m]['profit_after'] for _, r in res) for m, _ in modes}
         wins = {m: sum(r[m]['irr_after'] > r['hold']['irr_after'] for _, r in res) for m, _ in modes if m != 'hold'}
         md += ['', f'Profit after tax, all periods added: ' + '; '.join(f'{n} {tot[m]:,.0f}' for m, n in modes)
-               + '. Periods ahead of always in (IRR after tax): ' + '; '.join(f'{n} {wins[m]} of {len(res)}' for m, n in modes if m != 'hold') + '.',
+               + '. Periods ahead of always in (IRR after tax): ' + '; '.join(f'{n} {wins[m]} of {len(res)}' for m, n in modes if m != 'hold')
+               + '. Average IRR after tax over the periods: ' + '; '.join(f'{n} {sum(r[m]["irr_after"] for _, r in res) / len(res):.1%}' for m, n in modes) + '.',
                '', '### Risk and activity', '']
         md.append(md_table(['Period'] + [f'{n}: largest fall / worst year' for _, n in modes] + [f'{n}: trades / days invested' for m, n in modes if m != 'hold'],
                            [[p] + [f'{r[m]["max_dd"]:.1%} / ' + (f'{r[m]["worst"][1]:+.1%} ({r[m]["worst"][0]})' if r[m]['worst'] else '—') for m, _ in modes]

@@ -45,7 +45,7 @@ def evaluate(days, close, cost, mode, cash_rate=3.0, first=1999, **over):
     for y in range(first, days[-1].year - 2, 3):
         i0, i1 = bisect.bisect_left(days, D(y, 1, 1)), bisect.bisect_left(days, D(y + 5, 1, 1))
         per.append(tb.run(days, close, sma, i0, i1, cost, a, mode))
-    full = tb.run(days, close, sma, bisect.bisect_left(days, D(1999, 1, 1)), len(days), cost, a, mode)
+    full = tb.run(days, close, sma, bisect.bisect_left(days, D(first, 1, 1)), len(days), cost, a, mode)
     for k in BASE:
         setattr(tb, k, BASE[k])
     return per, full
@@ -224,6 +224,35 @@ def main():
     md.append(md_table(['Index', 'Line', 'IRR', 'After tax', 'Profit', 'After tax', 'Worst year', 'Largest fall'], rows_full))
     md += ['', 'Crashes, second legs (at 20%) and bear ends since 1999:', '']
     md.append(md_table(['Index', 'Day', 'Event'], legs))
+    md.append('')
+    md += ['## 7. The KOSPI, from 2007', '',
+           'The KOSPI (^KS11, South Korea, a price index: always in misses its dividends, about 1.5–2% a year), in won units, '
+           'cost 0. 5-year periods from 2007, one every 3 years (the last to today), and one account from 2007. Same '
+           'measures as section 1.', '']
+    s = tb.series('KOSPI')
+    days, close = [d for d, _ in s], [c for _, c in s]
+    rows, rows_full, per_rows = [], [], []
+    res = {}
+    for name, mode, over in (('Always in', 'hold', {}), ('Trend only', 'trend', {}), ('Trend + Bear', 'rules', {}),
+                             ('One leg', 'rules', dict(LEG1_CASH=None)), ('70/30', 'mix', {})):
+        per, full = evaluate(days, close, 0.0, mode, first=2007, **over)
+        res[name] = per
+        sm = summary(per)
+        rows.append(['KOSPI', name, f'{sm["irr"]:.1%}', f'{sm["irr_after"]:.1%}', f'{sm["profit"]:,.0f}',
+                     f'{sm["profit_after"]:,.0f}', f'{sm["worst_year"][1]:+.0%} ({sm["worst_year"][0]})', f'{sm["dd_max"]:.0%}'])
+        rows_full.append(['KOSPI', name, f'{full["irr"]:.1%}', f'{full["irr_after"]:.1%}', f'{full["profit"]:,.0f}',
+                          f'{full["profit_after"]:,.0f}', f'{full["worst"][1]:+.0%} ({full["worst"][0]})', f'{full["max_dd"]:.0%}'])
+    for k, y in enumerate(range(2007, days[-1].year - 2, 3)):
+        h, t = res['Always in'][k], res['Trend + Bear'][k]
+        per_rows.append([f'{y}–{str(min(y + 4, days[-1].year))[2:]}', f'{h["irr"]:.1%}', f'{h["max_dd"]:.0%}',
+                         f'{h["worst"][1]:+.0%} ({h["worst"][0]})' if h['worst'] else '—', f'{t["irr"]:.1%} ({t["irr_after"]:.1%})',
+                         f'{t["max_dd"]:.0%}', f'{t["worst"][1]:+.0%} ({t["worst"][0]})' if t['worst'] else '—'])
+    md.append(md_table(['Index', 'Line', 'Average IRR', 'After tax', 'Profit', 'After tax', 'Worst year', 'Largest fall'], rows))
+    md += ['', 'Each period:', '']
+    md.append(md_table(['Period', 'Always in: IRR', 'Largest fall', 'Worst year', 'Trend + Bear: IRR (after tax)',
+                        'Largest fall', 'Worst year'], per_rows))
+    md += ['', 'One account, 2007 to today:', '']
+    md.append(md_table(['Index', 'Line', 'IRR', 'After tax', 'Profit', 'After tax', 'Worst year', 'Largest fall'], rows_full))
     md.append('')
     (OUT / 'trend-bear-tests.md').write_text('\n'.join(md) + '\n', encoding='utf-8')
     print('Wrote research/out/trend-bear-tests.md')

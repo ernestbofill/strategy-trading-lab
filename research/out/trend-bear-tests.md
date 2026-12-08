@@ -276,3 +276,36 @@ Crashes, second legs (at 20%) and bear ends since 1999:
 | Nikkei 225 | 2008-10-08 | second leg |
 | Nikkei 225 | 2009-06-01 | bear ends |
 
+## 7. The KOSPI, from 2007
+
+The KOSPI (^KS11, South Korea, a price index: always in misses its dividends, about 1.5–2% a year), in won units, cost 0. 5-year periods from 2007, one every 3 years (the last to today), and one account from 2007. Same measures as section 1.
+
+| Index | Line | Average IRR | After tax | Profit | After tax | Worst year | Largest fall |
+|---|---|---|---|---|---|---|---|
+| KOSPI | Always in | 8.2% | 8.2% | 51,923 | 51,923 | -41% (2008) | -55% |
+| KOSPI | Trend only | 7.4% | 7.0% | 49,187 | 46,783 | -14% (2012) | -37% |
+| KOSPI | Trend + Bear | 8.8% | 8.3% | 58,915 | 55,456 | -14% (2012) | -37% |
+| KOSPI | One leg | 9.5% | 8.9% | 64,201 | 60,484 | -14% (2012) | -37% |
+| KOSPI | 70/30 | 7.1% | 7.0% | 43,301 | 42,553 | -29% (2008) | -40% |
+
+Each period:
+
+| Period | Always in: IRR | Largest fall | Worst year | Trend + Bear: IRR (after tax) | Largest fall | Worst year |
+|---|---|---|---|---|---|---|
+| 2007–11 | 4.5% | -55% | -41% (2008) | 11.5% (10.2%) | -25% | -10% (2008) |
+| 2010–14 | 0.3% | -26% | -11% (2011) | -7.0% (-7.1%) | -35% | -14% (2012) |
+| 2013–17 | 7.0% | -16% | -5% (2014) | 4.5% (4.5%) | -21% | -9% (2014) |
+| 2016–20 | 10.9% | -44% | -17% (2018) | 13.8% (13.3%) | -13% | -2% (2018) |
+| 2019–23 | 4.0% | -36% | -25% (2022) | 6.9% (5.5%) | -13% | +0% (2023) |
+| 2022–26 | 22.4% | -48% | -25% (2022) | 23.3% (23.2%) | -37% | -13% (2024) |
+
+One account, 2007 to today:
+
+| Index | Line | IRR | After tax | Profit | After tax | Worst year | Largest fall |
+|---|---|---|---|---|---|---|---|
+| KOSPI | Always in | 8.4% | 8.4% | 187,666 | 187,666 | -41% (2008) | -55% |
+| KOSPI | Trend only | 8.7% | 8.2% | 197,708 | 188,277 | -14% (2012) | -39% |
+| KOSPI | Trend + Bear | 9.6% | 9.0% | 234,113 | 221,130 | -14% (2012) | -39% |
+| KOSPI | One leg | 10.1% | 9.5% | 259,575 | 244,320 | -14% (2012) | -39% |
+| KOSPI | 70/30 | 7.4% | 7.2% | 152,817 | 149,235 | -29% (2008) | -40% |
+

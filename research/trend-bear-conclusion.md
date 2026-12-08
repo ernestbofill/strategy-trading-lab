@@ -171,6 +171,43 @@ One account, 1999 to today:
   because it sells little and pays little tax along the way. Before tax Trend + Bear is ahead.
 - **On the Nikkei** the mix keeps most of always in's return (6.7% against 7.8%) and Trend + Bear doesn't (4.6%).
 
+## The KOSPI, 2007 to today
+
+6 periods of 5 years from 2007 (one every 3 years, the last to today) and one account from 2007, in won units, cost 0. The
+KOSPI (^KS11) is a price index: dividends (about 1.5–2% a year) are left out, which costs always in a little more than
+Trend + Bear, invested 80% of the days (`out/trend-bear-tests.md`, section 7).
+
+| Line | Average IRR | After tax | Profit | After tax | Worst year | Largest fall |
+|---|---|---|---|---|---|---|
+| Always in | 8.2% | 8.2% | 51,923 | 51,923 | −41% (2008) | −55% |
+| Trend only | 7.4% | 7.0% | 49,187 | 46,783 | −14% (2012) | −37% |
+| **Trend + Bear** | **8.8%** | **8.3%** | **58,915** | **55,456** | **−14% (2012)** | **−37%** |
+| One leg | 9.5% | 8.9% | 64,201 | 60,484 | −14% (2012) | −37% |
+| 70/30 | 7.1% | 7.0% | 43,301 | 42,553 | −29% (2008) | −40% |
+
+| Period | Always in: IRR | Largest fall | Worst year | Trend + Bear: IRR (after tax) | Largest fall | Worst year |
+|---|---|---|---|---|---|---|
+| 2007–11 | 4.5% | −55% | −41% (2008) | 11.5% (10.2%) | −25% | −10% (2008) |
+| 2010–14 | 0.3% | −26% | −11% (2011) | −7.0% (−7.1%) | −35% | −14% (2012) |
+| 2013–17 | 7.0% | −16% | −5% (2014) | 4.5% (4.5%) | −21% | −9% (2014) |
+| 2016–20 | 10.9% | −44% | −17% (2018) | 13.8% (13.3%) | −13% | −2% (2018) |
+| 2019–23 | 4.0% | −36% | −25% (2022) | 6.9% (5.5%) | −13% | 0% (2023) |
+| 2022–26 | 22.4% | −48% | −25% (2022) | 23.3% (23.2%) | −37% | −13% (2024) |
+
+One account from 2007: Trend + Bear 9.6% (9.0% after tax) and 221,130 of profit after tax, against 8.4% and 187,666.
+
+- **It works on the KOSPI, the DAX's way:** a little more return (+0.6 points before tax, +0.1 after) and much smaller
+  falls (worst year −14% against −41%, largest fall −37% against −55%). Ahead in 4 of 6 periods.
+- **Its weak spot is a sideways market.** In 2010–14 the KOSPI stayed in a band (about 1,800 to 2,200): the trend rules
+  sold and bought back at a loss, −7.0% a year against 0.3%, with a deeper fall (−35% against −26%).
+- **One leg did better here** (+0.7 points). The KOSPI's 2008 crash got its second leg two weeks after the first, so the
+  half held back changed little; in 2020 (one leg) half the cash waited for the bear's end.
+- **The 70/30 mix loses to Trend + Bear on every measure.**
+- **2026 is a bubble and bust in the data.** The KOSPI rose from about 2,500 in April 2025 to 9,115 on 22 June 2026, then
+  fell 48% to 4,698 on 25 November, with daily moves up to 18%. The trend sold on 13 October at 6,035, a crash started on
+  20 November at 4,870, and the first leg bought steps 1 and 2 on 24 November and 8 December. These prices are past the
+  knowledge of the model that wrote this and weren't checked against a second source.
+
 ## Two crash legs
 
 The spec against one leg (all the cash in the first leg's 5 steps) and against a second leg at 25% or 15% below the crash

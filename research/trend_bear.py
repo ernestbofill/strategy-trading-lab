@@ -57,8 +57,9 @@ def series(index):
         q0 = qqq[0]
         f = q0['adj'] / next(b['close'] for b in ndx if b['date'] == q0['date'])
         return [(b['date'], b['close'] * f) for b in ndx if b['date'] < q0['date']] + [(b['date'], b['adj']) for b in qqq]
-    if index in ('SPY', 'N225'):  # For trend_bear_tests.py: SPY's adjusted closes; the Nikkei 225 (a price index).
-        return [(b['date'], b['adj']) for b in chart('SPY' if index == 'SPY' else '^N225', D(1985, 1, 1))[0]]
+    if index in ('SPY', 'N225', 'KOSPI'):  # For trend_bear_tests.py: SPY's adjusted closes; the Nikkei 225 and the
+        # KOSPI (price indexes).
+        return [(b['date'], b['adj']) for b in chart({'SPY': 'SPY', 'N225': '^N225', 'KOSPI': '^KS11'}[index], D(1985, 1, 1))[0]]
     return [(b['date'], b['adj']) for b in chart('^GDAXI', D(1985, 1, 1))[0]]
 
 

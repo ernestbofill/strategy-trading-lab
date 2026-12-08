@@ -36,6 +36,7 @@ from stl_data import OUT, chart, md_table, write_csv
 D = dt.date
 SMA, BUY, SELL, CHASE = 200, 3.0, 3.0, 20.0
 CRASH, REBOUND, STEPS, EVERY = 25.0, 5.0, 5, 10
+PAUSE = False  # Variant (trend_bear_tests.py): a close below the crash low pauses the steps; a new 5% rebound resumes them at once.
 DELAY = 0  # Trading days between the signal's close and the trade's close (trend_bear_tests.py sets 1).
 INDEXES = {'QQQ': 0.15, 'DAX': 0.0}  # cost % a buy or sale
 CURRENCY = {'QQQ': 'USD', 'DAX': 'EUR'}
@@ -160,13 +161,15 @@ def run(days, close, sma, i0, i1, cost, a, mode, log=None):
                     low = min(low, c)
                     if c >= low * (1 + REBOUND / 100):
                         state, next_step, shadow = 'rebound', i, 'rebound'
+                elif PAUSE and c < low:
+                    state, low, next_step = 'crash', c, None
                 elif shadow == 'rebound' and c < low:
                     shadow, low = 'crash', c
                 elif shadow == 'crash':
                     low = min(low, c)
                     if c >= low * (1 + REBOUND / 100):
                         shadow = 'rebound'
-                if state == 'rebound' and not steps_left:
+                if not steps_left:
                     buy(cash, i, 'deposit after the steps')
                 if state == 'rebound' and i == next_step and steps_left:
                     buy(cash / steps_left, i, f'bear step {STEPS - steps_left + 1}')

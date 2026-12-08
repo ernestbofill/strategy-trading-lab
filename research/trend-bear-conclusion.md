@@ -129,6 +129,25 @@ Each value moved one at a time (`out/trend-bear-tests.md`, sections 2 and 3):
 - **Trades a day late** (at the next close) cost the DAX 0.6 points and help QQQ by 0.3: no sign that the results depend
   on trading at the signal's close.
 
+## Variant: a broken rebound pauses the steps
+
+A close below the crash low pauses the steps, with the count kept; a new 5% rebound from the new low buys the next step at
+once and restarts the 10 days (`out/trend-bear-tests.md`, section 4).
+
+| Index | Line | Average IRR | After tax | Profit | After tax | Worst year | Largest fall |
+|---|---|---|---|---|---|---|---|
+| DAX | Trend + Bear | 10.8% | 10.1% | 96,252 | 89,818 | −21% (2002) | −43% |
+| DAX | Variant: pause | 10.7% | 10.1% | 95,552 | 89,146 | −21% (2002) | −43% |
+| QQQ | Trend + Bear | 12.4% | 11.8% | 115,491 | 111,046 | −35% (2001) | −72% |
+| QQQ | Variant: pause | 12.2% | 11.6% | 113,349 | 108,966 | −37% (2001) | −72% |
+
+- **It changes little, and slightly for the worse:** −0.1 points on the DAX, −0.2 on QQQ, the same on SPY and the Nikkei.
+  The one account from 1999 ends 8,000 lower on the DAX and 30,000 lower on QQQ.
+- **In a choppy crash it buys faster, not slower.** Each new 5% rebound buys a step at once, so the 10 days don't hold the
+  steps apart. In October 2008 QQQ broke its low after step 1 and rebounded within days: step 2 came 3 days after step 1,
+  and all 5 steps were done by 24 November, against 9 December in the spec.
+- **Keep the spec's rule.** Steps every 10 days whatever the price are simpler and do as well or better.
+
 ## Tax
 
 - **It costs 0.4 to 0.7 points of IRR** over 5 years and 1.4 to 1.5 points over 27 years. Each trend sale realizes the

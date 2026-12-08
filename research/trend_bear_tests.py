@@ -8,6 +8,7 @@ The same accounts (3,000 + 500 a month, cash at 3%, 20% tax paid each July, the 
      1999 and one account from 1999 to today.
   2. Robustness on QQQ and the DAX: cash at 0%, trades one day after the signal, and each rule's value moved one at a time.
   3. The SMA's length in finer steps, and the periods started in 2000 or 2001 instead of 1999.
+  4. A variant: a close below the crash low pauses the bear's steps (the count kept); a new 5% rebound resumes them at once.
 
 Costs a buy or sale: 0.15% on QQQ and SPY, 0 on the DAX and the Nikkei. Writes research/out/trend-bear-tests.md.
 """
@@ -20,7 +21,7 @@ from stl_data import OUT, md_table
 D = dt.date
 COST = {'QQQ': 0.15, 'DAX': 0.0, 'SPY': 0.15, 'N225': 0.0}
 NAME = {'QQQ': 'QQQ', 'DAX': 'DAX', 'SPY': 'SPY', 'N225': 'Nikkei 225'}
-BASE = dict(SMA=200, BUY=3.0, SELL=3.0, CHASE=20.0, CRASH=25.0, REBOUND=5.0, STEPS=5, EVERY=10, DELAY=0)
+BASE = dict(PAUSE=False, SMA=200, BUY=3.0, SELL=3.0, CHASE=20.0, CRASH=25.0, REBOUND=5.0, STEPS=5, EVERY=10, DELAY=0)
 
 
 def sma_of(close, n):
@@ -149,6 +150,24 @@ def main():
             row.append(f'{summary(t)["irr"]:.1%} against {summary(h)["irr"]:.1%}, ahead {ahead} of {len(t)}')
         rows.append(row)
     md.append(md_table(['First period', 'QQQ: Trend + Bear against always in', 'DAX', 'SPY'], rows))
+    md.append('')
+    md += ['## 4. Variant: a broken rebound pauses the steps', '',
+           'In the spec, once the first rebound has started the steps go on every 10 days whatever the price. In the variant, '
+           'a close below the crash low pauses them; a new 5% rebound from the new low buys the next step at once and restarts '
+           'the 10 days. The count is kept (3 left stay 3). Same measures as section 1; the one account from 1999 below.', '']
+    rows, rows_full = [], []
+    for index in COST:
+        days, close = data[index]
+        for name, over in (('Always in', None), ('Trend + Bear', {}), ('Variant: pause', dict(PAUSE=True))):
+            per, full = evaluate(days, close, COST[index], 'hold' if over is None else 'rules', **(over or {}))
+            sm = summary(per)
+            rows.append([NAME[index], name, f'{sm["irr"]:.1%}', f'{sm["irr_after"]:.1%}', f'{sm["profit"]:,.0f}',
+                         f'{sm["profit_after"]:,.0f}', f'{sm["worst_year"][1]:+.0%} ({sm["worst_year"][0]})', f'{sm["dd_max"]:.0%}'])
+            rows_full.append([NAME[index], name, f'{full["irr"]:.1%}', f'{full["irr_after"]:.1%}', f'{full["profit"]:,.0f}',
+                              f'{full["profit_after"]:,.0f}', f'{full["worst"][1]:+.0%} ({full["worst"][0]})', f'{full["max_dd"]:.0%}'])
+    md.append(md_table(['Index', 'Line', 'Average IRR', 'After tax', 'Profit', 'After tax', 'Worst year', 'Largest fall'], rows))
+    md += ['', 'One account, 1999 to today:', '']
+    md.append(md_table(['Index', 'Line', 'IRR', 'After tax', 'Profit', 'After tax', 'Worst year', 'Largest fall'], rows_full))
     md.append('')
     (OUT / 'trend-bear-tests.md').write_text('\n'.join(md) + '\n', encoding='utf-8')
     print('Wrote research/out/trend-bear-tests.md')

@@ -263,6 +263,31 @@ point (`out/trend-bear-tests.md`, section 6).
 - **Few bears decide it.** Each index has 3 to 5 bears since 1999, so the gap between 20% and 15% rests on one or two
   dates. Read 20% as a reasonable bar, not a tuned optimum.
 
+## A third leg, with 1,000 more
+
+The spec plus a third leg: a close 20% below the one that started the second leg drops leg 2's steps still to buy, adds
+1,000 of outside money that day, and after a new 5% rebound 5 steps invest all the cash. Nothing is held back for it. The
+1,000 counts as money put in. No TER or spread (`out/trend-bear-tests.md`, section 9).
+
+| Index | Line | Average IRR | After tax | Worst year | Largest fall | One account: IRR | Profit | Extra put in |
+|---|---|---|---|---|---|---|---|---|
+| QQQ | Trend + Bear | 12.8% | 12.3% | −21% (2000) | −64% | 11.9% | 1,079,402 | |
+| QQQ | Third leg | 12.8% | 12.2% | −23% (2001) | −65% | 11.9% | 1,087,004 | 1,000 (March 2001) |
+| DAX | Trend + Bear | 10.4% | 9.8% | −17% (2002) | −39% | 9.7% | 668,415 | |
+| DAX | Third leg | 10.4% | 9.9% | −17% (2002) | −39% | 9.8% | 679,742 | 1,000 (March 2003) |
+| Nikkei 225 | Trend + Bear | 4.6% | 4.3% | −15% (2011) | −38% | 4.8% | 185,209 | |
+| Nikkei 225 | Third leg | 4.6% | 4.3% | −15% (2011) | −39% | 4.8% | 186,023 | 1,000 (October 2008) |
+| SPY, KOSPI | Third leg | no third leg since 1999 (the KOSPI since 2007): the same as Trend + Bear | | | | | | 0 |
+
+- **It asked for 1,000 three times in 27 years on 5 indexes:** QQQ on 12 March 2001, the DAX on 12 March 2003 and the
+  Nikkei on 27 October 2008. For the plan's four funds (QQQ, SPY, the DAX, the KOSPI), each run as its own account, that
+  is 2,000 in 27 years. In the 5-year periods: 1 of 9 on QQQ, 2 of 9 on the DAX and the Nikkei, none on SPY or the KOSPI.
+- **It changes the results by 0.1 points at most.** The one account's extra profit (7,600 on QQQ, 11,300 on the DAX) is
+  mostly the 1,000 itself growing for 25 years; the IRR doesn't move.
+- **The timing is luck.** The DAX's third leg fell on the day of its 2003 low; QQQ's, in March 2001, came 19 months before
+  its low, and its worst year and largest fall get a point worse.
+- **Not worth a rule.** It fires too rarely to test and does no better than the spec. Keep the spec at two legs.
+
 ## Variants: a broken rebound pauses the steps
 
 A close below the crash low pauses the steps, with the count kept, until a new 5% rebound from the new low. *Pause*: that

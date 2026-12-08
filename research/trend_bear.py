@@ -43,6 +43,9 @@ LEG1_CASH = 50  # Two legs (None: one leg, the spec before 2026-12-08): the firs
 # at its first step; a second leg starts when the close is LEG2_DROP% below the close that set off the crash, and its steps
 # (waiting for a new rebound) invest all the cash. Leg 1's unbought steps are dropped; its deposits after the steps wait.
 LEG2_DROP = 20.0  # The second leg's drop %, below the close that set off the crash.
+LEG3_DROP = None  # A third leg (None: none, the spec): a close this % below the one that started the second leg drops
+# leg 2's unbought steps; after a new rebound 5 steps invest all the cash, topped up on that day by LEG3_EXTRA of outside money.
+LEG3_EXTRA = 1000.0
 MIX = 70  # Stock share of the 'mix' line (trend_bear_tests.py).
 TER = 0.0  # Yearly fund fee %, taken from the units held by calendar day (trend_bear_tests.py, eToro's ETFs).
 DELAY = 0  # Trading days between the signal's close and the trade's close (trend_bear_tests.py sets 1).
@@ -85,6 +88,7 @@ def run(days, close, sma, i0, i1, cost, a, mode, log=None):
     cash = units = basis = 0.0
     state, low, steps_left, next_step, last_step = 'trend', None, STEPS, None, None
     leg, crash_px, pool = 1, None, None  # Two legs: the leg, the close that set off the crash, leg 1's cash still to buy.
+    leg2_px, extra = None, []  # The close that started leg 2; the third legs' top-ups (day, amount).
     shadow = None  # In a rebound: 'crash' once it has broken below the low, 'rebound' again 5% above the new low. Only a start reads it.
     deposits, tax_flows = [], []
     gains = defaultdict(float)
@@ -182,9 +186,19 @@ def run(days, close, sma, i0, i1, cost, a, mode, log=None):
             else:
                 if LEG1_CASH and leg == 1 and c <= crash_px * (1 - LEG2_DROP / 100):  # The second leg: a fresh crash, all the cash.
                     state, low, steps_left, next_step, last_step, shadow = 'crash', c, STEPS, None, None, None
-                    leg, pool = 2, None
+                    leg, pool, leg2_px = 2, None, c
                     if log is not None and i >= i0:
                         log.append(dict(mode=mode, day=days[i], side='', why='second leg', price=round(c, 4)))
+                elif LEG3_DROP and leg == 2 and c <= leg2_px * (1 - LEG3_DROP / 100):  # The third leg: all the cash, topped up.
+                    state, low, steps_left, next_step, last_step, shadow = 'crash', c, STEPS, None, None, None
+                    leg = 3
+                    if i >= i0:
+                        cash += LEG3_EXTRA
+                        deposits.append((days[i], LEG3_EXTRA))
+                        extra.append((days[i], LEG3_EXTRA))
+                        dep += LEG3_EXTRA
+                        if log is not None:
+                            log.append(dict(mode=mode, day=days[i], side='', why='third leg', price=round(c, 4)))
                 if state == 'crash':
                     low = min(low, c)
                     if c >= low * (1 + REBOUND / 100):
@@ -234,7 +248,7 @@ def run(days, close, sma, i0, i1, cost, a, mode, log=None):
     return dict(put_in=put_in, value=value, profit=value - put_in, irr=xirr(flows + [(end, value)]),
                 tax_paid=tax_paid, profit_after=value - put_in - tax_paid, irr_after=xirr(t_flows + [(end, value)]),
                 trades=trades, fees=fees, max_dd=max_dd, worst=min(full.items(), key=lambda x: x[1]) if full else None,
-                invested=invested_days / (i1 - i0), cash_end=cash)
+                invested=invested_days / (i1 - i0), cash_end=cash, extra=extra)
 
 
 def main():

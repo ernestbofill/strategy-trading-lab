@@ -35,6 +35,7 @@ from stl_data import OUT, chart, md_table, write_csv
 D = dt.date
 SMA, BUY, SELL, CHASE = 200, 3.0, 3.0, 20.0
 CRASH, REBOUND, STEPS, EVERY = 25.0, 5.0, 5, 10
+DELAY = 0  # Trading days between the signal's close and the trade's close (trend_bear_tests.py sets 1).
 INDEXES = {'QQQ': 0.15, 'DAX': 0.0}  # cost % a buy or sale
 CURRENCY = {'QQQ': 'USD', 'DAX': 'EUR'}
 
@@ -47,6 +48,8 @@ def series(index):
         q0 = qqq[0]
         f = q0['adj'] / next(b['close'] for b in ndx if b['date'] == q0['date'])
         return [(b['date'], b['close'] * f) for b in ndx if b['date'] < q0['date']] + [(b['date'], b['adj']) for b in qqq]
+    if index in ('SPY', 'N225'):  # For trend_bear_tests.py: SPY's adjusted closes; the Nikkei 225 (a price index).
+        return [(b['date'], b['adj']) for b in chart('SPY' if index == 'SPY' else '^N225', D(1985, 1, 1))[0]]
     return [(b['date'], b['adj']) for b in chart('^GDAXI', D(1985, 1, 1))[0]]
 
 
@@ -65,7 +68,8 @@ def settle(gain, carry, year, rate):
 
 
 def run(days, close, sma, i0, i1, cost, a, mode, log=None):
-    """One account from day index i0 to i1 (exclusive). mode: 'hold' (always in) or 'rules' (Trend + Bear)."""
+    """One account from day index i0 to i1 (exclusive). mode: 'hold' (always in), 'rules' (Trend + Bear) or
+    'trend' (the trend rules alone, no bear state)."""
     cash = units = basis = 0.0
     state, low, steps_left, next_step = 'trend', None, STEPS, None
     deposits, tax_flows = [], []
@@ -80,7 +84,8 @@ def run(days, close, sma, i0, i1, cost, a, mode, log=None):
         nonlocal cash, units, basis, trades, fees
         if amount <= 0.005 or i < i0:
             return
-        units += amount * (1 - cost / 100) / close[i]
+        px = close[min(i + DELAY, i1 - 1)]
+        units += amount * (1 - cost / 100) / px
         basis += amount
         cash -= amount
         trades += 1
@@ -92,9 +97,10 @@ def run(days, close, sma, i0, i1, cost, a, mode, log=None):
         nonlocal cash, units, basis, trades, fees
         if units <= 0 or i < i0:
             return
-        proceeds = units * close[i] * (1 - cost / 100)
+        px = close[min(i + DELAY, i1 - 1)]
+        proceeds = units * px * (1 - cost / 100)
         gains[days[i].year] += proceeds - basis
-        fees += units * close[i] * cost / 100
+        fees += units * px * cost / 100
         if log is not None:
             log.append(dict(mode=mode, day=days[i], side='sell', why=why, price=round(close[i], 4), amount=round(proceeds, 2),
                             gain=round(proceeds - basis, 2)))
@@ -132,7 +138,7 @@ def run(days, close, sma, i0, i1, cost, a, mode, log=None):
         elif state == 'trend':
             if c < s * (1 - SELL / 100):
                 sell(i, 'trend down')
-            if c <= s * (1 - CRASH / 100):
+            if mode == 'rules' and c <= s * (1 - CRASH / 100):
                 state, low, steps_left, next_step = 'crash', c, STEPS, None
                 if log is not None and i >= i0:
                     log.append(dict(mode=mode, day=days[i], side='', why='crash', price=round(c, 4)))

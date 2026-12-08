@@ -1162,6 +1162,8 @@ the rules, not the engine.
 
 ## Trend + Bear on QQQ and the DAX (`out/trend-bear.md`)
 
+The full evaluation, with further tests, is in `research/trend-bear-conclusion.md`.
+
 `python research/trend_bear.py`, rules in `research/trend-bear.spec.md`: the trend rules (all in more than 3% above the SMA
 200, at most 20% above; all out more than 3% below), and a bear state from a close 25% below the SMA 200 that buys the cash
 in 5 steps from the first 5% rebound off the low, then every 10 trading days whatever the price, until the close is back 3%

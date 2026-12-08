@@ -1262,3 +1262,19 @@ that trade, and below the SMA 200; the rules' next turn after it buys again, 200
   the profit now beats the list bought at the start in 4 of 5 periods on random lists.
 - **A falling stock buys again and again:** a new 30% fall from the last high triggers each time, up to 7 buys of one stock
   in 4 years (LUMN and NWL in 2023–26, EBAY and SLM in 2007–10). A cap on trades a stock would bound it; untested.
+
+#### At most 3 comebacks a stock
+
+`--repeat --cap 3` (`out/comeback-nasdaq-draws[-edge10]-repeat-cap3.md`):
+
+| Lists | Buys a period | Comeback: IRR | QQQ, same days: IRR | Ahead of QQQ, same days |
+|---|---|---|---|---|
+| Random, no cap | 38.9 | 23.8% | 16.7% | 20 of 25 |
+| Random, at most 3 | 32.0 | 20.7% | 16.7% | 15 of 25 |
+| 10% better, no cap | 38.4 | 25.1% | 16.7% | 24 of 25 |
+| 10% better, at most 3 | 31.0 | 24.4% | 16.9% | 22 of 25 |
+
+- **The cap costs return:** 3.1 points on random lists and 0.7 on the better ones. The 4th and later buys of a stock that
+  kept falling came near its low, mostly in 2008–09 (2007–10: 61 buys a period without the cap, 46 with it), so they paid.
+- **It bounds the money a stock takes** (600 at most), which matters for a falling stock that never comes back, such as
+  NWL; in these periods the uncapped buys still paid on average.

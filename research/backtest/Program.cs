@@ -277,6 +277,7 @@ sealed class Repeat(IBuyRules inner, IReadOnlyList<PriceBar> bars, decimal drawd
     public RuleDecision Decide(int i, DayContext context)
     {
         if (!context.HasPosition) return inner.Decide(i, context);
+        if (context.Full) return inner.Decide(i, context); // "tradesAStock" comebacks bought: holding, no more.
         var close = bars[i].Close;
         if (boughtOn != context.LastBuyDay) (boughtOn, beatenAgain, peak) = (context.LastBuyDay, false, close);
         if (bars[i].Date > context.LastBuyDay)

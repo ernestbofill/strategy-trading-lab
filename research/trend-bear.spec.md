@@ -99,6 +99,8 @@ A bear plans for up to 2 crash legs, since a bear often falls again after a firs
 
 Tested: holding back half softens multi-leg bears for a small cost; a second leg at 20% gave QQQ more return and the
 same smaller falls as 25%, while 15% lost most of the protection (`research/trend-bear-conclusion.md`).
+A third leg (20% below the second leg's start, all the cash plus 1,000 of outside money) fired 3 times in 27 years on
+5 indexes and changed the results by 0.1 points at most, so it isn't in the spec.
 
 ### Steps
 

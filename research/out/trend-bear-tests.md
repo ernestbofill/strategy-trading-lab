@@ -360,3 +360,92 @@ One account, from the first year to today (spread paid in the last column; the T
 | KOSPI (FLXK.L) | Trend + Bear, before | 9.6% | 9.0% | 234,113 | 221,130 | 0 | -39% |
 | KOSPI (FLXK.L) | Trend + Bear | 9.3% | 8.7% | 222,127 | 209,790 | 4,091 | -41% |
 
+## 9. A third leg, with 1,000 more
+
+The spec, plus a third leg: when the close is 20% below the close that started the second leg, leg 2's steps still to buy are dropped, 1,000 of outside money is added that day, and after a new 5% rebound from the new low 5 steps invest all the cash; deposits after them are bought on arrival. Nothing is held back for it. The 1,000 counts as money put in (in the IRR and the profit) and is left out of the worst year and the largest fall. No TER or spread: the costs of section 1. QQQ, the DAX, SPY and the Nikkei from 1999, the KOSPI from 2007 (cost 0).
+
+| Index | Line | Average IRR | After tax | Profit | After tax | Worst year | Largest fall | Periods with a third leg, extra put in |
+|---|---|---|---|---|---|---|---|---|
+| QQQ | Always in | 13.3% | 13.3% | 128,381 | 128,381 | -42% (2008) | -83% |  |
+| QQQ | Trend + Bear (two legs) | 12.8% | 12.3% | 119,858 | 115,420 | -21% (2000) | -64% | 0 of 9, 0 |
+| QQQ | Third leg | 12.8% | 12.2% | 119,621 | 115,182 | -23% (2001) | -65% | 1 of 9, 1,000 |
+| DAX | Always in | 7.4% | 7.4% | 64,169 | 64,169 | -44% (2002) | -73% |  |
+| DAX | Trend + Bear (two legs) | 10.4% | 9.8% | 92,507 | 86,929 | -17% (2002) | -39% | 0 of 9, 0 |
+| DAX | Third leg | 10.4% | 9.9% | 93,901 | 88,258 | -17% (2002) | -39% | 2 of 9, 2,000 |
+| SPY | Always in | 10.1% | 10.1% | 90,691 | 90,691 | -37% (2008) | -55% |  |
+| SPY | Trend + Bear (two legs) | 10.8% | 10.3% | 97,671 | 93,989 | -16% (2022) | -27% | 0 of 9, 0 |
+| SPY | Third leg | 10.8% | 10.3% | 97,671 | 93,989 | -16% (2022) | -27% | 0 of 9, 0 |
+| Nikkei 225 | Always in | 7.8% | 7.8% | 69,110 | 69,110 | -42% (2008) | -63% |  |
+| Nikkei 225 | Trend + Bear (two legs) | 4.6% | 4.3% | 36,747 | 34,391 | -15% (2011) | -38% | 0 of 9, 0 |
+| Nikkei 225 | Third leg | 4.6% | 4.3% | 36,902 | 34,511 | -15% (2011) | -39% | 2 of 9, 2,000 |
+| KOSPI | Always in | 8.2% | 8.2% | 51,923 | 51,923 | -41% (2008) | -55% |  |
+| KOSPI | Trend + Bear (two legs) | 8.8% | 8.3% | 58,915 | 55,456 | -14% (2012) | -37% | 0 of 6, 0 |
+| KOSPI | Third leg | 8.8% | 8.3% | 58,915 | 55,456 | -14% (2012) | -37% | 0 of 6, 0 |
+
+One account, from the first year to today:
+
+| Index | Line | Put in | IRR | After tax | Profit | After tax | Largest fall | Extra put in |
+|---|---|---|---|---|---|---|---|---|
+| QQQ | Always in | 170,500 | 14.1% | 14.1% | 1,687,441 | 1,687,441 | -83% |  |
+| QQQ | Trend + Bear (two legs) | 170,500 | 11.9% | 10.4% | 1,079,402 | 903,125 | -64% | 0 |
+| QQQ | Third leg | 171,500 | 11.9% | 10.4% | 1,087,004 | 909,481 | -65% | 1,000 |
+| DAX | Always in | 170,500 | 7.8% | 7.8% | 427,258 | 427,258 | -73% |  |
+| DAX | Trend + Bear (two legs) | 170,500 | 9.7% | 8.4% | 668,415 | 590,814 | -39% | 0 |
+| DAX | Third leg | 171,500 | 9.8% | 8.4% | 679,742 | 600,713 | -39% | 1,000 |
+| SPY | Always in | 170,500 | 10.7% | 10.7% | 831,500 | 831,500 | -55% |  |
+| SPY | Trend + Bear (two legs) | 170,500 | 9.6% | 8.1% | 647,817 | 532,091 | -27% | 0 |
+| SPY | Third leg | 170,500 | 9.6% | 8.1% | 647,817 | 532,091 | -27% | 0 |
+| Nikkei 225 | Always in | 170,500 | 8.5% | 8.5% | 496,012 | 496,012 | -66% |  |
+| Nikkei 225 | Trend + Bear (two legs) | 170,500 | 4.8% | 4.2% | 185,209 | 164,866 | -40% | 0 |
+| Nikkei 225 | Third leg | 171,500 | 4.8% | 4.2% | 186,023 | 165,604 | -40% | 1,000 |
+| KOSPI | Always in | 122,500 | 8.4% | 8.4% | 187,666 | 187,666 | -55% |  |
+| KOSPI | Trend + Bear (two legs) | 122,500 | 9.6% | 9.0% | 234,113 | 221,130 | -39% | 0 |
+| KOSPI | Third leg | 122,500 | 9.6% | 9.0% | 234,113 | 221,130 | -39% | 0 |
+
+Crashes, legs and bear ends in the one account, with the third leg:
+
+| Index | Day | Event | Close |
+|---|---|---|---|
+| QQQ | 2000-11-22 | crash | 56.08 |
+| QQQ | 2001-02-20 | second leg | 44.60 |
+| QQQ | 2001-03-12 | third leg | 35.61 |
+| QQQ | 2001-12-05 | bear ends | 36.07 |
+| QQQ | 2002-06-21 | crash | 21.73 |
+| QQQ | 2002-10-04 | second leg | 17.13 |
+| QQQ | 2003-03-13 | bear ends | 21.57 |
+| QQQ | 2008-10-07 | crash | 28.08 |
+| QQQ | 2008-11-20 | second leg | 21.98 |
+| QQQ | 2009-05-04 | bear ends | 30.24 |
+| DAX | 2001-09-11 | crash | 4,273.53 |
+| DAX | 2002-03-08 | bear ends | 5,359.55 |
+| DAX | 2002-07-23 | crash | 3,515.83 |
+| DAX | 2002-09-30 | second leg | 2,769.03 |
+| DAX | 2003-03-12 | third leg | 2,202.96 |
+| DAX | 2003-06-02 | bear ends | 3,064.56 |
+| DAX | 2008-10-09 | crash | 4,887.00 |
+| DAX | 2009-02-24 | second leg | 3,895.75 |
+| DAX | 2009-06-01 | bear ends | 5,142.56 |
+| DAX | 2011-09-06 | crash | 5,193.97 |
+| DAX | 2012-02-01 | bear ends | 6,616.64 |
+| DAX | 2020-03-12 | crash | 9,161.13 |
+| DAX | 2020-06-03 | bear ends | 12,487.36 |
+| SPY | 2002-07-23 | crash | 51.47 |
+| SPY | 2003-04-22 | bear ends | 59.60 |
+| SPY | 2008-10-08 | crash | 70.38 |
+| SPY | 2008-11-20 | second leg | 54.46 |
+| SPY | 2009-06-01 | bear ends | 69.45 |
+| SPY | 2020-03-23 | crash | 203.91 |
+| SPY | 2020-06-02 | bear ends | 281.77 |
+| Nikkei 225 | 2001-09-12 | crash | 9,610.10 |
+| Nikkei 225 | 2002-03-07 | bear ends | 11,648.34 |
+| Nikkei 225 | 2008-03-17 | crash | 11,787.51 |
+| Nikkei 225 | 2008-10-08 | second leg | 9,203.32 |
+| Nikkei 225 | 2008-10-27 | third leg | 7,162.90 |
+| Nikkei 225 | 2009-06-01 | bear ends | 9,677.75 |
+| KOSPI | 2008-10-10 | crash | 1,241.47 |
+| KOSPI | 2008-10-24 | second leg | 938.75 |
+| KOSPI | 2009-04-10 | bear ends | 1,336.04 |
+| KOSPI | 2020-03-19 | crash | 1,457.64 |
+| KOSPI | 2020-06-03 | bear ends | 2,147.00 |
+| KOSPI | 2026-11-20 | crash | 4,869.96 |
+

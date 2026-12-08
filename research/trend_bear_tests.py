@@ -11,6 +11,8 @@ The same accounts (3,000 + 500 a month, cash at 3%, 20% tax paid each July, the 
   4. Variants: a close below the crash low pauses the bear's steps (the count kept) until a new 5% rebound, which resumes
      them at once, or at least 10 trading days after the last step.
   5. Against a fixed mix: 70% of each deposit bought, 30% kept as cash at 3%, back to 70/30 each January.
+  6–8. Two crash legs; the KOSPI from 2007; eToro's ETF costs.
+  9. A third leg: 20% below the close that started the second leg, all the cash plus 1,000 of outside money.
 
 Costs a buy or sale: 0.15% on QQQ and SPY, 0 on the DAX and the Nikkei. Writes research/out/trend-bear-tests.md.
 """
@@ -23,7 +25,7 @@ from stl_data import OUT, md_table
 D = dt.date
 COST = {'QQQ': 0.15, 'DAX': 0.0, 'SPY': 0.15, 'N225': 0.0}
 NAME = {'QQQ': 'QQQ', 'DAX': 'DAX', 'SPY': 'SPY', 'N225': 'Nikkei 225'}
-BASE = dict(TER=0.0, PAUSE=None, LEG1_CASH=50, LEG2_DROP=20.0, SMA=200, BUY=3.0, SELL=3.0, CHASE=20.0, CRASH=25.0, REBOUND=5.0, STEPS=5, EVERY=10, DELAY=0)
+BASE = dict(TER=0.0, PAUSE=None, LEG1_CASH=50, LEG2_DROP=20.0, LEG3_DROP=None, LEG3_EXTRA=1000.0, SMA=200, BUY=3.0, SELL=3.0, CHASE=20.0, CRASH=25.0, REBOUND=5.0, STEPS=5, EVERY=10, DELAY=0)
 
 
 def sma_of(close, n):
@@ -285,6 +287,51 @@ def main():
     md.append(md_table(['Index', 'Line', 'Average IRR', 'After tax', 'Profit', 'After tax', 'Worst year', 'Largest fall'], rows))
     md += ['', 'One account, from the first year to today (spread paid in the last column; the TER is in the returns):', '']
     md.append(md_table(['Index', 'Line', 'IRR', 'After tax', 'Profit', 'After tax', 'Spread paid', 'Largest fall'], rows_full))
+    md.append('')
+    md += ['## 9. A third leg, with 1,000 more', '',
+           "The spec, plus a third leg: when the close is 20% below the close that started the second leg, leg 2's steps "
+           'still to buy are dropped, 1,000 of outside money is added that day, and after a new 5% rebound from the new low '
+           '5 steps invest all the cash; deposits after them are bought on arrival. Nothing is held back for it. The 1,000 '
+           'counts as money put in (in the IRR and the profit) and is left out of the worst year and the largest fall. No '
+           'TER or spread: the costs of section 1. QQQ, the DAX, SPY and the Nikkei from 1999, the KOSPI from 2007 (cost 0).', '']
+    rows, rows_full, events = [], [], []
+    for index in ('QQQ', 'DAX', 'SPY', 'N225', 'KOSPI'):
+        if index == 'KOSPI':
+            s = tb.series('KOSPI')
+            days, close, cost, first = [d for d, _ in s], [c for _, c in s], 0.0, 2007
+        else:
+            (days, close), cost, first = data[index], COST[index], 1999
+        name_i = NAME.get(index, index)
+        for name, mode, over in (('Always in', 'hold', {}), ('Trend + Bear (two legs)', 'rules', {}),
+                                 ('Third leg', 'rules', dict(LEG3_DROP=20.0))):
+            per, full = evaluate(days, close, cost, mode, first=first, **over)
+            sm = summary(per)
+            hit = [r for r in per if r['extra']]
+            asked = sum(v for r in per for _, v in r['extra'])
+            rows.append([name_i, name, f'{sm["irr"]:.1%}', f'{sm["irr_after"]:.1%}', f'{sm["profit"]:,.0f}',
+                         f'{sm["profit_after"]:,.0f}', f'{sm["worst_year"][1]:+.0%} ({sm["worst_year"][0]})',
+                         f'{sm["dd_max"]:.0%}', f'{len(hit)} of {len(per)}, {asked:,.0f}' if mode == 'rules' else ''])
+            rows_full.append([name_i, name, f'{full["put_in"]:,.0f}', f'{full["irr"]:.1%}', f'{full["irr_after"]:.1%}',
+                              f'{full["profit"]:,.0f}', f'{full["profit_after"]:,.0f}', f'{full["max_dd"]:.0%}',
+                              f'{sum(v for _, v in full["extra"]):,.0f}' if mode == 'rules' else ''])
+        log = []
+        for k, v in {**BASE, 'LEG3_DROP': 20.0}.items():
+            setattr(tb, k, v)
+        i0 = bisect.bisect_left(days, D(first, 1, 1))
+        tb.run(days, close, sma_of(close, tb.SMA), i0, len(days), cost,
+               SimpleNamespace(initial=3000, monthly=500, cash_rate=3.0, tax=20), 'rules', log)
+        for k in BASE:
+            setattr(tb, k, BASE[k])
+        for e in log:
+            if e['why'] in ('crash', 'second leg', 'third leg', 'bear ends'):
+                events.append([name_i, str(e['day']), e['why'], f'{e["price"]:,.2f}'])
+    md.append(md_table(['Index', 'Line', 'Average IRR', 'After tax', 'Profit', 'After tax', 'Worst year', 'Largest fall',
+                        'Periods with a third leg, extra put in'], rows))
+    md += ['', 'One account, from the first year to today:', '']
+    md.append(md_table(['Index', 'Line', 'Put in', 'IRR', 'After tax', 'Profit', 'After tax', 'Largest fall', 'Extra put in'],
+                       rows_full))
+    md += ['', 'Crashes, legs and bear ends in the one account, with the third leg:', '']
+    md.append(md_table(['Index', 'Day', 'Event', 'Close'], events))
     md.append('')
     (OUT / 'trend-bear-tests.md').write_text('\n'.join(md) + '\n', encoding='utf-8')
     print('Wrote research/out/trend-bear-tests.md')

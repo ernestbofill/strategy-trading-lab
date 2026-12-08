@@ -6,6 +6,27 @@ From `research/trend_bear_tests.py`. 3,000 + 500 a month in each index's own cur
 
 *Trend only*: the trend rules with no bear state (out below the SMA 200 − 3% until it is 3% above). *Ahead*: periods with a higher IRR than always in.
 
+### The headline measures
+
+Average IRR over the 9 periods, before and after tax; profit, the 9 periods added (after tax: less the tax paid on the way); the worst calendar year and the largest fall in any period (time-weighted).
+
+| Index | Line | Average IRR | After tax | Profit | After tax | Worst year | Largest fall |
+|---|---|---|---|---|---|---|---|
+| QQQ | Always in | 13.3% | 13.3% | 128,381 | 128,381 | -42% (2008) | -83% |
+| QQQ | Trend only | 12.2% | 11.7% | 113,390 | 109,447 | -18% (2000) | -44% |
+| QQQ | Trend + Bear | 12.2% | 11.7% | 113,869 | 109,557 | -35% (2001) | -69% |
+| DAX | Always in | 7.4% | 7.4% | 64,169 | 64,169 | -44% (2002) | -73% |
+| DAX | Trend only | 9.1% | 8.6% | 79,135 | 74,097 | -10% (2020) | -20% |
+| DAX | Trend + Bear | 10.6% | 9.9% | 93,933 | 87,723 | -21% (2002) | -41% |
+| SPY | Always in | 10.1% | 10.1% | 90,691 | 90,691 | -37% (2008) | -55% |
+| SPY | Trend only | 10.0% | 9.6% | 89,560 | 86,191 | -16% (2022) | -21% |
+| SPY | Trend + Bear | 10.9% | 10.4% | 98,971 | 95,381 | -16% (2022) | -28% |
+| Nikkei 225 | Always in | 7.8% | 7.8% | 69,110 | 69,110 | -42% (2008) | -63% |
+| Nikkei 225 | Trend only | 4.5% | 4.2% | 36,190 | 33,918 | -15% (2011) | -34% |
+| Nikkei 225 | Trend + Bear | 3.6% | 3.4% | 29,382 | 27,288 | -30% (2008) | -50% |
+
+### More detail
+
 | Index | Line | Average IRR | After tax | Profit, 9 periods | Ahead | Worst period | Worst year | Average largest fall | Trades a period / days invested |
 |---|---|---|---|---|---|---|---|---|---|
 | QQQ | Always in | 13.3% | 13.3% | 128,381 | — | -4.6% | -42% (2008) | -40% | — |

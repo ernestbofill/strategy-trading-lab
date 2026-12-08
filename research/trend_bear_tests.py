@@ -50,7 +50,8 @@ def evaluate(days, close, cost, mode, cash_rate=3.0, first=1999, **over):
 
 def summary(per):
     return dict(irr=statistics.mean(r['irr'] for r in per), irr_after=statistics.mean(r['irr_after'] for r in per),
-                profit=sum(r['profit'] for r in per), worst=min(r['irr'] for r in per),
+                profit=sum(r['profit'] for r in per), profit_after=sum(r['profit_after'] for r in per),
+                worst=min(r['irr'] for r in per), dd_max=min(r['max_dd'] for r in per),
                 dd=statistics.mean(r['max_dd'] for r in per), worst_year=min((r['worst'] for r in per if r['worst']), key=lambda w: w[1]), trades=statistics.mean(r['trades'] for r in per),
                 invested=statistics.mean(r['invested'] for r in per))
 
@@ -69,7 +70,7 @@ def main():
           '## 1. The parts, on four indexes', '',
           '*Trend only*: the trend rules with no bear state (out below the SMA 200 − 3% until it is 3% above). '
           '*Ahead*: periods with a higher IRR than always in.', '']
-    rows, rows_full = [], []
+    rows, rows_full, heads = [], [], []
     modes = [('hold', 'Always in'), ('trend', 'Trend only'), ('rules', 'Trend + Bear')]
     for index in COST:
         days, close = data[index]
@@ -83,9 +84,16 @@ def main():
                          '—' if ahead is None else f'{ahead} of {len(per)}', f'{sm["worst"]:.1%}',
                          f'{sm["worst_year"][1]:+.0%} ({sm["worst_year"][0]})', f'{sm["dd"]:.0%}',
                          f'{sm["trades"]:.0f} / {sm["invested"]:.0%}' if m != 'hold' else '—'])
+            heads.append([NAME[index], n, f'{sm["irr"]:.1%}', f'{sm["irr_after"]:.1%}', f'{sm["profit"]:,.0f}',
+                          f'{sm["profit_after"]:,.0f}', f'{sm["worst_year"][1]:+.0%} ({sm["worst_year"][0]})', f'{sm["dd_max"]:.0%}'])
             rows_full.append([NAME[index], n, f'{full["put_in"]:,.0f}', f'{full["value"]:,.0f}', f'{full["irr"]:.1%}',
                               f'{full["irr_after"]:.1%}', f'{full["tax_paid"]:,.0f}', f'{full["max_dd"]:.0%}',
                               f'{full["worst"][1]:+.0%} ({full["worst"][0]})'])
+    md += ['### The headline measures', '',
+           'Average IRR over the 9 periods, before and after tax; profit, the 9 periods added (after tax: less the tax paid '
+           'on the way); the worst calendar year and the largest fall in any period (time-weighted).', '']
+    md.append(md_table(['Index', 'Line', 'Average IRR', 'After tax', 'Profit', 'After tax', 'Worst year', 'Largest fall'], heads))
+    md += ['', '### More detail', '']
     md.append(md_table(['Index', 'Line', 'Average IRR', 'After tax', 'Profit, 9 periods', 'Ahead', 'Worst period',
                         'Worst year', 'Average largest fall', 'Trades a period / days invested'], rows))
     md += ['', '### One account, 1999 to today', '']

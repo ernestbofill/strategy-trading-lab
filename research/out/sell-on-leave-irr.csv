@@ -1,0 +1,15 @@
+test,strategy,sold,paid,held,cash,held_irr,sold_irr,years_left,break_even
+"6 years, 27-month list: +30% / −10%",comeback,184,184000,322726,249891,0.1408,0.1265,1.98,0.1472
+"6 years, 27-month list: +30% / −10%",dip,172,219000,394016,307254,0.1226,0.1328,2.18,0.126
+"6 years, 27-month list: +100% / −50%",comeback,66,66000,133599,103598,0.1677,0.1232,1.49,0.2308
+"6 years, 27-month list: +100% / −50%",dip,68,88000,183378,148214,0.1334,0.1213,1.71,0.1577
+"6 years, 27-month list: lower highs 40 / 110",comeback,191,191000,335853,252835,0.1415,0.1345,2.26,0.1393
+"6 years, 27-month list: lower highs 40 / 110",dip,180,228000,409583,314760,0.123,0.1427,2.43,0.1181
+"6 years, 27-month list: after 28 months off",comeback,56,56000,92037,76899,0.1099,0.0847,1.38,0.1382
+"6 years, 27-month list: after 28 months off",dip,60,73000,113601,101135,0.0907,0.0855,1.39,0.0867
+"8 years, 27-month list: after 28 months off",comeback,114,114000,221807,180838,0.1082,0.1109,2.25,0.0966
+"8 years, 27-month list: after 28 months off",dip,104,136000,239950,212311,0.0974,0.111,2.08,0.0644
+"8 years, 15-month list: after 16 months off",comeback,208,208000,448266,294559,0.1182,0.0952,2.86,0.1526
+"8 years, 15-month list: after 16 months off",dip,207,254500,492884,355565,0.1099,0.0938,2.74,0.1378
+"8 years, 15-month list: after 31 months off",comeback,125,125000,238978,172238,0.0945,0.0736,2.33,0.1462
+"8 years, 15-month list: after 31 months off",dip,131,160000,270901,211994,0.0894,0.0763,2.16,0.1184

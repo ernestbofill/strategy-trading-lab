@@ -1,0 +1,294 @@
+"""Further tests of Trend + Bear (research/trend_bear.py, rules in research/trend-bear.spec.md).
+
+Usage: python research/trend_bear_tests.py
+
+The same accounts (3,000 + 500 a month, cash at 3%, 20% tax paid each July, the account held at the end), on:
+  1. Its parts: always in, the trend rules alone (no bear state), Trend + Bear; on QQQ, the DAX, SPY and the Nikkei 225
+     (a price index: no dividends, which flatters the rules a little against always in). The 9 periods of 5 years from
+     1999 and one account from 1999 to today.
+  2. Robustness on QQQ and the DAX: cash at 0%, trades one day after the signal, and each rule's value moved one at a time.
+  3. The SMA's length in finer steps, and the periods started in 2000 or 2001 instead of 1999.
+  4. Variants: a close below the crash low pauses the bear's steps (the count kept) until a new 5% rebound, which resumes
+     them at once, or at least 10 trading days after the last step.
+  5. Against a fixed mix: 70% of each deposit bought, 30% kept as cash at 3%, back to 70/30 each January.
+
+Costs a buy or sale: 0.15% on QQQ and SPY, 0 on the DAX and the Nikkei. Writes research/out/trend-bear-tests.md.
+"""
+import bisect, datetime as dt, statistics
+from types import SimpleNamespace
+
+import trend_bear as tb
+from stl_data import OUT, md_table
+
+D = dt.date
+COST = {'QQQ': 0.15, 'DAX': 0.0, 'SPY': 0.15, 'N225': 0.0}
+NAME = {'QQQ': 'QQQ', 'DAX': 'DAX', 'SPY': 'SPY', 'N225': 'Nikkei 225'}
+BASE = dict(TER=0.0, PAUSE=None, LEG1_CASH=50, LEG2_DROP=20.0, SMA=200, BUY=3.0, SELL=3.0, CHASE=20.0, CRASH=25.0, REBOUND=5.0, STEPS=5, EVERY=10, DELAY=0)
+
+
+def sma_of(close, n):
+    out, run_sum = [None] * len(close), 0.0
+    for i, c in enumerate(close):
+        run_sum += c - (close[i - n] if i >= n else 0)
+        if i >= n - 1:
+            out[i] = run_sum / n
+    return out
+
+
+def evaluate(days, close, cost, mode, cash_rate=3.0, first=1999, **over):
+    """Per-period results and the one account 1999–today, with tb's rule values set from BASE and `over`."""
+    for k, v in {**BASE, **over}.items():
+        setattr(tb, k, v)
+    sma = sma_of(close, tb.SMA)
+    a = SimpleNamespace(initial=3000, monthly=500, cash_rate=cash_rate, tax=20)
+    per = []
+    for y in range(first, days[-1].year - 2, 3):
+        i0, i1 = bisect.bisect_left(days, D(y, 1, 1)), bisect.bisect_left(days, D(y + 5, 1, 1))
+        per.append(tb.run(days, close, sma, i0, i1, cost, a, mode))
+    full = tb.run(days, close, sma, bisect.bisect_left(days, D(first, 1, 1)), len(days), cost, a, mode)
+    for k in BASE:
+        setattr(tb, k, BASE[k])
+    return per, full
+
+
+def summary(per):
+    return dict(irr=statistics.mean(r['irr'] for r in per), irr_after=statistics.mean(r['irr_after'] for r in per),
+                profit=sum(r['profit'] for r in per), profit_after=sum(r['profit_after'] for r in per),
+                worst=min(r['irr'] for r in per), dd_max=min(r['max_dd'] for r in per),
+                dd=statistics.mean(r['max_dd'] for r in per), worst_year=min((r['worst'] for r in per if r['worst']), key=lambda w: w[1]), trades=statistics.mean(r['trades'] for r in per),
+                invested=statistics.mean(r['invested'] for r in per))
+
+
+def main():
+    data = {}
+    for index in COST:
+        s = tb.series(index)
+        data[index] = ([d for d, _ in s], [c for _, c in s])
+    md = ['# Trend + Bear: further tests', '',
+          'From `research/trend_bear_tests.py`. 3,000 + 500 a month in each index\'s own currency, cash at 3% a year, 20% tax '
+          'on the gains sold and the interest, paid each July; the account held at the end (only the tax paid on the way '
+          'counts). 9 periods of 5 years from 1999 (one every 3 years, the last to today) and one account from 1999 to today. '
+          'IRR: money-weighted, a year; the periods\' average is a plain mean. Costs: 0.15% on QQQ and SPY, 0 on the DAX and '
+          'the Nikkei. The Nikkei is a price index (no dividends): always in loses about 1.5% a year of dividends there.', '',
+          '## 1. The parts, on four indexes', '',
+          '*Trend + Bear*: the spec, with two crash legs. *Trend only*: the trend rules with no bear state (out below the SMA 200 − 3% until it is 3% above). '
+          '*Ahead*: periods with a higher IRR than always in.', '']
+    rows, rows_full, heads = [], [], []
+    modes = [('hold', 'Always in'), ('trend', 'Trend only'), ('rules', 'Trend + Bear')]
+    for index in COST:
+        days, close = data[index]
+        res = {m: evaluate(days, close, COST[index], m) for m, _ in modes}
+        hold = res['hold'][0]
+        for m, n in modes:
+            per, full = res[m]
+            sm = summary(per)
+            ahead = sum(r['irr'] > h['irr'] for r, h in zip(per, hold)) if m != 'hold' else None
+            rows.append([NAME[index], n, f'{sm["irr"]:.1%}', f'{sm["irr_after"]:.1%}', f'{sm["profit"]:,.0f}',
+                         '—' if ahead is None else f'{ahead} of {len(per)}', f'{sm["worst"]:.1%}',
+                         f'{sm["worst_year"][1]:+.0%} ({sm["worst_year"][0]})', f'{sm["dd"]:.0%}',
+                         f'{sm["trades"]:.0f} / {sm["invested"]:.0%}' if m != 'hold' else '—'])
+            heads.append([NAME[index], n, f'{sm["irr"]:.1%}', f'{sm["irr_after"]:.1%}', f'{sm["profit"]:,.0f}',
+                          f'{sm["profit_after"]:,.0f}', f'{sm["worst_year"][1]:+.0%} ({sm["worst_year"][0]})', f'{sm["dd_max"]:.0%}'])
+            rows_full.append([NAME[index], n, f'{full["put_in"]:,.0f}', f'{full["value"]:,.0f}', f'{full["irr"]:.1%}',
+                              f'{full["irr_after"]:.1%}', f'{full["tax_paid"]:,.0f}', f'{full["max_dd"]:.0%}',
+                              f'{full["worst"][1]:+.0%} ({full["worst"][0]})'])
+    md += ['### The headline measures', '',
+           'Average IRR over the 9 periods, before and after tax; profit, the 9 periods added (after tax: less the tax paid '
+           'on the way); the worst calendar year and the largest fall in any period (time-weighted).', '']
+    md.append(md_table(['Index', 'Line', 'Average IRR', 'After tax', 'Profit', 'After tax', 'Worst year', 'Largest fall'], heads))
+    md += ['', '### More detail', '']
+    md.append(md_table(['Index', 'Line', 'Average IRR', 'After tax', 'Profit, 9 periods', 'Ahead', 'Worst period',
+                        'Worst year', 'Average largest fall', 'Trades a period / days invested'], rows))
+    md += ['', '### One account, 1999 to today', '']
+    md.append(md_table(['Index', 'Line', 'Put in', 'Account', 'IRR', 'After tax', 'Tax paid', 'Largest fall', 'Worst year'],
+                       rows_full))
+    md += ['', '## 2. Robustness on QQQ and the DAX', '',
+           'Trend + Bear against always in, the average IRR of the 9 periods, one change at a time from the spec\'s values '
+           '(SMA 200, buy and sell bands 3%, chase 20%, crash 25%, rebound 5%, 5 steps 10 days apart, the first leg 50% of the cash, a second leg 20% below the crash point). *Edge*: points of '
+           'IRR above always in (which only changes with the delay).', '']
+    tests = [('The spec', {}, 3.0), ('Cash at 0%', {}, 0.0), ('Trades a day after the signal', dict(DELAY=1), 3.0),
+             ('SMA 150', dict(SMA=150), 3.0), ('SMA 250', dict(SMA=250), 3.0),
+             ('Bands 1%', dict(BUY=1.0, SELL=1.0), 3.0), ('Bands 5%', dict(BUY=5.0, SELL=5.0), 3.0),
+             ('Chase 10%', dict(CHASE=10.0), 3.0), ('No chase limit', dict(CHASE=1000.0), 3.0),
+             ('Crash 20%', dict(CRASH=20.0), 3.0), ('Crash 30%', dict(CRASH=30.0), 3.0),
+             ('Rebound 3%', dict(REBOUND=3.0), 3.0), ('Rebound 10%', dict(REBOUND=10.0), 3.0),
+             ('3 steps', dict(STEPS=3), 3.0), ('10 steps', dict(STEPS=10), 3.0),
+             ('Steps 5 days apart', dict(EVERY=5), 3.0), ('Steps 20 days apart', dict(EVERY=20), 3.0),
+             ('First leg 30%', dict(LEG1_CASH=30), 3.0), ('First leg 70%', dict(LEG1_CASH=70), 3.0),
+             ('One leg (the spec before 2026-12-08)', dict(LEG1_CASH=None), 3.0)]
+    rows = []
+    hold = {}
+    for name, over, rate in tests:
+        row = [name]
+        for index in ('QQQ', 'DAX'):
+            days, close = data[index]
+            key = (index, over.get('DELAY', 0))
+            if key not in hold:
+                hold[key] = summary(evaluate(days, close, COST[index], 'hold', DELAY=over.get('DELAY', 0))[0])
+            sm = summary(evaluate(days, close, COST[index], 'rules', cash_rate=rate, **over)[0])
+            row += [f'{sm["irr"]:.1%} ({sm["irr"] - hold[key]["irr"]:+.1%})', f'{sm["irr_after"]:.1%}', f'{sm["dd"]:.0%}']
+        rows.append(row)
+    md.append(md_table(['Change', 'QQQ: IRR (edge)', 'QQQ: after tax', 'QQQ: average largest fall',
+                        'DAX: IRR (edge)', 'DAX: after tax', 'DAX: average largest fall'], rows))
+    md += ['', '## 3. The length of the SMA, and other period starts', '',
+           'The average IRR of Trend + Bear and its edge over always in. Left: the SMA (for the trend and the crash) from 150 to '
+           '250 days. Right: the 5-year periods started in 1999, 2000 or 2001 (one every 3 years each time).', '']
+    rows = []
+    for n in (150, 175, 190, 200, 210, 225, 250):
+        row = [f'SMA {n}']
+        for index in ('QQQ', 'DAX'):
+            days, close = data[index]
+            sm = summary(evaluate(days, close, COST[index], 'rules', SMA=n)[0])
+            row.append(f'{sm["irr"]:.1%} ({sm["irr"] - hold[(index, 0)]["irr"]:+.1%})')
+        rows.append(row)
+    md.append(md_table(['SMA', 'QQQ: IRR (edge)', 'DAX: IRR (edge)'], rows))
+    md.append('')
+    rows = []
+    for first in (1999, 2000, 2001):
+        row = [str(first)]
+        for index in ('QQQ', 'DAX', 'SPY'):
+            days, close = data[index]
+            h = evaluate(days, close, COST[index], 'hold', first=first)[0]
+            t = evaluate(days, close, COST[index], 'rules', first=first)[0]
+            ahead = sum(x['irr'] > y['irr'] for x, y in zip(t, h))
+            row.append(f'{summary(t)["irr"]:.1%} against {summary(h)["irr"]:.1%}, ahead {ahead} of {len(t)}')
+        rows.append(row)
+    md.append(md_table(['First period', 'QQQ: Trend + Bear against always in', 'DAX', 'SPY'], rows))
+    md.append('')
+    md += ['## 4. Variants: a broken rebound pauses the steps', '',
+           'In the spec, once the first rebound has started the steps go on every 10 days whatever the price. *Pause*: a close '
+           'below the crash low pauses them; a new 5% rebound from the new low buys the next step at once and restarts the 10 '
+           'days. *Pause, 10 days apart*: the same, but the step after a new rebound also waits until 10 trading days after '
+           'the last one. The count is kept (3 left stay 3). Same measures as section 1; the one account from 1999 below.', '']
+    rows, rows_full = [], []
+    for index in COST:
+        days, close = data[index]
+        for name, over in (('Always in', None), ('Trend + Bear', {}), ('Variant: pause', dict(PAUSE='now')),
+                           ('Variant: pause, 10 days apart', dict(PAUSE='spaced'))):
+            per, full = evaluate(days, close, COST[index], 'hold' if over is None else 'rules', **(over or {}))
+            sm = summary(per)
+            rows.append([NAME[index], name, f'{sm["irr"]:.1%}', f'{sm["irr_after"]:.1%}', f'{sm["profit"]:,.0f}',
+                         f'{sm["profit_after"]:,.0f}', f'{sm["worst_year"][1]:+.0%} ({sm["worst_year"][0]})', f'{sm["dd_max"]:.0%}'])
+            rows_full.append([NAME[index], name, f'{full["irr"]:.1%}', f'{full["irr_after"]:.1%}', f'{full["profit"]:,.0f}',
+                              f'{full["profit_after"]:,.0f}', f'{full["worst"][1]:+.0%} ({full["worst"][0]})', f'{full["max_dd"]:.0%}'])
+    md.append(md_table(['Index', 'Line', 'Average IRR', 'After tax', 'Profit', 'After tax', 'Worst year', 'Largest fall'], rows))
+    md += ['', 'One account, 1999 to today:', '']
+    md.append(md_table(['Index', 'Line', 'IRR', 'After tax', 'Profit', 'After tax', 'Worst year', 'Largest fall'], rows_full))
+    md += ['', '## 5. Against a fixed mix of 70% stock and 30% cash', '',
+           '*70/30*: 70% of each deposit bought, 30% kept as cash at 3%; on the first trading day of each year the account is '
+           'brought back to 70% stock (a sale is taxed). No signals. Same measures as section 1; the one account from 1999 '
+           'below.', '']
+    rows, rows_full = [], []
+    for index in COST:
+        days, close = data[index]
+        for name, mode in (('Always in', 'hold'), ('70/30', 'mix'), ('Trend + Bear', 'rules')):
+            per, full = evaluate(days, close, COST[index], mode)
+            sm = summary(per)
+            rows.append([NAME[index], name, f'{sm["irr"]:.1%}', f'{sm["irr_after"]:.1%}', f'{sm["profit"]:,.0f}',
+                         f'{sm["profit_after"]:,.0f}', f'{sm["worst_year"][1]:+.0%} ({sm["worst_year"][0]})', f'{sm["dd_max"]:.0%}'])
+            rows_full.append([NAME[index], name, f'{full["irr"]:.1%}', f'{full["irr_after"]:.1%}', f'{full["profit"]:,.0f}',
+                              f'{full["profit_after"]:,.0f}', f'{full["worst"][1]:+.0%} ({full["worst"][0]})', f'{full["max_dd"]:.0%}'])
+    md.append(md_table(['Index', 'Line', 'Average IRR', 'After tax', 'Profit', 'After tax', 'Worst year', 'Largest fall'], rows))
+    md += ['', 'One account, 1999 to today:', '']
+    md.append(md_table(['Index', 'Line', 'IRR', 'After tax', 'Profit', 'After tax', 'Worst year', 'Largest fall'], rows_full))
+    md += ['', '## 6. Two crash legs, and the bar for the second', '',
+           "The spec: the first leg's 5 steps invest 50% of the cash held at its first step; the rest, and the deposits "
+           "during the bear, wait. A second leg starts when the close is 20% below the close that set off the crash: leg 1's "
+           'steps still to buy are dropped, and after a new 5% rebound from the new low 5 steps invest all the cash (cash / '
+           'steps left), with deposits after them bought on arrival. Without a second leg the cash waits for the end of the '
+           'bear, when the trend rules buy it. Against: one leg (all the cash in 5 steps, the spec before 2026-12-08) and a '
+           'second leg at 25% or 15%. Same measures as section 1; the one account from 1999 below.', '']
+    rows, rows_full, legs = [], [], []
+    for index in COST:
+        days, close = data[index]
+        for name, over in (('Always in', None), ('One leg (the spec before)', dict(LEG1_CASH=None)),
+                           ('Second leg at 25%', dict(LEG2_DROP=25.0)), ('Trend + Bear (second leg at 20%)', {}),
+                           ('Second leg at 15%', dict(LEG2_DROP=15.0))):
+            per, full = evaluate(days, close, COST[index], 'hold' if over is None else 'rules', **(over or {}))
+            sm = summary(per)
+            rows.append([NAME[index], name, f'{sm["irr"]:.1%}', f'{sm["irr_after"]:.1%}', f'{sm["profit"]:,.0f}',
+                         f'{sm["profit_after"]:,.0f}', f'{sm["worst_year"][1]:+.0%} ({sm["worst_year"][0]})', f'{sm["dd_max"]:.0%}'])
+            rows_full.append([NAME[index], name, f'{full["irr"]:.1%}', f'{full["irr_after"]:.1%}', f'{full["profit"]:,.0f}',
+                              f'{full["profit_after"]:,.0f}', f'{full["worst"][1]:+.0%} ({full["worst"][0]})', f'{full["max_dd"]:.0%}'])
+        log = []
+        for k, v in BASE.items():
+            setattr(tb, k, v)
+        i0 = bisect.bisect_left(days, D(1999, 1, 1))
+        tb.run(days, close, sma_of(close, tb.SMA), i0, len(days), COST[index],
+               SimpleNamespace(initial=3000, monthly=500, cash_rate=3.0, tax=20), 'rules', log)
+        for e in log:
+            if e['why'] in ('crash', 'second leg', 'bear ends'):
+                legs.append([NAME[index], str(e['day']), e['why']])
+    md.append(md_table(['Index', 'Line', 'Average IRR', 'After tax', 'Profit', 'After tax', 'Worst year', 'Largest fall'], rows))
+    md += ['', 'One account, 1999 to today:', '']
+    md.append(md_table(['Index', 'Line', 'IRR', 'After tax', 'Profit', 'After tax', 'Worst year', 'Largest fall'], rows_full))
+    md += ['', 'Crashes, second legs (at 20%) and bear ends since 1999:', '']
+    md.append(md_table(['Index', 'Day', 'Event'], legs))
+    md.append('')
+    md += ['## 7. The KOSPI, from 2007', '',
+           'The KOSPI (^KS11, South Korea, a price index: always in misses its dividends, about 1.5–2% a year), in won units, '
+           'cost 0. 5-year periods from 2007, one every 3 years (the last to today), and one account from 2007. Same '
+           'measures as section 1.', '']
+    s = tb.series('KOSPI')
+    days, close = [d for d, _ in s], [c for _, c in s]
+    rows, rows_full, per_rows = [], [], []
+    res = {}
+    for name, mode, over in (('Always in', 'hold', {}), ('Trend only', 'trend', {}), ('Trend + Bear', 'rules', {}),
+                             ('One leg', 'rules', dict(LEG1_CASH=None)), ('70/30', 'mix', {})):
+        per, full = evaluate(days, close, 0.0, mode, first=2007, **over)
+        res[name] = per
+        sm = summary(per)
+        rows.append(['KOSPI', name, f'{sm["irr"]:.1%}', f'{sm["irr_after"]:.1%}', f'{sm["profit"]:,.0f}',
+                     f'{sm["profit_after"]:,.0f}', f'{sm["worst_year"][1]:+.0%} ({sm["worst_year"][0]})', f'{sm["dd_max"]:.0%}'])
+        rows_full.append(['KOSPI', name, f'{full["irr"]:.1%}', f'{full["irr_after"]:.1%}', f'{full["profit"]:,.0f}',
+                          f'{full["profit_after"]:,.0f}', f'{full["worst"][1]:+.0%} ({full["worst"][0]})', f'{full["max_dd"]:.0%}'])
+    for k, y in enumerate(range(2007, days[-1].year - 2, 3)):
+        h, t = res['Always in'][k], res['Trend + Bear'][k]
+        per_rows.append([f'{y}–{str(min(y + 4, days[-1].year))[2:]}', f'{h["irr"]:.1%}', f'{h["max_dd"]:.0%}',
+                         f'{h["worst"][1]:+.0%} ({h["worst"][0]})' if h['worst'] else '—', f'{t["irr"]:.1%} ({t["irr_after"]:.1%})',
+                         f'{t["max_dd"]:.0%}', f'{t["worst"][1]:+.0%} ({t["worst"][0]})' if t['worst'] else '—'])
+    md.append(md_table(['Index', 'Line', 'Average IRR', 'After tax', 'Profit', 'After tax', 'Worst year', 'Largest fall'], rows))
+    md += ['', 'Each period:', '']
+    md.append(md_table(['Period', 'Always in: IRR', 'Largest fall', 'Worst year', 'Trend + Bear: IRR (after tax)',
+                        'Largest fall', 'Worst year'], per_rows))
+    md += ['', 'One account, 2007 to today:', '']
+    md.append(md_table(['Index', 'Line', 'IRR', 'After tax', 'Profit', 'After tax', 'Worst year', 'Largest fall'], rows_full))
+    md.append('')
+    md += ["## 8. With the costs of eToro's ETFs", '',
+           'Each index as the ETF Ernest would buy on eToro, with its TER and spread. *TER* is taken from the units held, by '
+           "calendar day; QQQ's and SPY's adjusted closes already carry their own fees (0.20% and 0.0945%), so only the "
+           "difference is added (CSPX.L's 0.07% is below SPY's: none). *Spread*: the spec's margin over eToro's spread, paid on "
+           "each buy and sale; eToro's live spreads on 8 December 2026 at midday were lower (CNDX.L 0.03%, CSPX.L 0.02%, "
+           "CG1.PA 0.02%, FLXK.L 0.13%). "
+           'The KOSPI stands in for FTSE Korea. *Before*: the costs of the sections above.', '']
+    etfs = [('QQQ', 'CNDX.L', 0.30, 0.10, 0.08, 1999), ('SPY', 'CSPX.L', 0.07, 0.0, 0.06, 1999),
+            ('DAX', 'CG1.PA', 0.10, 0.10, 0.12, 1999), ('KOSPI', 'FLXK.L', 0.09, 0.09, 0.15, 2007)]
+    md.append(md_table(['Index', 'ETF', 'TER', 'Fee added', 'Spread a trade', 'From'],
+                       [[NAME.get(ix, ix), t, f'{ter:.2f}%', f'{add:.2f}%', f'{sp:.2f}%', str(y)] for ix, t, ter, add, sp, y in etfs]))
+    md.append('')
+    rows, rows_full = [], []
+    for ix, t, ter, add, sp, y in etfs:
+        if ix in data:
+            days, close = data[ix]
+        else:
+            s = tb.series(ix)
+            days, close = [d for d, _ in s], [c for _, c in s]
+        before = COST.get(ix, 0.0)
+        for name, mode, cost, fee in (('Always in, before', 'hold', before, 0.0), ('Always in', 'hold', sp, add),
+                                      ('Trend + Bear, before', 'rules', before, 0.0), ('Trend + Bear', 'rules', sp, add)):
+            per, full = evaluate(days, close, cost, mode, first=y, TER=fee)
+            sm = summary(per)
+            rows.append([f'{NAME.get(ix, ix)} ({t})', name, f'{sm["irr"]:.1%}', f'{sm["irr_after"]:.1%}', f'{sm["profit"]:,.0f}',
+                         f'{sm["profit_after"]:,.0f}', f'{sm["worst_year"][1]:+.0%} ({sm["worst_year"][0]})', f'{sm["dd_max"]:.0%}'])
+            rows_full.append([f'{NAME.get(ix, ix)} ({t})', name, f'{full["irr"]:.1%}', f'{full["irr_after"]:.1%}', f'{full["profit"]:,.0f}',
+                              f'{full["profit_after"]:,.0f}', f'{full["fees"]:,.0f}', f'{full["max_dd"]:.0%}'])
+    md.append(md_table(['Index', 'Line', 'Average IRR', 'After tax', 'Profit', 'After tax', 'Worst year', 'Largest fall'], rows))
+    md += ['', 'One account, from the first year to today (spread paid in the last column; the TER is in the returns):', '']
+    md.append(md_table(['Index', 'Line', 'IRR', 'After tax', 'Profit', 'After tax', 'Spread paid', 'Largest fall'], rows_full))
+    md.append('')
+    (OUT / 'trend-bear-tests.md').write_text('\n'.join(md) + '\n', encoding='utf-8')
+    print('Wrote research/out/trend-bear-tests.md')
+
+
+if __name__ == '__main__':
+    main()

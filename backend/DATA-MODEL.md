@@ -245,7 +245,7 @@ At create time every starter-list asset is inserted active, except the ones the 
 
 ### `signals`
 
-A simulation's signals each get exactly one signal trade. A Manual (`live`) strategy's signals get none since 2026-11-24 (#282): its position is the user's trades, and only signals the user did count as bought in the rules' replay.
+A simulation's signals each get exactly one signal trade. A Manual (`live`) strategy's signals get none since 2026-11-24 (#282): its position is the user's trades, and only signals the user did count as bought in the rules' replay; one skipped or missed doesn't count, so its window, still open, signals again (2026-12-05).
 
 - **Simulation:** the app acts on the signal itself, so it is created `confirmed`.
 - **Live:** it starts `waiting`, and the user answers **Confirm**, **Skip** or **Snooze**. Snooze doesn't answer it: it stays `waiting` and the user is notified again the next day. It can be snoozed again until its window closes; then it is `missed`. A waiting signal can be confirmed later, with the real date.

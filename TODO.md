@@ -1,5 +1,6 @@
 
 ## Todos from Claude to Ernest
+- [ ] Backtest: once #299 is merged and deployed, decide whether to rerun the templates' tested figures under the new rule (only buys made count) on `/admin/backtest` and publish them; the live ones were measured under the old rule. Running strategies may also signal a step held back, skipped or missed on their next check. (#299)
 - [ ] *Bear markets*' tested figures at the new 25% drop: once #303 is deployed, run the backtest on `/admin/backtest` (owner only) for *Bear markets* on SPY with its defaults, periods 2011–14 to 2023–26 and All, and send Claude the result to replace the 20% figures and stories in `TemplateCatalog` (`BearParams` stays at 20: version 1 must equal it) (until then *How we tested* says "a drop of 20% (25% now)"). Also decide: buy on the drop, or keep the bounce (`research-bear/README.md`, *Options*). (#303)
 - [x] *Bear markets*' drop to 25%, your new default: done in #303 (the template's default; running strategies keep theirs, 4 of 6 in production at 20%). (#303)
 - [ ] GitHub: delete the branch `claude/awesome-clarke-32nvbu-admin-loading`. It holds one bad commit from the refactor (it undoes #239) and has no PR; the cloud session couldn't delete it. Its work merged as #241 from another branch. (#252)

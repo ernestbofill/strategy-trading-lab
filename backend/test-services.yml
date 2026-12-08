@@ -1,0 +1,17 @@
+# CI's test services (.github/workflows/ci-backend.yml) for a local run: a throwaway PostgreSQL and S3-compatible store (RustFS).
+# Started by backend/scripts/test-local.sh. No volumes: `docker compose -f backend/test-services.yml down` throws both away.
+name: stl-test
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: stl
+      POSTGRES_PASSWORD: stl
+      POSTGRES_DB: stl_test
+    ports: ['127.0.0.1:55432:5432']
+  storage:
+    image: rustfs/rustfs:1.0.3
+    environment:
+      RUSTFS_ACCESS_KEY: stl-ci
+      RUSTFS_SECRET_KEY: stl-ci-secret
+    ports: ['127.0.0.1:59000:9000']

@@ -25,7 +25,7 @@ public record PeriodPool(BacktestPeriod Period, IReadOnlyList<TestAsset> Stocks)
 /// <summary>
 /// One period's results: the strategy and the baselines (docs/backtest.md, *Baselines*): 1 the index fund, monthly; 2 the same days and
 /// money spread over the pool (null for a pool of one, where it would be the strategy itself); 3 the pool, monthly. <c>Unpaid</c> counts
-/// the buy signals the money couldn't pay (the rules count them as bought, as the app does today); <c>SatOut</c> the stocks without
+/// the buy signals the money couldn't pay (not counted by the rules, so a window still open signals again); <c>SatOut</c> the stocks without
 /// enough history at the start.
 /// </summary>
 public record BacktestPeriodResult(BacktestPeriod Period, int Stocks, LineResult Strategy, LineResult Index, LineResult? SameDays,
@@ -69,8 +69,8 @@ public static class BacktestSimulator
             AllLine.Of([.. results.Select(r => r.SameDays)]), AllLine.Of([.. results.Select(r => r.SameStocks)])!);
     }
 
-    /// <summary>A signal and the day it trades: the next bar after its day, within the period.</summary>
-    sealed record Signal(TestAsset Stock, DateOnly Day, TradeSide Side, int? StepNo, PriceBar Fill);
+    /// <summary>A signal and the day it trades: the next bar after its day, within the period; its stock's rules, to refuse it.</summary>
+    sealed record Signal(TestAsset Stock, DateOnly Day, TradeSide Side, int? StepNo, PriceBar Fill, RulesRunner.Stepper Rules);
 
     static BacktestPeriodResult RunPeriod(TestRules rules, TestMoney money, PeriodPool pool, TestAsset index, FxRate fx, ulong seed)
     {
@@ -78,11 +78,12 @@ public static class BacktestSimulator
         var days = index.Bars.Where(b => b.Date >= period.Start && b.Date <= period.End).Select(b => b.Date).ToList();
         var tradingDays = days.ToHashSet();
 
-        // Each stock's rules over its own history, as a simulation started on the period's first day: every signal is acted on by the
-        // rules, paid or not (today's rule for a signal with no money, docs/backtest.md, *Money*).
+        // Each stock's rules over its own history, as a simulation started on the period's first day, stepped a day at a time with
+        // the others: a buy signal the money can't pay is refused, so the rules don't count it and a window still open signals again
+        // (docs/backtest.md, *A signal with no money*).
         var stocks = new List<TestAsset>();
         var satOut = new List<string>();
-        var signals = new List<Signal>();
+        var runs = new List<(TestAsset Stock, RulesRunner.Stepper Rules)>();
         foreach (var stock in pool.Stocks)
         {
             var bars = stock.Bars.Where(b => b.Date <= period.End).ToList();
@@ -93,17 +94,7 @@ public static class BacktestSimulator
             }
             var cut = stock with { Bars = bars };
             stocks.Add(cut);
-            var evaluated = RulesRunner.Run(rules.Create(bars), bars, new StepPlan(rules.MaxSteps), RulesRunner.StartIndex(bars, period.Start));
-            var offset = bars.Count - evaluated.Count;
-            for (var i = 0; i < evaluated.Count; i++)
-            {
-                var day = evaluated[i];
-                // The last day's signal trades after the period: the rules still count it, but nothing is bought.
-                if (offset + i + 1 >= bars.Count) continue;
-                var fill = bars[offset + i + 1];
-                if (day.NewBuy) signals.Add(new(cut, day.Date, TradeSide.Buy, day.StepNo, fill));
-                if (day.NewSell) signals.Add(new(cut, day.Date, TradeSide.Sell, null, fill));
-            }
+            runs.Add((cut, RulesRunner.Steps(rules.Create(bars), bars, new StepPlan(rules.MaxSteps), RulesRunner.StartIndex(bars, period.Start))));
         }
 
         var strategy = new BacktestLine(money, fx);
@@ -116,8 +107,7 @@ public static class BacktestSimulator
         var pending = new List<(Signal Signal, decimal Amount, decimal FromIdle)>();
         // New money decided but not traded yet (bought at the next open).
         decimal Reserved() => pending.Sum(p => p.Amount - p.FromIdle);
-        var bySignalDay = signals.GroupBy(s => s.Day).ToDictionary(g => g.Key, g => g.ToList());
-        var timeline = signals.Select(s => s.Day).Concat(signals.Select(s => s.Fill.Date)).Concat(days).Distinct().Order().ToList();
+        var timeline = runs.SelectMany(r => r.Stock.Bars.Where(b => b.Date >= period.Start).Select(b => b.Date)).Concat(days).Distinct().Order().ToList();
         var topUpMonth = new Dictionary<string, (int Year, int Month)>();
         foreach (var today in timeline)
         {
@@ -141,8 +131,21 @@ public static class BacktestSimulator
                     if (room >= Cent) strategy.Buy(stock, bar, room);
                 }
 
-            // 3) Today's signals, paid in a seeded order (the same seed, the same result, no alphabetical bias).
-            if (!bySignalDay.TryGetValue(today, out var todays)) continue;
+            // 3) Today's close: each stock's rules decide the day. A signal on a stock's last day in the period trades after it, so nothing
+            // is bought (the rules still count it).
+            var todays = new List<Signal>();
+            foreach (var (stock, run) in runs)
+            {
+                if (run.Next >= stock.Bars.Count || stock.Bars[run.Next].Date != today) continue;
+                var day = run.Step();
+                if (run.Next >= stock.Bars.Count) continue;
+                var fill = stock.Bars[run.Next];
+                if (day.NewBuy) todays.Add(new(stock, today, TradeSide.Buy, day.StepNo, fill, run));
+                if (day.NewSell) todays.Add(new(stock, today, TradeSide.Sell, null, fill, run));
+            }
+
+            // 4) Today's signals, paid in a seeded order (the same seed, the same result, no alphabetical bias).
+            if (todays.Count == 0) continue;
             foreach (var signal in DraftDraw.Shuffle([.. todays.OrderBy(s => s.Stock.Symbol, StringComparer.Ordinal).ThenBy(s => s.Side)],
                 seed, $"pay {today:yyyy-MM-dd}"))
             {
@@ -155,7 +158,8 @@ public static class BacktestSimulator
                 if (rules.StepAmount is { } step)
                 {
                     // A trade that doesn't fit is not made, and no part of it: the app makes no signal (DATA-MODEL: strategies).
-                    if (step > room + Cent / 2) { unpaid++; continue; }
+                    // The rules don't count it either, so it is bought once the money is there while its window is open.
+                    if (step > room + Cent / 2) { unpaid++; signal.Rules.Refuse(); continue; }
                     pending.Add((signal, step, 0));
                 }
                 else
@@ -163,7 +167,7 @@ public static class BacktestSimulator
                     // All in: the room the limit leaves, plus any sale proceeds (reinvested outside the limit).
                     var idle = Math.Max(0, strategy.Idle - pending.Sum(p => p.FromIdle));
                     var amount = Math.Max(0, room) + idle;
-                    if (amount < Cent) { unpaid++; continue; }
+                    if (amount < Cent) { unpaid++; signal.Rules.Refuse(); continue; }
                     pending.Add((signal, amount, idle));
                 }
             }
@@ -188,13 +192,13 @@ public static class BacktestSimulator
     }
 
     /// <summary>
-    /// Baselines 1 and 3: on the first trading day of each month, the month's limit split over the stocks until the budget is used
+    /// Baselines 1 and 3: on the first trading day of each month of the period, an equal share of the budget split over the stocks
     /// (<see cref="SameStocksMonthly.Plan"/>); a stock that doesn't trade that day buys at its next open in the month.
     /// </summary>
     static BacktestLine Monthly(TestMoney money, FxRate fx, BacktestPeriod period, IReadOnlyList<DateOnly> days, IReadOnlyList<TestAsset> stocks)
     {
         var line = new BacktestLine(money, fx);
-        var buyDays = SameStocksMonthly.BuyDays(days, period, money);
+        var buyDays = SameStocksMonthly.BuyDays(days, period);
         var prices = stocks.Select(s => PeriodPrices.From(s.Bars, buyDays, period.End, sameMonth: true)).ToList();
         foreach (var (day, i, amount) in SameStocksMonthly.Plan(prices, buyDays, money).OrderBy(p => p.Day))
         {

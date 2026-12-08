@@ -1,0 +1,27 @@
+{
+  "template": "dip",
+  "pool": "leaders",
+  "years": 22,
+  "yearsAPeriod": 6,
+  "periodStep": 4,
+  "periodCount": 5,
+  "budget": 60000,
+  "perTrade": 500,
+  "tradesAStock": 3,
+  "monthlyLimit": 4000,
+  "feePct": 0.1,
+  "spreadPct": 0.1,
+  "seed": 20261125,
+  "rules": {
+    "minGainPct": 50,
+    "gainDays": 168,
+    "peakDays": 60,
+    "zoneStartPct": 5,
+    "zoneEndPct": 15,
+    "trendDays": 200,
+    "floorDays": 50,
+    "cooldownDays": 10
+  },
+  "draft": "draft-6y-refresh9m.json",
+  "refreshMonths": 9
+}

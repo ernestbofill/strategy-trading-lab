@@ -1,0 +1,307 @@
+# Trend + Bear: conclusions
+
+Ernest's strategy in `research/trend-bear.spec.md`, tested 2026-12-08 by `research/trend_bear.py` (`out/trend-bear.md`) and
+`research/trend_bear_tests.py` (`out/trend-bear-tests.md`). A study, not advice.
+
+**The strategy as tested:** the spec with two crash legs. The trend rules buy all the cash more than 3% above the SMA 200
+(at most 20% above) and sell all more than 3% below it. A close 25% below the SMA 200 starts a bear. Its first leg buys 50%
+of the cash in 5 steps, 10 trading days apart, from the first 5% rebound off the low. A close 20% below the crash point
+starts a second leg, whose 5 steps buy all the cash. The bear ends 3% above the SMA 200. The one-leg bear (all the cash in
+the first leg, the spec before 2026-12-08) is compared in *Two crash legs*.
+
+**The setup of every test:** 3,000 to start and 500 a month, in each index's own currency. Idle cash earns 3% a year.
+20% tax on the gains sold and the interest, paid each July; the account is held at the end, so only the tax paid along the
+way counts. The windows are 9 periods of 5 years from 1999 (one every 3 years, the last to today) and one account from 1999
+to today. Costs: 0.15% a trade on QQQ and SPY, 0 on the DAX and the Nikkei.
+
+**The measures:**
+- **Average IRR**, before and after tax: the money-weighted yearly return of each period, averaged over the 9.
+- **Profit**, before and after tax: the 9 periods added; after tax, less the tax paid on the way. Each period puts in
+  32,500 (26,500 for 2023–26).
+- **Worst year and largest fall**, time-weighted (deposits taken out): the worst calendar year and the deepest drop from a
+  high, in any period.
+
+## Results
+
+| Index | Line | Average IRR | After tax | Profit | After tax | Worst year | Largest fall |
+|---|---|---|---|---|---|---|---|
+| DAX | Always in | 7.4% | 7.4% | 64,169 | 64,169 | −44% (2002) | −73% |
+| DAX | **Trend + Bear** | **10.4%** | **9.8%** | **92,507** | **86,929** | **−17% (2002)** | **−39%** |
+| QQQ | Always in | 13.3% | 13.3% | 128,381 | 128,381 | −42% (2008) | −83% |
+| QQQ | **Trend + Bear** | **12.8%** | **12.3%** | **119,858** | **115,420** | **−21% (2000)** | **−64%** |
+| SPY | Always in | 10.1% | 10.1% | 90,691 | 90,691 | −37% (2008) | −55% |
+| SPY | Trend + Bear | 10.8% | 10.3% | 97,671 | 93,989 | −16% (2022) | −27% |
+| Nikkei 225 | Always in | 7.8% | 7.8% | 69,110 | 69,110 | −42% (2008) | −63% |
+| Nikkei 225 | Trend + Bear | 4.6% | 4.3% | 36,747 | 34,391 | −15% (2011) | −38% |
+
+The DAX in euros, QQQ and SPY in dollars, the Nikkei in yen units. The Nikkei is a price index, so always in misses its
+dividends there.
+
+## Verdict
+
+1. **On the DAX it works.** 10.4% against 7.4% a year (9.8% after tax), 35% more profit after tax, and the worst year
+   −17% against −44%. The edge stays at +2.7 to +3.0 points for any SMA from 175 to 210 days, +1.8 to +3.0 for periods
+   starting in 1999, 2000 or 2001, +2.2 with cash at 0%, and +2.6 with trades a day late.
+2. **On QQQ it costs about half a point a year** (12.8% against 13.3%; 12.3% after tax), 10% less profit after tax, for
+   half the worst year: −21% against −42%, and a largest fall of −64% against −83%. No setting tested turns the edge
+   positive; the closest are trades a day late (0.0) and steps 20 days apart (−0.2). QQQ's dips have been short and its
+   uptrend strong, so selling below the SMA and buying back 3% above it costs about as much as the crashes it avoids.
+3. **On SPY it is a little ahead** (+0.7 points, ahead in 3 of 9 periods) with the falls halved. **On the Nikkei it loses**
+   3 points a year: the index went sideways for years, and the rules sold and bought back at a loss.
+4. **It is crash insurance, not a better engine.** The edge comes from the crash periods; in rising ones it trails by 1 to 7
+   points.
+
+## Each period
+
+**DAX (EUR)**
+
+| Period | Always in: IRR | Profit | Worst year | Largest fall | Trend + Bear: IRR (after tax) | Profit (after tax) | Worst year | Largest fall |
+|---|---|---|---|---|---|---|---|---|
+| 1999–03 | −6.1% | −5,010 | −44% (2002) | −73% | 10.5% (9.9%) | 10,678 (10,090) | −17% (2002) | −39% |
+| 2002–06 | 16.7% | 18,352 | −44% (2002) | −60% | 15.3% (14.8%) | 16,469 (16,009) | −16% (2002) | −39% |
+| 2005–09 | 2.9% | 2,674 | −40% (2008) | −55% | 17.0% (15.9%) | 18,845 (17,533) | −5% (2008) | −18% |
+| 2008–12 | 7.8% | 7,650 | −39% (2008) | −54% | 12.0% (10.7%) | 12,382 (10,903) | −4% (2008) | −18% |
+| 2011–15 | 10.9% | 11,089 | −16% (2011) | −33% | 7.4% (6.4%) | 7,182 (6,140) | −4% (2014) | −18% |
+| 2014–18 | −0.8% | −736 | −18% (2018) | −29% | 2.9% (2.8%) | 2,666 (2,565) | −9% (2018) | −16% |
+| 2017–21 | 8.6% | 8,562 | −18% (2018) | −39% | 7.3% (7.3%) | 7,065 (7,065) | −9% (2018) | −17% |
+| 2020–24 | 11.6% | 11,939 | −12% (2022) | −39% | 10.1% (9.5%) | 10,182 (9,611) | −5% (2022) | −14% |
+| 2023–26 | 14.7% | 9,648 | +6% (2026) | −16% | 11.1% (11.0%) | 7,037 (7,014) | 0% (2026) | −16% |
+
+**QQQ (USD)**
+
+| Period | Always in: IRR | Profit | Worst year | Largest fall | Trend + Bear: IRR (after tax) | Profit (after tax) | Worst year | Largest fall |
+|---|---|---|---|---|---|---|---|---|
+| 1999–03 | −4.6% | −3,843 | −37% (2002) | −83% | 10.0% (9.5%) | 10,114 (9,654) | −21% (2000) | −64% |
+| 2002–06 | 8.9% | 8,849 | −39% (2002) | −52% | 6.0% (5.1%) | 5,769 (4,898) | −7% (2005) | −17% |
+| 2005–09 | 5.2% | 4,915 | −42% (2008) | −53% | 14.8% (14.8%) | 15,933 (15,933) | −15% (2008) | −32% |
+| 2008–12 | 13.1% | 13,796 | −41% (2008) | −49% | 7.3% (6.5%) | 7,152 (6,330) | −14% (2008) | −26% |
+| 2011–15 | 17.4% | 19,363 | +2% (2011) | −16% | 10.9% (10.9%) | 11,146 (11,146) | −8% (2011) | −15% |
+| 2014–18 | 11.8% | 12,226 | 0% (2018) | −23% | 9.7% (9.5%) | 9,796 (9,589) | −7% (2016) | −22% |
+| 2017–21 | 29.5% | 38,502 | 0% (2018) | −29% | 22.3% (21.8%) | 26,541 (26,080) | +7% (2018) | −28% |
+| 2020–24 | 19.0% | 21,571 | −33% (2022) | −35% | 21.6% (20.9%) | 25,374 (24,582) | −9% (2022) | −28% |
+| 2023–26 | 19.0% | 13,003 | +5% (2026) | −23% | 12.5% (11.3%) | 8,034 (7,208) | −2% (2026) | −15% |
+
+- **The largest fall is smaller in every period** on both indexes, or equal (DAX 2023–26).
+- **The worst year is milder in 8 of 9 periods on the DAX and 6 of 9 on QQQ.** In calm periods (QQQ 2011–15, 2014–18 and
+  2023–26; DAX 2023–26) it is deeper: a whipsaw sale and buy back costs more than the dip it avoids.
+- **The two legs pay off in 1999–03:** on QQQ 10.0% against 6.6% with one leg, and a largest fall of −64% against −72%.
+
+## One account, 1999 to today
+
+170,500 put in over 27 years.
+
+| Index | Line | IRR | After tax | Profit | After tax | Worst year | Largest fall |
+|---|---|---|---|---|---|---|---|
+| DAX | Always in | 7.8% | 7.8% | 427,258 | 427,258 | −44% (2002) | −73% |
+| DAX | Trend + Bear | 9.7% | 8.4% | 668,415 | 590,814 | −17% (2002) | −39% |
+| QQQ | Always in | 14.1% | 14.1% | 1,687,441 | 1,687,441 | −42% (2008) | −83% |
+| QQQ | Trend + Bear | 11.9% | 10.4% | 1,079,402 | 903,125 | −21% (2000) | −64% |
+| SPY | Always in | 10.7% | 10.7% | 831,500 | 831,500 | −37% (2008) | −55% |
+| SPY | Trend + Bear | 9.6% | 8.1% | 647,817 | 532,091 | −16% (2022) | −27% |
+| Nikkei 225 | Always in | 8.5% | 8.5% | 496,012 | 496,012 | −42% (2008) | −66% |
+| Nikkei 225 | Trend + Bear | 4.8% | 4.2% | 185,209 | 164,866 | −14% (2011) | −40% |
+
+Over 27 years only the DAX stays ahead after tax. On QQQ always in ends with 1.69 million of profit against 0.90 million:
+the tax paid along the way compounds, and 27 years of QQQ's uptrend reward staying in.
+
+## Its parts
+
+| Index | Always in | Trend only | Trend + Bear |
+|---|---|---|---|
+| DAX | 7.4% / −44% | 9.1% / −10% | 10.4% / −17% |
+| QQQ | 13.3% / −42% | 12.2% / −18% | 12.8% / −21% |
+| SPY | 10.1% / −37% | 10.0% / −16% | 10.8% / −16% |
+| Nikkei 225 | 7.8% / −42% | 4.5% / −15% | 4.6% / −15% |
+
+Average IRR / worst year.
+
+- **The trend rules** help only on the DAX (+1.7 points). They are about even on SPY, −1.1 on QQQ and −3.3 on the Nikkei.
+  They give the mildest worst years everywhere.
+- **The bear state adds** +1.3 points on the DAX, +0.8 on SPY, +0.6 on QQQ and +0.1 on the Nikkei. It buys the deposits
+  saved in cash near the low instead of waiting for the trend's buy line.
+- **The bear state still deepens the falls,** less than with one leg. In the one account from 1999 the largest fall (in
+  2000–02) is −64% on QQQ with the bear state, against −44% with the trend only (−72% with one leg); on the DAX, −39%
+  against −20% (−43% with one leg).
+
+## Robustness (QQQ and the DAX)
+
+Each value moved one at a time (`out/trend-bear-tests.md`, sections 2 and 3):
+
+- **Stable:** the chase limit (10%, 20% or none), the rebound (3% to 10%), the number of steps (3 to 10), the days between
+  steps (5 to 20), the crash line at 20% and the first leg's share (30% to 70%) each move the DAX's average IRR by 0.4
+  points or less. The crash line at 30% costs 0.8. The spec's values are in a flat area, not tuned to a peak.
+- **Sensitive:** the SMA length. On the DAX, 150 or 250 days cut the edge to +0.4 and +1.0 points, while 175 to 210 days
+  hold +2.7 to +3.0. On QQQ, 210 days or more cost 1.5 to 2.1 points. Keep 200.
+- **The bands:** on the DAX, 1% costs 1.4 points (more whipsaw sales) and 5% is about equal to 3%. On QQQ, 5% costs 1.8
+  points.
+- **Cash at 0%** costs 0.6 to 0.8 points. Rates were near 0 from 2009 to 2021, so 3% every year flatters the strategy.
+- **Trades a day late** (at the next close) cost the DAX 0.5 points and help QQQ by 0.4: no sign that the results depend
+  on trading at the signal's close.
+
+## Against a fixed mix of 70% stock and 30% cash
+
+The simplest way to be safer than always in: 70% of each deposit bought, 30% kept as cash at 3%, the account brought back to
+70/30 each January (a sale is taxed). No signals (`out/trend-bear-tests.md`, section 5).
+
+| Index | Line | Average IRR | After tax | Profit | After tax | Worst year | Largest fall |
+|---|---|---|---|---|---|---|---|
+| DAX | 70/30 | 6.4% | 6.3% | 54,022 | 52,868 | −31% (2002) | −58% |
+| DAX | Trend + Bear | 10.4% | 9.8% | 92,507 | 86,929 | −17% (2002) | −39% |
+| QQQ | 70/30 | 10.8% | 10.6% | 98,019 | 96,525 | −29% (2008) | −68% |
+| QQQ | Trend + Bear | 12.8% | 12.3% | 119,858 | 115,420 | −21% (2000) | −64% |
+| SPY | 70/30 | 8.3% | 8.1% | 71,216 | 70,029 | −26% (2008) | −41% |
+| SPY | Trend + Bear | 10.8% | 10.3% | 97,671 | 93,989 | −16% (2022) | −27% |
+| Nikkei 225 | 70/30 | 6.7% | 6.5% | 56,085 | 54,962 | −30% (2008) | −49% |
+| Nikkei 225 | Trend + Bear | 4.6% | 4.3% | 36,747 | 34,391 | −15% (2011) | −38% |
+
+One account, 1999 to today:
+
+| Index | Line | IRR | After tax | Profit | After tax | Worst year | Largest fall |
+|---|---|---|---|---|---|---|---|
+| DAX | 70/30 | 6.7% | 6.4% | 321,505 | 307,846 | −31% (2002) | −58% |
+| DAX | Trend + Bear | 9.7% | 8.4% | 668,415 | 590,814 | −17% (2002) | −39% |
+| QQQ | 70/30 | 11.4% | 11.0% | 963,926 | 915,393 | −29% (2008) | −68% |
+| QQQ | Trend + Bear | 11.9% | 10.4% | 1,079,402 | 903,125 | −21% (2000) | −64% |
+| SPY | 70/30 | 8.7% | 8.4% | 530,334 | 506,660 | −25% (2008) | −41% |
+| SPY | Trend + Bear | 9.6% | 8.1% | 647,817 | 532,091 | −16% (2022) | −27% |
+
+- **Over the 5-year periods Trend + Bear beats the mix on every measure on the DAX, QQQ and SPY:** more return and smaller
+  falls. With one leg, QQQ was a trade-off (the mix had the milder falls); the two legs settle it.
+- **Over 27 years on QQQ the mix ends a little ahead after tax** (915,393 against 903,125 of profit, 11.0% against 10.4%),
+  because it sells little and pays little tax along the way. Before tax Trend + Bear is ahead.
+- **On the Nikkei** the mix keeps most of always in's return (6.7% against 7.8%) and Trend + Bear doesn't (4.6%).
+
+## The KOSPI, 2007 to today
+
+6 periods of 5 years from 2007 (one every 3 years, the last to today) and one account from 2007, in won units, cost 0. The
+KOSPI (^KS11) is a price index: dividends (about 1.5–2% a year) are left out, which costs always in a little more than
+Trend + Bear, invested 80% of the days (`out/trend-bear-tests.md`, section 7).
+
+| Line | Average IRR | After tax | Profit | After tax | Worst year | Largest fall |
+|---|---|---|---|---|---|---|
+| Always in | 8.2% | 8.2% | 51,923 | 51,923 | −41% (2008) | −55% |
+| Trend only | 7.4% | 7.0% | 49,187 | 46,783 | −14% (2012) | −37% |
+| **Trend + Bear** | **8.8%** | **8.3%** | **58,915** | **55,456** | **−14% (2012)** | **−37%** |
+| One leg | 9.5% | 8.9% | 64,201 | 60,484 | −14% (2012) | −37% |
+| 70/30 | 7.1% | 7.0% | 43,301 | 42,553 | −29% (2008) | −40% |
+
+| Period | Always in: IRR | Largest fall | Worst year | Trend + Bear: IRR (after tax) | Largest fall | Worst year |
+|---|---|---|---|---|---|---|
+| 2007–11 | 4.5% | −55% | −41% (2008) | 11.5% (10.2%) | −25% | −10% (2008) |
+| 2010–14 | 0.3% | −26% | −11% (2011) | −7.0% (−7.1%) | −35% | −14% (2012) |
+| 2013–17 | 7.0% | −16% | −5% (2014) | 4.5% (4.5%) | −21% | −9% (2014) |
+| 2016–20 | 10.9% | −44% | −17% (2018) | 13.8% (13.3%) | −13% | −2% (2018) |
+| 2019–23 | 4.0% | −36% | −25% (2022) | 6.9% (5.5%) | −13% | 0% (2023) |
+| 2022–26 | 22.4% | −48% | −25% (2022) | 23.3% (23.2%) | −37% | −13% (2024) |
+
+One account from 2007: Trend + Bear 9.6% (9.0% after tax) and 221,130 of profit after tax, against 8.4% and 187,666.
+
+- **It works on the KOSPI, the DAX's way:** a little more return (+0.6 points before tax, +0.1 after) and much smaller
+  falls (worst year −14% against −41%, largest fall −37% against −55%). Ahead in 4 of 6 periods.
+- **Its weak spot is a sideways market.** In 2010–14 the KOSPI stayed in a band (about 1,800 to 2,200): the trend rules
+  sold and bought back at a loss, −7.0% a year against 0.3%, with a deeper fall (−35% against −26%).
+- **One leg did better here** (+0.7 points). The KOSPI's 2008 crash got its second leg two weeks after the first, so the
+  half held back changed little; in 2020 (one leg) half the cash waited for the bear's end.
+- **The 70/30 mix loses to Trend + Bear on every measure.**
+- **2026 is a bubble and bust in the data.** The KOSPI rose from about 2,500 in April 2025 to 9,115 on 22 June 2026, then
+  fell 48% to 4,698 on 25 November, with daily moves up to 18%. The trend sold on 13 October at 6,035, a crash started on
+  20 November at 4,870, and the first leg bought steps 1 and 2 on 24 November and 8 December. These prices are past the
+  knowledge of the model that wrote this and weren't checked against a second source.
+
+## With the costs of eToro's ETFs
+
+Each index as the ETF in the spec, with its TER taken from the units held and a margin over eToro's spread paid on each
+trade (`out/trend-bear-tests.md`, section 8). QQQ's and SPY's prices already carry their own fees, so only the
+difference is added.
+
+| ETF | TER (added) | Spread a trade | Always in | Trend + Bear | After tax | Worst year | Largest fall |
+|---|---|---|---|---|---|---|---|
+| CNDX.L (QQQ) | 0.30% (0.10%) | 0.08% | 13.2% | 12.8% | 12.3% | −21% (2000) | −64% |
+| CSPX.L (SPY) | 0.07% (0) | 0.06% | 10.1% | 10.9% | 10.5% | −16% (2022) | −27% |
+| CG1.PA (DAX) | 0.10% | 0.12% | 7.2% | 10.1% | 9.5% | −17% (2002) | −40% |
+| FLXK.L (KOSPI, from 2007) | 0.09% | 0.15% | 8.0% | 8.5% | 8.0% | −14% (2012) | −37% |
+
+Average IRR over the periods; worst year and largest fall of Trend + Bear.
+
+- **The costs don't change the verdict.** Against the tests above, Trend + Bear moves by −0.3 to +0.1 points and always
+  in by −0.2 to 0: the edge is +2.9 points on the DAX, +0.8 on SPY, +0.5 on the KOSPI and −0.4 on QQQ.
+- **The spread costs the DAX and the KOSPI about 0.2 points a year** (0.12% and 0.15% a trade, with the fund fee another
+  0.1). On QQQ and SPY it is below the 0.15% used before, so Trend + Bear gains a little there.
+- **Not counted:** the 15% tax on US dividends inside Irish funds such as CNDX.L and CSPX.L (about 0.1 and 0.2 points a
+  year, for both lines), eToro's currency conversion if the account's cash is in another currency, and FTSE Korea's
+  difference from the KOSPI.
+
+## Two crash legs
+
+The spec against one leg (all the cash in the first leg's 5 steps) and against a second leg at 25% or 15% below the crash
+point (`out/trend-bear-tests.md`, section 6).
+
+| Index | Line | Average IRR | After tax | Profit | After tax | Worst year | Largest fall |
+|---|---|---|---|---|---|---|---|
+| QQQ | One leg | 12.4% | 11.8% | 115,491 | 111,046 | −35% (2001) | −72% |
+| QQQ | Second leg at 25% | 12.2% | 11.7% | 113,772 | 109,671 | −21% (2000) | −64% |
+| QQQ | **Trend + Bear (second leg at 20%)** | **12.8%** | **12.3%** | **119,858** | **115,420** | **−21% (2000)** | **−64%** |
+| QQQ | Second leg at 15% | 12.8% | 12.2% | 119,620 | 115,018 | −33% (2001) | −70% |
+| DAX | One leg | 10.8% | 10.1% | 96,252 | 89,818 | −21% (2002) | −43% |
+| DAX | Second leg at 25% | 9.8% | 9.3% | 86,226 | 80,994 | −17% (2002) | −39% |
+| DAX | **Trend + Bear (second leg at 20%)** | **10.4%** | **9.8%** | **92,507** | **86,929** | **−17% (2002)** | **−39%** |
+| DAX | Second leg at 15% | 10.2% | 9.6% | 90,655 | 85,151 | −17% (2002) | −39% |
+| SPY | One leg | 11.0% | 10.6% | 100,275 | 96,565 | −16% (2022) | −29% |
+| SPY | Second leg at 25% | 10.9% | 10.4% | 98,747 | 95,023 | −16% (2022) | −21% |
+| SPY | **Trend + Bear (second leg at 20% or 15%)** | **10.8%** | **10.3%** | **97,671** | **93,989** | **−16% (2022)** | **−27%** |
+| Nikkei 225 | One leg | 3.6% | 3.3% | 29,241 | 27,142 | −34% (2008) | −54% |
+| Nikkei 225 | Any of the two-leg bars | 4.6% | 4.3% | 36,747 | 34,391 | −15% (2011) | −38% |
+
+- **Holding back half for a second leg makes the falls smaller on every index.** With the second leg at 20%, QQQ also
+  gains 0.4 points against one leg; the DAX gives up 0.4 and SPY 0.2.
+- **At 25% second legs are rare** (4 in 27 years on 4 indexes), so in most bears half the cash waits for the bear's end and
+  is bought higher. On the DAX in 2001–02 the trend bought it in March 2002, near a top, and sold it in May at a loss.
+- **At 15% most bears get a second leg** soon after the first, close to one leg: QQQ's falls come back to −33% and −70%.
+- **At 20% QQQ gets both:** in 2000–02 the half is held back through the first fall, and in November 2008 the second leg
+  buys near the low. Second legs at 20%: QQQ February 2001, October 2002 and November 2008; the DAX September 2002 and
+  February 2009; SPY November 2008; the Nikkei October 2008.
+- **Few bears decide it.** Each index has 3 to 5 bears since 1999, so the gap between 20% and 15% rests on one or two
+  dates. Read 20% as a reasonable bar, not a tuned optimum.
+
+## Variants: a broken rebound pauses the steps
+
+A close below the crash low pauses the steps, with the count kept, until a new 5% rebound from the new low. *Pause*: that
+rebound buys the next step at once and restarts the 10 days. *Pause, 10 days apart*: the step also waits until 10 trading
+days after the last one (`out/trend-bear-tests.md`, section 4).
+
+| Index | Line | Average IRR | After tax | Profit | After tax | Worst year | Largest fall |
+|---|---|---|---|---|---|---|---|
+| DAX | Trend + Bear | 10.4% | 9.8% | 92,507 | 86,929 | −17% (2002) | −39% |
+| DAX | Pause | 10.5% | 9.9% | 93,884 | 88,233 | −16% (2002) | −39% |
+| DAX | Pause, 10 days apart | 10.3% | 9.8% | 91,959 | 86,403 | −17% (2002) | −39% |
+| QQQ | Trend + Bear | 12.8% | 12.3% | 119,858 | 115,420 | −21% (2000) | −64% |
+| QQQ | Pause | 12.7% | 12.1% | 118,599 | 114,208 | −22% (2000) | −64% |
+| QQQ | Pause, 10 days apart | 12.7% | 12.2% | 118,933 | 114,511 | −23% (2001) | −65% |
+
+- **Neither changes much,** on any of the four indexes: within 0.2 points either way.
+- **Pause buys faster in a choppy crash, not slower.** Each new 5% rebound buys a step at once: with one leg in October
+  2008 QQQ broke its low after step 1 and rebounded within days, so step 2 came 3 days after step 1.
+- **Keep the spec's rule.** Steps every 10 days whatever the price are the simplest and do as well.
+
+## Tax
+
+- **It costs 0.3 to 0.6 points of IRR** over 5 years and 1.3 to 1.5 points over 27 years. Each trend sale realizes the
+  gains, while always in defers its tax until sold.
+- **Selling at the end** would cost always in 20% of its gains at once, which the "held" comparison leaves out. On the
+  DAX over 27 years, always in's 427,258 of profit would be about 342,000 after that tax.
+
+## Limits of the tests
+
+- **One index carries the case:** the DAX, over 27 years and three big crashes (2000–03, 2008, 2020). 4 of 9 periods
+  ahead is little evidence, and the periods overlap.
+- **Costs are the ETFs' TER and an estimated spread** (see *With the costs of eToro's ETFs*); the other sections use 0.15%
+  a trade on QQQ and SPY and 0 on the DAX, the Nikkei and the KOSPI.
+- **Trades at the signal day's close.** A real order fills later; the test with trades a day late changes little.
+- **Euros and dollars aren't converted:** QQQ in dollars, as a euro investor would earn it, also carries the exchange
+  rate.
+- **The second leg's bar rests on few bears** (see *Two crash legs*).
+
+## Ideas to test next
+
+1. **The plan as one account:** 40% QQQ, 20% SPY, 25% the DAX and 15% the KOSPI, with the eToro costs.
+2. **CNDX.L** (eToro's Nasdaq 100 fund, in the spec) on its own prices, against QQQ's.

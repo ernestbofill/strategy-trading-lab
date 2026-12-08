@@ -13,10 +13,12 @@ public static class NeonEnvironment
     /// <summary>
     /// Adds <c>.env.local</c> (or <c>.env</c>) from the nearest folder that has one, up from
     /// <paramref name="startDirectory"/>, as a configuration source. Local development only;
-    /// deployed hosts set the variables in the environment.
+    /// deployed hosts set the variables in the environment. <c>STL_NO_DOTENV=true</c> skips it, so the
+    /// environment's variables are used alone (<c>backend/scripts/test-local.sh</c>: the tests on a local database).
     /// </summary>
     public static IConfigurationBuilder AddNeonDotEnv(this IConfigurationBuilder configuration, string startDirectory)
     {
+        if (Environment.GetEnvironmentVariable("STL_NO_DOTENV") == "true") return configuration;
         for (var directory = new DirectoryInfo(startDirectory); directory is not null; directory = directory.Parent)
         {
             var file = new[] { ".env.local", ".env" }

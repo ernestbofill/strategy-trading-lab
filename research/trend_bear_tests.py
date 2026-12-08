@@ -8,7 +8,8 @@ The same accounts (3,000 + 500 a month, cash at 3%, 20% tax paid each July, the 
      1999 and one account from 1999 to today.
   2. Robustness on QQQ and the DAX: cash at 0%, trades one day after the signal, and each rule's value moved one at a time.
   3. The SMA's length in finer steps, and the periods started in 2000 or 2001 instead of 1999.
-  4. A variant: a close below the crash low pauses the bear's steps (the count kept); a new 5% rebound resumes them at once.
+  4. Variants: a close below the crash low pauses the bear's steps (the count kept) until a new 5% rebound, which resumes
+     them at once, or at least 10 trading days after the last step.
 
 Costs a buy or sale: 0.15% on QQQ and SPY, 0 on the DAX and the Nikkei. Writes research/out/trend-bear-tests.md.
 """
@@ -21,7 +22,7 @@ from stl_data import OUT, md_table
 D = dt.date
 COST = {'QQQ': 0.15, 'DAX': 0.0, 'SPY': 0.15, 'N225': 0.0}
 NAME = {'QQQ': 'QQQ', 'DAX': 'DAX', 'SPY': 'SPY', 'N225': 'Nikkei 225'}
-BASE = dict(PAUSE=False, SMA=200, BUY=3.0, SELL=3.0, CHASE=20.0, CRASH=25.0, REBOUND=5.0, STEPS=5, EVERY=10, DELAY=0)
+BASE = dict(PAUSE=None, SMA=200, BUY=3.0, SELL=3.0, CHASE=20.0, CRASH=25.0, REBOUND=5.0, STEPS=5, EVERY=10, DELAY=0)
 
 
 def sma_of(close, n):
@@ -151,14 +152,16 @@ def main():
         rows.append(row)
     md.append(md_table(['First period', 'QQQ: Trend + Bear against always in', 'DAX', 'SPY'], rows))
     md.append('')
-    md += ['## 4. Variant: a broken rebound pauses the steps', '',
-           'In the spec, once the first rebound has started the steps go on every 10 days whatever the price. In the variant, '
-           'a close below the crash low pauses them; a new 5% rebound from the new low buys the next step at once and restarts '
-           'the 10 days. The count is kept (3 left stay 3). Same measures as section 1; the one account from 1999 below.', '']
+    md += ['## 4. Variants: a broken rebound pauses the steps', '',
+           'In the spec, once the first rebound has started the steps go on every 10 days whatever the price. *Pause*: a close '
+           'below the crash low pauses them; a new 5% rebound from the new low buys the next step at once and restarts the 10 '
+           'days. *Pause, 10 days apart*: the same, but the step after a new rebound also waits until 10 trading days after '
+           'the last one. The count is kept (3 left stay 3). Same measures as section 1; the one account from 1999 below.', '']
     rows, rows_full = [], []
     for index in COST:
         days, close = data[index]
-        for name, over in (('Always in', None), ('Trend + Bear', {}), ('Variant: pause', dict(PAUSE=True))):
+        for name, over in (('Always in', None), ('Trend + Bear', {}), ('Variant: pause', dict(PAUSE='now')),
+                           ('Variant: pause, 10 days apart', dict(PAUSE='spaced'))):
             per, full = evaluate(days, close, COST[index], 'hold' if over is None else 'rules', **(over or {}))
             sm = summary(per)
             rows.append([NAME[index], name, f'{sm["irr"]:.1%}', f'{sm["irr_after"]:.1%}', f'{sm["profit"]:,.0f}',

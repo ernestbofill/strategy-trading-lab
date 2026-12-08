@@ -103,24 +103,28 @@ The average IRR of Trend + Bear and its edge over always in. Left: the SMA (for 
 | 2000 | 11.6% against 13.3%, ahead 3 of 8 | 11.8% against 9.6%, ahead 4 of 8 | 10.4% against 10.9%, ahead 2 of 8 |
 | 2001 | 11.4% against 13.4%, ahead 3 of 8 | 10.2% against 6.9%, ahead 4 of 8 | 9.9% against 9.4%, ahead 3 of 8 |
 
-## 4. Variant: a broken rebound pauses the steps
+## 4. Variants: a broken rebound pauses the steps
 
-In the spec, once the first rebound has started the steps go on every 10 days whatever the price. In the variant, a close below the crash low pauses them; a new 5% rebound from the new low buys the next step at once and restarts the 10 days. The count is kept (3 left stay 3). Same measures as section 1; the one account from 1999 below.
+In the spec, once the first rebound has started the steps go on every 10 days whatever the price. *Pause*: a close below the crash low pauses them; a new 5% rebound from the new low buys the next step at once and restarts the 10 days. *Pause, 10 days apart*: the same, but the step after a new rebound also waits until 10 trading days after the last one. The count is kept (3 left stay 3). Same measures as section 1; the one account from 1999 below.
 
 | Index | Line | Average IRR | After tax | Profit | After tax | Worst year | Largest fall |
 |---|---|---|---|---|---|---|---|
 | QQQ | Always in | 13.3% | 13.3% | 128,381 | 128,381 | -42% (2008) | -83% |
 | QQQ | Trend + Bear | 12.4% | 11.8% | 115,491 | 111,046 | -35% (2001) | -72% |
 | QQQ | Variant: pause | 12.2% | 11.6% | 113,349 | 108,966 | -37% (2001) | -72% |
+| QQQ | Variant: pause, 10 days apart | 12.3% | 11.8% | 114,775 | 110,358 | -35% (2001) | -72% |
 | DAX | Always in | 7.4% | 7.4% | 64,169 | 64,169 | -44% (2002) | -73% |
 | DAX | Trend + Bear | 10.8% | 10.1% | 96,252 | 89,818 | -21% (2002) | -43% |
 | DAX | Variant: pause | 10.7% | 10.1% | 95,552 | 89,146 | -21% (2002) | -43% |
+| DAX | Variant: pause, 10 days apart | 10.7% | 10.0% | 95,080 | 88,691 | -21% (2002) | -43% |
 | SPY | Always in | 10.1% | 10.1% | 90,691 | 90,691 | -37% (2008) | -55% |
 | SPY | Trend + Bear | 11.0% | 10.6% | 100,275 | 96,565 | -16% (2022) | -29% |
 | SPY | Variant: pause | 11.0% | 10.5% | 100,059 | 96,357 | -16% (2022) | -30% |
+| SPY | Variant: pause, 10 days apart | 10.9% | 10.5% | 99,362 | 95,690 | -16% (2022) | -31% |
 | Nikkei 225 | Always in | 7.8% | 7.8% | 69,110 | 69,110 | -42% (2008) | -63% |
 | Nikkei 225 | Trend + Bear | 3.6% | 3.3% | 29,241 | 27,142 | -34% (2008) | -54% |
 | Nikkei 225 | Variant: pause | 3.6% | 3.3% | 29,342 | 27,227 | -34% (2008) | -54% |
+| Nikkei 225 | Variant: pause, 10 days apart | 3.6% | 3.3% | 29,241 | 27,142 | -34% (2008) | -54% |
 
 One account, 1999 to today:
 
@@ -129,13 +133,17 @@ One account, 1999 to today:
 | QQQ | Always in | 14.1% | 14.1% | 1,687,441 | 1,687,441 | -42% (2008) | -83% |
 | QQQ | Trend + Bear | 11.7% | 10.3% | 1,024,588 | 857,523 | -35% (2001) | -72% |
 | QQQ | Variant: pause | 11.5% | 10.1% | 994,154 | 832,203 | -37% (2001) | -72% |
+| QQQ | Variant: pause, 10 days apart | 11.6% | 10.2% | 1,013,482 | 848,283 | -35% (2001) | -72% |
 | DAX | Always in | 7.8% | 7.8% | 427,258 | 427,258 | -44% (2002) | -73% |
 | DAX | Trend + Bear | 10.3% | 8.9% | 759,563 | 669,923 | -21% (2002) | -43% |
 | DAX | Variant: pause | 10.3% | 8.8% | 751,355 | 662,799 | -21% (2002) | -43% |
+| DAX | Variant: pause, 10 days apart | 10.2% | 8.8% | 747,311 | 659,290 | -21% (2002) | -43% |
 | SPY | Always in | 10.7% | 10.7% | 831,500 | 831,500 | -37% (2008) | -55% |
 | SPY | Trend + Bear | 9.8% | 8.3% | 684,464 | 562,038 | -16% (2022) | -29% |
 | SPY | Variant: pause | 9.8% | 8.3% | 681,788 | 559,852 | -16% (2022) | -30% |
+| SPY | Variant: pause, 10 days apart | 9.8% | 8.3% | 673,879 | 553,388 | -16% (2022) | -31% |
 | Nikkei 225 | Always in | 8.5% | 8.5% | 496,012 | 496,012 | -42% (2008) | -66% |
 | Nikkei 225 | Trend + Bear | 4.1% | 3.6% | 146,087 | 131,697 | -33% (2008) | -54% |
 | Nikkei 225 | Variant: pause | 4.1% | 3.6% | 146,087 | 131,697 | -33% (2008) | -54% |
+| Nikkei 225 | Variant: pause, 10 days apart | 4.1% | 3.6% | 146,087 | 131,697 | -33% (2008) | -54% |
 

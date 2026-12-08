@@ -36,7 +36,8 @@ from stl_data import OUT, chart, md_table, write_csv
 D = dt.date
 SMA, BUY, SELL, CHASE = 200, 3.0, 3.0, 20.0
 CRASH, REBOUND, STEPS, EVERY = 25.0, 5.0, 5, 10
-PAUSE = False  # Variant (trend_bear_tests.py): a close below the crash low pauses the steps; a new 5% rebound resumes them at once.
+PAUSE = None  # Variants (trend_bear_tests.py): a close below the crash low pauses the steps until a new 5% rebound;
+# 'now' resumes at that rebound, 'spaced' at the rebound but at least 10 days after the last step.
 DELAY = 0  # Trading days between the signal's close and the trade's close (trend_bear_tests.py sets 1).
 INDEXES = {'QQQ': 0.15, 'DAX': 0.0}  # cost % a buy or sale
 CURRENCY = {'QQQ': 'USD', 'DAX': 'EUR'}
@@ -73,7 +74,7 @@ def run(days, close, sma, i0, i1, cost, a, mode, log=None):
     """One account from day index i0 to i1 (exclusive). mode: 'hold' (always in), 'rules' (Trend + Bear) or
     'trend' (the trend rules alone, no bear state)."""
     cash = units = basis = 0.0
-    state, low, steps_left, next_step = 'trend', None, STEPS, None
+    state, low, steps_left, next_step, last_step = 'trend', None, STEPS, None, None
     shadow = None  # In a rebound: 'crash' once it has broken below the low, 'rebound' again 5% above the new low. Only a start reads it.
     deposits, tax_flows = [], []
     gains = defaultdict(float)
@@ -144,7 +145,7 @@ def run(days, close, sma, i0, i1, cost, a, mode, log=None):
             if c < s * (1 - SELL / 100):
                 sell(i, 'trend down')
             if mode == 'rules' and c <= s * (1 - CRASH / 100):
-                state, low, steps_left, next_step = 'crash', c, STEPS, None
+                state, low, steps_left, next_step, last_step = 'crash', c, STEPS, None, None
                 if log is not None and i >= i0:
                     log.append(dict(mode=mode, day=days[i], side='', why='crash', price=round(c, 4)))
             elif s * (1 + BUY / 100) < c <= s * (1 + CHASE / 100):
@@ -160,7 +161,8 @@ def run(days, close, sma, i0, i1, cost, a, mode, log=None):
                 if state == 'crash':
                     low = min(low, c)
                     if c >= low * (1 + REBOUND / 100):
-                        state, next_step, shadow = 'rebound', i, 'rebound'
+                        resume = i if PAUSE != 'spaced' or last_step is None else max(i, last_step + EVERY)
+                        state, next_step, shadow = 'rebound', resume, 'rebound'
                 elif PAUSE and c < low:
                     state, low, next_step = 'crash', c, None
                 elif shadow == 'rebound' and c < low:
@@ -174,7 +176,7 @@ def run(days, close, sma, i0, i1, cost, a, mode, log=None):
                 if state == 'rebound' and i == next_step and steps_left:
                     buy(cash / steps_left, i, f'bear step {STEPS - steps_left + 1}')
                     steps_left -= 1
-                    next_step = i + EVERY
+                    last_step, next_step = i, i + EVERY
         if i >= i0:
             v = cash + units * c
             nav_before = nav

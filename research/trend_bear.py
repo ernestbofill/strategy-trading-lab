@@ -14,7 +14,8 @@ Trend state (the default):
   - buy with all the cash while the close is more than 3% and at most 20% above it (a deposit then is bought that day).
 Bear state: entered from the trend state when the close is 25% or more below the SMA 200. Its crash low is the lowest close since. Once the close is 5% above the crash low (rebound),
 it buys cash / steps left, then a step every 10 trading days whatever the price (a new low doesn't stop them), 5 steps a
-bear; after the 5th, each deposit is bought the day it arrives. The bear ends when the close is more than 3% above the SMA 200: the trend rules take over that day. No sales
+bear; after the 5th, each deposit is bought the day it arrives. Two legs (LEGS): the first leg's steps invest 50%
+of the cash; a close 20% below the crash's first close starts a second leg, whose 5 steps invest all the cash. The bear ends when the close is more than 3% above the SMA 200: the trend rules take over that day. No sales
 in the bear state (the trend sale has run by then).
 Start: the state at the period's start comes from running the rules on the history before it; in a crash it waits for the
 rebound, in a rebound the first step is bought at once and the rest every 10 days (5 steps, a fresh budget). A broken
@@ -38,10 +39,10 @@ SMA, BUY, SELL, CHASE = 200, 3.0, 3.0, 20.0
 CRASH, REBOUND, STEPS, EVERY = 25.0, 5.0, 5, 10
 PAUSE = None  # Variants (trend_bear_tests.py): a close below the crash low pauses the steps until a new 5% rebound;
 # 'now' resumes at that rebound, 'spaced' at the rebound but at least 10 days after the last step.
-LEGS = None  # Variant (trend_bear_tests.py), a share % such as 50: the first leg's steps invest that share of the cash
+LEGS = 50  # Two legs (None: one leg, the spec before 2026-12-08): the first leg's steps invest that share of the cash
 # at its first step; a second leg starts when the close is LEG2% below the close that set off the crash, and its steps
 # (waiting for a new rebound) invest all the cash. Leg 1's unbought steps are dropped; its deposits after the steps wait.
-LEG2 = 25.0  # LEGS: the second leg's drop %, below the close that set off the crash.
+LEG2 = 20.0  # LEGS: the second leg's drop %, below the close that set off the crash.
 MIX = 70  # Stock share of the 'mix' line (trend_bear_tests.py).
 DELAY = 0  # Trading days between the signal's close and the trade's close (trend_bear_tests.py sets 1).
 INDEXES = {'QQQ': 0.15, 'DAX': 0.0}  # cost % a buy or sale

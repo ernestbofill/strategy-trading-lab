@@ -3,6 +3,10 @@
 Ernest's strategy in `research/trend-bear.spec.md`, tested 2026-12-08 by `research/trend_bear.py` (`out/trend-bear.md`) and
 `research/trend_bear_tests.py` (`out/trend-bear-tests.md`). A study, not advice.
 
+**The spec now has two legs** (2026-12-08): the first leg invests 50% of the cash, and a second leg 20% below the
+crash point invests the rest. `out/trend-bear.md` runs it; every section here up to *Variant: two crash legs* tested the
+one-leg spec before it, labelled *Trend + Bear*, and that section compares the two.
+
 **The setup of every test:** 3,000 to start and 500 a month, in each index's own currency. Idle cash earns 3% a year.
 20% tax on the gains sold and the interest, paid each July; the account is held at the end, so only the tax paid along the
 way counts. The windows are 9 periods of 5 years from 1999 (one every 3 years, the last to today) and one account from 1999

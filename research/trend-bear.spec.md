@@ -22,15 +22,20 @@ Prices on close: a signal is read on a day's close and its trade is made at that
 - `crash_step_every_days`: 10 days between steps (total spread of 40 days for 5 steps)
 - `crash_ends`: `trend_buy_sma_pct` above the `trend_sma_period` SMA (it ends when the price is back to the buy zone of the trend strategy, at this point the trend rules take over)
 - `crash_low`: the lowest close of the current crash substate (since the crash started, or since the price fell back below the previous `crash_low`).
+- `crash_point`: the close on the day the crash is detected.
+- `crash_leg1_pct`: 50% Share of the cash the first leg's steps invest, measured at its first step.
+- `crash_leg2_pct`: 20% The drop below the `crash_point` that starts a second leg, which invests all the cash.
 
 Variation tested and dropped: a crash below the highest close of the last 126 days instead of the SMA. It changed 4 of 9
 periods on QQQ and 3 on the DAX, by little either way (`research/trend-bear-conclusion.md`).
 
 ## Index
 
-Nasdaq 100 (QQQ) and German DAX
+Nasdaq 100 (QQQ), SPY and German DAX
 Prices from Yahoo Finance: QQQ's adjusted closes (dividends included), and before QQQ's first day (10 March 1999) the
 Nasdaq-100 index scaled to it, so that 1999 has an SMA 200; the DAX (^GDAXI), a total-return index.
+
+I will invest 30% spy, 30% dax and 40% qqq. But the tests are run on each index separately.
 
 ## Budget and deposits
 
@@ -40,9 +45,12 @@ Default budget for the tests:
 - Initial budget: 3000, on the first trading day.
 - Monthly deposits: 500, on the first trading day of each later month.
 
-The trades are made based on the available cash at the time of the trade. A trend buy invests all the cash. A bear step
-invests the cash divided by the steps left, so the last step invests all of it. For example, with 5 steps and 1000 of
-cash, the first step is 1000/5 = 200; if a deposit has brought the cash to 1300 by the second step, it is 1300/4 = 325.
+The trades are made based on the available cash at the time of the trade. A trend buy invests all the cash.
+
+A first-leg step invests the leg's budget left divided by the steps left: with 2000 of cash at the first step, the leg's
+budget is 50% = 1000, and each of the 5 steps buys 200. A second-leg step invests the cash divided by the steps left, so
+its last step invests all of it: with 1000 of cash, the first step is 1000/5 = 200; if a deposit has brought the cash to
+1300 by the second step, it is 1300/4 = 325.
 
 ## Test settings
 
@@ -81,11 +89,26 @@ The substates only describe the price. The steps follow their own schedule: once
 
 Bear market rules: A crash is detected, from the trend state only, when the price drops by `crash_pct` below the `crash_sma_period` SMA. By then the trend rules have already sold everything, so the bear starts in cash. At the first rebound, the first step is bought; the remaining steps follow every `crash_step_every_days` days, whatever the price and the substate, until all steps are invested or the bear market ends. The bear market ends when the price is back to the buy zone of the trend strategy (more than `trend_buy_sma_pct` above the SMA), at which point the trend rules take over the same day: the cash is bought unless the price is in the expensive zone. No sales in the bear state.
 
+### Two legs
+
+A bear plans for up to 2 crash legs, since a bear often falls again after a first rebound (2000–02, 2008).
+
+- **First leg**: its steps invest `crash_leg1_pct` of the cash held at its first step. The rest of the cash, and the
+  deposits during the bear, wait for a second leg.
+- **Second leg**: it starts when the close is `crash_leg2_pct` below the `crash_point`. The first leg's steps not yet
+  bought are dropped, and the bear goes back to the crash substate, with this close as the new `crash_low`. At the next
+  rebound a fresh `crash_rebound_steps` steps start and invest all the cash. There is no third leg.
+- **No second leg**: the cash left waits until the bear market ends, when the trend rules buy it.
+
+Tested: holding back half softens multi-leg bears for a small cost; a second leg at 20% gave QQQ more return and the
+same smaller falls as 25%, while 15% lost most of the protection (`research/trend-bear-conclusion.md`).
+
 ### Steps
 
 - A deposit while steps remain is not invested immediately, but is added to the available cash for the remaining steps to invest.
-- After the last step, each deposit is bought the day it arrives, until the bear market ends.
-- Each new bear market has `crash_rebound_steps` steps again.
+- After the second leg's last step, each deposit is bought the day it arrives, until the bear market ends. After the first
+  leg's last step, deposits wait for a second leg.
+- Each new bear market has `crash_rebound_steps` steps again, for its first leg.
 
 ### Start conditions
 
@@ -93,3 +116,5 @@ Define how the initial budget is invested. The state on the first day comes from
 
 - In a crash state, including a rebound that has broken back into a crash: wait for the rebound and then invest in steps according to the bear market rules.
 - In a rebound state: invest the first step immediately and then the remaining steps every `crash_step_every_days` days until all steps are invested or the bear market ends. The steps start again from `crash_rebound_steps`, as the budget is new.
+- The leg is the one the rules reached on the prices before the first day: in a first leg, its steps invest
+  `crash_leg1_pct` of the budget; in a second leg, all of it.

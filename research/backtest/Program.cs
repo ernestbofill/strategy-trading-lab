@@ -45,6 +45,9 @@ var perTrade = settings["perTrade"] is { } pt ? (decimal?)(decimal)pt : null; //
 var maxSteps = settings["tradesAStock"] is { } ts ? (int)ts : 1;
 var rulesJson = JsonDocument.Parse(settings["rules"]?.ToJsonString() ?? "{}");
 var rules = TestRules.For(template, rulesJson, new Budget(money.Budget, perTrade, maxSteps, money.MonthlyLimit));
+// "repeat": a comeback ends with its trade; a new beatdown from the highest close since then, and a new turn, buy again,
+// one trade each, up to "tradesAStock" (research only; the app buys one comeback a stock and then its later steps).
+if (settings["repeat"] is { } rp && (bool)rp && rules.Create is var once) rules = rules with { Create = bars => new Repeat(once(bars), bars, settings["rules"]?["drawdownPct"] is { } dd ? (decimal)dd : 30m) };
 var seed = settings["seed"] is { } s ? (ulong)s : DraftDraw.DefaultSeed;
 
 var cache = new Dictionary<string, TestAsset?>();
@@ -255,6 +258,37 @@ File.WriteAllText(Path.Combine(outDir, $"{name}-stocks.csv"), perStock.ToString(
 File.WriteAllText(Path.Combine(outDir, $"{name}-trades.csv"), tradesCsv.ToString());
 Console.WriteLine(md.ToString());
 return 0;
+
+/// <summary>
+/// The comeback again on a held stock. A comeback ends with its trade (Ernest, 2026-12-08); a new beatdown is a close at least
+/// <c>drawdownPct</c> below the highest close since that trade, and below the SMA 200. After it, the rules are asked as if
+/// nothing were held, and their next turn buys once more. No later steps: one trade a comeback.
+/// </summary>
+sealed class Repeat(IBuyRules inner, IReadOnlyList<PriceBar> bars, decimal drawdownPct) : IBuyRules
+{
+    readonly decimal?[] sma = Indicators.Sma([.. bars.Select(b => b.Close)], 200);
+    DateOnly? boughtOn;
+    bool beatenAgain;
+    decimal peak;
+    public int MinHistory => inner.MinHistory;
+    public int CooldownDays => inner.CooldownDays;
+    public int Length => inner.Length;
+
+    public RuleDecision Decide(int i, DayContext context)
+    {
+        if (!context.HasPosition) return inner.Decide(i, context);
+        var close = bars[i].Close;
+        if (boughtOn != context.LastBuyDay) (boughtOn, beatenAgain, peak) = (context.LastBuyDay, false, close);
+        if (bars[i].Date > context.LastBuyDay)
+        {
+            peak = Math.Max(peak, close);
+            if (sma[i] is { } down && close < down && close <= peak * (1 - drawdownPct / 100)) beatenAgain = true;
+        }
+        var decision = inner.Decide(i, context with { StepsBought = 0, Full = false });
+        if (beatenAgain && decision.Status == RuleStatus.BuySignal) return decision;
+        return decision with { Status = RuleStatus.Holding, WindowOpen = false };
+    }
+}
 
 /// <summary>A stock's rules, silenced on the days it is off the list: no buy or sell signal, so it is neither bought nor sold.</summary>
 sealed class Watched(IBuyRules inner, IReadOnlyList<PriceBar> bars, Func<DateOnly, bool> onList) : IBuyRules

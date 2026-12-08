@@ -1242,3 +1242,23 @@ Each list is kept only if, bought at the start and held, it ends at least 10% ab
 - **Profit is still lower than the list bought at the start** in 4 of 5 periods: less money is in, for less time.
 - **The filter is hindsight:** it stands for a picker who is right about the period's winners, not a rule the app can
   apply. It shows the comeback pays off only with stocks better than the average.
+
+### Repeat comebacks
+
+A comeback ends with its trade, and the stock stays watched. A new beatdown is a close 30% below the highest close since
+that trade, and below the SMA 200; the rules' next turn after it buys again, 200 each time, with no cap
+(`python research/nasdaq_draws.py --repeat [--edge 10]`, `out/comeback-nasdaq-draws-repeat.md` and `-edge10-repeat.md`).
+
+| Lists | Buys a period (20 stocks) | Comeback: IRR | QQQ, same days: IRR | Ahead of QQQ, same days | List at the start: IRR | QQQ at the start: IRR |
+|---|---|---|---|---|---|---|
+| Random, one comeback a stock | 15.6 | 16.8% | 16.6% | 14 of 25 | 13.7% | 15.7% |
+| Random, repeat comebacks | 38.9 | 23.8% | 16.7% | 20 of 25 | 13.7% | 15.7% |
+| 10% better, one comeback a stock | 15.5 | 21.5% | 16.7% | 20 of 25 | 17.7% | 15.7% |
+| 10% better, repeat comebacks | 38.4 | 25.1% | 16.7% | 24 of 25 | 17.7% | 15.7% |
+
+- **Repeats add 5 to 7 points a year** on random lists and 3.6 on the better ones, and on random lists they beat QQQ on
+  the same days by 7 points (0.2 with one comeback a stock). Only 2015–18 stays behind, with fewer falls to buy.
+- **They put more money in:** about 2.5 times the buys (9,600 to 12,200 a period in 2007–10, 2019–22 and 2023–26), so
+  the profit now beats the list bought at the start in 4 of 5 periods on random lists.
+- **A falling stock buys again and again:** a new 30% fall from the last high triggers each time, up to 7 buys of one stock
+  in 4 years (LUMN and NWL in 2023–26, EBAY and SLM in 2007–10). A cap on trades a stock would bound it; untested.

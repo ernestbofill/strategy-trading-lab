@@ -85,10 +85,12 @@ def main():
     ap.add_argument('--seed', type=int, default=20261208)
     ap.add_argument('--edge', type=float, default=0, help='Keep a list only if, bought at the start and held, it ends at '
                     'least this %% above the average Nasdaq member of the period; else draw again (a better-than-random picker).')
+    ap.add_argument('--repeat', action='store_true', help='A comeback ends with its trade; a new beatdown from the highest '
+                    'close since then, and a new turn, buy again, 1 trade each.')
     args = ap.parse_args()
     draft = json.loads((HERE / 'data' / 'draft.json').read_text(encoding='utf-8'))
     pools = {label: [c['symbol'] for c in p['eligible'] if exchange(c['symbol']) in NASDAQ] for label, p in draft.items()}
-    tag = f'-edge{args.edge:g}' if args.edge else ''
+    tag = (f'-edge{args.edge:g}' if args.edge else '') + ('-repeat' if args.repeat else '')
     growth, bar, tries = {}, {}, {}
     if args.edge:  # Each member's end value per 1 bought at the start; the bar is the period's average, plus the edge.
         for label, pool in pools.items():
@@ -115,7 +117,8 @@ def main():
         subprocess.run(['dotnet', 'run', '--project', str(HERE / 'backtest'), '--', str(HERE / 'settings' / 'comeback-leaders-8y-refresh27m.json'),
                         '--set', 'yearsAPeriod=4', '--set', 'periodCount=null', '--set', 'periodStep=null', '--set', 'refreshMonths=0',
                         '--set', f'draft=draft-nasdaq{tag}-{n}.json', '--set', f'perTrade={args.per_trade:g}',
-                        '--set', 'budget=1000000000', '--set', 'monthlyLimit=1000000000', '--name', f'comeback-nasdaq{tag}-{n}'],
+                        '--set', 'budget=1000000000', '--set', 'monthlyLimit=1000000000', '--name', f'comeback-nasdaq{tag}-{n}']
+                       + (['--set', 'repeat=true', '--set', 'tradesAStock=50'] if args.repeat else []),
                        check=True, stdout=subprocess.DEVNULL)
 
     rows, per_period, ndx = [], {}, {}
@@ -164,7 +167,11 @@ def main():
     picker = ([f'**A better-than-random picker:** a list is kept only if, bought at the start and held, it ends at least '
                f'{args.edge:g}% above the average Nasdaq member of the period (equal money in each); otherwise it is drawn again. '
                'Lists drawn for 5 kept: ' + ', '.join(f'{k} {v}' for k, v in tries.items()) + '.', ''] if args.edge else [])
-    md = ['# The comeback on random Nasdaq lists' + (f', {args.edge:g}% better than average' if args.edge else ''), '',
+    picker += (['**Repeat comebacks:** a comeback ends with its trade, and the stock stays watched: a '
+                'new beatdown (a close 30% below its highest close since the buy, and below the SMA 200), then a new turn, buys again, '
+                f'{args.per_trade:,.0f} each time. *Buys* counts every trade.', ''] if args.repeat else [])
+    md = ['# The comeback on random Nasdaq lists' + (f', {args.edge:g}% better than average' if args.edge else '')
+          + (', repeat comebacks' if args.repeat else ''), '',
           f'From `research/nasdaq_draws.py` (seed {args.seed}). Per 4-year period, {args.draws} random lists of {args.size} stocks '
           'from the drawable S&P 500 members listed on the Nasdaq (Yahoo\'s exchange today). The comeback rules of '
           '`settings/comeback-leaders-8y-refresh27m.json`, every signal paid, '

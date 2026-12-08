@@ -210,16 +210,16 @@ One account from 2007: Trend + Bear 9.6% (9.0% after tax) and 221,130 of profit 
 
 ## With the costs of eToro's ETFs
 
-Each index as the ETF in the spec, with its TER taken from the units held and the high end of the spec's spread estimate
-paid on each trade (`out/trend-bear-tests.md`, section 8). QQQ's and SPY's prices already carry their own fees, so only the
-difference is added. FLRK.L isn't on eToro; the same fund trades as FLXK.DE.
+Each index as the ETF in the spec, with its TER taken from the units held and a margin over eToro's spread paid on each
+trade (`out/trend-bear-tests.md`, section 8). QQQ's and SPY's prices already carry their own fees, so only the
+difference is added.
 
 | ETF | TER (added) | Spread a trade | Always in | Trend + Bear | After tax | Worst year | Largest fall |
 |---|---|---|---|---|---|---|---|
 | CNDX.L (QQQ) | 0.30% (0.10%) | 0.08% | 13.2% | 12.8% | 12.3% | −21% (2000) | −64% |
 | CSPX.L (SPY) | 0.07% (0) | 0.06% | 10.1% | 10.9% | 10.5% | −16% (2022) | −27% |
 | CG1.PA (DAX) | 0.10% | 0.12% | 7.2% | 10.1% | 9.5% | −17% (2002) | −40% |
-| FLXK.DE (KOSPI, from 2007) | 0.09% | 0.15% | 8.0% | 8.5% | 8.0% | −14% (2012) | −37% |
+| FLXK.L (KOSPI, from 2007) | 0.09% | 0.15% | 8.0% | 8.5% | 8.0% | −14% (2012) | −37% |
 
 Average IRR over the periods; worst year and largest fall of Trend + Bear.
 

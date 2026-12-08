@@ -311,14 +311,14 @@ One account, 2007 to today:
 
 ## 8. With the costs of eToro's ETFs
 
-Each index as the ETF Ernest would buy on eToro, with its TER and spread. *TER* is taken from the units held, by calendar day; QQQ's and SPY's adjusted closes already carry their own fees (0.20% and 0.0945%), so only the difference is added (CSPX.L's 0.07% is below SPY's: none). *Spread*: the high end of the spec's estimate, paid on each buy and sale; eToro's live spreads on 8 December 2026 at midday were lower (CNDX.L 0.03%, CSPX.L 0.02%, CG1.PA 0.02%, FLXK.DE 0.12%). FLRK.L isn't on eToro; the same fund trades there as FLXK.DE (Xetra, euros). The KOSPI stands in for FTSE Korea. *Before*: the costs of the sections above.
+Each index as the ETF Ernest would buy on eToro, with its TER and spread. *TER* is taken from the units held, by calendar day; QQQ's and SPY's adjusted closes already carry their own fees (0.20% and 0.0945%), so only the difference is added (CSPX.L's 0.07% is below SPY's: none). *Spread*: the spec's margin over eToro's spread, paid on each buy and sale; eToro's live spreads on 8 December 2026 at midday were lower (CNDX.L 0.03%, CSPX.L 0.02%, CG1.PA 0.02%, FLXK.L 0.13%). The KOSPI stands in for FTSE Korea. *Before*: the costs of the sections above.
 
 | Index | ETF | TER | Fee added | Spread a trade | From |
 |---|---|---|---|---|---|
 | QQQ | CNDX.L | 0.30% | 0.10% | 0.08% | 1999 |
 | SPY | CSPX.L | 0.07% | 0.00% | 0.06% | 1999 |
 | DAX | CG1.PA | 0.10% | 0.10% | 0.12% | 1999 |
-| KOSPI | FLXK.DE | 0.09% | 0.09% | 0.15% | 2007 |
+| KOSPI | FLXK.L | 0.09% | 0.09% | 0.15% | 2007 |
 
 | Index | Line | Average IRR | After tax | Profit | After tax | Worst year | Largest fall |
 |---|---|---|---|---|---|---|---|
@@ -334,10 +334,10 @@ Each index as the ETF Ernest would buy on eToro, with its TER and spread. *TER* 
 | DAX (CG1.PA) | Always in | 7.2% | 7.2% | 62,774 | 62,774 | -44% (2002) | -73% |
 | DAX (CG1.PA) | Trend + Bear, before | 10.4% | 9.8% | 92,507 | 86,929 | -17% (2002) | -39% |
 | DAX (CG1.PA) | Trend + Bear | 10.1% | 9.5% | 89,766 | 84,368 | -17% (2002) | -40% |
-| KOSPI (FLXK.DE) | Always in, before | 8.2% | 8.2% | 51,923 | 51,923 | -41% (2008) | -55% |
-| KOSPI (FLXK.DE) | Always in | 8.0% | 8.0% | 50,923 | 50,923 | -41% (2008) | -55% |
-| KOSPI (FLXK.DE) | Trend + Bear, before | 8.8% | 8.3% | 58,915 | 55,456 | -14% (2012) | -37% |
-| KOSPI (FLXK.DE) | Trend + Bear | 8.5% | 8.0% | 56,657 | 53,301 | -14% (2012) | -37% |
+| KOSPI (FLXK.L) | Always in, before | 8.2% | 8.2% | 51,923 | 51,923 | -41% (2008) | -55% |
+| KOSPI (FLXK.L) | Always in | 8.0% | 8.0% | 50,923 | 50,923 | -41% (2008) | -55% |
+| KOSPI (FLXK.L) | Trend + Bear, before | 8.8% | 8.3% | 58,915 | 55,456 | -14% (2012) | -37% |
+| KOSPI (FLXK.L) | Trend + Bear | 8.5% | 8.0% | 56,657 | 53,301 | -14% (2012) | -37% |
 
 One account, from the first year to today (spread paid in the last column; the TER is in the returns):
 
@@ -355,8 +355,8 @@ One account, from the first year to today (spread paid in the last column; the T
 | DAX (CG1.PA) | Always in | 7.7% | 7.7% | 416,045 | 416,045 | 205 | -73% |
 | DAX (CG1.PA) | Trend + Bear, before | 9.7% | 8.4% | 668,415 | 590,814 | 0 | -39% |
 | DAX (CG1.PA) | Trend + Bear | 9.5% | 8.1% | 630,993 | 557,653 | 10,861 | -40% |
-| KOSPI (FLXK.DE) | Always in, before | 8.4% | 8.4% | 187,666 | 187,666 | 0 | -55% |
-| KOSPI (FLXK.DE) | Always in | 8.3% | 8.3% | 183,997 | 183,997 | 184 | -55% |
-| KOSPI (FLXK.DE) | Trend + Bear, before | 9.6% | 9.0% | 234,113 | 221,130 | 0 | -39% |
-| KOSPI (FLXK.DE) | Trend + Bear | 9.3% | 8.7% | 222,127 | 209,790 | 4,091 | -41% |
+| KOSPI (FLXK.L) | Always in, before | 8.4% | 8.4% | 187,666 | 187,666 | 0 | -55% |
+| KOSPI (FLXK.L) | Always in | 8.3% | 8.3% | 183,997 | 183,997 | 184 | -55% |
+| KOSPI (FLXK.L) | Trend + Bear, before | 9.6% | 9.0% | 234,113 | 221,130 | 0 | -39% |
+| KOSPI (FLXK.L) | Trend + Bear | 9.3% | 8.7% | 222,127 | 209,790 | 4,091 | -41% |
 

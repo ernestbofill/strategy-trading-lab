@@ -121,17 +121,18 @@ tickers:
 - CNDX.L for nasdaq
 - CSPX.L for S&P 500
 - CG1.PA for DAX
-- FLRK.L for KOSPI
+- FLXK.L for KOSPI
 
 USD cash gives 3% on etoro so I'll use USD tickers except for the DAX, which is in euros.
 
-| Index / Region | Ticker (Exchange) | Trading Currency | Annual TER | Est. Market Spread (% / per 1,000) |
+| Index / Region | Ticker (Exchange) | Trading Currency | Annual TER | eToro spread (bid–ask) |
 | :--- | :--- | :--- | :--- | :--- |
-| **Nasdaq-100** | **CNDX.L** (LSE) | **USD** | **0.30%** | ~0.04% – 0.08% (~$0.40 – $0.80) |
-| **S&P 500** *(Physical)* | **CSPX.L** (LSE) | **USD** | **0.07%** | ~0.03% – 0.06% (~$0.30 – $0.60) |
-| **S&P 500** *(Swap)* | **SP5C.L** (LSE) / **SP5C.PA** (Paris) | **USD** / **EUR** | **0.05%** | ~0.05% – 0.10% (~0.50 – 1.00) |
-| **DAX 40** | **CG1.PA** (Euronext Paris) | **EUR** | **0.10%** | ~0.06% – 0.12% (~€0.60 – €1.20) |
-| **KOSPI / Korea** | **FLXK** (Xetra) / **FLRK.L** (LSE) | **EUR** / **USD** | **0.09%** | ~0.10% – 0.15% (~1.00 – 1.50) |
+| **Nasdaq-100** | **CNDX.L** (LSE) | **USD** | **0.30%** | 0.01% – 0.03% |
+| **S&P 500** *(Physical)* | **CSPX.L** (LSE) | **USD** | **0.07%** | 0.01% – 0.02% |
+| **S&P 500** *(Swap)* | **SP5C.L** (LSE) / **SP5C.PA** (Paris) | **USD** / **EUR** | **0.05%** | 0.06% / 0.41% |
+| **DAX 40** | **CG1.PA** (Euronext Paris) | **EUR** | **0.10%** | 0.02% |
+| **KOSPI / Korea** | **FLXK.L** (LSE) / **FLXK.DE** (Xetra) | **USD** / **EUR** | **0.09%** | 0.13% / 0.12% |
 
-On eToro (checked 2026-12-08): FLRK.L isn't listed; the same fund trades as FLXK.DE (Xetra, EUR, whole units only).
-Live spreads at midday: CNDX.L 0.03%, CSPX.L 0.02%, CG1.PA 0.02%, FLXK.DE 0.12%.
+Spreads from eToro's quotes on 8 December 2026 at midday, two quotes 5 minutes apart. They widen at the open, the close
+and in a crash. The tests charge more on each trade, as a margin: 0.08% on CNDX.L, 0.06% on CSPX.L, 0.12% on CG1.PA and
+0.15% on FLXK.L. FLXK.DE trades in whole units only.

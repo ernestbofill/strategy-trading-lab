@@ -257,12 +257,12 @@ def main():
     md += ["## 8. With the costs of eToro's ETFs", '',
            'Each index as the ETF Ernest would buy on eToro, with its TER and spread. *TER* is taken from the units held, by '
            "calendar day; QQQ's and SPY's adjusted closes already carry their own fees (0.20% and 0.0945%), so only the "
-           "difference is added (CSPX.L's 0.07% is below SPY's: none). *Spread*: the high end of the spec's estimate, paid on "
+           "difference is added (CSPX.L's 0.07% is below SPY's: none). *Spread*: the spec's margin over eToro's spread, paid on "
            "each buy and sale; eToro's live spreads on 8 December 2026 at midday were lower (CNDX.L 0.03%, CSPX.L 0.02%, "
-           "CG1.PA 0.02%, FLXK.DE 0.12%). FLRK.L isn't on eToro; the same fund trades there as FLXK.DE (Xetra, euros). "
+           "CG1.PA 0.02%, FLXK.L 0.13%). "
            'The KOSPI stands in for FTSE Korea. *Before*: the costs of the sections above.', '']
     etfs = [('QQQ', 'CNDX.L', 0.30, 0.10, 0.08, 1999), ('SPY', 'CSPX.L', 0.07, 0.0, 0.06, 1999),
-            ('DAX', 'CG1.PA', 0.10, 0.10, 0.12, 1999), ('KOSPI', 'FLXK.DE', 0.09, 0.09, 0.15, 2007)]
+            ('DAX', 'CG1.PA', 0.10, 0.10, 0.12, 1999), ('KOSPI', 'FLXK.L', 0.09, 0.09, 0.15, 2007)]
     md.append(md_table(['Index', 'ETF', 'TER', 'Fee added', 'Spread a trade', 'From'],
                        [[NAME.get(ix, ix), t, f'{ter:.2f}%', f'{add:.2f}%', f'{sp:.2f}%', str(y)] for ix, t, ter, add, sp, y in etfs]))
     md.append('')

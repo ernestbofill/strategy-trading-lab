@@ -293,7 +293,9 @@ def main():
            'still to buy are dropped, 1,000 of outside money is added that day, and after a new 5% rebound from the new low '
            '5 steps invest all the cash; deposits after them are bought on arrival. Nothing is held back for it. The 1,000 '
            'counts as money put in (in the IRR and the profit) and is left out of the worst year and the largest fall. No '
-           'TER or spread: the costs of section 1. QQQ, the DAX, SPY and the Nikkei from 1999, the KOSPI from 2007 (cost 0).', '']
+           'TER or spread: the costs of section 1. QQQ, the DAX, SPY and the Nikkei from 1999, the KOSPI from 2007 (cost 0). '
+           'The bars, as a/b/c: the crash a% below the SMA 200, the second leg b% below the close that set off the crash, '
+           'the third leg c% below the close that started the second leg.', '']
     rows, rows_full, events = [], [], []
     for index in ('QQQ', 'DAX', 'SPY', 'N225', 'KOSPI'):
         if index == 'KOSPI':
@@ -302,8 +304,10 @@ def main():
         else:
             (days, close), cost, first = data[index], COST[index], 1999
         name_i = NAME.get(index, index)
-        for name, mode, over in (('Always in', 'hold', {}), ('Trend + Bear (two legs)', 'rules', {}),
-                                 ('Third leg', 'rules', dict(LEG3_DROP=20.0))):
+        for name, mode, over in (('Always in', 'hold', {}), ('Trend + Bear (two legs, 25/20)', 'rules', {}),
+                                 ('Third leg, 25/20/20', 'rules', dict(LEG3_DROP=20.0)),
+                                 ('Third leg, 20/15/10', 'rules', dict(CRASH=20.0, LEG2_DROP=15.0, LEG3_DROP=10.0)),
+                                 ('Third leg, 25/10/10', 'rules', dict(LEG2_DROP=10.0, LEG3_DROP=10.0))):
             per, full = evaluate(days, close, cost, mode, first=first, **over)
             sm = summary(per)
             hit = [r for r in per if r['extra']]

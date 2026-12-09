@@ -101,6 +101,8 @@ Tested: holding back half softens multi-leg bears for a small cost; a second leg
 same smaller falls as 25%, while 15% lost most of the protection (`research/trend-bear-conclusion.md`).
 A third leg (20% below the second leg's start, all the cash plus 1,000 of outside money) fired 3 times in 27 years on
 5 indexes and changed the results by 0.1 points at most, so it isn't in the spec.
+Tighter bars with a third leg (crash/second/third at 20/15/10 or 25/10/10) asked for up to 3,000 and made QQQ's
+falls in 2000–02 worse (largest fall −68% to −72%), so the spec keeps 25/20 and two legs.
 
 ### Steps
 

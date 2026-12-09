@@ -288,6 +288,43 @@ The spec plus a third leg: a close 20% below the one that started the second leg
   its low, and its worst year and largest fall get a point worse.
 - **Not worth a rule.** It fires too rarely to test and does no better than the spec. Keep the spec at two legs.
 
+### Tighter bars: 20/15/10 and 25/10/10
+
+As a/b/c: the crash a% below the SMA 200, the second leg b% below the crash's first close, the third c% below the close
+that started the second leg. Each third leg adds 1,000 and spends all the cash.
+
+| Index | Bars | Average IRR | After tax | Worst year | Largest fall | Periods with a third leg, extra put in | One account: IRR | Extra put in |
+|---|---|---|---|---|---|---|---|---|
+| QQQ | **25/20 (the spec)** | **12.8%** | **12.3%** | **−21% (2000)** | **−64%** | | **11.9%** | |
+| QQQ | 25/20/20 | 12.8% | 12.2% | −23% (2001) | −65% | 1 of 9, 1,000 | 11.9% | 1,000 |
+| QQQ | 20/15/10 | 12.2% | 11.7% | −33% (2001) | −72% | 4 of 9, 5,000 | 11.6% | 3,000 |
+| QQQ | 25/10/10 | 12.8% | 12.2% | −30% (2001) | −68% | 4 of 9, 5,000 | 11.8% | 3,000 |
+| DAX | **25/20 (the spec)** | **10.4%** | **9.8%** | **−17% (2002)** | **−39%** | | **9.7%** | |
+| DAX | 25/20/20 | 10.4% | 9.9% | −17% (2002) | −39% | 2 of 9, 2,000 | 9.8% | 1,000 |
+| DAX | 20/15/10 | 10.2% | 9.6% | −15% (2002) | −42% | 4 of 9, 5,000 | 9.6% | 3,000 |
+| DAX | 25/10/10 | 10.3% | 9.7% | −16% (2002) | −39% | 4 of 9, 4,000 | 9.6% | 2,000 |
+| SPY | **25/20 (the spec)** | **10.8%** | **10.3%** | **−16% (2022)** | **−27%** | | **9.6%** | |
+| SPY | 20/15/10 | 10.5% | 10.1% | −16% (2022) | −29% | 2 of 9, 2,000 | 9.4% | 1,000 |
+| SPY | 25/10/10 | 10.7% | 10.3% | −16% (2022) | −29% | 2 of 9, 2,000 | 9.5% | 1,000 |
+| Nikkei 225 | **25/20 (the spec)** | **4.6%** | **4.3%** | **−15% (2011)** | **−38%** | | **4.8%** | |
+| Nikkei 225 | 20/15/10 | 4.8% | 4.6% | −15% (2011) | −38% | 2 of 9, 2,000 | 5.2% | 1,000 |
+| Nikkei 225 | 25/10/10 | 4.6% | 4.3% | −15% (2011) | −38% | 2 of 9, 2,000 | 4.8% | 1,000 |
+| KOSPI | **25/20 (the spec)** | **8.8%** | **8.3%** | **−14% (2012)** | **−37%** | | **9.6%** | |
+| KOSPI | 20/15/10 | 8.9% | 8.3% | −14% (2012) | −37% | 1 of 6, 1,000 | 9.6% | 1,000 |
+| KOSPI | 25/10/10 | 8.9% | 8.3% | −14% (2012) | −37% | 1 of 6, 1,000 | 9.6% | 1,000 |
+
+SPY and the KOSPI had no third leg at 25/20/20, so it equals the spec there.
+
+- **Tighter bars ask for more money:** up to 3,000 in 27 years in one account (QQQ and the DAX), and a third leg in 4 of 9
+  periods on QQQ and the DAX. 25/20/20 asked for 1,000 at most.
+- **They spend the cash too early on QQQ.** In 2000–01 both later legs come within 3 months of the crash (third legs on
+  20 December 2000 and 20 February 2001), 20 months before the October 2002 low, so
+  the worst year goes from −21% to −30% or −33% and the largest fall from −64% to −68% or −72%. 20/15/10 also loses 0.6
+  points of IRR.
+- **Elsewhere they change little:** the DAX and SPY lose 0.1 to 0.3 points, the Nikkei and the KOSPI gain 0.1 to 0.2.
+- **Keep 25/20 with two legs.** Neither tighter set beats it on QQQ, the largest weight in the plan, and both weaken its
+  protection in a long bear like 2000–02.
+
 ## Variants: a broken rebound pauses the steps
 
 A close below the crash low pauses the steps, with the count kept, until a new 5% rebound from the new low. *Pause*: that

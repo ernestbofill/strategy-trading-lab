@@ -48,6 +48,11 @@ LEG3_DROP = None  # A third leg (None: none, the spec): a close this % below the
 LEG3_EXTRA = 1000.0
 DEPOSITS_AFTER = 'leg2'  # After a leg's last step, a deposit is bought on arrival after leg 2's only ('leg2', the
 # spec), after either leg's ('both': after leg 1 only the deposit, the held-back cash still waits) or after neither ('none').
+LADDER = None  # A price ladder instead of the legs (None: the spec): one step at each of these % below the SMA 200 of
+# the crash's first day, each investing the cash divided by the steps left (weighted by LADDER_WEIGHTS), no rebound or
+# days between steps; deposits after the last step wait for the bear's end.
+LADDER_BUY_AFTER = False  # True: after the ladder's 5th step, each deposit is bought the day it arrives.
+LADDER_WEIGHTS = None  # None: equal; else one weight a step, each step buying cash * w / (sum of the weights left).
 END_SMA = 'now'  # The bear ends 3% above the SMA 200 of the day ('now', the spec) or of the crash's first day ('crash').
 MIX = 70  # Stock share of the 'mix' line (trend_bear_tests.py).
 TER = 0.0  # Yearly fund fee %, taken from the units held by calendar day (trend_bear_tests.py, eToro's ETFs).
@@ -142,6 +147,7 @@ def run(days, close, sma, i0, i1, cost, a, mode, log=None):
                     state = 'crash'
                 steps_left, pool = STEPS, None
                 next_step = i if state == 'rebound' else None
+                rung = 0  # A ladder buys the steps the price is already past.
         elif i > i0 and days[i].month != days[i - 1].month:
             dep = a.monthly
         if i >= i0:
@@ -175,7 +181,11 @@ def run(days, close, sma, i0, i1, cost, a, mode, log=None):
                 sell(i, 'trend down')
             if mode == 'rules' and c <= s * (1 - CRASH / 100):
                 state, low, steps_left, next_step, last_step = 'crash', c, STEPS, None, None
-                leg, crash_px, pool, crash_sma = 1, c, None, s
+                leg, crash_px, pool, crash_sma, rung = 1, c, None, s, 0
+                while LADDER and rung < len(LADDER) and c <= crash_sma * (1 - LADDER[rung] / 100):  # The crash day's steps.
+                    w = LADDER_WEIGHTS or [1] * len(LADDER)
+                    buy(cash * w[rung] / sum(w[rung:]), i, f'bear step {rung + 1} ({LADDER[rung]:g}% below the SMA)')
+                    rung += 1
                 if log is not None and i >= i0:
                     log.append(dict(mode=mode, day=days[i], side='', why='crash', price=round(c, 4)))
             elif s * (1 + BUY / 100) < c <= s * (1 + CHASE / 100):
@@ -187,6 +197,13 @@ def run(days, close, sma, i0, i1, cost, a, mode, log=None):
                     log.append(dict(mode=mode, day=days[i], side='', why='bear ends', price=round(c, 4)))
                 if c <= s * (1 + CHASE / 100):
                     buy(cash, i, 'trend up')
+            elif LADDER:
+                while rung < len(LADDER) and c <= crash_sma * (1 - LADDER[rung] / 100):
+                    w = LADDER_WEIGHTS or [1] * len(LADDER)
+                    buy(cash * w[rung] / sum(w[rung:]), i, f'bear step {rung + 1} ({LADDER[rung]:g}% below the SMA)')
+                    rung += 1
+                if LADDER_BUY_AFTER and rung == len(LADDER):
+                    buy(cash, i, 'deposit after the steps')
             else:
                 if LEG1_CASH and leg == 1 and c <= crash_px * (1 - LEG2_DROP / 100):  # The second leg: a fresh crash, all the cash.
                     state, low, steps_left, next_step, last_step, shadow = 'crash', c, STEPS, None, None, None

@@ -50,6 +50,9 @@ dividends there.
    3 points a year: the index went sideways for years, and the rules sold and bought back at a loss.
 4. **It is crash insurance, not a better engine.** The edge comes from the crash periods; in rising ones it trails by 1 to 7
    points.
+5. **Out of sample, the protection holds and the return doesn't.** On four markets it was never tuned on (the UK, France,
+   Sweden, European tech) it halves the worst year and cuts the largest fall by 8 to 26 points, but the one account from
+   1999 earns 1.4 to 6.3 points a year less than always in (see *Out of sample*). Expect a cost in return, not an edge.
 
 ## Each period
 
@@ -231,6 +234,46 @@ Average IRR over the periods; worst year and largest fall of Trend + Bear.
   year, for both lines), eToro's currency conversion if the account's cash is in another currency, and FTSE Korea's
   difference from the KOSPI.
 
+## Out of sample: markets the rules were not tuned on
+
+The rules were tuned on QQQ and the DAX, so their edge may be overfitted. The spec, unchanged, on four other markets
+against the same deposits always in the same fund (`out/trend-bear-tests.md`, section 12):
+
+- **UK, France, Sweden** (for the Nordics): iShares' MSCI country funds EWU, EWQ and EWD, in dollars, from 1999.
+  Yahoo's Nordic indexes stop in 2015, so Sweden, the largest Nordic market, stands in.
+- **European tech:** iShares STOXX Europe 600 Technology (EXV3.DE), in euros, from 2009. It starts in 2008, so it has no
+  2000–02 bubble.
+- **Prices and costs:** dividends and the fund fee are in the prices, and each trade costs 0.1%.
+
+| Fund | Line | Average IRR | After tax | Worst year | Largest fall | Ahead | One account: IRR | After tax | Largest fall |
+|---|---|---|---|---|---|---|---|---|---|
+| UK | Always in | 6.2% | 6.2% | −46% (2008) | −64% | | 5.9% | 5.9% | −64% |
+| UK | **Trend + Bear** | **6.9%** | **6.7%** | **−16% (2000)** | **−38%** | **6 of 9** | **4.4%** | **3.7%** | **−38%** |
+| France | Always in | 6.5% | 6.5% | −42% (2008) | −61% | | 6.1% | 6.1% | −61% |
+| France | **Trend + Bear** | **7.3%** | **6.9%** | **−16% (2016)** | **−42%** | **4 of 9** | **4.7%** | **3.4%** | **−42%** |
+| Sweden | Always in | 9.4% | 9.4% | −47% (2008) | −74% | | 8.1% | 8.1% | −74% |
+| Sweden | **Trend + Bear** | **8.2%** | **7.9%** | **−25% (2016)** | **−52%** | **3 of 9** | **4.5%** | **3.4%** | **−52%** |
+| Europe tech | Always in | 10.2% | 10.2% | −28% (2022) | −40% | | 10.7% | 10.7% | −40% |
+| Europe tech | **Trend + Bear** | **5.0%** | **4.6%** | **−18% (2025)** | **−32%** | **1 of 5** | **4.4%** | **3.0%** | **−33%** |
+
+For comparison, in sample (one account from 1999): the DAX 9.7% against 7.8%, QQQ 11.9% against 14.1%, SPY 9.6% against
+10.7%, and the KOSPI from 2007 9.6% against 8.4%.
+
+- **The protection holds.** On every market the worst year is 16% to 25% instead of 28% to 47%. The largest fall is 8 to
+  26 points smaller.
+- **The return doesn't.** Over 5-year periods the UK and France gain 0.7 and 0.8 points, Sweden loses 1.2 and European
+  tech 5.2. As one account from 1999 it loses everywhere, by 1.4 to 6.3 points a year, and more after tax, because each
+  sale realizes gains.
+- **Why the long account loses more than the periods:**
+  - Each 5-year period starts with fresh money, so a crash in it weighs heavily.
+  - Over 27 years the repeated sales and buy-backs add up: each one sells below the SMA and buys back 3% above it.
+  - After every sale the cash waits for the trend.
+- **European tech is the worst fit:** a strong rise since 2009 with short falls. The trend rules sold 18 times, each
+  sale bought back higher, and only 2020 and 2022 were deep enough for a bear.
+- **So the edge on the DAX and the KOSPI is partly luck of the sample.** Treat Trend + Bear as insurance: over 27 years it cost
+  1.4 to 3.6 points a year on these broad markets and 6.3 on a steadily rising one, for falls about a third smaller and
+  worst years about half as deep. QQQ and SPY, in sample, show the same.
+
 ## Two crash legs
 
 The spec against one leg (all the cash in the first leg's 5 steps) and against a second leg at 25% or 15% below the crash
@@ -407,7 +450,8 @@ days after the last one (`out/trend-bear-tests.md`, section 4).
 ## Limits of the tests
 
 - **One index carries the case:** the DAX, over 27 years and three big crashes (2000–03, 2008, 2020). 4 of 9 periods
-  ahead is little evidence, and the periods overlap.
+  ahead is little evidence, and the periods overlap. On four markets it was not tuned on, the return edge is gone (see
+  *Out of sample*).
 - **Costs are the ETFs' TER and an estimated spread** (see *With the costs of eToro's ETFs*); the other sections use 0.15%
   a trade on QQQ and SPY and 0 on the DAX, the Nikkei and the KOSPI.
 - **Trades at the signal day's close.** A real order fills later; the test with trades a day late changes little.

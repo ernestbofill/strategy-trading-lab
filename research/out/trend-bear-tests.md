@@ -595,3 +595,39 @@ One account, from the first year to today:
 | KOSPI | Bought after either leg | 9.6% | 9.0% | 234,172 | 221,182 | -14% (2012) | -39% |
 | KOSPI | Wait after either leg | 9.5% | 8.9% | 232,873 | 220,028 | -14% (2012) | -39% |
 
+## 12. Out of sample: indexes the rules were not tuned on
+
+The spec's rules, unchanged, on four markets they were never tuned on, against the same deposits always in the same fund. iShares' MSCI country funds for the UK (EWU), France (EWQ) and Sweden (EWD, for the Nordics; Yahoo's Nordic indexes stop in 2015), in dollars from 1999; iShares STOXX Europe 600 Technology (EXV3.DE) for European tech, in euros from 2009, as it starts in 2008. Their prices include dividends and the fund fee. Costs 0.1% a trade. Same measures as section 1; *Ahead*: periods where Trend + Bear has the higher IRR.
+
+| Fund | Line | Average IRR | After tax | Profit | After tax | Worst year | Largest fall | Ahead |
+|---|---|---|---|---|---|---|---|---|
+| UK (EWU) | Always in | 6.2% | 6.2% | 51,978 | 51,978 | -46% (2008) | -64% |  |
+| UK (EWU) | Trend only | 6.3% | 6.1% | 56,678 | 54,827 | -16% (2000) | -29% | 6 of 9 |
+| UK (EWU) | Trend + Bear | 6.9% | 6.7% | 63,050 | 60,880 | -16% (2000) | -38% | 6 of 9 |
+| France (EWQ) | Always in | 6.5% | 6.5% | 58,295 | 58,295 | -42% (2008) | -61% |  |
+| France (EWQ) | Trend only | 6.0% | 5.7% | 60,397 | 57,298 | -16% (2016) | -38% | 3 of 9 |
+| France (EWQ) | Trend + Bear | 7.3% | 6.9% | 72,962 | 69,450 | -16% (2016) | -42% | 4 of 9 |
+| Sweden (EWD) | Always in | 9.4% | 9.4% | 90,034 | 90,034 | -47% (2008) | -74% |  |
+| Sweden (EWD) | Trend only | 6.9% | 6.6% | 66,648 | 64,220 | -25% (2016) | -40% | 3 of 9 |
+| Sweden (EWD) | Trend + Bear | 8.2% | 7.9% | 80,395 | 77,339 | -25% (2016) | -52% | 3 of 9 |
+| Europe tech (EXV3.DE) | Always in | 10.2% | 10.2% | 52,664 | 52,664 | -28% (2022) | -40% |  |
+| Europe tech (EXV3.DE) | Trend only | 4.5% | 4.1% | 22,395 | 20,333 | -18% (2025) | -32% | 0 of 5 |
+| Europe tech (EXV3.DE) | Trend + Bear | 5.0% | 4.6% | 25,051 | 22,796 | -18% (2025) | -32% | 1 of 5 |
+
+One account, from the first year to today:
+
+| Fund | Line | IRR | After tax | Profit | After tax | Worst year | Largest fall |
+|---|---|---|---|---|---|---|---|
+| UK (EWU) | Always in | 5.9% | 5.9% | 258,048 | 258,048 | -46% (2008) | -64% |
+| UK (EWU) | Trend only | 3.9% | 3.3% | 136,790 | 118,026 | -16% (2000) | -29% |
+| UK (EWU) | Trend + Bear | 4.4% | 3.7% | 166,123 | 142,557 | -16% (2000) | -38% |
+| France (EWQ) | Always in | 6.1% | 6.1% | 271,337 | 271,337 | -42% (2008) | -61% |
+| France (EWQ) | Trend only | 3.5% | 2.5% | 117,794 | 84,689 | -16% (2016) | -38% |
+| France (EWQ) | Trend + Bear | 4.7% | 3.4% | 178,515 | 132,035 | -16% (2016) | -42% |
+| Sweden (EWD) | Always in | 8.1% | 8.1% | 459,526 | 459,526 | -47% (2008) | -74% |
+| Sweden (EWD) | Trend only | 3.5% | 2.6% | 117,207 | 90,760 | -25% (2016) | -51% |
+| Sweden (EWD) | Trend + Bear | 4.5% | 3.4% | 170,676 | 132,998 | -25% (2016) | -52% |
+| Europe tech (EXV3.DE) | Always in | 10.7% | 10.7% | 214,339 | 214,339 | -28% (2022) | -40% |
+| Europe tech (EXV3.DE) | Trend only | 3.7% | 2.4% | 46,107 | 30,320 | -18% (2025) | -33% |
+| Europe tech (EXV3.DE) | Trend + Bear | 4.4% | 3.0% | 58,051 | 39,354 | -18% (2025) | -33% |
+

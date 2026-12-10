@@ -20,7 +20,7 @@ import bisect, datetime as dt, statistics
 from types import SimpleNamespace
 
 import trend_bear as tb
-from stl_data import OUT, md_table
+from stl_data import OUT, chart, md_table
 
 D = dt.date
 COST = {'QQQ': 0.15, 'DAX': 0.0, 'SPY': 0.15, 'N225': 0.0}
@@ -410,6 +410,31 @@ def main():
     md.append(md_table(['Index', 'Line', 'Average IRR', 'After tax', 'Profit', 'After tax', 'Worst year', 'Largest fall'], rows))
     md += ['', 'One account, from the first year to today:', '']
     md.append(md_table(['Index', 'Line', 'IRR', 'After tax', 'Profit', 'After tax', 'Worst year', 'Largest fall'], rows_full))
+    md.append('')
+    md += ['## 12. Out of sample: indexes the rules were not tuned on', '',
+           "The spec's rules, unchanged, on four markets they were never tuned on, against the same deposits always in the "
+           "same fund. iShares' MSCI country funds for the UK (EWU), France (EWQ) and Sweden (EWD, for the Nordics; Yahoo's "
+           'Nordic indexes stop in 2015), in dollars from 1999; iShares STOXX Europe 600 Technology (EXV3.DE) for European '
+           'tech, in euros from 2009, as it starts in 2008. Their prices include dividends and the fund fee. Costs 0.1% a '
+           'trade. Same measures as section 1; *Ahead*: periods where Trend + Bear has the higher IRR.', '']
+    rows, rows_full = [], []
+    for sym, label, first in (('EWU', 'UK (EWU)', 1999), ('EWQ', 'France (EWQ)', 1999), ('EWD', 'Sweden (EWD)', 1999),
+                              ('EXV3.DE', 'Europe tech (EXV3.DE)', 2009)):
+        bars = chart(sym, D(1985, 1, 1))[0]
+        days, close = [b['date'] for b in bars], [b['adj'] for b in bars]
+        res = {}
+        for name, mode in (('Always in', 'hold'), ('Trend only', 'trend'), ('Trend + Bear', 'rules')):
+            per, full = evaluate(days, close, 0.1, mode, first=first)
+            res[name] = per
+            sm = summary(per)
+            ahead = f'{sum(t["irr"] > h["irr"] for t, h in zip(per, res["Always in"]))} of {len(per)}' if mode != 'hold' else ''
+            rows.append([label, name, f'{sm["irr"]:.1%}', f'{sm["irr_after"]:.1%}', f'{sm["profit"]:,.0f}',
+                         f'{sm["profit_after"]:,.0f}', f'{sm["worst_year"][1]:+.0%} ({sm["worst_year"][0]})', f'{sm["dd_max"]:.0%}', ahead])
+            rows_full.append([label, name, f'{full["irr"]:.1%}', f'{full["irr_after"]:.1%}', f'{full["profit"]:,.0f}',
+                              f'{full["profit_after"]:,.0f}', f'{full["worst"][1]:+.0%} ({full["worst"][0]})', f'{full["max_dd"]:.0%}'])
+    md.append(md_table(['Fund', 'Line', 'Average IRR', 'After tax', 'Profit', 'After tax', 'Worst year', 'Largest fall', 'Ahead'], rows))
+    md += ['', 'One account, from the first year to today:', '']
+    md.append(md_table(['Fund', 'Line', 'IRR', 'After tax', 'Profit', 'After tax', 'Worst year', 'Largest fall'], rows_full))
     md.append('')
     (OUT / 'trend-bear-tests.md').write_text('\n'.join(md) + '\n', encoding='utf-8')
     print('Wrote research/out/trend-bear-tests.md')

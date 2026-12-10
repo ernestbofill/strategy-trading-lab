@@ -402,8 +402,8 @@ The same single leg with the crash line in between (section 14). Average IRR ove
 | The plan's mix, one account after tax | 9.2% | 9.4% | 9.0% | 8.8% | 8.8% |
 
 - **30% and 35% are not a middle ground.** On the plan's mix they lose 0.3 to 0.4 points against the spec, close to
-  40%'s 0.5, and on QQQ they keep most of one leg's deep fall in 2000–02 (−71% and −69% against −64%). Only 40% waits
-  long enough to skip QQQ's first buys in 2000–01.
+  40%'s 0.5, and on QQQ they keep most of one leg's deep fall in 2000–02 (−71% and −69% against −64%). Only 40%
+  gives QQQ a smaller fall than the spec.
 - **The results jump from one line to the next** (Brazil 9.5% at 30%, 13.0% at 35%; Israel 5.6% then 3.9%): each market
   has 1 to 5 bears, and a line decides which of them are bought. No crash line is a robust optimum.
 - **The simplest rule with the best return is one leg at 25%** (the spec before 2026-12-08): +0.2 points on the 14

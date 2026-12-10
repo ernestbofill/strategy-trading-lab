@@ -80,6 +80,40 @@ Random lists, cap 4:
 - **A cap of 3** cuts the 4th buy, which still caught most of the 2008–09 lows: −3.1 points on random lists.
 - **A cap of 4** costs 1.3 points on random lists and nothing on better ones, and a falling stock takes 800 at most.
 
+## Out of sample: S&P 500 members not on the Nasdaq
+
+The same test on stocks the Nasdaq results never saw: 5 random lists of 20 a period from the drawable S&P 500 members
+not listed on the Nasdaq (228 to 328 a period, mostly the NYSE), against the same stocks bought at the period's start
+(`python research/nasdaq_draws.py --market other [--repeat --cap 4]`, `out/comeback-sp500x-draws*.md`). SPY stands in
+for QQQ.
+
+| Period | Comeback, one a stock: IRR | Repeats, at most 4: IRR | The list at the start: IRR | SPY, same days (repeats) | SPY at the start |
+|---|---|---|---|---|---|
+| 2007–10 | 8.8% | 21.9% | 0.5% | 12.4% | −0.9% |
+| 2011–14 | 20.3% | 19.7% | 16.4% | 19.7% | 15.1% |
+| 2015–18 | 2.3% | −0.9% | 4.3% | 8.2% | 7.1% |
+| 2019–22 | 16.6% | 20.9% | 13.3% | 13.8% | 13.0% |
+| 2023–26 | 14.2% | 13.8% | 13.1% | 17.8% | 19.3% |
+| **All** | **12.5%** | **15.1%** | **9.6%** | **14.4%** | **10.7%** |
+
+Against the Nasdaq lists:
+
+| Lists | Comeback, one a stock | Repeats, at most 4 | The list at the start | Comeback ahead of the list (repeats) |
+|---|---|---|---|---|
+| Nasdaq | 16.8% | 22.5% | 13.7% | 20 of 25 |
+| S&P 500, not Nasdaq | 12.5% | 15.1% | 9.6% | 20 of 25 |
+
+- **The edge over the same stocks bought at the start holds:** +2.9 points with one comeback a stock (+3.1 on the
+  Nasdaq) and +5.5 with repeats (+8.8 on the Nasdaq), ahead in 19 and 20 of 25 lists.
+- **Repeats still add, but less:** +2.6 points over one comeback a stock, against +5.7 on the Nasdaq, with fewer trades
+  (31 a period against 36).
+- **It is not a better index fund here:** SPY bought on the same days earns 14.4%, close to the repeats' 15.1%, and
+  beats one comeback a stock (13.5% against 12.5%). On the Nasdaq the repeats beat QQQ on the same days by 5.7 points.
+- **The weak periods are the same:** 2015–18 (−0.9% with repeats, against 4.3% for the list held) and 2023–26, steady
+  rises with few deep falls.
+- **So the rules are not fitted to the Nasdaq:** buying after a 30% fall and a turn beats holding the same stocks in both
+  universes. Its size depends on how hard the stocks fall and come back, which favours the Nasdaq.
+
 ## Limits of the tests
 
 - **Hindsight in the better picker:** the 10% filter uses the period's own results. It stands for a picker who is right

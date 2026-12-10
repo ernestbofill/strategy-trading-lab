@@ -1,6 +1,8 @@
 """The comeback on random lists of Nasdaq stocks, every signal paid, against the same lists bought at the period's start.
 
-Usage: python research/nasdaq_draws.py [--draws 5] [--size 20] [--per-trade 200] [--seed 20261208]
+Usage: python research/nasdaq_draws.py [--market nasdaq|other] [--draws 5] [--size 20] [--per-trade 200] [--seed 20261208]
+
+--market other: the S&P 500 members not listed on the Nasdaq instead (NYSE and others), compared with SPY instead of QQQ.
 
 Per 4-year period (2007–10 to 2023–26, data/draft.json), `draws` random lists of `size` stocks from the period's drawable
 S&P 500 members listed on the Nasdaq (Yahoo's exchange today: NMS, NGM or NCM, from data/yahoo/search). Each list runs the
@@ -58,9 +60,9 @@ def held(symbols, start, end, per_trade):
     return put_in, value, xirr(sorted(flows))
 
 
-def nasdaq(buys, end):
-    """The same money into QQQ: buys is [(day, amount)], valued at QQQ's last close on or before end."""
-    bars = prices('QQQ')
+def nasdaq(buys, end, bench='QQQ'):
+    """The same money into the index fund: buys is [(day, amount)], valued at its last close on or before end."""
+    bars = prices(bench)
     days = [d for d, _ in bars]
     import bisect
     def close_on(d):
@@ -88,9 +90,14 @@ def main():
     ap.add_argument('--repeat', action='store_true', help='A comeback ends with its trade; a new beatdown from the highest '
                     'close since then, and a new turn, buy again, 1 trade each.')
     ap.add_argument('--cap', type=int, default=0, help='With --repeat: at most this many comebacks a stock (0: no cap).')
+    ap.add_argument('--market', choices=('nasdaq', 'other'), default='nasdaq', help='Draw from the S&P 500 members '
+                    'listed on the Nasdaq, or from the others (and compare with SPY).')
     args = ap.parse_args()
     draft = json.loads((HERE / 'data' / 'draft.json').read_text(encoding='utf-8'))
-    pools = {label: [c['symbol'] for c in p['eligible'] if exchange(c['symbol']) in NASDAQ] for label, p in draft.items()}
+    other = args.market == 'other'
+    market, bench, where = ('sp500x', 'SPY', 'not listed on the Nasdaq') if other else ('nasdaq', 'QQQ', 'listed on the Nasdaq')
+    listed = lambda sym: (exchange(sym) is not None and exchange(sym) not in NASDAQ) if other else exchange(sym) in NASDAQ
+    pools = {label: [c['symbol'] for c in p['eligible'] if listed(c['symbol'])] for label, p in draft.items()}
     tag = (f'-edge{args.edge:g}' if args.edge else '') + ('-repeat' if args.repeat else '') + (f'-cap{args.cap}' if args.repeat and args.cap else '')
     growth, bar, tries = {}, {}, {}
     if args.edge:  # Each member's end value per 1 bought at the start; the bar is the period's average, plus the edge.
@@ -111,20 +118,20 @@ def main():
     for n in range(1, args.draws + 1):
         drawn = {label: draw(label, pool) for label, pool in pools.items()}
         lists[n] = drawn
-        (HERE / 'data' / f'draft-nasdaq{tag}-{n}.json').write_text(json.dumps(
+        (HERE / 'data' / f'draft-{market}{tag}-{n}.json').write_text(json.dumps(
             {label: dict(start=draft[label]['start'], end=draft[label]['end'], partial=draft[label]['partial'],
-                         leaders=[dict(symbol=s, group='Nasdaq draw') for s in drawn[label]], eligible=[])
+                         leaders=[dict(symbol=s, group='Random draw') for s in drawn[label]], eligible=[])
              for label in drawn}, indent=1), encoding='utf-8')
         subprocess.run(['dotnet', 'run', '--project', str(HERE / 'backtest'), '--', str(HERE / 'settings' / 'comeback-leaders-8y-refresh27m.json'),
                         '--set', 'yearsAPeriod=4', '--set', 'periodCount=null', '--set', 'periodStep=null', '--set', 'refreshMonths=0',
-                        '--set', f'draft=draft-nasdaq{tag}-{n}.json', '--set', f'perTrade={args.per_trade:g}',
-                        '--set', 'budget=1000000000', '--set', 'monthlyLimit=1000000000', '--name', f'comeback-nasdaq{tag}-{n}']
+                        '--set', f'draft=draft-{market}{tag}-{n}.json', '--set', f'perTrade={args.per_trade:g}',
+                        '--set', 'budget=1000000000', '--set', 'monthlyLimit=1000000000', '--name', f'comeback-{market}{tag}-{n}']
                        + (['--set', 'repeat=true', '--set', f'tradesAStock={args.cap or 50}'] if args.repeat else []),
                        check=True, stdout=subprocess.DEVNULL)
 
     rows, per_period, ndx = [], {}, {}
     for n in lists:
-        with open(HERE / 'out' / f'comeback-nasdaq{tag}-{n}-periods.csv', encoding='utf-8') as f:
+        with open(HERE / 'out' / f'comeback-{market}{tag}-{n}-periods.csv', encoding='utf-8') as f:
             strat = {r['period']: r for r in csv.DictReader(f) if r['line'] == 'Strategy'}
         for label, syms in lists[n].items():
             p = draft[label]
@@ -135,10 +142,10 @@ def main():
             s_in, s_val = (float(s['invested']), float(s['end_value'])) if s else (0.0, 0.0)
             buys = int(s['trades']) if s else 0
             per_period.setdefault(label, []).append((s_irr, irr, buys, s_in, s_val, put_in, value))
-            with open(HERE / 'out' / f'comeback-nasdaq{tag}-{n}-trades.csv', encoding='utf-8') as f:
+            with open(HERE / 'out' / f'comeback-{market}{tag}-{n}-trades.csv', encoding='utf-8') as f:
                 days_in = [(dt.date.fromisoformat(r['date']), float(r['amount'])) for r in csv.DictReader(f)
                            if r['period'] == label and r['side'] == 'Buy']
-            q_in, q_val, q_irr = nasdaq(days_in, end) if days_in else (0.0, 0.0, None)
+            q_in, q_val, q_irr = nasdaq(days_in, end, bench) if days_in else (0.0, 0.0, None)
             ndx.setdefault(label, []).append((s_irr, q_irr, s_val - s_in, q_val - q_in))
             rows.append([label, str(n), ', '.join(syms), str(buys), f'{s_in:,.0f}', f'{s_val - s_in:,.0f}',
                          f'{s_irr:.1%}' if s_irr is not None else '–', f'{value - put_in:,.0f}', f'{irr:.1%}',
@@ -160,7 +167,7 @@ def main():
     for label, rs in ndx.items():
         p = draft[label]
         start, end = dt.date.fromisoformat(p['start']), dt.date.fromisoformat(p['end'])
-        q_in, q_val, q_irr = nasdaq([(start, args.size * args.per_trade)], end)
+        q_in, q_val, q_irr = nasdaq([(start, args.size * args.per_trade)], end, bench)
         got = [r for r in rs if r[1] is not None]
         nrows.append([label, f'{q_irr:.1%}', f'{q_val - q_in:,.0f}', f'{statistics.mean(r[0] for r in got):.1%}',
                       f'{statistics.mean(r[1] for r in got):.1%}', f'{sum(r[0] > r[1] for r in got)} of {len(got)}',
@@ -171,27 +178,27 @@ def main():
     picker += (['**Repeat comebacks:** a comeback ends with its trade, and the stock stays watched: a '
                 'new beatdown (a close 30% below its highest close since the buy, and below the SMA 200), then a new turn, buys again, '
                 f'{args.per_trade:,.0f} each time' + (f', at most {args.cap} a stock' if args.cap else '') + '. *Buys* counts every trade.', ''] if args.repeat else [])
-    md = ['# The comeback on random Nasdaq lists' + (f', {args.edge:g}% better than average' if args.edge else '')
+    md = ['# The comeback on random ' + ('S&P 500 (not Nasdaq)' if other else 'Nasdaq') + ' lists' + (f', {args.edge:g}% better than average' if args.edge else '')
           + (', repeat comebacks' if args.repeat else ''), '',
           f'From `research/nasdaq_draws.py` (seed {args.seed}). Per 4-year period, {args.draws} random lists of {args.size} stocks '
-          'from the drawable S&P 500 members listed on the Nasdaq (Yahoo\'s exchange today). The comeback rules of '
+          f"from the drawable S&P 500 members {where} (Yahoo's exchange today). The comeback rules of "
           '`settings/comeback-leaders-8y-refresh27m.json`, every signal paid, '
           f'{args.per_trade:,.0f} a buy, one buy a stock. Against: {args.per_trade:,.0f} of each stock on the list bought at the '
           'period\'s first close and held. Fee and spread 0.1% each on both. IRR: money-weighted on the money put in, a year. '
           '2023–26 ends on the last price.', '',
           *picker,
           '## Each period, the average of the draws', '',
-          md_table(['Period', 'Nasdaq members', 'Buys', 'Put in', 'Comeback: IRR', 'Bought at the start: IRR',
+          md_table(['Period', 'Members', 'Buys', 'Put in', 'Comeback: IRR', 'Bought at the start: IRR',
                     'Comeback ahead', 'Comeback: profit', 'Bought at the start: profit'], summary), '',
-          '## Against the Nasdaq (QQQ)', '',
-          f"*QQQ at the start*: {args.size * args.per_trade:,.0f} (a list's worth) bought at the period's first close and held. "
-          "*QQQ, same days*: each comeback buy's money put in QQQ that day instead. Averages of the draws.", '',
-          md_table(['Period', 'QQQ at the start: IRR', 'Profit', 'Comeback: IRR', 'QQQ, same days: IRR', 'Comeback ahead',
-                    'Comeback: profit', 'QQQ, same days: profit'], nrows), '',
+          f'## Against the index fund ({bench})', '',
+          f"*{bench} at the start*: {args.size * args.per_trade:,.0f} (a list's worth) bought at the period's first close and held. "
+          f"*{bench}, same days*: each comeback buy's money put in {bench} that day instead. Averages of the draws.", '',
+          md_table(['Period', f'{bench} at the start: IRR', 'Profit', 'Comeback: IRR', f'{bench}, same days: IRR', 'Comeback ahead',
+                    'Comeback: profit', f'{bench}, same days: profit'], nrows), '',
           '## Each draw', '',
           md_table(['Period', 'Draw', 'Stocks', 'Buys', 'Put in', 'Profit', 'Comeback: IRR', 'At the start: profit',
                     'At the start: IRR', 'Points'], rows), '']
-    (HERE / 'out' / f'comeback-nasdaq-draws{tag}.md').write_text('\n'.join(md), encoding='utf-8')
+    (HERE / 'out' / f'comeback-{market}-draws{tag}.md').write_text('\n'.join(md), encoding='utf-8')
     print('\n'.join(md[:12]))
 
 

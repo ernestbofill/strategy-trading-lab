@@ -372,7 +372,7 @@ until the bear's end (`out/trend-bear-tests.md`, section 11).
   less than 1% of its profit. Deposits of 500 a month for the few months between a leg's last step and the next event
   are small against the account.
 - **Buying after either leg** loses only on the Nikkei (−0.3 points, the worst year −17% in 2008), where the deposits
-  bought after leg 1 in March to October 2008 fell further.
+  bought between leg 1's steps and the October 2008 second leg fell further.
 - **Waiting after either leg** costs 0.1 points almost everywhere for a 1–2 point smaller fall on QQQ and the DAX.
 - **Keep the spec,** or simplify it to "deposits after a leg's last step are bought on arrival": the results allow
   either.

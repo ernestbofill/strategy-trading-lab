@@ -543,3 +543,55 @@ Each bear in the one account with each end (the close in brackets). A crash come
 | KOSPI | crash's SMA | 2020-03-19 (1,457.64) | 2020-06-03 (2,147.00) | 0.2 |
 | KOSPI | crash's SMA | 2026-11-20 (4,869.96) | not yet | 0.0 |
 
+## 11. Deposits after a leg's 5 steps
+
+The spec: after the first leg's 5 steps, each deposit waits for a second leg or the bear's end; after the second leg's, each is bought the day it arrives. *Bought after either leg*: after leg 1's steps each deposit is bought on arrival too (the half held back still waits). *Wait after either leg*: no deposit is bought after the steps; they wait for the bear's end. Same measures as section 1.
+
+| Index | Line | Average IRR | After tax | Profit | After tax | Worst year | Largest fall |
+|---|---|---|---|---|---|---|---|
+| QQQ | Always in | 13.3% | 13.3% | 128,381 | 128,381 | -42% (2008) | -83% |
+| QQQ | Trend + Bear (bought after leg 2) | 12.8% | 12.3% | 119,858 | 115,420 | -21% (2000) | -64% |
+| QQQ | Bought after either leg | 12.8% | 12.3% | 119,947 | 115,479 | -22% (2001) | -64% |
+| QQQ | Wait after either leg | 12.7% | 12.1% | 118,328 | 113,983 | -22% (2001) | -62% |
+| DAX | Always in | 7.4% | 7.4% | 64,169 | 64,169 | -44% (2002) | -73% |
+| DAX | Trend + Bear (bought after leg 2) | 10.4% | 9.8% | 92,507 | 86,929 | -17% (2002) | -39% |
+| DAX | Bought after either leg | 10.4% | 9.8% | 92,690 | 87,103 | -16% (2002) | -39% |
+| DAX | Wait after either leg | 10.3% | 9.7% | 91,820 | 86,296 | -17% (2002) | -38% |
+| SPY | Always in | 10.1% | 10.1% | 90,691 | 90,691 | -37% (2008) | -55% |
+| SPY | Trend + Bear (bought after leg 2) | 10.8% | 10.3% | 97,671 | 93,989 | -16% (2022) | -27% |
+| SPY | Bought after either leg | 10.8% | 10.4% | 98,008 | 94,298 | -16% (2022) | -27% |
+| SPY | Wait after either leg | 10.7% | 10.3% | 96,722 | 93,131 | -16% (2022) | -27% |
+| Nikkei 225 | Always in | 7.8% | 7.8% | 69,110 | 69,110 | -42% (2008) | -63% |
+| Nikkei 225 | Trend + Bear (bought after leg 2) | 4.6% | 4.3% | 36,747 | 34,391 | -15% (2011) | -38% |
+| Nikkei 225 | Bought after either leg | 4.3% | 4.1% | 34,974 | 32,832 | -17% (2008) | -41% |
+| Nikkei 225 | Wait after either leg | 4.5% | 4.2% | 35,905 | 33,637 | -15% (2011) | -38% |
+| KOSPI | Always in | 8.2% | 8.2% | 51,923 | 51,923 | -41% (2008) | -55% |
+| KOSPI | Trend + Bear (bought after leg 2) | 8.8% | 8.3% | 58,915 | 55,456 | -14% (2012) | -37% |
+| KOSPI | Bought after either leg | 8.8% | 8.3% | 58,970 | 55,505 | -14% (2012) | -37% |
+| KOSPI | Wait after either leg | 8.8% | 8.2% | 58,445 | 55,067 | -14% (2012) | -37% |
+
+One account, from the first year to today:
+
+| Index | Line | IRR | After tax | Profit | After tax | Worst year | Largest fall |
+|---|---|---|---|---|---|---|---|
+| QQQ | Always in | 14.1% | 14.1% | 1,687,441 | 1,687,441 | -42% (2008) | -83% |
+| QQQ | Trend + Bear (bought after leg 2) | 11.9% | 10.4% | 1,079,402 | 903,125 | -21% (2000) | -64% |
+| QQQ | Bought after either leg | 11.9% | 10.4% | 1,078,663 | 902,510 | -22% (2001) | -64% |
+| QQQ | Wait after either leg | 11.9% | 10.4% | 1,069,659 | 895,019 | -22% (2001) | -62% |
+| DAX | Always in | 7.8% | 7.8% | 427,258 | 427,258 | -44% (2002) | -73% |
+| DAX | Trend + Bear (bought after leg 2) | 9.7% | 8.4% | 668,415 | 590,814 | -17% (2002) | -39% |
+| DAX | Bought after either leg | 9.7% | 8.4% | 669,310 | 591,591 | -16% (2002) | -39% |
+| DAX | Wait after either leg | 9.7% | 8.3% | 665,920 | 588,649 | -17% (2002) | -38% |
+| SPY | Always in | 10.7% | 10.7% | 831,500 | 831,500 | -37% (2008) | -55% |
+| SPY | Trend + Bear (bought after leg 2) | 9.6% | 8.1% | 647,817 | 532,091 | -16% (2022) | -27% |
+| SPY | Bought after either leg | 9.6% | 8.1% | 648,960 | 533,025 | -16% (2022) | -27% |
+| SPY | Wait after either leg | 9.6% | 8.1% | 645,776 | 530,423 | -16% (2022) | -27% |
+| Nikkei 225 | Always in | 8.5% | 8.5% | 496,012 | 496,012 | -42% (2008) | -66% |
+| Nikkei 225 | Trend + Bear (bought after leg 2) | 4.8% | 4.2% | 185,209 | 164,866 | -14% (2011) | -40% |
+| Nikkei 225 | Bought after either leg | 4.8% | 4.2% | 183,608 | 163,509 | -14% (2011) | -40% |
+| Nikkei 225 | Wait after either leg | 4.8% | 4.2% | 184,260 | 164,062 | -14% (2011) | -39% |
+| KOSPI | Always in | 8.4% | 8.4% | 187,666 | 187,666 | -41% (2008) | -55% |
+| KOSPI | Trend + Bear (bought after leg 2) | 9.6% | 9.0% | 234,113 | 221,130 | -14% (2012) | -39% |
+| KOSPI | Bought after either leg | 9.6% | 9.0% | 234,172 | 221,182 | -14% (2012) | -39% |
+| KOSPI | Wait after either leg | 9.5% | 8.9% | 232,873 | 220,028 | -14% (2012) | -39% |
+

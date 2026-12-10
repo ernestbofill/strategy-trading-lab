@@ -109,6 +109,8 @@ falls in 2000–02 worse (largest fall −68% to −72%), so the spec keeps 25/2
 - A deposit while steps remain is not invested immediately, but is added to the available cash for the remaining steps to invest.
 - After the second leg's last step, each deposit is bought the day it arrives, until the bear market ends. After the first
   leg's last step, deposits wait for a second leg.
+- Tested: buying the deposits after either leg's steps, or waiting after both, changes the IRR by 0.1 points or
+  less, except −0.3 on the Nikkei for buying after leg 1 (`research/trend-bear-conclusion.md`).
 - Each new bear market has `crash_rebound_steps` steps again, for its first leg.
 
 ### Start conditions

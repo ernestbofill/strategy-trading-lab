@@ -354,6 +354,29 @@ Against: more than 3% above the SMA 200 of the day the crash was detected (`out/
   sell 3% below the SMA, so a second fall is sold, as in 2002 and 2008. The crash's SMA gives that protection up for
   years after a bubble.
 
+## Deposits after a leg's 5 steps
+
+The spec buys a deposit on arrival after the second leg's steps; after the first leg's, it waits for a second leg or the
+bear's end. Against: bought on arrival after either leg (the half held back still waits), and waiting after either leg
+until the bear's end (`out/trend-bear-tests.md`, section 11).
+
+| Index | Spec: IRR | Bought after either leg | Wait after either leg | Largest fall (spec / either / wait) |
+|---|---|---|---|---|
+| QQQ | 12.8% | 12.8% | 12.7% | −64% / −64% / −62% |
+| DAX | 10.4% | 10.4% | 10.3% | −39% / −39% / −38% |
+| SPY | 10.8% | 10.8% | 10.7% | −27% / −27% / −27% |
+| Nikkei 225 | 4.6% | 4.3% | 4.5% | −38% / −41% / −38% |
+| KOSPI | 8.8% | 8.8% | 8.8% | −37% / −37% / −37% |
+
+- **It barely matters:** the three rules are within 0.1 points on four indexes, and the one account from 1999 moves by
+  less than 1% of its profit. Deposits of 500 a month for the few months between a leg's last step and the next event
+  are small against the account.
+- **Buying after either leg** loses only on the Nikkei (−0.3 points, the worst year −17% in 2008), where the deposits
+  bought between leg 1's steps and the October 2008 second leg fell further.
+- **Waiting after either leg** costs 0.1 points almost everywhere for a 1–2 point smaller fall on QQQ and the DAX.
+- **Keep the spec,** or simplify it to "deposits after a leg's last step are bought on arrival": the results allow
+  either.
+
 ## Variants: a broken rebound pauses the steps
 
 A close below the crash low pauses the steps, with the count kept, until a new 5% rebound from the new low. *Pause*: that

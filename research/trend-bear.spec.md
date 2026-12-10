@@ -20,7 +20,7 @@ Prices on close: a signal is read on a day's close and its trade is made at that
 - `crash_rebound_pct`: 5% The percentage increase from the `crash_low` to consider a rebound
 - `crash_rebound_steps`: 5 How many steps to buy after a rebound is detected
 - `crash_step_every_days`: 10 days between steps (total spread of 40 days for 5 steps)
-- `crash_ends`: `trend_buy_sma_pct` above the `trend_sma_period` SMA (it ends when the price is back to the buy zone of the trend strategy, at this point the trend rules take over)
+- `crash_ends`: `trend_buy_sma_pct` above the `trend_sma_period` SMA (it ends when the price is back to the buy zone of the trend strategy, at this point the trend rules take over). The SMA of that day, not of the crash's day: tested, the crash's SMA kept QQQ's 2000 bear until 2014 and gave up the sales of 2002 and 2008 (`research/trend-bear-conclusion.md`).
 - `crash_low`: the lowest close of the current crash substate (since the crash started, or since the price fell back below the previous `crash_low`).
 - `crash_point`: the close on the day the crash is detected.
 - `crash_leg1_cash_pct`: 50% Share of the cash the first leg's steps invest, measured at its first step.

@@ -469,3 +469,77 @@ Crashes, legs and bear ends in the one account, with the third leg:
 | KOSPI | 2020-06-03 | bear ends | 2,147.00 |
 | KOSPI | 2026-11-20 | crash | 4,869.96 |
 
+## 10. The end of the bear: the SMA of today or of the crash
+
+The spec ends the bear when the close is more than 3% above the SMA 200 of that day, which has fallen during the bear. *Crash's SMA*: more than 3% above the SMA 200 of the day the crash was detected, a higher bar, so the bear lasts longer (no sales, steps and deposits as in the bear). Then the trend rules take over, with the SMA of the day: the cash is bought unless the close is more than 20% above it. Same measures as section 1.
+
+| Index | Line | Average IRR | After tax | Profit | After tax | Worst year | Largest fall |
+|---|---|---|---|---|---|---|---|
+| QQQ | Always in | 13.3% | 13.3% | 128,381 | 128,381 | -42% (2008) | -83% |
+| QQQ | Trend + Bear (today's SMA) | 12.8% | 12.3% | 119,858 | 115,420 | -21% (2000) | -64% |
+| QQQ | Crash's SMA | 12.0% | 11.6% | 112,629 | 109,871 | -42% (2008) | -74% |
+| DAX | Always in | 7.4% | 7.4% | 64,169 | 64,169 | -44% (2002) | -73% |
+| DAX | Trend + Bear (today's SMA) | 10.4% | 9.8% | 92,507 | 86,929 | -17% (2002) | -39% |
+| DAX | Crash's SMA | 10.7% | 10.2% | 97,198 | 91,707 | -26% (2002) | -46% |
+| SPY | Always in | 10.1% | 10.1% | 90,691 | 90,691 | -37% (2008) | -55% |
+| SPY | Trend + Bear (today's SMA) | 10.8% | 10.3% | 97,671 | 93,989 | -16% (2022) | -27% |
+| SPY | Crash's SMA | 10.3% | 9.9% | 93,145 | 89,488 | -16% (2022) | -27% |
+| Nikkei 225 | Always in | 7.8% | 7.8% | 69,110 | 69,110 | -42% (2008) | -63% |
+| Nikkei 225 | Trend + Bear (today's SMA) | 4.6% | 4.3% | 36,747 | 34,391 | -15% (2011) | -38% |
+| Nikkei 225 | Crash's SMA | 5.5% | 5.5% | 50,442 | 50,427 | -42% (2008) | -63% |
+| KOSPI | Always in | 8.2% | 8.2% | 51,923 | 51,923 | -41% (2008) | -55% |
+| KOSPI | Trend + Bear (today's SMA) | 8.8% | 8.3% | 58,915 | 55,456 | -14% (2012) | -37% |
+| KOSPI | Crash's SMA | 8.8% | 8.3% | 58,920 | 55,460 | -14% (2012) | -37% |
+
+One account, from the first year to today:
+
+| Index | Line | IRR | After tax | Profit | After tax | Worst year | Largest fall |
+|---|---|---|---|---|---|---|---|
+| QQQ | Always in | 14.1% | 14.1% | 1,687,441 | 1,687,441 | -42% (2008) | -83% |
+| QQQ | Trend + Bear (today's SMA) | 11.9% | 10.4% | 1,079,402 | 903,125 | -21% (2000) | -64% |
+| QQQ | Crash's SMA | 12.1% | 10.7% | 1,110,336 | 928,860 | -42% (2008) | -74% |
+| DAX | Always in | 7.8% | 7.8% | 427,258 | 427,258 | -44% (2002) | -73% |
+| DAX | Trend + Bear (today's SMA) | 9.7% | 8.4% | 668,415 | 590,814 | -17% (2002) | -39% |
+| DAX | Crash's SMA | 10.1% | 8.6% | 721,424 | 636,821 | -26% (2002) | -46% |
+| SPY | Always in | 10.7% | 10.7% | 831,500 | 831,500 | -37% (2008) | -55% |
+| SPY | Trend + Bear (today's SMA) | 9.6% | 8.1% | 647,817 | 532,091 | -16% (2022) | -27% |
+| SPY | Crash's SMA | 9.7% | 8.1% | 654,636 | 537,663 | -16% (2022) | -27% |
+| Nikkei 225 | Always in | 8.5% | 8.5% | 496,012 | 496,012 | -42% (2008) | -66% |
+| Nikkei 225 | Trend + Bear (today's SMA) | 4.8% | 4.2% | 185,209 | 164,866 | -14% (2011) | -40% |
+| Nikkei 225 | Crash's SMA | 6.4% | 5.9% | 297,218 | 264,195 | -42% (2008) | -66% |
+| KOSPI | Always in | 8.4% | 8.4% | 187,666 | 187,666 | -41% (2008) | -55% |
+| KOSPI | Trend + Bear (today's SMA) | 9.6% | 9.0% | 234,113 | 221,130 | -14% (2012) | -39% |
+| KOSPI | Crash's SMA | 9.6% | 9.0% | 234,127 | 221,141 | -14% (2012) | -39% |
+
+Each bear in the one account with each end (the close in brackets). A crash comes only from the trend state, so a bear that lasts longer can skip later crashes:
+
+| Index | Bear ends 3% above | Crash | Ends | Years |
+|---|---|---|---|---|
+| QQQ | today's SMA | 2000-11-22 (56.08) | 2001-12-05 (36.07) | 1.0 |
+| QQQ | today's SMA | 2002-06-21 (21.73) | 2003-03-13 (21.57) | 0.7 |
+| QQQ | today's SMA | 2008-10-07 (28.08) | 2009-05-04 (30.24) | 0.6 |
+| QQQ | crash's SMA | 2000-11-22 (56.08) | 2014-02-12 (80.41) | 13.2 |
+| DAX | today's SMA | 2001-09-11 (4,273.53) | 2002-03-08 (5,359.55) | 0.5 |
+| DAX | today's SMA | 2002-07-23 (3,515.83) | 2003-06-02 (3,064.56) | 0.9 |
+| DAX | today's SMA | 2008-10-09 (4,887.00) | 2009-06-01 (5,142.56) | 0.6 |
+| DAX | today's SMA | 2011-09-06 (5,193.97) | 2012-02-01 (6,616.64) | 0.4 |
+| DAX | today's SMA | 2020-03-12 (9,161.13) | 2020-06-03 (12,487.36) | 0.2 |
+| DAX | crash's SMA | 2001-09-11 (4,273.53) | 2006-10-23 (6,242.91) | 5.1 |
+| DAX | crash's SMA | 2008-10-09 (4,887.00) | 2010-11-25 (6,879.66) | 2.1 |
+| DAX | crash's SMA | 2011-09-06 (5,193.97) | 2012-09-07 (7,214.50) | 1.0 |
+| DAX | crash's SMA | 2020-03-12 (9,161.13) | 2020-07-20 (13,046.92) | 0.4 |
+| SPY | today's SMA | 2002-07-23 (51.47) | 2003-04-22 (59.60) | 0.7 |
+| SPY | today's SMA | 2008-10-08 (70.38) | 2009-06-01 (69.45) | 0.6 |
+| SPY | today's SMA | 2020-03-23 (203.91) | 2020-06-02 (281.77) | 0.2 |
+| SPY | crash's SMA | 2002-07-23 (51.47) | 2003-12-22 (72.42) | 1.4 |
+| SPY | crash's SMA | 2008-10-08 (70.38) | 2011-01-12 (97.60) | 2.3 |
+| SPY | crash's SMA | 2020-03-23 (203.91) | 2020-06-03 (285.52) | 0.2 |
+| Nikkei 225 | today's SMA | 2001-09-12 (9,610.10) | 2002-03-07 (11,648.34) | 0.5 |
+| Nikkei 225 | today's SMA | 2008-03-17 (11,787.51) | 2009-06-01 (9,677.75) | 1.2 |
+| KOSPI | today's SMA | 2008-10-10 (1,241.47) | 2009-04-10 (1,336.04) | 0.5 |
+| KOSPI | today's SMA | 2020-03-19 (1,457.64) | 2020-06-03 (2,147.00) | 0.2 |
+| KOSPI | today's SMA | 2026-11-20 (4,869.96) | not yet | 0.0 |
+| KOSPI | crash's SMA | 2008-10-10 (1,241.47) | 2009-09-22 (1,718.88) | 1.0 |
+| KOSPI | crash's SMA | 2020-03-19 (1,457.64) | 2020-06-03 (2,147.00) | 0.2 |
+| KOSPI | crash's SMA | 2026-11-20 (4,869.96) | not yet | 0.0 |
+

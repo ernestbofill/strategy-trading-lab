@@ -24,6 +24,8 @@ A signal is read on a day's close and its trade is made at the next day's open.
 
 A watch list of 20 stocks. The tests draw it from the S&P 500 members listed on the Nasdaq at each period's start, at
 random or 10% better than random (see the conclusion).
+Out of sample, on random lists of S&P 500 members not on the Nasdaq, the edge over the same stocks bought at the
+start holds (+5.5 points a year with repeats, against +8.8 on the Nasdaq).
 
 ## Budget
 

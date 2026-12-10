@@ -107,6 +107,8 @@ A third leg (20% below the second leg's start, all the cash plus 1,000 of outsid
 5 indexes and changed the results by 0.1 points at most, so it isn't in the spec.
 Tighter bars with a third leg (crash/second/third at 20/15/10 or 25/10/10) asked for up to 3,000 and made QQQ's
 falls in 2000–02 worse (largest fall −68% to −72%), so the spec keeps 25/20 and two legs.
+One leg with the crash at 40% (all the cash in 5 steps, deposits after them bought) fires 0 to 3 times in 27 years
+and trails the spec by 0.2 points on average over 14 markets: better on QQQ, worse on the DAX, SPY and the KOSPI.
 
 ### Steps
 

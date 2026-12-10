@@ -1,0 +1,214 @@
+# Comeback: requiring 2 beatdowns (skipping leg 1)
+
+*A backtest study, December 2026. Not investment advice.*
+
+Tests the hypothesis from `research/comeback-conclusion.md`: leg 1 of Comeback (−30% below 52-week high and below SMA 200) adds no edge over buying QQQ/SPY on the same days, while legs 2–4 drive the excess return. Should Comeback skip leg 1 and require 2 beatdowns—or is a simpler deeper drawdown or an index regime filter better?
+
+Scripts: [`fetch_data.py`](fetch_data.py), [`comeback_engine.py`](comeback_engine.py), [`run_study.py`](run_study.py), [`regime_and_skew.py`](regime_and_skew.py). Full tables: [`out/full-results.md`](out/full-results.md) and [`out/regime-and-skew.md`](out/regime-and-skew.md).
+
+## Bottom line
+
+1. **Leg 1 really has no edge—in both universes.** Across full S&P 500 pools (2007–26), leg 1 earns **15.5% vs. 16.5% QQQ (−1.0 pt)** on Nasdaq and **12.4% vs. 13.3% SPY (−0.9 pt)** outside Nasdaq. Legs 2–4 earn **23.5% (+7.4 pts)** on Nasdaq and **19.8% (+5.2 pts)** outside Nasdaq.
+2. **Depth does most of the work—no extra state machine needed.** Simply raising `drawdown_pct` to **45%–50% with repeats (cap 4)** matches or beats "skip leg 1" (Def A) across the full pools, beats it on the 25 non-Nasdaq draws (**+3.0 pts vs. +0.3 pts**), beats it in 2000–06, and ranks **#1 inside `Trend + Bear` shared cash** (2007–26: **17.9% / \$1.09M** vs. Def A **17.1% / \$939k**; 2000–26: **16.7% / \$2.78M** vs. Def A **14.9% / \$1.95M**).
+3. **The single strongest filter is the index regime, not counting beatdowns.** Lone bull-market double-crashers (index above SMA 200 and not down ≥ 15%) earn **10.8% (+0.7 pt)** on Nasdaq and **7.0% (−1.5 pts)** outside Nasdaq—mostly value traps (AMD 2011, FOSL, MAT, APA, VTRS, ENPH). Requiring the index below SMA 200 (or down ≥ 15% in 90 days) lifts Def A to **33.1% (+14.0 pts)** on Nasdaq and **24.5%–28.1% (+7.1 to +9.5 pts)** outside Nasdaq, and lifts single DD 45% (cap 4) to **26.9% (+6.9 pts)** / **24.7% (+7.6 pts)**.
+4. **Standalone fixed budget fails due to idle cash.** With \$4,000/period and idle cash at 3%/yr, every 2-beatdown and deep-drawdown variant loses to buying QQQ (15.6%) or SPY (10.7%) at the start—Def A sits 61% in cash (11.8% total IRR) and Def B sits 77% in cash (10.7%). It only works when idle capital stays invested (in the index or in `Trend + Bear`).
+5. **Survivorship and concentration risks are severe on strict 2-beatdown rules.** Yahoo misses **40.6%** of 2007 S&P 500 members and **51.4%** of 2000 members (including Enron, Lehman, Bear Stearns, WaMu, old GM, BBBY, SVB, First Republic). One zeroed stock per 20-stock draw costs **−3.5 pts** on the current spec, **−10.2 pts** on Def A, **−9.8 pts** on DD 45% cap 4, and **−45.7 pts** on Def B (same bear < SMA 200).
+
+**Recommendation:** Do not build a 2-beatdown state machine (`Def B` is too sparse and fragile to single zeros). If evolving Comeback for `Trend + Bear`'s shared-cash architecture (or an index-parked budget), test **raising `drawdown_pct` from 30% to 45% (cap 4)** and/or gating entries on **index below SMA 200 (or down ≥ 15% in 90 days)**, keeping buys held rather than selling on uptrend.
+
+---
+
+## 0. Validation against `research/backtest`
+
+`comeback_engine.py` ports `ComebackRules.cs`, `BuyWindow.cs`, `RulesRunner.cs`, `BacktestLine.cs`, and `Program.cs` (`Repeat`), evaluated on the exact 25 Nasdaq draws and 25 non-Nasdaq draws from `research/out/comeback-*-draws-repeat-cap4.md` (prices to 2026-12-04):
+
+| Check | Buys/period | Comeback IRR | Index same days | List held | Ahead of index |
+|---|---|---|---|---|---|
+| Nasdaq, cap 1 (`research/` ref: 15.6 / 16.8% / 16.6%) | 15.6 | 16.8% | 16.6% | 13.7% | 14 of 25 |
+| Nasdaq, cap 4 (`research/` ref: 35.6 / 22.5% / 16.8%) | 35.6 | 22.5% | 16.8% | 13.7% | 19 of 25 |
+| Non-Nasdaq, cap 1 (`research/` ref: 14.9 / 12.5% / 13.5%) | 14.6 | 12.5% | 13.5% | 9.6% | 10 of 25 |
+| Non-Nasdaq, cap 4 (`research/` ref: 31.3 / 15.1% / 14.4%) | 31.3 | 15.1% | 14.4% | 9.6% | 11 of 25 |
+
+---
+
+## 1. Leg-by-leg anatomy (full S&P 500 pools, 2007–26)
+
+Running the full drawable S&P 500 pools (67–145 Nasdaq, 228–328 non-Nasdaq) removes random-draw noise:
+
+| Universe | Leg | Trades (5 periods) | Avg period IRR | Index same days | Edge (pts) | Win rate | Median trade ret | Median 52w DD |
+|---|---|---|---|---|---|---|---|---|
+| Nasdaq (full) | Leg 1 | 402 | 15.5% | 16.5% | −1.0 | 71.9% | +36.2% | −37.8% |
+| Nasdaq (full) | Leg 2 | 262 | 19.9% | 16.5% | +3.5 | 65.3% | +22.5% | −43.5% |
+| Nasdaq (full) | Leg 3 | 161 | 25.4% | 15.2% | +10.2 | 59.6% | +11.2% | −48.0% |
+| Nasdaq (full) | Leg 4 | 97 | 29.9% | 13.3% | +16.7 | 62.9% | +10.4% | −54.3% |
+| Nasdaq (full) | **Legs 2–4** | **520** | **23.5%** | **16.1%** | **+7.4** | **63.1%** | **+17.1%** | **−46.8%** |
+| Non-Nasdaq (full) | Leg 1 | 1,045 | 12.4% | 13.3% | −0.9 | 76.0% | +37.7% | −37.7% |
+| Non-Nasdaq (full) | Leg 2 | 643 | 15.9% | 14.7% | +1.3 | 68.0% | +26.8% | −44.8% |
+| Non-Nasdaq (full) | Leg 3 | 367 | 23.6% | 14.0% | +9.6 | 67.0% | +19.1% | −51.3% |
+| Non-Nasdaq (full) | Leg 4 | 194 | 28.6% | 13.3% | +15.3 | 70.1% | +27.3% | −57.7% |
+| Non-Nasdaq (full) | **Legs 2–4** | **1,204** | **19.8%** | **14.6%** | **+5.2** | **68.0%** | **+24.6%** | **−47.0%** |
+
+- **Win rates drop and median returns shrink on later legs**, while IRR rises—classic Bessembinder right-tail skew. On Nasdaq `Def B` in 2023–26 (47 trades), median return is **+26.6%** while mean return is **+117.8%** (driven by MU +904%, MRNA +846%/+843%/+620%, AMD +364%, LUMN +258%, alongside ENPH −60% to −70% and XRAY −42%).
+- **Each later leg buys deeper off the 52-week high**: median drawdown steps from −38% (leg 1) → −44% (leg 2) → −48% to −51% (leg 3) → −54% to −58% (leg 4).
+
+---
+
+## 2. Which "2nd beatdown" definition? (Check #4)
+
+On the full Nasdaq pool, **210 of 262 leg-2 trades (80%)** had reclaimed SMA 200 between leg 1 and leg 2 (separate sell-offs). Only **52 (20%)** occurred inside the same unbroken bear below SMA 200.
+
+Definitions tested (all at `drawdown_pct = 30%`, `below_sma200 = true`):
+- **Def A (`skip_leg1`):** current `Repeat` state machine, skipping leg 1 and funding legs 2–4 (any 2nd beatdown in the period).
+- **Def B (`same_bear_no_sma200`):** leg counter resets to 0 if close ever reaches `≥ SMA 200`; buys only after 2 beatdowns within one unbroken bear (up to 3 buys).
+- **Def C (`same_bear_no_high`):** leg counter resets to 0 if close reclaims the pre-leg-1 52-week high.
+- **Def D (`two_drops_no_turn1`):** 1st −30% drop → +10% bounce (no volume required) → 2nd −30% drop from bounce peak → confirmed volume turn buys (`D2` adds reset above SMA 200).
+
+Full S&P 500 pools (2007–26, zero draw variance) and 25 random draws:
+
+| Variant | NQ full buys/20 | NQ full IRR (vs QQQ) | SPx full buys/20 | SPx full IRR (vs SPY) | NQ 25 draws mean / med | SPx 25 draws mean / med |
+|---|---|---|---|---|---|---|
+| Baseline: cap 1 | 15.4 | 15.5% (−1.0) | 14.7 | 12.4% (−0.9) | 16.8% / — | 12.5% / — |
+| Baseline: cap 4 (spec) | 35.4 | 19.2% (+2.4) | 32.1 | 16.3% (+2.0) | 22.5% / 19.9% | 15.1% / 18.1% |
+| Def A: skip leg 1 (legs 2–4) | 20.0 | 23.5% (+7.4) | 17.3 | 19.8% (+5.2) | 30.3% / 26.6% | 15.1% / 17.5% |
+| Def A1: leg 2 only (1 buy) | 10.0 | 19.9% (+3.5) | 9.1 | 15.9% (+1.3) | 23.9% / — | 13.2% / — |
+| Def B: same bear (<SMA200, 3 buys) | 9.1 | 32.7% (+16.5) | 8.4 | 21.8% (+6.7) | 46.7% / 32.3% | 14.1% / 20.2% |
+| Def C: same DD (<52wH, 3 buys) | 15.3 | 22.4% (+5.6) | 14.0 | 20.9% (+5.9) | 29.8% / 28.2% | 15.4% / 17.3% |
+| Def D: 2 drops (no vol on turn 1) | 20.6 | 24.8% (+8.5) | 17.3 | 19.4% (+4.9) | 31.2% / — | 14.0% / — |
+| Def D2: 2 drops, same bear <SMA200 | 12.3 | 29.6% (+13.6) | 10.6 | 22.0% (+7.1) | 39.6% / — | 16.0% / — |
+
+- `Def D` matches or slightly beats `Def A` (+8.5 vs. +7.4 on Nasdaq): requiring volume on the *virtual* first turn adds nothing.
+- `Def B` delivers the highest deployed IRR on full pools, but fires only **1.6 buys/draw in 2011–14** and **3.2 in 2015–18** on Nasdaq (2.4 / 4.6 on non-Nasdaq). Its 46.7% mean on Nasdaq 25 draws drops to **32.3% median**, and its 14.1% mean on non-Nasdaq 25 draws actually trails SPY (15.4%) due to small-sample losers.
+
+---
+
+## 3. Simpler alternative: deeper single drawdown (Check #1)
+
+Sweep of `drawdown_pct` (30%–60%) with 1 buy (`cap 1`) and repeats (`cap 4`), full S&P 500 pools (2007–26):
+
+| Variant | NQ buys/20 | NQ IRR | QQQ SD | NQ edge | SPx buys/20 | SPx IRR | SPY SD | SPx edge |
+|---|---|---|---|---|---|---|---|---|
+| DD 30%, cap 1 | 15.4 | 15.5% | 16.5% | −1.0 | 14.7 | 12.4% | 13.3% | −0.9 |
+| DD 45%, cap 1 | 8.8 | 18.0% | 17.7% | +0.4 | 7.8 | 15.3% | 15.0% | +0.3 |
+| DD 50%, cap 1 | 6.6 | 19.4% | 17.8% | +1.7 | 5.9 | 16.7% | 15.4% | +1.3 |
+| DD 55%, cap 1 | 5.1 | 25.1% | 18.6% | +6.5 | 4.4 | 20.4% | 15.7% | +4.7 |
+| DD 60%, cap 1 | 3.8 | 26.7% | 19.3% | +7.4 | 3.5 | 23.3% | 16.0% | +7.3 |
+| DD 30%, cap 4 (spec) | 35.4 | 19.2% | 16.8% | +2.4 | 32.1 | 16.3% | 14.2% | +2.0 |
+| **DD 45%, cap 4** | **14.7** | **22.8%** | **17.6%** | **+5.2** | **12.7** | **20.5%** | **15.4%** | **+5.1** |
+| **DD 50%, cap 4** | **10.5** | **24.5%** | **17.6%** | **+6.9** | **8.9** | **21.6%** | **15.6%** | **+5.9** |
+| DD 55%, cap 4 | 7.1 | 26.9% | 18.1% | +8.8 | 6.4 | 24.4% | 15.9% | +8.4 |
+| *Def A: skip leg 1 (30%)* | *20.0* | *23.5%* | *16.1%* | *+7.4* | *17.3* | *19.8%* | *14.6%* | *+5.2* |
+| *Def B: same bear (<SMA200)* | *9.1* | *32.7%* | *16.2%* | *+16.5* | *8.4* | *21.8%* | *15.1%* | *+6.7* |
+
+- **1 buy (`cap 1`) at −45% or −50% does not match 2 beatdowns** (+0.4 / +1.7 on Nasdaq vs. +7.4 for Def A); it needs −55% to catch up.
+- **Repeats (`cap 4`) at −45% or −50% match or beat Def A** across full pools, and beat both Def A and Def B on the 25 non-Nasdaq draws (**18.7% (+3.0)** at DD 45% cap 4 and **18.4% (+2.3)** at DD 50% cap 4 vs. 15.1% (+0.3) for Def A and 14.1% (−1.3) for Def B).
+- **Conclusion:** Drawdown depth explains most of the improvement over the 30% spec. `Def B`'s extra gap over `DD 50% cap 4` on Nasdaq (+16.5 vs. +6.9) disappears outside Nasdaq (+6.7 vs. +5.9) and comes with half the diversification.
+
+---
+
+## 4. Systemic crash vs. idiosyncratic collapse (Check #2)
+
+Full S&P 500 pools (2007–26), excluding buys within 60 calendar days of period end (removes single-trade Dec 26–28, 2018 buys whose 3-day returns distorted annualized XIRR in `out/full-results.md`; full table in [`out/regime-and-skew.md`](out/regime-and-skew.md)):
+
+| Strategy | Regime | NQ n (per) | NQ IRR (edge) | NQ win | SPx n (per) | SPx IRR (edge) | SPx win |
+|---|---|---|---|---|---|---|---|
+| Spec (DD 30%, cap 4) | Unconstrained | 873 (5p) | 19.3% (+2.4) | 68.8% | 2,169 (5p) | 16.3% (+2.0) | 72.8% |
+| Spec (DD 30%, cap 4) | Index < SMA 200 (signal day) | 444 (5p) | 23.4% (+3.8) | 76.1% | 1,306 (5p) | 19.3% (+3.0) | 80.1% |
+| Spec (DD 30%, cap 4) | **Idiosyncratic ONLY** | 296 (5p) | **11.9% (+0.9)** | 55.7% | 607 (5p) | **7.9% (−0.8)** | 55.8% |
+| Def A (skip leg 1) | Unconstrained | 476 (5p) | 23.7% (+7.4) | 66.0% | 1,136 (5p) | 19.9% (+5.1) | 69.7% |
+| Def A (skip leg 1) | **Index < SMA 200 (signal day)** | 242 (5p) | **33.1% (+14.0)** | 69.8% | 697 (5p) | **24.5% (+7.1)** | 77.8% |
+| Def A (skip leg 1) | **Index down ≥ 15% (90d)** | 270 (5p) | **32.1% (+13.4)** | 71.9% | 701 (4p) | **28.1% (+9.5)** | 81.0% |
+| Def A (skip leg 1) | **Idiosyncratic ONLY** | 188 (5p) | **10.8% (+0.7)** | 58.0% | 364 (5p) | **7.0% (−1.5)** | 53.3% |
+| Def B (same bear) | Index < SMA 200 (signal day) | 123 (5p) | 40.2% (+22.1) | 73.2% | 377 (5p) | 28.1% (+10.4) | 83.0% |
+| Def B (same bear) | Index down ≥ 20% (90d) | 115 (3p) | 45.8% (+27.7) | 76.5% | 290 (3p) | 39.1% (+20.1) | 91.7% |
+| Def B (same bear) | Idiosyncratic ONLY | 57 (5p) | 21.7% (+10.9) | 68.4% | 135 (5p) | 7.3% (−2.2) | 60.7% |
+| Single DD 45% (cap 4) | **Index < SMA 200 (signal day)** | 199 (5p) | **26.9% (+6.9)** | 73.4% | 604 (5p) | **24.7% (+7.6)** | 81.1% |
+| Single DD 45% (cap 4) | **Idiosyncratic ONLY** | 92 (5p) | **10.6% (−0.6)** | 51.1% | 167 (5p) | **7.5% (−1.4)** | 51.5% |
+
+- **Bull-market lone collapses have zero or negative edge** across Spec, Def A, DD 45%, and DD 50% (win rates collapse from ~75–85% in crashes to **41–58%** in bull markets).
+- **Virtually the entire edge comes from systemic drawdowns.** Even on the 25 non-Nasdaq draws where unconstrained Def A had +0.3 pts, gating on `SPY down ≥ 15% (90d)` raises it to **27.9% vs. 18.7% SPY (+9.2 pts)**.
+
+---
+
+## 5. Fixed budget and `Trend + Bear` shared cash (Check #3A)
+
+### Standalone fixed budget (\$4,000/period, 25 draws, 2007–26)
+
+| Variant (\$4,000 start) | NQ budget in stocks | NQ IRR (3% cash) | NQ IRR (idle in QQQ) | SPx budget in stocks | SPx IRR (3% cash) | SPx IRR (idle in SPY) |
+|---|---|---|---|---|---|---|
+| Index bought at start | 100% | **15.6%** | 15.6% | 100% | **10.7%** | 10.7% |
+| List bought at start | 100% | 13.7% | 13.7% | 100% | 9.6% | 9.6% |
+| Spec: DD 30% cap 4 | 71% | 14.1% | 18.0% | 65% | 8.9% | 10.5% |
+| Def A: skip leg 1 | 39% | 11.8% | **19.0%** | 34% | 8.0% | 12.3% |
+| Def B: same bear (<SMA200) | 23% | 10.7% | 18.9% | 22% | 7.0% | 11.7% |
+| Single DD 45% cap 4 | 38% | 11.2% | 18.3% | 31% | 7.8% | 11.8% |
+| Single DD 50% cap 1 | 22% | 7.5% | 16.6% | 19% | 5.9% | 11.5% |
+| Systemic Def A (idx DD ≥ 15%) | 25% | 8.9% | 17.6% | 24% | 8.7% | **12.9%** |
+
+Sitting in 3% cash loses to buy-and-hold on every variant; parking idle capital in the index turns the edge into **+2.2 to +3.4 pts/yr** on total capital.
+
+### Opportunistic sleeve inside `Trend + Bear` (QQQ, \$3,000 + \$500/month)
+
+Comeback sleeve buys \$500/signal ONLY from `Trend + Bear`'s idle cash (outside uptrend), capped at 35% of account value; averaged over 5 random 20-stock Nasdaq lists per 4-year block:
+
+| Architecture | 2007–26 (20y): End value | IRR | Max DD | 2000–26 (27y): End value | IRR | Max DD |
+|---|---|---|---|---|---|---|
+| Always-in QQQ (same deposits) | \$958,997 | 17.5% | — | \$1,781,979 | 14.6% | — |
+| Pure `Trend + Bear` (QQQ spec) | \$577,796 | 13.5% | −27.2% | \$1,100,238 | 11.9% | −31.8% |
+| T+B + Spec cap 4 (hold) | \$904,523 | 16.9% | −29.6% | \$2,556,008 | 16.3% | −35.5% |
+| T+B + Def A skip leg 1 (hold) | \$939,179 | 17.1% | −29.4% | \$1,951,812 | 14.9% | −32.8% |
+| T+B + Def A (sell on uptrend) | \$572,274 | 13.4% | −27.1% | \$1,121,211 | 12.0% | −32.5% |
+| T+B + Def B same bear (hold) | \$958,649 | 17.2% | −30.7% | \$1,660,872 | 14.1% | −32.3% |
+| **T+B + Single DD 45% cap 4 (hold)** | **\$1,092,262** | **17.9%** | **−31.9%** | **\$2,777,871** | **16.7%** | **−35.2%** |
+| T+B + Single DD 50% cap 1 (hold) | \$788,480 | 15.9% | −27.1% | \$2,242,685 | 15.6% | −33.3% |
+
+- Funding a held Comeback sleeve from `Trend + Bear`'s bear/downtrend cash adds **+3.4 to +4.8 pts/yr** over pure `Trend + Bear` with only 2–5 points of extra max drawdown.
+- Selling the sleeve when `Trend + Bear` re-enters an uptrend destroys the entire gain (drops back to 13.4% / 12.0%): the winners need multi-year compounding.
+- **Single DD 45% cap 4** beats both Def A and Def B in both windows. *(Caveat: 2000–06 carries 47–51% Yahoo survivorship bias.)*
+
+---
+
+## 6. Out-of-sample tests: 2000–06 & Eurozone large caps (Check #3B)
+
+| Variant | NQ 2000–03 (48 stocks) | NQ 2003–06 (57 stocks) | SPx 2000–03 (191 stocks) | Eurozone 2007–26 (79–83 stocks, vs DAX TR) |
+|---|---|---|---|---|
+| List held / Index start | 2.8% / −21.3% | 22.1% / 14.6% | 9.8% / −5.2% | 8.8% / 2.2% (STOXX50E) |
+| DD 30%, cap 1 | 3.8% (+24.4) | 26.2% (+11.8) | 12.6% (+16.9) | 9.5% (+0.5 vs DAX) |
+| DD 30%, cap 4 (spec) | 7.1% (+14.8) | 24.5% (+10.9) | 16.3% (+16.1) | 13.4% (+3.1 vs DAX) |
+| Def A: skip leg 1 | 9.3% (+10.7) | 17.0% (+6.4) | 20.1% (+16.1) | 18.2% (+7.5 vs DAX) |
+| Def B: same bear (<SMA200) | 14.1% (+14.8) | 10.2% (−1.2) | 36.3% (+33.4) | 23.7% (+11.9 vs DAX) |
+| **Single DD 45%, cap 4** | **12.0% (+13.7)** | **31.6% (+16.9)** | **28.2% (+27.2)** | **18.4% (+6.0 vs DAX)** |
+| **Single DD 50%, cap 4** | **12.2% (+13.0)** | **25.0% (+10.1)** | **32.3% (+31.1)** | **20.5% (+8.0 vs DAX)** |
+
+- **Eurozone blue chips (2007–26)** mirror the US pattern cleanly: leg 1 barely beats DAX TR (+0.5 pt), while Def A (+7.5), DD 45% cap 4 (+6.0), DD 50% cap 4 (+8.0), and Def B (+11.9) all add substantial deployed IRR.
+- **2000–03 dot-com bust:** skipping leg 1 or requiring −45%/−50% avoids buying the initial 2000 drop (`QQQ same days` improves from −20.6% to −0.7% / −1.7%).
+- **2003–06 warning:** on Nasdaq, `Def B` fired only 9 trades and trailed QQQ (10.2% vs. 11.4%). On non-Nasdaq, `Def B` printed an extreme **104.8%** across 13 trades because two near-bankruptcy survivors happened to stay listed (`EHC` −99.5% → +4,923%, `ATI` −85.6% → +3,096%) while real bankruptcies disappeared from Yahoo.
+
+---
+
+## 7. Survivorship audit & delisted-zero stress test (Check #3C)
+
+Missing S&P 500 members in Yahoo data (from `sp500-membership.csv`): **51.4%** in 2000–03, **47.2%** in 2003–06, **40.6%** in 2007–10, **30.8%** in 2011–14, **24.0%** in 2015–18, **12.5%** in 2019–22, **6.0%** in 2023–26. Missing distressed/bankrupt members include `ENRNQ`, `LEHMQ`, `BSC`, `WAMUQ`, `MTLQQ`, `SHLD`, `BBBY`, `SIVB`, `FRC`, and `SBNY`.
+
+Sensitivity on the 25 random draws (2007–26) when traded stocks go to \$0 (100% loss of all buys in that stock):
+
+| Universe | Variant | Index SD | 0 zeros | 1 zero/draw | 2 zeros/draw | Cost of 1st zero | Monte Carlo break-even $p^*$ |
+|---|---|---|---|---|---|---|---|
+| Nasdaq | Spec: DD 30% cap 4 | 16.8% | 22.5% | 19.0% | 15.7% | −3.5 pts | ~10.8% |
+| Nasdaq | Def A: skip leg 1 | 15.1% | 30.3% | 20.1% | 4.6% | −10.2 pts | ~18.4% |
+| Nasdaq | Def B: same bear (<SMA200) | 13.5% | 46.7% | **1.0%** | **−33.5%** | **−45.7 pts** | >25% |
+| Nasdaq | Single DD 45% cap 4 | 17.4% | 27.0% | 17.2% | 1.9% | −9.8 pts | ~14.9% |
+| Nasdaq | Systemic Def A (idx ≥ 15%) | 22.0% | 35.1% | −4.1% | −20.9% | −39.2 pts | ~13.2% |
+| Non-Nasdaq | Spec: DD 30% cap 4 | 14.4% | 15.1% | 11.3% | 7.4% | −3.8 pts | ~1.4% |
+| Non-Nasdaq | Def A: skip leg 1 | 14.8% | 15.1% | 1.0% | −11.2% | −14.2 pts | ~0.4% |
+| Non-Nasdaq | Def B: same bear (<SMA200) | 15.4% | 14.1% | −21.2% | −50.0% | −35.4 pts | 0% (no edge) |
+| Non-Nasdaq | Single DD 45% cap 4 | 15.8% | 18.7% | 4.3% | −24.6% | −14.5 pts | ~5.5% |
+| Non-Nasdaq | **Systemic Def A (idx ≥ 15%)** | 18.7% | **27.9%** | 0.0% | −17.0% | −27.9 pts | **~11.3%** |
+
+- **Concentration magnifies zero-risk:** the sparser the rule, the larger each zero's blow. In a 20-stock portfolio, `Def B` loses **45.7 points** from a single zeroed stock because calm periods only hold 1–3 names.
+- **Unconstrained non-Nasdaq has almost no survivorship margin** ($p^* = 0.4\%–1.4\%$): a realistic ~2–5% failure rate among double-crashed S&P 500 stocks erases it completely. Adding either the **systemic index filter** ($p^* = 11.3\%$) or **DD 45% cap 4** ($p^* = 5.5\%$) is required for a credible margin of safety.
+
+## Ideas to test next
+
+1. **Systemic + Single DD 45% (cap 4) inside `Trend + Bear`** across both QQQ and SPY (and on a real survivorship-free dataset or historical S&P 500 total-return constituent data).
+2. **Position cap / concentration limit per stock** when using a deep drawdown or 2-beatdown filter, to bound single-stock bankruptcy damage without losing the convex rebound winners.
+3. **Quality / balance-sheet filter** (e.g., positive free cash flow or non-negative operating income before the crash) to separate systemic panics in healthy companies from structurally failing businesses.

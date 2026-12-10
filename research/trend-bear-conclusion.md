@@ -491,6 +491,29 @@ worst year.
 - **25–50 is the better ladder.** The return gap between the three is under 0.1 points on the plan's mix, but the 25–50
   ladder has the smaller falls on most markets.
 
+### Deposits after the ladder's 5th step bought at once
+
+After the 5th step each deposit is bought the day it arrives, instead of waiting for the bear's end (section 15,
+*deposits bought*). It only matters in bears that reach the last step.
+
+| | Spec | Ladder 25–50, wait | 25–50, deposits bought | Ladder 25–45, wait | 25–45, deposits bought |
+|---|---|---|---|---|---|
+| Average IRR, 14 markets | 7.3% | 7.4% | **7.5%** | 7.4% | **7.5%** |
+| The plan's mix | 11.20% | 11.15% | 11.21% | 11.23% | **11.27%** |
+| The plan's mix, one account after tax | 9.2% | 9.2% | 9.2% | **9.3%** | **9.3%** |
+| Markets ahead / behind the spec | | 9 / 4 | 10 / 4 | 8 / 6 | 9 / 3 |
+| Largest fall smaller / larger than the spec | | 8 / 4 | 7 / 5 | 6 / 3 | 6 / 6 |
+| QQQ: IRR / largest fall / worst year | 12.8% / −64% / −21% | 12.4% / −63% / −26% | 12.5% / −66% / −25% | 12.4% / −64% / −30% | 12.5% / −68% / −29% |
+| DAX: IRR / largest fall / worst year | 10.4% / −39% / −17% | 10.7% / −30% / −9% | 10.8% / −30% / −9% | 10.8% / −33% / −11% | 10.8% / −35% / −12% |
+| Brazil: IRR / largest fall | 11.8% / −50% | 10.4% / −54% | 10.9% / −54% | 9.1% / −57% | 9.7% / −57% |
+
+- **Buying the deposits adds about 0.1 points** on the 14 markets (both ladders) and 0.04 to 0.06 on the plan's mix. It
+  helps most where the bears went past the last step: Brazil +0.5 to +0.6, Sweden and China +0.2 to +0.3.
+- **It makes the falls a little deeper** where the price kept falling after the 5th step: QQQ −66% against −63%
+  (25–50) and −68% against −64% (25–45), the DAX −35% against −33% on 25–45.
+- **The same trade-off as the spec's legs:** money in sooner earns a little more and falls further in a long bear.
+  The return differences are under 0.1 points on the plan's mix, so neither choice is clearly better.
+
 ## A third leg, with 1,000 more
 
 The spec plus a third leg: a close 20% below the one that started the second leg drops leg 2's steps still to buy, adds

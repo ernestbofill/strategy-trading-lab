@@ -25,7 +25,7 @@ from stl_data import OUT, chart, md_table
 D = dt.date
 COST = {'QQQ': 0.15, 'DAX': 0.0, 'SPY': 0.15, 'N225': 0.0}
 NAME = {'QQQ': 'QQQ', 'DAX': 'DAX', 'SPY': 'SPY', 'N225': 'Nikkei 225'}
-BASE = dict(TER=0.0, PAUSE=None, LEG1_CASH=50, LEG2_DROP=20.0, LEG3_DROP=None, LEG3_EXTRA=1000.0, END_SMA='now', DEPOSITS_AFTER='leg2', LADDER=None, LADDER_WEIGHTS=None, SMA=200, BUY=3.0, SELL=3.0, CHASE=20.0, CRASH=25.0, REBOUND=5.0, STEPS=5, EVERY=10, DELAY=0)
+BASE = dict(TER=0.0, PAUSE=None, LEG1_CASH=50, LEG2_DROP=20.0, LEG3_DROP=None, LEG3_EXTRA=1000.0, END_SMA='now', DEPOSITS_AFTER='leg2', LADDER=None, LADDER_WEIGHTS=None, LADDER_BUY_AFTER=False, SMA=200, BUY=3.0, SELL=3.0, CHASE=20.0, CRASH=25.0, REBOUND=5.0, STEPS=5, EVERY=10, DELAY=0)
 
 
 def sma_of(close, n):
@@ -499,7 +499,8 @@ def main():
            'below the SMA 200 of the crash\'s first day, at the '
            'close that reaches it (several on one day if the price gaps), with no rebound and no days between steps. *Equal*: '
            'each step buys the cash divided by the steps left. *Rising*: weights 1, 2, 3, 4 and 5, each step buying '
-           'cash × its weight / the weights left. Deposits after the 5th step wait for the bear\'s end; steps not reached are '
+           'cash × its weight / the weights left. Deposits after the 5th step wait for the bear\'s end (*deposits bought*: bought the day they '
+           'arrive); steps not reached are '
            'dropped there. Same markets and costs as section 14. *Steps*: ladder steps bought in the one account.', '']
     ladder = (25.0, 35.0, 40.0, 45.0, 50.0)
     rows, rows_full = [], []
@@ -508,6 +509,9 @@ def main():
         for name, mode, over in (('Always in', 'hold', {}), ('Trend + Bear (the spec)', 'rules', {}),
                                  ('Ladder, equal', 'rules', dict(LADDER=ladder)),
                                  ('Ladder 25-45, equal', 'rules', dict(LADDER=(25.0, 30.0, 35.0, 40.0, 45.0))),
+                                 ('Ladder, equal, deposits bought', 'rules', dict(LADDER=ladder, LADDER_BUY_AFTER=True)),
+                                 ('Ladder 25-45, equal, deposits bought', 'rules',
+                                  dict(LADDER=(25.0, 30.0, 35.0, 40.0, 45.0), LADDER_BUY_AFTER=True)),
                                  ('Ladder, rising', 'rules', dict(LADDER=ladder, LADDER_WEIGHTS=[1, 2, 3, 4, 5]))):
             per, full = evaluate(days, close, cost, mode, first=first, **over)
             sm = summary(per)

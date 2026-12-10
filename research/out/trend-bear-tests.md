@@ -855,7 +855,7 @@ One account, from the first year to today:
 
 ## 15. A price ladder instead of the legs
 
-The bear buys one step at each of 25%, 35%, 40%, 45% and 50% (*Ladder 25-45*: 25%, 30%, 35%, 40% and 45%) below the SMA 200 of the crash's first day, at the close that reaches it (several on one day if the price gaps), with no rebound and no days between steps. *Equal*: each step buys the cash divided by the steps left. *Rising*: weights 1, 2, 3, 4 and 5, each step buying cash × its weight / the weights left. Deposits after the 5th step wait for the bear's end; steps not reached are dropped there. Same markets and costs as section 14. *Steps*: ladder steps bought in the one account.
+The bear buys one step at each of 25%, 35%, 40%, 45% and 50% (*Ladder 25-45*: 25%, 30%, 35%, 40% and 45%) below the SMA 200 of the crash's first day, at the close that reaches it (several on one day if the price gaps), with no rebound and no days between steps. *Equal*: each step buys the cash divided by the steps left. *Rising*: weights 1, 2, 3, 4 and 5, each step buying cash × its weight / the weights left. Deposits after the 5th step wait for the bear's end (*deposits bought*: bought the day they arrive); steps not reached are dropped there. Same markets and costs as section 14. *Steps*: ladder steps bought in the one account.
 
 | Market | Line | Average IRR | After tax | Worst year | Largest fall | Ahead of the spec |
 |---|---|---|---|---|---|---|
@@ -863,71 +863,99 @@ The bear buys one step at each of 25%, 35%, 40%, 45% and 50% (*Ladder 25-45*: 25
 | QQQ | Trend + Bear (the spec) | 12.8% | 12.3% | -21% (2000) | -64% |  |
 | QQQ | Ladder, equal | 12.4% | 11.9% | -26% (2001) | -63% | 1 of 9 |
 | QQQ | Ladder 25-45, equal | 12.4% | 11.9% | -30% (2001) | -64% | 1 of 9 |
+| QQQ | Ladder, equal, deposits bought | 12.5% | 11.9% | -25% (2001) | -66% | 1 of 9 |
+| QQQ | Ladder 25-45, equal, deposits bought | 12.5% | 11.9% | -29% (2001) | -68% | 1 of 9 |
 | QQQ | Ladder, rising | 12.4% | 11.9% | -23% (2001) | -61% | 2 of 9 |
 | DAX | Always in | 7.4% | 7.4% | -44% (2002) | -73% |  |
 | DAX | Trend + Bear (the spec) | 10.4% | 9.8% | -17% (2002) | -39% |  |
 | DAX | Ladder, equal | 10.7% | 10.1% | -9% (2018) | -30% | 2 of 9 |
 | DAX | Ladder 25-45, equal | 10.8% | 10.2% | -11% (2002) | -33% | 4 of 9 |
+| DAX | Ladder, equal, deposits bought | 10.8% | 10.2% | -9% (2018) | -30% | 2 of 9 |
+| DAX | Ladder 25-45, equal, deposits bought | 10.8% | 10.2% | -12% (2002) | -35% | 4 of 9 |
 | DAX | Ladder, rising | 10.5% | 9.9% | -9% (2018) | -26% | 2 of 9 |
 | SPY | Always in | 10.1% | 10.1% | -37% (2008) | -55% |  |
 | SPY | Trend + Bear (the spec) | 10.8% | 10.3% | -16% (2022) | -27% |  |
 | SPY | Ladder, equal | 11.1% | 10.7% | -16% (2022) | -21% | 6 of 9 |
 | SPY | Ladder 25-45, equal | 11.3% | 10.8% | -16% (2022) | -22% | 6 of 9 |
+| SPY | Ladder, equal, deposits bought | 11.1% | 10.7% | -16% (2022) | -21% | 6 of 9 |
+| SPY | Ladder 25-45, equal, deposits bought | 11.3% | 10.8% | -16% (2022) | -22% | 6 of 9 |
 | SPY | Ladder, rising | 10.9% | 10.5% | -16% (2022) | -21% | 2 of 9 |
 | Nikkei 225 | Always in | 7.8% | 7.8% | -42% (2008) | -63% |  |
 | Nikkei 225 | Trend + Bear (the spec) | 4.6% | 4.3% | -15% (2011) | -38% |  |
 | Nikkei 225 | Ladder, equal | 4.8% | 4.5% | -15% (2011) | -34% | 1 of 9 |
 | Nikkei 225 | Ladder 25-45, equal | 4.4% | 4.2% | -15% (2011) | -36% | 1 of 9 |
+| Nikkei 225 | Ladder, equal, deposits bought | 4.9% | 4.6% | -15% (2011) | -34% | 2 of 9 |
+| Nikkei 225 | Ladder 25-45, equal, deposits bought | 4.6% | 4.3% | -15% (2011) | -37% | 1 of 9 |
 | Nikkei 225 | Ladder, rising | 5.0% | 4.7% | -15% (2011) | -34% | 2 of 9 |
 | KOSPI | Always in | 8.2% | 8.2% | -41% (2008) | -55% |  |
 | KOSPI | Trend + Bear (the spec) | 8.8% | 8.3% | -14% (2012) | -37% |  |
 | KOSPI | Ladder, equal | 8.6% | 8.1% | -14% (2012) | -37% | 3 of 6 |
 | KOSPI | Ladder 25-45, equal | 8.7% | 8.2% | -14% (2012) | -37% | 3 of 6 |
+| KOSPI | Ladder, equal, deposits bought | 8.6% | 8.1% | -14% (2012) | -37% | 3 of 6 |
+| KOSPI | Ladder 25-45, equal, deposits bought | 8.7% | 8.2% | -14% (2012) | -37% | 3 of 6 |
 | KOSPI | Ladder, rising | 8.0% | 7.6% | -14% (2012) | -37% | 0 of 6 |
 | UK | Always in | 6.2% | 6.2% | -46% (2008) | -64% |  |
 | UK | Trend + Bear (the spec) | 6.9% | 6.7% | -16% (2000) | -38% |  |
 | UK | Ladder, equal | 7.3% | 7.0% | -16% (2000) | -34% | 4 of 9 |
 | UK | Ladder 25-45, equal | 7.0% | 6.7% | -16% (2000) | -38% | 2 of 9 |
+| UK | Ladder, equal, deposits bought | 7.3% | 7.1% | -16% (2000) | -34% | 4 of 9 |
+| UK | Ladder 25-45, equal, deposits bought | 7.1% | 6.9% | -16% (2000) | -39% | 2 of 9 |
 | UK | Ladder, rising | 7.4% | 7.1% | -16% (2000) | -30% | 2 of 9 |
 | France | Always in | 6.5% | 6.5% | -42% (2008) | -61% |  |
 | France | Trend + Bear (the spec) | 7.3% | 6.9% | -16% (2016) | -42% |  |
 | France | Ladder, equal | 7.4% | 7.0% | -16% (2016) | -38% | 3 of 9 |
 | France | Ladder 25-45, equal | 7.2% | 6.8% | -16% (2016) | -42% | 3 of 9 |
+| France | Ladder, equal, deposits bought | 7.5% | 7.1% | -16% (2016) | -38% | 3 of 9 |
+| France | Ladder 25-45, equal, deposits bought | 7.3% | 6.9% | -16% (2016) | -43% | 3 of 9 |
 | France | Ladder, rising | 7.3% | 6.8% | -16% (2016) | -38% | 2 of 9 |
 | Sweden | Always in | 9.4% | 9.4% | -47% (2008) | -74% |  |
 | Sweden | Trend + Bear (the spec) | 8.2% | 7.9% | -25% (2016) | -52% |  |
 | Sweden | Ladder, equal | 8.7% | 8.4% | -25% (2016) | -45% | 3 of 9 |
 | Sweden | Ladder 25-45, equal | 8.4% | 8.1% | -25% (2016) | -48% | 3 of 9 |
+| Sweden | Ladder, equal, deposits bought | 9.0% | 8.7% | -25% (2016) | -46% | 3 of 9 |
+| Sweden | Ladder 25-45, equal, deposits bought | 8.7% | 8.4% | -25% (2016) | -49% | 3 of 9 |
 | Sweden | Ladder, rising | 8.7% | 8.3% | -25% (2016) | -42% | 3 of 9 |
 | Europe tech | Always in | 10.2% | 10.2% | -28% (2022) | -40% |  |
 | Europe tech | Trend + Bear (the spec) | 5.0% | 4.6% | -18% (2025) | -32% |  |
 | Europe tech | Ladder, equal | 5.3% | 4.8% | -18% (2025) | -32% | 3 of 5 |
 | Europe tech | Ladder 25-45, equal | 5.4% | 4.8% | -18% (2025) | -32% | 3 of 5 |
+| Europe tech | Ladder, equal, deposits bought | 5.3% | 4.8% | -18% (2025) | -32% | 3 of 5 |
+| Europe tech | Ladder 25-45, equal, deposits bought | 5.4% | 4.8% | -18% (2025) | -32% | 3 of 5 |
 | Europe tech | Ladder, rising | 4.9% | 4.4% | -18% (2025) | -32% | 1 of 5 |
 | China | Always in | 3.1% | 3.1% | -48% (2008) | -73% |  |
 | China | Trend + Bear (the spec) | 5.2% | 4.6% | -23% (2023) | -41% |  |
 | China | Ladder, equal | 5.2% | 4.6% | -25% (2023) | -53% | 2 of 6 |
 | China | Ladder 25-45, equal | 5.0% | 4.5% | -23% (2023) | -55% | 2 of 6 |
+| China | Ladder, equal, deposits bought | 5.4% | 4.8% | -25% (2023) | -53% | 2 of 6 |
+| China | Ladder 25-45, equal, deposits bought | 5.3% | 4.7% | -23% (2023) | -55% | 2 of 6 |
 | China | Ladder, rising | 5.3% | 4.7% | -25% (2023) | -50% | 2 of 6 |
 | Brazil | Always in | 6.4% | 6.4% | -55% (2008) | -73% |  |
 | Brazil | Trend + Bear (the spec) | 11.8% | 10.9% | -27% (2022) | -50% |  |
 | Brazil | Ladder, equal | 10.4% | 9.6% | -27% (2022) | -54% | 3 of 8 |
 | Brazil | Ladder 25-45, equal | 9.1% | 8.4% | -27% (2022) | -57% | 0 of 8 |
+| Brazil | Ladder, equal, deposits bought | 10.9% | 10.1% | -27% (2022) | -54% | 5 of 8 |
+| Brazil | Ladder 25-45, equal, deposits bought | 9.7% | 8.9% | -27% (2022) | -57% | 1 of 8 |
 | Brazil | Ladder, rising | 11.2% | 10.4% | -27% (2022) | -50% | 4 of 8 |
 | India | Always in | 9.7% | 9.7% | -40% (2011) | -53% |  |
 | India | Trend + Bear (the spec) | 6.9% | 6.3% | -18% (2011) | -41% |  |
 | India | Ladder, equal | 7.7% | 7.2% | -18% (2011) | -43% | 3 of 5 |
 | India | Ladder 25-45, equal | 8.2% | 7.6% | -18% (2011) | -43% | 3 of 5 |
+| India | Ladder, equal, deposits bought | 7.7% | 7.2% | -18% (2011) | -43% | 3 of 5 |
+| India | Ladder 25-45, equal, deposits bought | 8.2% | 7.6% | -18% (2011) | -43% | 3 of 5 |
 | India | Ladder, rising | 6.8% | 6.3% | -17% (2011) | -47% | 2 of 5 |
 | Israel | Always in | 7.0% | 7.0% | -33% (2011) | -42% |  |
 | Israel | Trend + Bear (the spec) | 4.6% | 4.5% | -17% (2022) | -28% |  |
 | Israel | Ladder, equal | 4.5% | 4.4% | -17% (2022) | -29% | 1 of 5 |
 | Israel | Ladder 25-45, equal | 5.3% | 5.2% | -17% (2022) | -27% | 3 of 5 |
+| Israel | Ladder, equal, deposits bought | 4.5% | 4.4% | -17% (2022) | -29% | 1 of 5 |
+| Israel | Ladder 25-45, equal, deposits bought | 5.3% | 5.2% | -17% (2022) | -27% | 3 of 5 |
 | Israel | Ladder, rising | 4.1% | 4.0% | -17% (2022) | -32% | 0 of 5 |
 | Turkey | Always in | 2.8% | 2.8% | -41% (2018) | -59% |  |
 | Turkey | Trend + Bear (the spec) | -0.9% | -1.1% | -25% (2023) | -47% |  |
 | Turkey | Ladder, equal | -0.1% | -0.3% | -25% (2023) | -42% | 2 of 5 |
 | Turkey | Ladder 25-45, equal | 0.0% | -0.2% | -25% (2023) | -42% | 3 of 5 |
+| Turkey | Ladder, equal, deposits bought | 0.0% | -0.2% | -25% (2023) | -42% | 2 of 5 |
+| Turkey | Ladder 25-45, equal, deposits bought | 0.1% | -0.1% | -25% (2023) | -42% | 3 of 5 |
 | Turkey | Ladder, rising | -0.5% | -0.7% | -25% (2023) | -43% | 2 of 5 |
 
 One account, from the first year to today:
@@ -938,70 +966,98 @@ One account, from the first year to today:
 | QQQ | Trend + Bear (the spec) | 11.9% | 10.4% | 903,125 | -64% |  |
 | QQQ | Ladder, equal | 11.7% | 10.3% | 860,896 | -63% | 11 |
 | QQQ | Ladder 25-45, equal | 11.7% | 10.3% | 864,046 | -64% | 13 |
+| QQQ | Ladder, equal, deposits bought | 11.7% | 10.3% | 865,728 | -66% | 11 |
+| QQQ | Ladder 25-45, equal, deposits bought | 11.7% | 10.3% | 868,136 | -68% | 13 |
 | QQQ | Ladder, rising | 11.7% | 10.2% | 858,341 | -61% | 11 |
 | DAX | Always in | 7.8% | 7.8% | 427,258 | -73% |  |
 | DAX | Trend + Bear (the spec) | 9.7% | 8.4% | 590,814 | -39% |  |
 | DAX | Ladder, equal | 9.7% | 8.3% | 585,902 | -30% | 12 |
 | DAX | Ladder 25-45, equal | 10.1% | 8.6% | 634,403 | -33% | 15 |
+| DAX | Ladder, equal, deposits bought | 9.7% | 8.3% | 587,134 | -30% | 12 |
+| DAX | Ladder 25-45, equal, deposits bought | 10.1% | 8.6% | 636,340 | -35% | 15 |
 | DAX | Ladder, rising | 9.3% | 7.9% | 535,641 | -26% | 12 |
 | SPY | Always in | 10.7% | 10.7% | 831,500 | -55% |  |
 | SPY | Trend + Bear (the spec) | 9.6% | 8.1% | 532,091 | -27% |  |
 | SPY | Ladder, equal | 9.9% | 8.3% | 565,875 | -21% | 6 |
 | SPY | Ladder 25-45, equal | 9.9% | 8.3% | 571,053 | -22% | 7 |
+| SPY | Ladder, equal, deposits bought | 9.9% | 8.3% | 565,875 | -21% | 6 |
+| SPY | Ladder 25-45, equal, deposits bought | 9.9% | 8.3% | 571,607 | -22% | 7 |
 | SPY | Ladder, rising | 9.7% | 8.1% | 538,703 | -21% | 6 |
 | Nikkei 225 | Always in | 8.5% | 8.5% | 496,012 | -66% |  |
 | Nikkei 225 | Trend + Bear (the spec) | 4.8% | 4.2% | 164,866 | -40% |  |
 | Nikkei 225 | Ladder, equal | 5.1% | 4.4% | 182,014 | -34% | 6 |
 | Nikkei 225 | Ladder 25-45, equal | 4.9% | 4.3% | 169,585 | -36% | 6 |
+| Nikkei 225 | Ladder, equal, deposits bought | 5.1% | 4.5% | 182,995 | -34% | 6 |
+| Nikkei 225 | Ladder 25-45, equal, deposits bought | 4.9% | 4.3% | 170,566 | -37% | 6 |
 | Nikkei 225 | Ladder, rising | 5.3% | 4.6% | 192,251 | -34% | 6 |
 | KOSPI | Always in | 8.4% | 8.4% | 187,666 | -55% |  |
 | KOSPI | Trend + Bear (the spec) | 9.6% | 9.0% | 221,130 | -39% |  |
 | KOSPI | Ladder, equal | 9.5% | 9.0% | 221,169 | -39% | 5 |
 | KOSPI | Ladder 25-45, equal | 9.6% | 9.0% | 222,600 | -39% | 6 |
+| KOSPI | Ladder, equal, deposits bought | 9.5% | 9.0% | 221,169 | -39% | 5 |
+| KOSPI | Ladder 25-45, equal, deposits bought | 9.6% | 9.0% | 222,600 | -39% | 6 |
 | KOSPI | Ladder, rising | 9.0% | 8.5% | 201,921 | -39% | 5 |
 | UK | Always in | 5.9% | 5.9% | 258,048 | -64% |  |
 | UK | Trend + Bear (the spec) | 4.4% | 3.7% | 142,557 | -38% |  |
 | UK | Ladder, equal | 4.8% | 4.0% | 157,628 | -35% | 7 |
 | UK | Ladder 25-45, equal | 4.8% | 4.0% | 157,992 | -39% | 8 |
+| UK | Ladder, equal, deposits bought | 4.8% | 4.0% | 158,204 | -35% | 7 |
+| UK | Ladder 25-45, equal, deposits bought | 4.8% | 4.0% | 159,023 | -39% | 8 |
 | UK | Ladder, rising | 4.8% | 3.9% | 157,355 | -30% | 7 |
 | France | Always in | 6.1% | 6.1% | 271,337 | -61% |  |
 | France | Trend + Bear (the spec) | 4.7% | 3.4% | 132,035 | -42% |  |
 | France | Ladder, equal | 4.6% | 3.3% | 129,822 | -39% | 9 |
 | France | Ladder 25-45, equal | 4.8% | 3.5% | 137,035 | -43% | 10 |
+| France | Ladder, equal, deposits bought | 4.6% | 3.4% | 130,304 | -39% | 9 |
+| France | Ladder 25-45, equal, deposits bought | 4.8% | 3.5% | 137,904 | -43% | 10 |
 | France | Ladder, rising | 4.4% | 3.2% | 120,930 | -38% | 9 |
 | Sweden | Always in | 8.1% | 8.1% | 459,526 | -74% |  |
 | Sweden | Trend + Bear (the spec) | 4.5% | 3.4% | 132,998 | -52% |  |
 | Sweden | Ladder, equal | 5.1% | 3.8% | 161,374 | -47% | 17 |
 | Sweden | Ladder 25-45, equal | 4.9% | 3.7% | 152,320 | -49% | 19 |
+| Sweden | Ladder, equal, deposits bought | 5.2% | 3.9% | 163,996 | -47% | 17 |
+| Sweden | Ladder 25-45, equal, deposits bought | 5.0% | 3.8% | 155,511 | -49% | 19 |
 | Sweden | Ladder, rising | 4.9% | 3.6% | 149,637 | -49% | 17 |
 | Europe tech | Always in | 10.7% | 10.7% | 214,339 | -40% |  |
 | Europe tech | Trend + Bear (the spec) | 4.4% | 3.0% | 39,354 | -33% |  |
 | Europe tech | Ladder, equal | 4.6% | 3.2% | 42,281 | -33% | 6 |
 | Europe tech | Ladder 25-45, equal | 4.7% | 3.2% | 42,736 | -33% | 7 |
+| Europe tech | Ladder, equal, deposits bought | 4.6% | 3.2% | 42,281 | -33% | 6 |
+| Europe tech | Ladder 25-45, equal, deposits bought | 4.7% | 3.2% | 42,964 | -33% | 7 |
 | Europe tech | Ladder, rising | 4.1% | 2.7% | 34,951 | -33% | 6 |
 | China | Always in | 1.1% | 1.1% | 16,664 | -73% |  |
 | China | Trend + Bear (the spec) | 4.4% | 3.8% | 72,513 | -42% |  |
 | China | Ladder, equal | 4.7% | 4.1% | 80,261 | -53% | 11 |
 | China | Ladder 25-45, equal | 4.8% | 4.2% | 82,393 | -55% | 12 |
+| China | Ladder, equal, deposits bought | 4.7% | 4.1% | 81,372 | -53% | 11 |
+| China | Ladder 25-45, equal, deposits bought | 4.8% | 4.2% | 83,893 | -55% | 12 |
 | China | Ladder, rising | 4.6% | 4.0% | 78,609 | -50% | 11 |
 | Brazil | Always in | 5.3% | 5.3% | 161,069 | -77% |  |
 | Brazil | Trend + Bear (the spec) | 7.7% | 5.1% | 227,650 | -61% |  |
 | Brazil | Ladder, equal | 7.2% | 4.8% | 198,951 | -59% | 21 |
 | Brazil | Ladder 25-45, equal | 6.0% | 4.0% | 146,689 | -62% | 21 |
+| Brazil | Ladder, equal, deposits bought | 7.3% | 4.9% | 204,479 | -59% | 21 |
+| Brazil | Ladder 25-45, equal, deposits bought | 6.1% | 4.1% | 151,475 | -62% | 21 |
 | Brazil | Ladder, rising | 8.0% | 5.4% | 241,237 | -58% | 21 |
 | India | Always in | 7.3% | 7.3% | 101,354 | -53% |  |
 | India | Trend + Bear (the spec) | 5.7% | 4.6% | 55,357 | -41% |  |
 | India | Ladder, equal | 6.4% | 5.2% | 65,192 | -43% | 5 |
 | India | Ladder 25-45, equal | 6.8% | 5.5% | 70,732 | -43% | 6 |
+| India | Ladder, equal, deposits bought | 6.4% | 5.2% | 65,192 | -43% | 5 |
+| India | Ladder 25-45, equal, deposits bought | 6.8% | 5.5% | 70,732 | -43% | 6 |
 | India | Ladder, rising | 5.8% | 4.6% | 56,766 | -47% | 5 |
 | Israel | Always in | 9.1% | 9.1% | 139,618 | -42% |  |
 | Israel | Trend + Bear (the spec) | 7.6% | 7.5% | 105,173 | -32% |  |
 | Israel | Ladder, equal | 7.5% | 7.4% | 102,930 | -33% | 2 |
 | Israel | Ladder 25-45, equal | 8.1% | 7.9% | 114,515 | -31% | 4 |
+| Israel | Ladder, equal, deposits bought | 7.5% | 7.4% | 102,930 | -33% | 2 |
+| Israel | Ladder 25-45, equal, deposits bought | 8.1% | 7.9% | 114,515 | -31% | 4 |
 | Israel | Ladder, rising | 7.2% | 7.1% | 97,505 | -36% | 2 |
 | Turkey | Always in | 0.1% | 0.1% | 831 | -72% |  |
 | Turkey | Trend + Bear (the spec) | -1.5% | -1.9% | -15,669 | -52% |  |
 | Turkey | Ladder, equal | -1.1% | -1.6% | -13,362 | -47% | 11 |
 | Turkey | Ladder 25-45, equal | -1.4% | -1.8% | -14,916 | -50% | 13 |
+| Turkey | Ladder, equal, deposits bought | -1.1% | -1.5% | -13,072 | -47% | 11 |
+| Turkey | Ladder 25-45, equal, deposits bought | -1.4% | -1.7% | -14,626 | -50% | 13 |
 | Turkey | Ladder, rising | -1.2% | -1.6% | -13,610 | -47% | 11 |
 

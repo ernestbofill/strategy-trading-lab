@@ -51,6 +51,7 @@ DEPOSITS_AFTER = 'leg2'  # After a leg's last step, a deposit is bought on arriv
 LADDER = None  # A price ladder instead of the legs (None: the spec): one step at each of these % below the SMA 200 of
 # the crash's first day, each investing the cash divided by the steps left (weighted by LADDER_WEIGHTS), no rebound or
 # days between steps; deposits after the last step wait for the bear's end.
+LADDER_BUY_AFTER = False  # True: after the ladder's 5th step, each deposit is bought the day it arrives.
 LADDER_WEIGHTS = None  # None: equal; else one weight a step, each step buying cash * w / (sum of the weights left).
 END_SMA = 'now'  # The bear ends 3% above the SMA 200 of the day ('now', the spec) or of the crash's first day ('crash').
 MIX = 70  # Stock share of the 'mix' line (trend_bear_tests.py).
@@ -201,6 +202,8 @@ def run(days, close, sma, i0, i1, cost, a, mode, log=None):
                     w = LADDER_WEIGHTS or [1] * len(LADDER)
                     buy(cash * w[rung] / sum(w[rung:]), i, f'bear step {rung + 1} ({LADDER[rung]:g}% below the SMA)')
                     rung += 1
+                if LADDER_BUY_AFTER and rung == len(LADDER):
+                    buy(cash, i, 'deposit after the steps')
             else:
                 if LEG1_CASH and leg == 1 and c <= crash_px * (1 - LEG2_DROP / 100):  # The second leg: a fresh crash, all the cash.
                     state, low, steps_left, next_step, last_step, shadow = 'crash', c, STEPS, None, None, None

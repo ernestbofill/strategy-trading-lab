@@ -115,6 +115,8 @@ cash divided by the steps left, deposits after them waiting) matches the spec: +
 plan's mix, a smaller largest fall on 8 of 14, and −0.4 points on QQQ.
 A tighter ladder (25, 30, 35, 40 and 45%) is within 0.1 points on the plan's mix but has larger falls than the
 25–50 ladder on 9 of 14 markets.
+Buying the deposits after the ladder's 5th step adds about 0.1 points on the 14 markets and makes QQQ's largest
+fall 2 to 4 points deeper.
 
 ### Steps
 

@@ -4,17 +4,17 @@
 
 Tests the hypothesis from `research/comeback-conclusion.md`: leg 1 of Comeback (−30% below 52-week high and below SMA 200) adds no edge over buying QQQ/SPY on the same days, while legs 2–4 drive the excess return. Should Comeback skip leg 1 and require 2 beatdowns—or is a simpler deeper drawdown or an index regime filter better?
 
-Scripts: [`fetch_data.py`](fetch_data.py), [`comeback_engine.py`](comeback_engine.py), [`run_study.py`](run_study.py), [`regime_and_skew.py`](regime_and_skew.py). Full tables: [`out/full-results.md`](out/full-results.md) and [`out/regime-and-skew.md`](out/regime-and-skew.md).
+Scripts: [`fetch_data.py`](fetch_data.py), [`comeback_engine.py`](comeback_engine.py), [`run_study.py`](run_study.py), [`regime_and_skew.py`](regime_and_skew.py), [`strong_signals.py`](strong_signals.py). Full tables: [`out/full-results.md`](out/full-results.md), [`out/regime-and-skew.md`](out/regime-and-skew.md), and [`out/strong-signals.md`](out/strong-signals.md).
 
 ## Bottom line
 
-1. **Leg 1 really has no edge—in both universes.** Across full S&P 500 pools (2007–26), leg 1 earns **15.5% vs. 16.5% QQQ (−1.0 pt)** on Nasdaq and **12.4% vs. 13.3% SPY (−0.9 pt)** outside Nasdaq. Legs 2–4 earn **23.5% (+7.4 pts)** on Nasdaq and **19.8% (+5.2 pts)** outside Nasdaq.
-2. **Depth does most of the work—no extra state machine needed.** Simply raising `drawdown_pct` to **45%–50% with repeats (cap 4)** matches or beats "skip leg 1" (Def A) across the full pools, beats it on the 25 non-Nasdaq draws (**+3.0 pts vs. +0.3 pts**), beats it in 2000–06, and ranks **#1 inside `Trend + Bear` shared cash** (2007–26: **17.9% / \$1.09M** vs. Def A **17.1% / \$939k**; 2000–26: **16.7% / \$2.78M** vs. Def A **14.9% / \$1.95M**).
-3. **The single strongest filter is the index regime, not counting beatdowns.** Lone bull-market double-crashers (index above SMA 200 and not down ≥ 15%) earn **10.8% (+0.7 pt)** on Nasdaq and **7.0% (−1.5 pts)** outside Nasdaq—mostly value traps (AMD 2011, FOSL, MAT, APA, VTRS, ENPH). Requiring the index below SMA 200 (or down ≥ 15% in 90 days) lifts Def A to **33.1% (+14.0 pts)** on Nasdaq and **24.5%–28.1% (+7.1 to +9.5 pts)** outside Nasdaq, and lifts single DD 45% (cap 4) to **26.9% (+6.9 pts)** / **24.7% (+7.6 pts)**.
-4. **Standalone fixed budget fails due to idle cash.** With \$4,000/period and idle cash at 3%/yr, every 2-beatdown and deep-drawdown variant loses to buying QQQ (15.6%) or SPY (10.7%) at the start—Def A sits 61% in cash (11.8% total IRR) and Def B sits 77% in cash (10.7%). It only works when idle capital stays invested (in the index or in `Trend + Bear`).
-5. **Survivorship and concentration risks are severe on strict 2-beatdown rules.** Yahoo misses **40.6%** of 2007 S&P 500 members and **51.4%** of 2000 members (including Enron, Lehman, Bear Stearns, WaMu, old GM, BBBY, SVB, First Republic). One zeroed stock per 20-stock draw costs **−3.5 pts** on the current spec, **−10.2 pts** on Def A, **−9.8 pts** on DD 45% cap 4, and **−45.7 pts** on Def B (same bear < SMA 200).
-
-**Recommendation:** Do not build a 2-beatdown state machine (`Def B` is too sparse and fragile to single zeros). If evolving Comeback for `Trend + Bear`'s shared-cash architecture (or an index-parked budget), test **raising `drawdown_pct` from 30% to 45% (cap 4)** and/or gating entries on **index below SMA 200 (or down ≥ 15% in 90 days)**, keeping buys held rather than selling on uptrend.
+1. **Leg 1 really has no edge—in both universes.** Across full S&P 500 pools (2007–26), leg 1 earns **15.5% vs. 16.5% QQQ (−1.0 pt)** on Nasdaq and **12.4% vs. 13.3% SPY (−0.9 pt)** outside Nasdaq. On clean **3-year forward returns**, the current spec (`DD 30%, cap 4`) trails QQQ (**+71.0% vs. +77.7%**, only 34.4% of trades beat QQQ).
+2. **For an outside-funded "few, strong signals" watchlist (separate from `Trend + Bear`), combine an index crash gate + depth (or same-bear 2 beatdowns) + a 2-buy per-stock cap.** Two rules clear every bar across all 5 universes (Nasdaq, Non-Nasdaq, Eurozone, and 2000–06 dot-com):
+   - **Option A (strongest 3y excess & survivorship margin):** `Index down ≥ 15% (90d) + 2 beatdowns in the same bear (< SMA 200), cap 2` (or `Index < SMA 200 + same-bear 2 beatdowns, cap 2`) — **~1.5 buys/year** on a 20-stock list (zero buys in 11 of 20 years), **+30.6% to +34.9%** 3-year mean excess on Nasdaq, **+37.5% to +45.3%** outside Nasdaq, **+16% to +19%** in Europe, still ahead of QQQ/SPY/DAX even if **10%** of bought stocks go to \$0 ($p^* = 12\%–23\%$).
+   - **Option B (simplest rule, no 2-beatdown state machine):** `Index down ≥ 15% (90d) + Single DD 50%, cap 2` — **~1.8 buys/year** on a 20-stock list, **+20.4%** 3-year mean excess on Nasdaq, **+39.8%** outside Nasdaq, **+22.9%** in Europe, **+47.6%** in the 2000–06 dot-com bust (beating Option A there), peak crash-year bill **\$7,313** at \$500/buy ($p^* = 10\%–20\%$).
+3. **The single strongest filter is the index regime.** Lone bull-market double-crashers (index above SMA 200 and not down ≥ 15%) earn **10.8% (+0.7 pt)** on Nasdaq and **7.0% (−1.5 pts)** outside Nasdaq—mostly value traps (AMD 2011, FOSL, MAT, APA, VTRS, ENPH). Gating on the index cuts zombie rates (down ≥ 40% after 3 years) roughly in half and lifts win rates to **72%–82%**.
+4. **Fixed idle cash fails; outside funding or parked capital works.** With \$4,000 sitting in 3% cash, every sparse variant loses to QQQ (15.6%) or SPY (10.7%). Funding signals on demand from outside money (without touching `Trend + Bear`) removes idle-cash drag completely.
+5. **Buy a basket across the crash, not 1–2 names.** On Nasdaq 2007–26, even the best rules have negative *median* 3-year excess vs. QQQ (**−9% to −15%**; 40–44% of single trades beat QQQ) while winning strongly on the *mean* (+20% to +35%) via right-tail rebounds. Outside Nasdaq and in Europe, both mean and median excess are positive (+8% to +23% median).
 
 ---
 
@@ -207,8 +207,50 @@ Sensitivity on the 25 random draws (2007–26) when traded stocks go to \$0 (100
 - **Concentration magnifies zero-risk:** the sparser the rule, the larger each zero's blow. In a 20-stock portfolio, `Def B` loses **45.7 points** from a single zeroed stock because calm periods only hold 1–3 names.
 - **Unconstrained non-Nasdaq has almost no survivorship margin** ($p^* = 0.4\%–1.4\%$): a realistic ~2–5% failure rate among double-crashed S&P 500 stocks erases it completely. Adding either the **systemic index filter** ($p^* = 11.3\%$) or **DD 45% cap 4** ($p^* = 5.5\%$) is required for a credible margin of safety.
 
+---
+
+## 8. Few, strong signals (outside-funded, separate from `Trend + Bear`)
+
+When Comeback stays completely separate from `Trend + Bear` and is funded on demand from outside savings, idle cash is irrelevant. The right benchmark is whether each outside dollar put into a Comeback signal beats putting that exact same dollar into the index (`QQQ`, `SPY`, or `^GDAXI`) on that exact same day over a fixed **3-year holding period** (removing calendar-boundary XIRR artifacts like Dec 2018). Full 16-rule tables in [`out/strong-signals.md`](out/strong-signals.md).
+
+### Cross-universe 3-year forward excess vs. index (same entry & exit dates)
+
+`p*` is the unobserved stock-level bankruptcy rate (total −100% loss) at which the rule's 3-year mean return drops to the index's:
+
+| Rule | 20-stock NQ pace | NQ 2007–26 3y ex (med) | SPx 2007–26 3y ex (med) | Euro 2007–26 3y ex (med) | 2000–06 NQ / SPx ex | Break-even $p^*$ NQ / SPx / EU |
+|---|---|---|---|---|---|---|
+| Spec: DD 30%, cap 4 (baseline) | 8.9/yr | −6.7% (−28.5%) | +4.9% (−6.3%) | +12.2% (+3.4%) | +39.5% / +53.5% | 0% / 3% / 8% |
+| Def A: skip leg 1 (unconstrained) | 5.0/yr | −0.9% (−26.1%) | +15.9% (−4.8%) | +18.0% (+8.3%) | +25.6% / +60.5% | 0% / 9% / 11% |
+| Idx < SMA 200 + Def A (legs 2–4) | 2.8/yr | +10.4% (−18.1%) | +27.8% (+5.0%) | +19.4% (+10.5%) | +32.0% / +67.4% | 5% / 15% / 12% |
+| **Idx < SMA 200 + Def B (same bear, cap 2)** | **1.5/yr** | **+34.9% (−11.1%)** | **+37.5% (+8.4%)** | **+16.1% (+4.0%)** | **+37.3% / +214.4%** | **16% / 20% / 11%** |
+| **Idx DD ≥ 15% (90d) + Def B (same bear, cap 2)** | **1.5/yr** | **+30.6% (−9.1%)** | **+45.3% (+19.4%)** | **+19.0% (+7.8%)** | **+28.4% / +223.5%** | **15% / 23% / 12%** |
+| Idx DD ≥ 15% (90d) + DD 45%, cap 2 | 2.4/yr | +13.3% (−20.2%) | +27.8% (+5.6%) | +18.9% (+8.3%) | +69.5% / +111.9% | 7% / 15% / 12% |
+| **Idx DD ≥ 15% (90d) + DD 50%, cap 2** | **1.8/yr** | **+20.4% (−14.9%)** | **+39.8% (+16.1%)** | **+22.9% (+8.1%)** | **+47.6% / +176.9%** | **10% / 20% / 14%** |
+| Idx DD ≥ 20% (90d) + Def B (same bear, cap 2) | 1.3/yr | +28.1% (−11.1%) | +53.8% (+22.8%) | +16.1% (+5.7%) | +31.1% / +228.4% | 13% / 26% / 11% |
+
+### Year-by-year outside cash demand on a 20-stock Nasdaq watchlist (2007–26)
+
+| Period / metric | Spec 30% c4 | Idx≥15% + Def A | **Idx≥15% + Def B c2** | **Idx≥15% + DD 50% c2** | Idx≥20% + Def B c2 |
+|---|---|---|---|---|---|
+| 2008–09 (GFC) | 44.8 buys | 29.6 buys | **19.7 buys** | **17.3 buys** | 18.8 buys |
+| 2011 (Euro debt sell-off) | 11.5 buys | 2.1 buys | **1.4 buys** | **1.4 buys** | 0 buys |
+| 2012–19 (8 calm years total) | 39.3 buys | 1.1 buys | **0.4 buys** | **1.5 buys** | 0 buys |
+| 2020 (COVID crash) | 17.9 buys | 7.3 buys | **1.9 buys** | **4.5 buys** | 1.6 buys |
+| 2022–23 (rate-hike bear) | 27.9 buys | 12.5 buys | **5.0 buys** | **8.1 buys** | 4.7 buys |
+| 2025 (tariff sell-off) | 9.9 buys | 5.5 buys | **1.9 buys** | **2.5 buys** | 1.8 buys |
+| **Total buys over 20 years** | **177.0** | **60.9** | **30.4** | **35.5** | **26.8** |
+| **Peak single-year bill (\$500/buy)** | **\$18,657** | **\$11,791** | **\$8,060** | **\$7,313** | **\$7,612** |
+| **Normal bear-year bill (2020 / 2022 / 2025)** | \$5k–\$9k | \$2.8k–\$6k | **\$950–\$2,350** | **\$1,250–\$2,250** | \$800–\$2,200 |
+
+### Practical takeaway for choosing between the two winners
+
+- **`Idx DD ≥ 15% (90d) + Same-Bear 2 Beatdowns (cap 2)`** (or `Idx < SMA 200 + Same-Bear 2 Beatdowns, cap 2`) is the highest-conviction rule on US stocks: **~1.5 signals/year**, zero noise in bull years, **+30.6% to +34.9%** 3-year excess on Nasdaq (**+10% to +13%** even after 10% unobserved zeros), **+38% to +45%** outside Nasdaq (55%–58% of individual trades beat SPY).
+- **`Idx DD ≥ 15% (90d) + Single DD 50% (cap 2)`** is the simpler rule with zero extra state machine: **~1.8 signals/year**, lowest peak crash bill (\$7,313 in 2008), stronger in Europe (+22.9% vs. +19.0%) and the 2000–06 dot-com bust (+47.6% vs. +28.4%), and slightly lower on 2007–26 Nasdaq (+20.4% vs. +30.6%, break-even $p^* = 10\%$).
+- **Both require buying the basket, not cherry-picking 1 stock:** capping at **2 buys per stock** limits any single bankruptcy loss, while funding every signal across a 20-stock watchlist during a crash captures the convex winners that drive the mean excess over QQQ.
+
 ## Ideas to test next
 
-1. **Systemic + Single DD 45% (cap 4) inside `Trend + Bear`** across both QQQ and SPY (and on a real survivorship-free dataset or historical S&P 500 total-return constituent data).
-2. **Position cap / concentration limit per stock** when using a deep drawdown or 2-beatdown filter, to bound single-stock bankruptcy damage without losing the convex rebound winners.
-3. **Quality / balance-sheet filter** (e.g., positive free cash flow or non-negative operating income before the crash) to separate systemic panics in healthy companies from structurally failing businesses.
+1. **Test on a curated / quality-filtered watchlist** (e.g., excluding unprofitable or high-debt firms before the crash, or testing on the leaders list) to see if median 3-year excess on Nasdaq turns positive and zombie rates fall further.
+2. **Exit / hold horizon check:** compare holding forever vs. selling after 3–5 years or trailing stops once recovered above SMA 200 (including tax drag).
+3. **Survivorship-free check:** validate `Idx DD ≥ 15% + Same-Bear 2 Beatdowns (cap 2)` and `Idx DD ≥ 15% + DD 50% (cap 2)` against historical S&P 500 delisted-inclusive data (e.g., Norgate / Sharadar) if acquired later.
+

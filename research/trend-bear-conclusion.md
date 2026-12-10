@@ -325,6 +325,35 @@ SPY and the KOSPI had no third leg at 25/20/20, so it equals the spec there.
 - **Keep 25/20 with two legs.** Neither tighter set beats it on QQQ, the largest weight in the plan, and both weaken its
   protection in a long bear like 2000–02.
 
+## The end of the bear: today's SMA or the crash's
+
+The spec ends the bear when the close is more than 3% above the SMA 200 of that day, which has fallen during the bear.
+Against: more than 3% above the SMA 200 of the day the crash was detected (`out/trend-bear-tests.md`, section 10).
+
+| Index | Bear ends 3% above | Average IRR | After tax | Worst year | Largest fall | One account: IRR |
+|---|---|---|---|---|---|---|
+| QQQ | **Today's SMA (the spec)** | **12.8%** | **12.3%** | **−21% (2000)** | **−64%** | **11.9%** |
+| QQQ | Crash's SMA | 12.0% | 11.6% | −42% (2008) | −74% | 12.1% |
+| DAX | **Today's SMA (the spec)** | **10.4%** | **9.8%** | **−17% (2002)** | **−39%** | **9.7%** |
+| DAX | Crash's SMA | 10.7% | 10.2% | −26% (2002) | −46% | 10.1% |
+| SPY | **Today's SMA (the spec)** | **10.8%** | **10.3%** | **−16% (2022)** | **−27%** | **9.6%** |
+| SPY | Crash's SMA | 10.3% | 9.9% | −16% (2022) | −27% | 9.7% |
+| Nikkei 225 | **Today's SMA (the spec)** | **4.6%** | **4.3%** | **−15% (2011)** | **−38%** | **4.8%** |
+| Nikkei 225 | Crash's SMA | 5.5% | 5.5% | −42% (2008) | −63% | 6.4% |
+| KOSPI | **Today's SMA (the spec)** | **8.8%** | **8.3%** | **−14% (2012)** | **−37%** | **9.6%** |
+| KOSPI | Crash's SMA | 8.8% | 8.3% | −14% (2012) | −37% | 9.6% |
+
+- **After a bubble, the crash's SMA can take a decade or more to reach.** QQQ's bear from November 2000 ends in February
+  2014, 13 years later; the Nikkei's from August 1990 ends in January 2024. The DAX's from 2001 lasts 5 years.
+- **A long bear is always in.** The bear never sells, so through 2008 QQQ and the Nikkei hold everything: their worst
+  year and largest fall become always in's (−42%, −74% and −63%). The 2002 and 2008 crashes never set off a new bear,
+  because a crash only comes from the trend state.
+- **The return moves both ways:** +0.3 on the DAX and +0.9 on the Nikkei, −0.8 on QQQ and −0.5 on SPY; the KOSPI is the
+  same. Where it gains, it gains by holding through the next crash.
+- **Keep today's SMA.** Ending the bear on today's SMA doesn't leave the account unguarded: the trend rules take over and
+  sell 3% below the SMA, so a second fall is sold, as in 2002 and 2008. The crash's SMA gives that protection up for
+  years after a bubble.
+
 ## Variants: a broken rebound pauses the steps
 
 A close below the crash low pauses the steps, with the count kept, until a new 5% rebound from the new low. *Pause*: that

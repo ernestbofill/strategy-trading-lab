@@ -46,6 +46,7 @@ LEG2_DROP = 20.0  # The second leg's drop %, below the close that set off the cr
 LEG3_DROP = None  # A third leg (None: none, the spec): a close this % below the one that started the second leg drops
 # leg 2's unbought steps; after a new rebound 5 steps invest all the cash, topped up on that day by LEG3_EXTRA of outside money.
 LEG3_EXTRA = 1000.0
+END_SMA = 'now'  # The bear ends 3% above the SMA 200 of the day ('now', the spec) or of the crash's first day ('crash').
 MIX = 70  # Stock share of the 'mix' line (trend_bear_tests.py).
 TER = 0.0  # Yearly fund fee %, taken from the units held by calendar day (trend_bear_tests.py, eToro's ETFs).
 DELAY = 0  # Trading days between the signal's close and the trade's close (trend_bear_tests.py sets 1).
@@ -88,6 +89,7 @@ def run(days, close, sma, i0, i1, cost, a, mode, log=None):
     cash = units = basis = 0.0
     state, low, steps_left, next_step, last_step = 'trend', None, STEPS, None, None
     leg, crash_px, pool = 1, None, None  # Two legs: the leg, the close that set off the crash, leg 1's cash still to buy.
+    crash_sma = None  # The SMA 200 on the day the crash was detected.
     leg2_px, extra = None, []  # The close that started leg 2; the third legs' top-ups (day, amount).
     shadow = None  # In a rebound: 'crash' once it has broken below the low, 'rebound' again 5% above the new low. Only a start reads it.
     deposits, tax_flows = [], []
@@ -171,13 +173,13 @@ def run(days, close, sma, i0, i1, cost, a, mode, log=None):
                 sell(i, 'trend down')
             if mode == 'rules' and c <= s * (1 - CRASH / 100):
                 state, low, steps_left, next_step, last_step = 'crash', c, STEPS, None, None
-                leg, crash_px, pool = 1, c, None
+                leg, crash_px, pool, crash_sma = 1, c, None, s
                 if log is not None and i >= i0:
                     log.append(dict(mode=mode, day=days[i], side='', why='crash', price=round(c, 4)))
             elif s * (1 + BUY / 100) < c <= s * (1 + CHASE / 100):
                 buy(cash, i, 'trend up')
         else:
-            if c > s * (1 + BUY / 100):
+            if c > (crash_sma if END_SMA == 'crash' else s) * (1 + BUY / 100):
                 state = 'trend'
                 if log is not None and i >= i0:
                     log.append(dict(mode=mode, day=days[i], side='', why='bear ends', price=round(c, 4)))

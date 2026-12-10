@@ -25,7 +25,7 @@ from stl_data import OUT, md_table
 D = dt.date
 COST = {'QQQ': 0.15, 'DAX': 0.0, 'SPY': 0.15, 'N225': 0.0}
 NAME = {'QQQ': 'QQQ', 'DAX': 'DAX', 'SPY': 'SPY', 'N225': 'Nikkei 225'}
-BASE = dict(TER=0.0, PAUSE=None, LEG1_CASH=50, LEG2_DROP=20.0, LEG3_DROP=None, LEG3_EXTRA=1000.0, END_SMA='now', SMA=200, BUY=3.0, SELL=3.0, CHASE=20.0, CRASH=25.0, REBOUND=5.0, STEPS=5, EVERY=10, DELAY=0)
+BASE = dict(TER=0.0, PAUSE=None, LEG1_CASH=50, LEG2_DROP=20.0, LEG3_DROP=None, LEG3_EXTRA=1000.0, END_SMA='now', DEPOSITS_AFTER='leg2', SMA=200, BUY=3.0, SELL=3.0, CHASE=20.0, CRASH=25.0, REBOUND=5.0, STEPS=5, EVERY=10, DELAY=0)
 
 
 def sma_of(close, n):
@@ -384,6 +384,32 @@ def main():
     md += ['', 'Each bear in the one account with each end (the close in brackets). A crash comes only from the trend state, '
            'so a bear that lasts longer can skip later crashes:', '']
     md.append(md_table(['Index', 'Bear ends 3% above', 'Crash', 'Ends', 'Years'], ends))
+    md.append('')
+    md += ["## 11. Deposits after a leg's 5 steps", '',
+           "The spec: after the first leg's 5 steps, each deposit waits for a second leg or the bear's end; after the second "
+           "leg's, each is bought the day it arrives. *Bought after either leg*: after leg 1's steps each deposit is bought "
+           "on arrival too (the half held back still waits). *Wait after either leg*: no deposit is bought after the steps; "
+           "they wait for the bear's end. Same measures as section 1.", '']
+    rows, rows_full = [], []
+    for index in ('QQQ', 'DAX', 'SPY', 'N225', 'KOSPI'):
+        if index == 'KOSPI':
+            s = tb.series('KOSPI')
+            days, close, cost, first = [d for d, _ in s], [c for _, c in s], 0.0, 2007
+        else:
+            (days, close), cost, first = data[index], COST[index], 1999
+        name_i = NAME.get(index, index)
+        for name, mode, over in (('Always in', 'hold', {}), ('Trend + Bear (bought after leg 2)', 'rules', {}),
+                                 ('Bought after either leg', 'rules', dict(DEPOSITS_AFTER='both')),
+                                 ('Wait after either leg', 'rules', dict(DEPOSITS_AFTER='none'))):
+            per, full = evaluate(days, close, cost, mode, first=first, **over)
+            sm = summary(per)
+            rows.append([name_i, name, f'{sm["irr"]:.1%}', f'{sm["irr_after"]:.1%}', f'{sm["profit"]:,.0f}',
+                         f'{sm["profit_after"]:,.0f}', f'{sm["worst_year"][1]:+.0%} ({sm["worst_year"][0]})', f'{sm["dd_max"]:.0%}'])
+            rows_full.append([name_i, name, f'{full["irr"]:.1%}', f'{full["irr_after"]:.1%}', f'{full["profit"]:,.0f}',
+                              f'{full["profit_after"]:,.0f}', f'{full["worst"][1]:+.0%} ({full["worst"][0]})', f'{full["max_dd"]:.0%}'])
+    md.append(md_table(['Index', 'Line', 'Average IRR', 'After tax', 'Profit', 'After tax', 'Worst year', 'Largest fall'], rows))
+    md += ['', 'One account, from the first year to today:', '']
+    md.append(md_table(['Index', 'Line', 'IRR', 'After tax', 'Profit', 'After tax', 'Worst year', 'Largest fall'], rows_full))
     md.append('')
     (OUT / 'trend-bear-tests.md').write_text('\n'.join(md) + '\n', encoding='utf-8')
     print('Wrote research/out/trend-bear-tests.md')

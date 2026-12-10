@@ -46,6 +46,8 @@ LEG2_DROP = 20.0  # The second leg's drop %, below the close that set off the cr
 LEG3_DROP = None  # A third leg (None: none, the spec): a close this % below the one that started the second leg drops
 # leg 2's unbought steps; after a new rebound 5 steps invest all the cash, topped up on that day by LEG3_EXTRA of outside money.
 LEG3_EXTRA = 1000.0
+DEPOSITS_AFTER = 'leg2'  # After a leg's last step, a deposit is bought on arrival after leg 2's only ('leg2', the
+# spec), after either leg's ('both': after leg 1 only the deposit, the held-back cash still waits) or after neither ('none').
 END_SMA = 'now'  # The bear ends 3% above the SMA 200 of the day ('now', the spec) or of the crash's first day ('crash').
 MIX = 70  # Stock share of the 'mix' line (trend_bear_tests.py).
 TER = 0.0  # Yearly fund fee %, taken from the units held by calendar day (trend_bear_tests.py, eToro's ETFs).
@@ -214,7 +216,10 @@ def run(days, close, sma, i0, i1, cost, a, mode, log=None):
                     low = min(low, c)
                     if c >= low * (1 + REBOUND / 100):
                         shadow = 'rebound'
-                if not steps_left and not (LEG1_CASH and leg == 1):
+                if not steps_left and LEG1_CASH and leg == 1:
+                    if DEPOSITS_AFTER == 'both' and dep:
+                        buy(min(dep, cash), i, 'deposit after the steps')
+                elif not steps_left and DEPOSITS_AFTER != 'none':
                     buy(cash, i, 'deposit after the steps')
                 if state == 'rebound' and i == next_step and steps_left:
                     if LEG1_CASH and leg == 1:

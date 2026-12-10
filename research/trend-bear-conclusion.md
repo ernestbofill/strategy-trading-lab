@@ -334,6 +334,85 @@ point (`out/trend-bear-tests.md`, section 6).
 - **Few bears decide it.** Each index has 3 to 5 bears since 1999, so the gap between 20% and 15% rests on one or two
   dates. Read 20% as a reasonable bar, not a tuned optimum.
 
+## One leg at a 40% crash
+
+Instead of two legs: the bear starts only 40% below the SMA 200, its 5 steps invest all the cash, and each deposit after
+them is bought on arrival. Against the spec and one leg at 25% (the spec before 2026-12-08), on the 5 indexes and the 9
+out-of-sample funds (`out/trend-bear-tests.md`, section 14). *Crashes*: crossings of the crash line from above the SMA,
+since the first year.
+
+| Market | Crashes at 25% / 40% | Spec: average IRR | One leg at 25% | One leg at 40% | Largest fall: spec / 40% | Worst year: spec / 40% | One account, after tax: spec / 40% |
+|---|---|---|---|---|---|---|---|
+| QQQ | 3 / 2 | 12.8% | 12.4% | **13.1%** | −64% / **−57%** | −21% / **−18%** | 10.4% / **10.6%** |
+| DAX | 5 / 1 | **10.4%** | 10.8% | 9.1% | −39% / −40% | −17% / **−13%** | **8.4%** / 7.2% |
+| SPY | 3 / 0 | **10.8%** | 11.0% | 10.0% | −27% / **−21%** | −16% / −16% | **8.1%** / 7.6% |
+| Nikkei 225 | 2 / 1 | 4.6% | 3.6% | **5.2%** | −38% / **−34%** | −15% / −15% | 4.2% / **4.7%** |
+| KOSPI (2007) | 3 / 1 | **8.8%** | 9.5% | 8.2% | −37% / −37% | −14% / −14% | **9.0%** / 8.4% |
+| UK | 2 / 1 | 6.9% | 7.0% | 6.9% | −38% / **−35%** | −16% / −16% | **3.7%** / 3.5% |
+| France | 5 / 1 | **7.3%** | 8.4% | 6.5% | −42% / −42% | −16% / −16% | **3.4%** / 2.7% |
+| Sweden | 6 / 1 | 8.2% | 8.3% | 8.1% | −52% / **−41%** | −25% / −25% | **3.4%** / 3.2% |
+| Europe tech (2009) | 2 / 0 | **5.0%** | 5.8% | 4.5% | −32% / −32% | −18% / −18% | **3.0%** / 2.4% |
+| China (2006) | 4 / 1 | **5.2%** | 4.5% | 4.2% | **−41%** / −44% | **−23%** / −30% | **3.8%** / 2.5% |
+| Brazil (2002) | 5 / 3 | 11.8% | 10.1% | **13.2%** | −50% / −50% | −27% / −27% | 5.1% / **5.5%** |
+| India (2010) | 3 / 1 | 6.9% | 8.8% | **7.7%** | **−41%** / −49% | −18% / −18% | 4.6% / **5.2%** |
+| Israel (2010) | 2 / 0 | **4.6%** | 5.5% | 3.9% | **−28%** / −33% | −17% / −17% | **7.5%** / 7.0% |
+| Turkey (2010) | 5 / 1 | **−0.9%** | −0.3% | −1.2% | −47% / −46% | −25% / −25% | **−1.9%** / −2.0% |
+
+Bold: the better of the spec and one leg at 40%.
+
+- **A 40% crash is rare:** 0 to 3 in 27 years per market (none on SPY, European tech or Israel), against 2 to 6 at 25%.
+  Where it never fires, one leg at 40% is the trend rules alone (SPY 10.0%, European tech 4.5%, Israel 3.9%).
+- **It loses to the spec on average:** −0.2 points over the periods, ahead on 4 of 14 markets (QQQ, the Nikkei, Brazil,
+  India), behind on 9. After tax, as one account, it is behind on 10 of 14.
+- **It wins where the deep crash came late.** QQQ crossed 40% on 20 November 2008, the day of its low, and the Nikkei on
+  24 October 2008, 8% above its March 2009 low. In 2000–02 QQQ crossed it in February 2001, so its buying started later
+  than at 25%, and its largest fall is −57% against −64%.
+- **It loses the 25–40% falls** (the DAX, SPY, France, the KOSPI, China): the cash saved by the trend sale waits for the
+  price to recover the SMA, instead of buying near the low.
+- **Protection is about the same:** the largest fall is smaller on 5 markets and larger on 4 (China, India, Israel, the
+  DAX by a point).
+- **One leg at 25% does as well as the spec on average** (+0.1 points over the 14 markets) but has deeper falls on
+  QQQ (−72% against −64%), Sweden, China, Brazil and the Nikkei, the reason for the second leg.
+- **Keep the spec.** A 40% line would turn Trend + Bear into the trend rules plus a rare crash buy: better on QQQ, the
+  largest weight in the plan, but worse on the DAX, SPY and the KOSPI, the other 60%.
+
+### One leg at 30% and 35%
+
+The same single leg with the crash line in between (section 14). Average IRR over the periods / largest fall.
+
+| Market | Spec (two legs, 25/20) | One leg at 25% | 30% | 35% | 40% |
+|---|---|---|---|---|---|
+| QQQ | 12.8% / −64% | 12.4% / −72% | 12.4% / −71% | 12.8% / −69% | 13.1% / −57% |
+| DAX | 10.4% / −39% | 10.8% / −43% | 10.4% / −41% | 9.5% / −35% | 9.1% / −40% |
+| SPY | 10.8% / −27% | 11.0% / −29% | 10.4% / −29% | 10.6% / −26% | 10.0% / −21% |
+| Nikkei 225 | 4.6% / −38% | 3.6% / −54% | 5.1% / −34% | 5.1% / −34% | 5.2% / −34% |
+| KOSPI | 8.8% / −37% | 9.5% / −37% | 8.2% / −37% | 8.2% / −37% | 8.2% / −37% |
+| UK | 6.9% / −38% | 7.0% / −41% | 7.4% / −36% | 7.4% / −36% | 6.9% / −35% |
+| France | 7.3% / −42% | 8.4% / −41% | 7.5% / −41% | 6.6% / −41% | 6.5% / −42% |
+| Sweden | 8.2% / −52% | 8.3% / −60% | 7.9% / −58% | 8.4% / −48% | 8.1% / −41% |
+| Europe tech | 5.0% / −32% | 5.8% / −32% | 4.7% / −32% | 4.7% / −32% | 4.5% / −32% |
+| China | 5.2% / −41% | 4.5% / −51% | 3.1% / −51% | 3.5% / −51% | 4.2% / −44% |
+| Brazil | 11.8% / −50% | 10.1% / −62% | 9.5% / −61% | 13.0% / −50% | 13.2% / −50% |
+| India | 6.9% / −41% | 8.8% / −32% | 7.4% / −49% | 7.7% / −49% | 7.7% / −49% |
+| Israel | 4.6% / −28% | 5.5% / −27% | 5.6% / −27% | 3.9% / −33% | 3.9% / −33% |
+| Turkey | −0.9% / −47% | −0.3% / −47% | −1.1% / −46% | −1.2% / −46% | −1.2% / −46% |
+| **Average of the 14** | **7.3%** | **7.5%** | **7.0%** | **7.2%** | **7.1%** |
+| Ahead of the spec | | 10 of 14 | 5 of 14 | 5 of 14 | 4 of 14 |
+| **The plan's mix** (40% QQQ, 20% SPY, 25% DAX, 15% KOSPI) | **11.2%** | **11.3%** | **10.9%** | **10.9%** | **10.7%** |
+| The plan's mix, one account after tax | 9.2% | 9.4% | 9.0% | 8.8% | 8.8% |
+
+- **30% and 35% are not a middle ground.** On the plan's mix they lose 0.3 to 0.4 points against the spec, close to
+  40%'s 0.5, and on QQQ they keep most of one leg's deep fall in 2000–02 (−71% and −69% against −64%). Only 40%
+  gives QQQ a smaller fall than the spec.
+- **The results jump from one line to the next** (Brazil 9.5% at 30%, 13.0% at 35%; Israel 5.6% then 3.9%): each market
+  has 1 to 5 bears, and a line decides which of them are bought. No crash line is a robust optimum.
+- **The simplest rule with the best return is one leg at 25%** (the spec before 2026-12-08): +0.2 points on the 14
+  markets and +0.1 on the plan's mix (+0.2 after tax). It costs the protection on multi-leg bears: QQQ −72% against
+  −64% in 2000–02, Brazil −62% against −50%, the Nikkei −54% against −38%.
+- **The choice is protection against simplicity, not return.** All five versions are within 0.5 points on the plan's mix.
+  The spec has the best protection on QQQ for the cost of a second rule. One leg at 40% is as simple, gives QQQ the
+  smallest fall and costs about 0.5 points on the other 60%.
+
 ## A third leg, with 1,000 more
 
 The spec plus a third leg: a close 20% below the one that started the second leg drops leg 2's steps still to buy, adds

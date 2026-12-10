@@ -447,6 +447,53 @@ def main():
            'the fund fee are in the prices; costs 0.1% a trade. Same measures as section 12.', '']
     md += fund_tables((('FXI', 'China (FXI)', 2006), ('EWZ', 'Brazil (EWZ)', 2002), ('EPI', 'India (EPI)', 2010),
                        ('EIS', 'Israel (EIS)', 2010), ('TUR', 'Turkey (TUR)', 2010)))
+    md += ['## 14. One leg at a 30%, 35% or 40% crash', '',
+           "The spec (a crash 25% below the SMA 200, two legs: 50% of the cash, then all of it 20% below the crash point) "
+           'against one leg: all the cash in the 5 steps, and each deposit after them bought on arrival, with the crash at '
+           '25%, 30%, 35% or 40% below the SMA 200. *Crashes*: closes that cross the crash line after a close above the SMA 200, from '
+           'the first year. QQQ, the DAX, SPY and the Nikkei from 1999 (section 1 costs), the KOSPI from 2007 (cost 0), and '
+           "sections 12 and 13's funds (0.1% a trade). *Ahead of the spec*: periods with a higher IRR than Trend + Bear.", '']
+    markets = [(NAME[ix], data[ix][0], data[ix][1], COST[ix], 1999) for ix in ('QQQ', 'DAX', 'SPY', 'N225')]
+    s_k = tb.series('KOSPI')
+    markets.append(('KOSPI', [d for d, _ in s_k], [c for _, c in s_k], 0.0, 2007))
+    for sym, label, first in (('EWU', 'UK', 1999), ('EWQ', 'France', 1999), ('EWD', 'Sweden', 1999),
+                              ('EXV3.DE', 'Europe tech', 2009), ('FXI', 'China', 2006), ('EWZ', 'Brazil', 2002),
+                              ('EPI', 'India', 2010), ('EIS', 'Israel', 2010), ('TUR', 'Turkey', 2010)):
+        bars = chart(sym, D(1985, 1, 1))[0]
+        markets.append((label, [b['date'] for b in bars], [b['adj'] for b in bars], 0.1, first))
+    rows, rows_full = [], []
+    for label, days, close, cost, first in markets:
+        sma = sma_of(close, 200)
+        i0 = bisect.bisect_left(days, D(first, 1, 1))
+
+        def crashes(pct):
+            n, armed = 0, False
+            for i in range(i0, len(days)):
+                if sma[i] is None:
+                    continue
+                if close[i] > sma[i]:
+                    armed = True
+                elif armed and close[i] <= sma[i] * (1 - pct / 100):
+                    n, armed = n + 1, False
+            return n
+        spec = None
+        for name, mode, over, crash in (('Always in', 'hold', {}, None), ('Trend + Bear (the spec)', 'rules', {}, 25.0),
+                                        ('One leg at 25%', 'rules', dict(LEG1_CASH=None), 25.0),
+                                        ('One leg at 30%', 'rules', dict(LEG1_CASH=None, CRASH=30.0), 30.0),
+                                        ('One leg at 35%', 'rules', dict(LEG1_CASH=None, CRASH=35.0), 35.0),
+                                        ('One leg at 40%', 'rules', dict(LEG1_CASH=None, CRASH=40.0), 40.0)):
+            per, full = evaluate(days, close, cost, mode, first=first, **over)
+            sm = summary(per)
+            if name.startswith('Trend'):
+                spec = per
+            ahead = f'{sum(a["irr"] > b["irr"] for a, b in zip(per, spec))} of {len(per)}' if name.startswith('One') else ''
+            rows.append([label, name, f'{crashes(crash)}' if crash else '', f'{sm["irr"]:.1%}', f'{sm["irr_after"]:.1%}',
+                         f'{sm["worst_year"][1]:+.0%} ({sm["worst_year"][0]})', f'{sm["dd_max"]:.0%}', ahead])
+            rows_full.append([label, name, f'{full["irr"]:.1%}', f'{full["irr_after"]:.1%}', f'{full["profit_after"]:,.0f}',
+                              f'{full["worst"][1]:+.0%} ({full["worst"][0]})', f'{full["max_dd"]:.0%}'])
+    md += [md_table(['Market', 'Line', 'Crashes', 'Average IRR', 'After tax', 'Worst year', 'Largest fall', 'Ahead of the spec'], rows),
+           '', 'One account, from the first year to today:', '',
+           md_table(['Market', 'Line', 'IRR', 'After tax', 'Profit after tax', 'Worst year', 'Largest fall'], rows_full), '']
     (OUT / 'trend-bear-tests.md').write_text('\n'.join(md) + '\n', encoding='utf-8')
     print('Wrote research/out/trend-bear-tests.md')
 

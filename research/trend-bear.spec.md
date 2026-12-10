@@ -34,8 +34,9 @@ Nasdaq-100 index scaled to it, so that 1999 has an SMA 200; the DAX (^GDAXI), a 
 
 I will invest 20% spy, 25% dax, 40% qqq and 15% KOSPI. But the tests are run on each index separately.
 
-Out of sample (the UK, France, Sweden and European tech, never used to tune the rules), the protection holds but
-the one account from 1999 earns 1.4 to 6.3 points a year less than always in (`research/trend-bear-conclusion.md`).
+Out of sample (9 markets never used to tune the rules: the UK, France, Sweden, European tech, China, Brazil, India,
+Israel and Turkey), the protection holds on all of them; the return beats always in only where a long bear is in the
+sample (China, Brazil) and otherwise costs 1.4 to 6.3 points a year (`research/trend-bear-conclusion.md`).
 
 ## Budget and deposits
 

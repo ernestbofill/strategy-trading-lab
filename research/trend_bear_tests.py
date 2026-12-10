@@ -61,6 +61,27 @@ def summary(per):
                 invested=statistics.mean(r['invested'] for r in per))
 
 
+def fund_tables(funds):
+    """Always in, trend only and Trend + Bear on each (Yahoo symbol, label, first year), 0.1% a trade: the two tables."""
+    rows, rows_full = [], []
+    for sym, label, first in funds:
+        bars = chart(sym, D(1985, 1, 1))[0]
+        days, close = [b['date'] for b in bars], [b['adj'] for b in bars]
+        res = {}
+        for name, mode in (('Always in', 'hold'), ('Trend only', 'trend'), ('Trend + Bear', 'rules')):
+            per, full = evaluate(days, close, 0.1, mode, first=first)
+            res[name] = per
+            sm = summary(per)
+            ahead = f'{sum(t["irr"] > h["irr"] for t, h in zip(per, res["Always in"]))} of {len(per)}' if mode != 'hold' else ''
+            rows.append([label, name, f'{sm["irr"]:.1%}', f'{sm["irr_after"]:.1%}', f'{sm["profit"]:,.0f}',
+                         f'{sm["profit_after"]:,.0f}', f'{sm["worst_year"][1]:+.0%} ({sm["worst_year"][0]})', f'{sm["dd_max"]:.0%}', ahead])
+            rows_full.append([label, name, f'{full["irr"]:.1%}', f'{full["irr_after"]:.1%}', f'{full["profit"]:,.0f}',
+                              f'{full["profit_after"]:,.0f}', f'{full["worst"][1]:+.0%} ({full["worst"][0]})', f'{full["max_dd"]:.0%}'])
+    return [md_table(['Fund', 'Line', 'Average IRR', 'After tax', 'Profit', 'After tax', 'Worst year', 'Largest fall', 'Ahead'], rows),
+            '', 'One account, from the first year to today:', '',
+            md_table(['Fund', 'Line', 'IRR', 'After tax', 'Profit', 'After tax', 'Worst year', 'Largest fall'], rows_full), '']
+
+
 def main():
     data = {}
     for index in COST:
@@ -417,25 +438,15 @@ def main():
            'Nordic indexes stop in 2015), in dollars from 1999; iShares STOXX Europe 600 Technology (EXV3.DE) for European '
            'tech, in euros from 2009, as it starts in 2008. Their prices include dividends and the fund fee. Costs 0.1% a '
            'trade. Same measures as section 1; *Ahead*: periods where Trend + Bear has the higher IRR.', '']
-    rows, rows_full = [], []
-    for sym, label, first in (('EWU', 'UK (EWU)', 1999), ('EWQ', 'France (EWQ)', 1999), ('EWD', 'Sweden (EWD)', 1999),
-                              ('EXV3.DE', 'Europe tech (EXV3.DE)', 2009)):
-        bars = chart(sym, D(1985, 1, 1))[0]
-        days, close = [b['date'] for b in bars], [b['adj'] for b in bars]
-        res = {}
-        for name, mode in (('Always in', 'hold'), ('Trend only', 'trend'), ('Trend + Bear', 'rules')):
-            per, full = evaluate(days, close, 0.1, mode, first=first)
-            res[name] = per
-            sm = summary(per)
-            ahead = f'{sum(t["irr"] > h["irr"] for t, h in zip(per, res["Always in"]))} of {len(per)}' if mode != 'hold' else ''
-            rows.append([label, name, f'{sm["irr"]:.1%}', f'{sm["irr_after"]:.1%}', f'{sm["profit"]:,.0f}',
-                         f'{sm["profit_after"]:,.0f}', f'{sm["worst_year"][1]:+.0%} ({sm["worst_year"][0]})', f'{sm["dd_max"]:.0%}', ahead])
-            rows_full.append([label, name, f'{full["irr"]:.1%}', f'{full["irr_after"]:.1%}', f'{full["profit"]:,.0f}',
-                              f'{full["profit_after"]:,.0f}', f'{full["worst"][1]:+.0%} ({full["worst"][0]})', f'{full["max_dd"]:.0%}'])
-    md.append(md_table(['Fund', 'Line', 'Average IRR', 'After tax', 'Profit', 'After tax', 'Worst year', 'Largest fall', 'Ahead'], rows))
-    md += ['', 'One account, from the first year to today:', '']
-    md.append(md_table(['Fund', 'Line', 'IRR', 'After tax', 'Profit', 'After tax', 'Worst year', 'Largest fall'], rows_full))
-    md.append('')
+    md += fund_tables((('EWU', 'UK (EWU)', 1999), ('EWQ', 'France (EWQ)', 1999), ('EWD', 'Sweden (EWD)', 1999),
+                       ('EXV3.DE', 'Europe tech (EXV3.DE)', 2009)))
+    md += ['## 13. Out of sample: emerging markets and Israel', '',
+           "The spec's rules on five more markets, against the same deposits always in the same fund: iShares' or WisdomTree's "
+           'dollar funds for China (FXI, from 2006), Brazil (EWZ, from 2002), India (EPI, from 2010), Israel (EIS, from 2010) '
+           'and Turkey (TUR, from 2010). Each test starts the January after the fund has 200 days of prices. Dividends and '
+           'the fund fee are in the prices; costs 0.1% a trade. Same measures as section 12.', '']
+    md += fund_tables((('FXI', 'China (FXI)', 2006), ('EWZ', 'Brazil (EWZ)', 2002), ('EPI', 'India (EPI)', 2010),
+                       ('EIS', 'Israel (EIS)', 2010), ('TUR', 'Turkey (TUR)', 2010)))
     (OUT / 'trend-bear-tests.md').write_text('\n'.join(md) + '\n', encoding='utf-8')
     print('Wrote research/out/trend-bear-tests.md')
 

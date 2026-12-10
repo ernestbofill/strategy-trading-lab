@@ -457,6 +457,40 @@ Always in, for reference: 7.7% on the 14, 10.4% on the plan's mix, 11.0% as one 
 - **Worth keeping as an option.** The equal ladder is as good on these tests and easier to follow by hand. Switching
   trades a little QQQ protection in a 2000–02-style bear for better results on the DAX and SPY.
 
+### A tighter ladder: 25, 30, 35, 40 and 45%
+
+The same equal ladder with steps 5 points apart, ending at 45% (section 15, *Ladder 25-45*). Average IRR / largest fall /
+worst year.
+
+| Market | Spec | Ladder 25–50 | Ladder 25–45 |
+|---|---|---|---|
+| QQQ | **12.8% / −64% / −21%** | 12.4% / −63% / −26% | 12.4% / −64% / −30% |
+| DAX | 10.4% / −39% / −17% | 10.7% / **−30% / −9%** | **10.8%** / −33% / −11% |
+| SPY | 10.8% / −27% / −16% | 11.1% / **−21%** / −16% | **11.3%** / −22% / −16% |
+| Nikkei 225 | 4.6% / −38% / −15% | **4.8% / −34%** / −15% | 4.4% / −36% / −15% |
+| KOSPI | **8.8%** / −37% / −14% | 8.6% / −37% / −14% | 8.7% / −37% / −14% |
+| UK | 6.9% / −38% / −16% | **7.3% / −34%** / −16% | 7.0% / −38% / −16% |
+| France | 7.3% / −42% / −16% | **7.4% / −38%** / −16% | 7.2% / −42% / −16% |
+| Sweden | 8.2% / −52% / −25% | **8.7% / −45%** / −25% | 8.4% / −48% / −25% |
+| Europe tech | 5.0% / −32% / −18% | 5.3% / −32% / −18% | **5.4%** / −32% / −18% |
+| China | **5.2% / −41% / −23%** | 5.2% / −53% / −25% | 5.0% / −55% / −23% |
+| Brazil | **11.8% / −50%** / −27% | 10.4% / −54% / −27% | 9.1% / −57% / −27% |
+| India | 6.9% / **−41%** / −18% | 7.7% / −43% / −18% | **8.2%** / −43% / −18% |
+| Israel | 4.6% / −28% / −17% | 4.5% / −29% / −17% | **5.3% / −27%** / −17% |
+| Turkey | −0.9% / −47% / −25% | −0.1% / **−42%** / −25% | **0.0% / −42%** / −25% |
+| **Average of the 14** | 7.3% | **7.4%** | **7.4%** |
+| **The plan's mix** | 11.2% | 11.15% | **11.23%** |
+| The plan's mix, one account after tax | 9.2% | 9.2% | **9.3%** |
+
+- **The tighter ladder buys earlier and a little more:** 1 to 3 more steps per market over 27 years. On the plan's mix it
+  is the best of the three, by less than 0.1 points: +0.03 against the spec and +0.08 against the 25–50 ladder.
+- **It gives back most of the 25–50 ladder's protection:** its largest fall is larger than that ladder's on 9 of 14
+  markets, and QQQ's worst year is −30% (−26% for 25–50, −21% for the spec). Spending the cash by 45% leaves less for
+  the deep end of a long bear.
+- **Against the spec,** it is ahead on 8 markets and behind on 6, with a smaller largest fall on 6 and a larger one on 3.
+- **25–50 is the better ladder.** The return gap between the three is under 0.1 points on the plan's mix, but the 25–50
+  ladder has the smaller falls on most markets.
+
 ## A third leg, with 1,000 more
 
 The spec plus a third leg: a close 20% below the one that started the second leg drops leg 2's steps still to buy, adds

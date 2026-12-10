@@ -495,7 +495,8 @@ def main():
            '', 'One account, from the first year to today:', '',
            md_table(['Market', 'Line', 'IRR', 'After tax', 'Profit after tax', 'Worst year', 'Largest fall'], rows_full), '']
     md += ['## 15. A price ladder instead of the legs', '',
-           'The bear buys one step at each of 25%, 35%, 40%, 45% and 50% below the SMA 200 of the crash\'s first day, at the '
+           'The bear buys one step at each of 25%, 35%, 40%, 45% and 50% (*Ladder 25-45*: 25%, 30%, 35%, 40% and 45%) '
+           'below the SMA 200 of the crash\'s first day, at the '
            'close that reaches it (several on one day if the price gaps), with no rebound and no days between steps. *Equal*: '
            'each step buys the cash divided by the steps left. *Rising*: weights 1, 2, 3, 4 and 5, each step buying '
            'cash × its weight / the weights left. Deposits after the 5th step wait for the bear\'s end; steps not reached are '
@@ -506,6 +507,7 @@ def main():
         spec = None
         for name, mode, over in (('Always in', 'hold', {}), ('Trend + Bear (the spec)', 'rules', {}),
                                  ('Ladder, equal', 'rules', dict(LADDER=ladder)),
+                                 ('Ladder 25-45, equal', 'rules', dict(LADDER=(25.0, 30.0, 35.0, 40.0, 45.0))),
                                  ('Ladder, rising', 'rules', dict(LADDER=ladder, LADDER_WEIGHTS=[1, 2, 3, 4, 5]))):
             per, full = evaluate(days, close, cost, mode, first=first, **over)
             sm = summary(per)

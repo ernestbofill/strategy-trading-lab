@@ -673,67 +673,95 @@ One account, from the first year to today:
 | Turkey (TUR) | Trend only | -3.0% | -3.0% | -23,038 | -23,733 | -25% (2023) | -62% |
 | Turkey (TUR) | Trend + Bear | -1.5% | -1.9% | -12,447 | -15,669 | -25% (2023) | -52% |
 
-## 14. One leg at a 40% crash
+## 14. One leg at a 30%, 35% or 40% crash
 
-The spec (a crash 25% below the SMA 200, two legs: 50% of the cash, then all of it 20% below the crash point) against one leg: all the cash in the 5 steps, and each deposit after them bought on arrival, with the crash at 25% or 40% below the SMA 200. *Crashes*: closes that cross the crash line after a close above the SMA 200, from the first year. QQQ, the DAX, SPY and the Nikkei from 1999 (section 1 costs), the KOSPI from 2007 (cost 0), and sections 12 and 13's funds (0.1% a trade). *Ahead of the spec*: periods with a higher IRR than Trend + Bear.
+The spec (a crash 25% below the SMA 200, two legs: 50% of the cash, then all of it 20% below the crash point) against one leg: all the cash in the 5 steps, and each deposit after them bought on arrival, with the crash at 25%, 30%, 35% or 40% below the SMA 200. *Crashes*: closes that cross the crash line after a close above the SMA 200, from the first year. QQQ, the DAX, SPY and the Nikkei from 1999 (section 1 costs), the KOSPI from 2007 (cost 0), and sections 12 and 13's funds (0.1% a trade). *Ahead of the spec*: periods with a higher IRR than Trend + Bear.
 
 | Market | Line | Crashes | Average IRR | After tax | Worst year | Largest fall | Ahead of the spec |
 |---|---|---|---|---|---|---|---|
 | QQQ | Always in |  | 13.3% | 13.3% | -42% (2008) | -83% |  |
 | QQQ | Trend + Bear (the spec) | 3 | 12.8% | 12.3% | -21% (2000) | -64% |  |
 | QQQ | One leg at 25% | 3 | 12.4% | 11.8% | -35% (2001) | -72% | 1 of 9 |
+| QQQ | One leg at 30% | 3 | 12.4% | 11.8% | -37% (2001) | -71% | 1 of 9 |
+| QQQ | One leg at 35% | 3 | 12.8% | 12.2% | -33% (2001) | -69% | 3 of 9 |
 | QQQ | One leg at 40% | 2 | 13.1% | 12.5% | -18% (2000) | -57% | 3 of 9 |
 | DAX | Always in |  | 7.4% | 7.4% | -44% (2002) | -73% |  |
 | DAX | Trend + Bear (the spec) | 5 | 10.4% | 9.8% | -17% (2002) | -39% |  |
 | DAX | One leg at 25% | 5 | 10.8% | 10.1% | -21% (2002) | -43% | 4 of 9 |
+| DAX | One leg at 30% | 4 | 10.4% | 9.7% | -17% (2002) | -41% | 3 of 9 |
+| DAX | One leg at 35% | 2 | 9.5% | 8.9% | -10% (2020) | -35% | 2 of 9 |
 | DAX | One leg at 40% | 1 | 9.1% | 8.5% | -13% (2002) | -40% | 2 of 9 |
 | SPY | Always in |  | 10.1% | 10.1% | -37% (2008) | -55% |  |
 | SPY | Trend + Bear (the spec) | 3 | 10.8% | 10.3% | -16% (2022) | -27% |  |
 | SPY | One leg at 25% | 3 | 11.0% | 10.6% | -16% (2022) | -29% | 4 of 9 |
+| SPY | One leg at 30% | 1 | 10.4% | 9.9% | -16% (2022) | -29% | 0 of 9 |
+| SPY | One leg at 35% | 1 | 10.6% | 10.2% | -16% (2022) | -26% | 2 of 9 |
 | SPY | One leg at 40% | 0 | 10.0% | 9.6% | -16% (2022) | -21% | 0 of 9 |
 | Nikkei 225 | Always in |  | 7.8% | 7.8% | -42% (2008) | -63% |  |
 | Nikkei 225 | Trend + Bear (the spec) | 2 | 4.6% | 4.3% | -15% (2011) | -38% |  |
 | Nikkei 225 | One leg at 25% | 2 | 3.6% | 3.3% | -34% (2008) | -54% | 2 of 9 |
+| Nikkei 225 | One leg at 30% | 1 | 5.1% | 4.8% | -15% (2011) | -34% | 2 of 9 |
+| Nikkei 225 | One leg at 35% | 1 | 5.1% | 4.8% | -15% (2011) | -34% | 2 of 9 |
 | Nikkei 225 | One leg at 40% | 1 | 5.2% | 4.9% | -15% (2011) | -34% | 2 of 9 |
 | KOSPI | Always in |  | 8.2% | 8.2% | -41% (2008) | -55% |  |
 | KOSPI | Trend + Bear (the spec) | 3 | 8.8% | 8.3% | -14% (2012) | -37% |  |
 | KOSPI | One leg at 25% | 3 | 9.5% | 8.9% | -14% (2012) | -37% | 3 of 6 |
+| KOSPI | One leg at 30% | 1 | 8.2% | 7.7% | -14% (2012) | -37% | 1 of 6 |
+| KOSPI | One leg at 35% | 1 | 8.2% | 7.7% | -14% (2012) | -37% | 1 of 6 |
 | KOSPI | One leg at 40% | 1 | 8.2% | 7.7% | -14% (2012) | -37% | 1 of 6 |
 | UK | Always in |  | 6.2% | 6.2% | -46% (2008) | -64% |  |
 | UK | Trend + Bear (the spec) | 2 | 6.9% | 6.7% | -16% (2000) | -38% |  |
 | UK | One leg at 25% | 2 | 7.0% | 6.8% | -16% (2000) | -41% | 2 of 9 |
+| UK | One leg at 30% | 2 | 7.4% | 7.1% | -16% (2000) | -36% | 4 of 9 |
+| UK | One leg at 35% | 2 | 7.4% | 7.1% | -16% (2000) | -36% | 4 of 9 |
 | UK | One leg at 40% | 1 | 6.9% | 6.6% | -16% (2000) | -35% | 2 of 9 |
 | France | Always in |  | 6.5% | 6.5% | -42% (2008) | -61% |  |
 | France | Trend + Bear (the spec) | 5 | 7.3% | 6.9% | -16% (2016) | -42% |  |
 | France | One leg at 25% | 5 | 8.4% | 7.9% | -16% (2016) | -41% | 7 of 9 |
+| France | One leg at 30% | 2 | 7.5% | 7.0% | -16% (2016) | -41% | 3 of 9 |
+| France | One leg at 35% | 1 | 6.6% | 6.2% | -16% (2016) | -41% | 1 of 9 |
 | France | One leg at 40% | 1 | 6.5% | 6.1% | -16% (2016) | -42% | 1 of 9 |
 | Sweden | Always in |  | 9.4% | 9.4% | -47% (2008) | -74% |  |
 | Sweden | Trend + Bear (the spec) | 6 | 8.2% | 7.9% | -25% (2016) | -52% |  |
 | Sweden | One leg at 25% | 6 | 8.3% | 7.9% | -25% (2016) | -60% | 5 of 9 |
+| Sweden | One leg at 30% | 3 | 7.9% | 7.6% | -25% (2016) | -58% | 3 of 9 |
+| Sweden | One leg at 35% | 3 | 8.4% | 8.0% | -25% (2016) | -48% | 4 of 9 |
 | Sweden | One leg at 40% | 1 | 8.1% | 7.7% | -25% (2016) | -41% | 3 of 9 |
 | Europe tech | Always in |  | 10.2% | 10.2% | -28% (2022) | -40% |  |
 | Europe tech | Trend + Bear (the spec) | 2 | 5.0% | 4.6% | -18% (2025) | -32% |  |
 | Europe tech | One leg at 25% | 2 | 5.8% | 5.2% | -18% (2025) | -32% | 3 of 5 |
+| Europe tech | One leg at 30% | 0 | 4.7% | 4.2% | -18% (2025) | -32% | 1 of 5 |
+| Europe tech | One leg at 35% | 0 | 4.7% | 4.2% | -18% (2025) | -32% | 1 of 5 |
 | Europe tech | One leg at 40% | 0 | 4.5% | 4.1% | -18% (2025) | -32% | 0 of 5 |
 | China | Always in |  | 3.1% | 3.1% | -48% (2008) | -73% |  |
 | China | Trend + Bear (the spec) | 4 | 5.2% | 4.6% | -23% (2023) | -41% |  |
 | China | One leg at 25% | 4 | 4.5% | 3.9% | -23% (2023) | -51% | 3 of 6 |
+| China | One leg at 30% | 2 | 3.1% | 2.5% | -23% (2023) | -51% | 0 of 6 |
+| China | One leg at 35% | 1 | 3.5% | 2.9% | -30% (2023) | -51% | 0 of 6 |
 | China | One leg at 40% | 1 | 4.2% | 3.6% | -30% (2023) | -44% | 1 of 6 |
 | Brazil | Always in |  | 6.4% | 6.4% | -55% (2008) | -73% |  |
 | Brazil | Trend + Bear (the spec) | 5 | 11.8% | 10.9% | -27% (2022) | -50% |  |
 | Brazil | One leg at 25% | 5 | 10.1% | 9.3% | -40% (2015) | -62% | 1 of 8 |
+| Brazil | One leg at 30% | 4 | 9.5% | 8.7% | -37% (2015) | -61% | 0 of 8 |
+| Brazil | One leg at 35% | 4 | 13.0% | 12.1% | -27% (2022) | -50% | 4 of 8 |
 | Brazil | One leg at 40% | 3 | 13.2% | 12.4% | -27% (2022) | -50% | 4 of 8 |
 | India | Always in |  | 9.7% | 9.7% | -40% (2011) | -53% |  |
 | India | Trend + Bear (the spec) | 3 | 6.9% | 6.3% | -18% (2011) | -41% |  |
 | India | One leg at 25% | 3 | 8.8% | 8.2% | -19% (2011) | -32% | 4 of 5 |
+| India | One leg at 30% | 1 | 7.4% | 6.9% | -18% (2013) | -49% | 2 of 5 |
+| India | One leg at 35% | 1 | 7.7% | 7.1% | -18% (2013) | -49% | 2 of 5 |
 | India | One leg at 40% | 1 | 7.7% | 7.1% | -18% (2013) | -49% | 2 of 5 |
 | Israel | Always in |  | 7.0% | 7.0% | -33% (2011) | -42% |  |
 | Israel | Trend + Bear (the spec) | 2 | 4.6% | 4.5% | -17% (2022) | -28% |  |
 | Israel | One leg at 25% | 2 | 5.5% | 5.3% | -17% (2022) | -27% | 3 of 5 |
+| Israel | One leg at 30% | 1 | 5.6% | 5.4% | -17% (2022) | -27% | 2 of 5 |
+| Israel | One leg at 35% | 0 | 3.9% | 3.8% | -17% (2022) | -33% | 0 of 5 |
 | Israel | One leg at 40% | 0 | 3.9% | 3.8% | -17% (2022) | -33% | 0 of 5 |
 | Turkey | Always in |  | 2.8% | 2.8% | -41% (2018) | -59% |  |
 | Turkey | Trend + Bear (the spec) | 5 | -0.9% | -1.1% | -25% (2023) | -47% |  |
 | Turkey | One leg at 25% | 5 | -0.3% | -0.5% | -29% (2011) | -47% | 4 of 5 |
+| Turkey | One leg at 30% | 2 | -1.1% | -1.3% | -29% (2011) | -46% | 1 of 5 |
+| Turkey | One leg at 35% | 1 | -1.2% | -1.3% | -25% (2023) | -46% | 1 of 5 |
 | Turkey | One leg at 40% | 1 | -1.2% | -1.3% | -25% (2023) | -46% | 1 of 5 |
 
 One account, from the first year to today:
@@ -743,57 +771,85 @@ One account, from the first year to today:
 | QQQ | Always in | 14.1% | 14.1% | 1,687,441 | -42% (2008) | -83% |
 | QQQ | Trend + Bear (the spec) | 11.9% | 10.4% | 903,125 | -21% (2000) | -64% |
 | QQQ | One leg at 25% | 11.7% | 10.3% | 857,523 | -35% (2001) | -72% |
+| QQQ | One leg at 30% | 11.7% | 10.3% | 859,248 | -37% (2001) | -71% |
+| QQQ | One leg at 35% | 11.9% | 10.4% | 894,286 | -33% (2001) | -69% |
 | QQQ | One leg at 40% | 12.1% | 10.6% | 938,234 | -18% (2000) | -57% |
 | DAX | Always in | 7.8% | 7.8% | 427,258 | -44% (2002) | -73% |
 | DAX | Trend + Bear (the spec) | 9.7% | 8.4% | 590,814 | -17% (2002) | -39% |
 | DAX | One leg at 25% | 10.3% | 8.9% | 669,923 | -21% (2002) | -43% |
+| DAX | One leg at 30% | 9.9% | 8.5% | 605,001 | -17% (2002) | -41% |
+| DAX | One leg at 35% | 8.7% | 7.4% | 462,102 | -9% (2018) | -35% |
 | DAX | One leg at 40% | 8.4% | 7.2% | 435,151 | -13% (2002) | -40% |
 | SPY | Always in | 10.7% | 10.7% | 831,500 | -37% (2008) | -55% |
 | SPY | Trend + Bear (the spec) | 9.6% | 8.1% | 532,091 | -16% (2022) | -27% |
 | SPY | One leg at 25% | 9.8% | 8.3% | 562,038 | -16% (2022) | -29% |
+| SPY | One leg at 30% | 9.2% | 7.7% | 481,770 | -16% (2022) | -29% |
+| SPY | One leg at 35% | 9.3% | 7.8% | 500,368 | -16% (2022) | -26% |
 | SPY | One leg at 40% | 9.0% | 7.6% | 460,747 | -16% (2022) | -21% |
 | Nikkei 225 | Always in | 8.5% | 8.5% | 496,012 | -42% (2008) | -66% |
 | Nikkei 225 | Trend + Bear (the spec) | 4.8% | 4.2% | 164,866 | -14% (2011) | -40% |
 | Nikkei 225 | One leg at 25% | 4.1% | 3.6% | 131,697 | -33% (2008) | -54% |
+| Nikkei 225 | One leg at 30% | 5.3% | 4.6% | 194,231 | -14% (2011) | -34% |
+| Nikkei 225 | One leg at 35% | 5.3% | 4.6% | 194,231 | -14% (2011) | -34% |
 | Nikkei 225 | One leg at 40% | 5.4% | 4.7% | 197,067 | -14% (2011) | -34% |
 | KOSPI | Always in | 8.4% | 8.4% | 187,666 | -41% (2008) | -55% |
 | KOSPI | Trend + Bear (the spec) | 9.6% | 9.0% | 221,130 | -14% (2012) | -39% |
 | KOSPI | One leg at 25% | 10.1% | 9.5% | 244,320 | -14% (2012) | -39% |
+| KOSPI | One leg at 30% | 9.0% | 8.4% | 199,266 | -14% (2012) | -39% |
+| KOSPI | One leg at 35% | 9.0% | 8.4% | 199,266 | -14% (2012) | -39% |
 | KOSPI | One leg at 40% | 9.0% | 8.4% | 199,266 | -14% (2012) | -39% |
 | UK | Always in | 5.9% | 5.9% | 258,048 | -46% (2008) | -64% |
 | UK | Trend + Bear (the spec) | 4.4% | 3.7% | 142,557 | -16% (2000) | -38% |
 | UK | One leg at 25% | 4.6% | 3.9% | 150,548 | -16% (2000) | -41% |
+| UK | One leg at 30% | 4.9% | 4.1% | 164,278 | -16% (2000) | -36% |
+| UK | One leg at 35% | 4.9% | 4.1% | 164,278 | -16% (2000) | -36% |
 | UK | One leg at 40% | 4.2% | 3.5% | 132,636 | -16% (2000) | -35% |
 | France | Always in | 6.1% | 6.1% | 271,337 | -42% (2008) | -61% |
 | France | Trend + Bear (the spec) | 4.7% | 3.4% | 132,035 | -16% (2016) | -42% |
 | France | One leg at 25% | 5.6% | 4.2% | 181,248 | -16% (2016) | -41% |
+| France | One leg at 30% | 5.1% | 3.8% | 155,690 | -16% (2016) | -41% |
+| France | One leg at 35% | 3.8% | 2.7% | 97,983 | -16% (2016) | -41% |
 | France | One leg at 40% | 3.8% | 2.7% | 96,777 | -16% (2016) | -42% |
 | Sweden | Always in | 8.1% | 8.1% | 459,526 | -47% (2008) | -74% |
 | Sweden | Trend + Bear (the spec) | 4.5% | 3.4% | 132,998 | -25% (2016) | -52% |
 | Sweden | One leg at 25% | 4.5% | 3.4% | 132,774 | -25% (2016) | -60% |
+| Sweden | One leg at 30% | 4.1% | 3.1% | 116,387 | -25% (2016) | -58% |
+| Sweden | One leg at 35% | 4.4% | 3.2% | 127,428 | -25% (2016) | -51% |
 | Sweden | One leg at 40% | 4.3% | 3.2% | 122,862 | -25% (2016) | -51% |
 | Europe tech | Always in | 10.7% | 10.7% | 214,339 | -28% (2022) | -40% |
 | Europe tech | Trend + Bear (the spec) | 4.4% | 3.0% | 39,354 | -18% (2025) | -33% |
 | Europe tech | One leg at 25% | 5.2% | 3.6% | 49,787 | -18% (2025) | -33% |
+| Europe tech | One leg at 30% | 3.8% | 2.5% | 31,855 | -18% (2025) | -33% |
+| Europe tech | One leg at 35% | 3.8% | 2.5% | 31,855 | -18% (2025) | -33% |
 | Europe tech | One leg at 40% | 3.7% | 2.4% | 30,320 | -18% (2025) | -33% |
 | China | Always in | 1.1% | 1.1% | 16,664 | -48% (2008) | -73% |
 | China | Trend + Bear (the spec) | 4.4% | 3.8% | 72,513 | -23% (2023) | -42% |
 | China | One leg at 25% | 3.9% | 3.2% | 58,987 | -23% (2023) | -51% |
+| China | One leg at 30% | 2.9% | 2.3% | 40,290 | -23% (2023) | -51% |
+| China | One leg at 35% | 2.8% | 2.3% | 38,696 | -30% (2023) | -51% |
 | China | One leg at 40% | 3.2% | 2.5% | 43,964 | -30% (2023) | -46% |
 | Brazil | Always in | 5.3% | 5.3% | 161,069 | -54% (2008) | -77% |
 | Brazil | Trend + Bear (the spec) | 7.7% | 5.1% | 227,650 | -27% (2022) | -61% |
 | Brazil | One leg at 25% | 6.3% | 4.0% | 154,462 | -40% (2015) | -67% |
+| Brazil | One leg at 30% | 5.8% | 3.5% | 130,167 | -37% (2015) | -70% |
+| Brazil | One leg at 35% | 8.8% | 5.9% | 289,193 | -27% (2022) | -50% |
 | Brazil | One leg at 40% | 8.4% | 5.5% | 260,073 | -27% (2022) | -50% |
 | India | Always in | 7.3% | 7.3% | 101,354 | -40% (2011) | -53% |
 | India | Trend + Bear (the spec) | 5.7% | 4.6% | 55,357 | -18% (2011) | -41% |
 | India | One leg at 25% | 6.9% | 5.6% | 72,669 | -19% (2011) | -32% |
+| India | One leg at 30% | 6.3% | 5.0% | 62,918 | -17% (2011) | -49% |
+| India | One leg at 35% | 6.4% | 5.2% | 65,334 | -17% (2011) | -49% |
 | India | One leg at 40% | 6.4% | 5.2% | 65,334 | -17% (2011) | -49% |
 | Israel | Always in | 9.1% | 9.1% | 139,618 | -33% (2011) | -42% |
 | Israel | Trend + Bear (the spec) | 7.6% | 7.5% | 105,173 | -16% (2022) | -32% |
 | Israel | One leg at 25% | 8.2% | 8.0% | 116,748 | -16% (2022) | -31% |
+| Israel | One leg at 30% | 8.3% | 8.1% | 118,549 | -16% (2022) | -31% |
+| Israel | One leg at 35% | 7.0% | 7.0% | 94,545 | -16% (2022) | -37% |
 | Israel | One leg at 40% | 7.0% | 7.0% | 94,545 | -16% (2022) | -37% |
 | Turkey | Always in | 0.1% | 0.1% | 831 | -41% (2018) | -72% |
 | Turkey | Trend + Bear (the spec) | -1.5% | -1.9% | -15,669 | -25% (2023) | -52% |
 | Turkey | One leg at 25% | -1.3% | -1.7% | -14,480 | -29% (2011) | -56% |
+| Turkey | One leg at 30% | -1.8% | -2.1% | -17,656 | -29% (2011) | -54% |
+| Turkey | One leg at 35% | -1.6% | -2.0% | -16,332 | -25% (2023) | -52% |
 | Turkey | One leg at 40% | -1.6% | -2.0% | -16,332 | -25% (2023) | -52% |
 

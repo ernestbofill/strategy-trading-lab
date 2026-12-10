@@ -447,10 +447,10 @@ def main():
            'the fund fee are in the prices; costs 0.1% a trade. Same measures as section 12.', '']
     md += fund_tables((('FXI', 'China (FXI)', 2006), ('EWZ', 'Brazil (EWZ)', 2002), ('EPI', 'India (EPI)', 2010),
                        ('EIS', 'Israel (EIS)', 2010), ('TUR', 'Turkey (TUR)', 2010)))
-    md += ['## 14. One leg at a 40% crash', '',
+    md += ['## 14. One leg at a 30%, 35% or 40% crash', '',
            "The spec (a crash 25% below the SMA 200, two legs: 50% of the cash, then all of it 20% below the crash point) "
            'against one leg: all the cash in the 5 steps, and each deposit after them bought on arrival, with the crash at '
-           '25% or 40% below the SMA 200. *Crashes*: closes that cross the crash line after a close above the SMA 200, from '
+           '25%, 30%, 35% or 40% below the SMA 200. *Crashes*: closes that cross the crash line after a close above the SMA 200, from '
            'the first year. QQQ, the DAX, SPY and the Nikkei from 1999 (section 1 costs), the KOSPI from 2007 (cost 0), and '
            "sections 12 and 13's funds (0.1% a trade). *Ahead of the spec*: periods with a higher IRR than Trend + Bear.", '']
     markets = [(NAME[ix], data[ix][0], data[ix][1], COST[ix], 1999) for ix in ('QQQ', 'DAX', 'SPY', 'N225')]
@@ -479,6 +479,8 @@ def main():
         spec = None
         for name, mode, over, crash in (('Always in', 'hold', {}, None), ('Trend + Bear (the spec)', 'rules', {}, 25.0),
                                         ('One leg at 25%', 'rules', dict(LEG1_CASH=None), 25.0),
+                                        ('One leg at 30%', 'rules', dict(LEG1_CASH=None, CRASH=30.0), 30.0),
+                                        ('One leg at 35%', 'rules', dict(LEG1_CASH=None, CRASH=35.0), 35.0),
                                         ('One leg at 40%', 'rules', dict(LEG1_CASH=None, CRASH=40.0), 40.0)):
             per, full = evaluate(days, close, cost, mode, first=first, **over)
             sm = summary(per)

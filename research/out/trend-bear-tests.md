@@ -631,3 +631,45 @@ One account, from the first year to today:
 | Europe tech (EXV3.DE) | Trend only | 3.7% | 2.4% | 46,107 | 30,320 | -18% (2025) | -33% |
 | Europe tech (EXV3.DE) | Trend + Bear | 4.4% | 3.0% | 58,051 | 39,354 | -18% (2025) | -33% |
 
+## 13. Out of sample: emerging markets and Israel
+
+The spec's rules on five more markets, against the same deposits always in the same fund: iShares' or WisdomTree's dollar funds for China (FXI, from 2006), Brazil (EWZ, from 2002), India (EPI, from 2010), Israel (EIS, from 2010) and Turkey (TUR, from 2010). Each test starts the January after the fund has 200 days of prices. Dividends and the fund fee are in the prices; costs 0.1% a trade. Same measures as section 12.
+
+| Fund | Line | Average IRR | After tax | Profit | After tax | Worst year | Largest fall | Ahead |
+|---|---|---|---|---|---|---|---|---|
+| China (FXI) | Always in | 3.1% | 3.1% | 20,493 | 20,493 | -48% (2008) | -73% |  |
+| China (FXI) | Trend only | 2.7% | 2.1% | 17,494 | 14,053 | -30% (2023) | -44% | 3 of 6 |
+| China (FXI) | Trend + Bear | 5.2% | 4.6% | 33,630 | 29,971 | -23% (2023) | -41% | 4 of 6 |
+| Brazil (EWZ) | Always in | 6.4% | 6.4% | 97,080 | 97,080 | -55% (2008) | -73% |  |
+| Brazil (EWZ) | Trend only | 9.6% | 8.9% | 110,937 | 103,287 | -28% (2022) | -50% | 5 of 8 |
+| Brazil (EWZ) | Trend + Bear | 11.8% | 10.9% | 149,009 | 139,751 | -27% (2022) | -50% | 5 of 8 |
+| India (EPI) | Always in | 9.7% | 9.7% | 50,350 | 50,350 | -40% (2011) | -53% |  |
+| India (EPI) | Trend only | 5.1% | 4.6% | 25,321 | 23,162 | -18% (2013) | -49% | 0 of 5 |
+| India (EPI) | Trend + Bear | 6.9% | 6.3% | 34,703 | 32,124 | -18% (2011) | -41% | 1 of 5 |
+| Israel (EIS) | Always in | 7.0% | 7.0% | 36,332 | 36,332 | -33% (2011) | -42% |  |
+| Israel (EIS) | Trend only | 3.9% | 3.8% | 22,058 | 21,780 | -17% (2022) | -33% | 2 of 5 |
+| Israel (EIS) | Trend + Bear | 4.6% | 4.5% | 25,476 | 25,012 | -17% (2022) | -28% | 2 of 5 |
+| Turkey (TUR) | Always in | 2.8% | 2.8% | 14,785 | 14,785 | -41% (2018) | -59% |  |
+| Turkey (TUR) | Trend only | -2.3% | -2.4% | -9,323 | -9,895 | -25% (2023) | -46% | 1 of 5 |
+| Turkey (TUR) | Trend + Bear | -0.9% | -1.1% | -3,226 | -3,896 | -25% (2023) | -47% | 1 of 5 |
+
+One account, from the first year to today:
+
+| Fund | Line | IRR | After tax | Profit | After tax | Worst year | Largest fall |
+|---|---|---|---|---|---|---|---|
+| China (FXI) | Always in | 1.1% | 1.1% | 16,664 | 16,664 | -48% (2008) | -73% |
+| China (FXI) | Trend only | 2.6% | 2.1% | 42,077 | 34,710 | -30% (2023) | -46% |
+| China (FXI) | Trend + Bear | 4.4% | 3.8% | 83,448 | 72,513 | -23% (2023) | -42% |
+| Brazil (EWZ) | Always in | 5.3% | 5.3% | 161,069 | 161,069 | -54% (2008) | -77% |
+| Brazil (EWZ) | Trend only | 5.1% | 3.3% | 153,261 | 110,775 | -27% (2022) | -50% |
+| Brazil (EWZ) | Trend + Bear | 7.7% | 5.1% | 299,112 | 227,650 | -27% (2022) | -61% |
+| India (EPI) | Always in | 7.3% | 7.3% | 101,354 | 101,354 | -40% (2011) | -53% |
+| India (EPI) | Trend only | 4.5% | 3.5% | 51,770 | 39,815 | -17% (2011) | -49% |
+| India (EPI) | Trend + Bear | 5.7% | 4.6% | 70,779 | 55,357 | -18% (2011) | -41% |
+| Israel (EIS) | Always in | 9.1% | 9.1% | 139,618 | 139,618 | -33% (2011) | -42% |
+| Israel (EIS) | Trend only | 7.0% | 7.0% | 94,897 | 94,545 | -16% (2022) | -37% |
+| Israel (EIS) | Trend + Bear | 7.6% | 7.5% | 106,326 | 105,173 | -16% (2022) | -32% |
+| Turkey (TUR) | Always in | 0.1% | 0.1% | 831 | 831 | -41% (2018) | -72% |
+| Turkey (TUR) | Trend only | -3.0% | -3.0% | -23,038 | -23,733 | -25% (2023) | -62% |
+| Turkey (TUR) | Trend + Bear | -1.5% | -1.9% | -12,447 | -15,669 | -25% (2023) | -52% |
+

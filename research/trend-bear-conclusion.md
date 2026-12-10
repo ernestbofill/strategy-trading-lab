@@ -50,9 +50,10 @@ dividends there.
    3 points a year: the index went sideways for years, and the rules sold and bought back at a loss.
 4. **It is crash insurance, not a better engine.** The edge comes from the crash periods; in rising ones it trails by 1 to 7
    points.
-5. **Out of sample, the protection holds and the return doesn't.** On four markets it was never tuned on (the UK, France,
-   Sweden, European tech) it halves the worst year and cuts the largest fall by 8 to 26 points, but the one account from
-   1999 earns 1.4 to 6.3 points a year less than always in (see *Out of sample*). Expect a cost in return, not an edge.
+5. **Out of sample, the protection holds and the return depends on the crashes.** On 9 markets it was never tuned on, the
+   worst year and the largest fall are smaller on every one. The return is ahead only where the sample has a deep, long
+   bear (China, Brazil); elsewhere the one account earns 1.4 to 6.3 points a year less than always in (see *Out of
+   sample*). Expect a cost in return, paid back only in a long bear.
 
 ## Each period
 
@@ -273,6 +274,33 @@ For comparison, in sample (one account from 1999): the DAX 9.7% against 7.8%, QQ
 - **So the edge on the DAX and the KOSPI is partly luck of the sample.** Treat Trend + Bear as insurance: over 27 years it cost
   1.4 to 3.6 points a year on these broad markets and 6.3 on a steadily rising one, for falls about a third smaller and
   worst years about half as deep. QQQ and SPY, in sample, show the same.
+
+### China, Brazil, India, Israel and Turkey
+
+Dollar funds with dividends: FXI (China, from 2006), EWZ (Brazil, from 2002), EPI (India), EIS (Israel) and TUR (Turkey),
+the last three from 2010, as they start in 2008. Each trade costs 0.1% (`out/trend-bear-tests.md`, section 13).
+
+| Fund | Line | Average IRR | After tax | Worst year | Largest fall | Ahead | One account: IRR | After tax | Largest fall |
+|---|---|---|---|---|---|---|---|---|---|
+| China | Always in | 3.1% | 3.1% | −48% (2008) | −73% | | 1.1% | 1.1% | −73% |
+| China | **Trend + Bear** | **5.2%** | **4.6%** | **−23% (2023)** | **−41%** | **4 of 6** | **4.4%** | **3.8%** | **−42%** |
+| Brazil | Always in | 6.4% | 6.4% | −55% (2008) | −73% | | 5.3% | 5.3% | −77% |
+| Brazil | **Trend + Bear** | **11.8%** | **10.9%** | **−27% (2022)** | **−50%** | **5 of 8** | **7.7%** | **5.1%** | **−61%** |
+| India | Always in | 9.7% | 9.7% | −40% (2011) | −53% | | 7.3% | 7.3% | −53% |
+| India | **Trend + Bear** | **6.9%** | **6.3%** | **−18% (2011)** | **−41%** | **1 of 5** | **5.7%** | **4.6%** | **−41%** |
+| Israel | Always in | 7.0% | 7.0% | −33% (2011) | −42% | | 9.1% | 9.1% | −42% |
+| Israel | **Trend + Bear** | **4.6%** | **4.5%** | **−17% (2022)** | **−28%** | **2 of 5** | **7.6%** | **7.5%** | **−32%** |
+| Turkey | Always in | 2.8% | 2.8% | −41% (2018) | −59% | | 0.1% | 0.1% | −72% |
+| Turkey | **Trend + Bear** | **−0.9%** | **−1.1%** | **−25% (2023)** | **−47%** | **1 of 5** | **−1.5%** | **−1.9%** | **−52%** |
+
+- **The protection holds on all five:** the worst year is −17% to −27% instead of −33% to −55%, and the largest fall is
+  12 to 32 points smaller over the periods.
+- **It wins where the market had long bears:** China (2008, 2021–22) by 2.1 points over the periods and 3.3 as one
+  account, Brazil (2008, 2011–15) by 5.4 and 2.4 (about even after tax: 5.1% against 5.3%).
+- **It loses where it didn't:** India, Israel and Turkey by 2.4 to 3.7 points over the periods, 1.5 to 1.6 as one
+  account. Their tests start in 2010, so they miss 2008, the crash that pays most.
+- **Turkey loses money either way** (in dollars, with the lira's fall): always in makes 0.1% a year, Trend + Bear −1.5%.
+  A choppy market with sharp falls and rebounds is where selling below the SMA and buying back above it costs most.
 
 ## Two crash legs
 

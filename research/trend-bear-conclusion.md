@@ -413,6 +413,50 @@ The same single leg with the crash line in between (section 14). Average IRR ove
   The spec has the best protection on QQQ for the cost of a second rule. One leg at 40% is as simple, gives QQQ the
   smallest fall and costs about 0.5 points on the other 60%.
 
+## A price ladder instead of the legs
+
+The bear buys one step at each of 25%, 35%, 40%, 45% and 50% below the SMA 200 of the crash's first day, at the first
+close that reaches it, with no rebound and no days between steps. *Equal*: each step buys the cash divided by the steps
+left. *Rising*: weights 1 to 5, so the deeper steps buy more. Deposits after the 5th step wait for the bear's end, and
+steps not reached are dropped then. Same 14 markets and costs as the 40% test (`out/trend-bear-tests.md`, section 15).
+
+| Market | Spec: average IRR | Ladder, equal | Ladder, rising | Largest fall: spec / equal | Worst year: spec / equal | One account after tax: spec / equal |
+|---|---|---|---|---|---|---|
+| QQQ | **12.8%** | 12.4% | 12.4% | −64% / −63% | **−21%** / −26% | 10.4% / 10.3% |
+| DAX | 10.4% | **10.7%** | 10.5% | −39% / **−30%** | −17% / **−9%** | 8.4% / 8.3% |
+| SPY | 10.8% | **11.1%** | 10.9% | −27% / **−21%** | −16% / −16% | 8.1% / **8.3%** |
+| Nikkei 225 | 4.6% | 4.8% | **5.0%** | −38% / **−34%** | −15% / −15% | 4.2% / **4.4%** |
+| KOSPI (2007) | **8.8%** | 8.6% | 8.0% | −37% / −37% | −14% / −14% | 9.0% / 9.0% |
+| UK | 6.9% | 7.3% | **7.4%** | −38% / **−34%** | −16% / −16% | 3.7% / **4.0%** |
+| France | 7.3% | **7.4%** | 7.3% | −42% / **−38%** | −16% / −16% | 3.4% / 3.3% |
+| Sweden | 8.2% | **8.7%** | **8.7%** | −52% / **−45%** | −25% / −25% | 3.4% / **3.8%** |
+| Europe tech (2009) | 5.0% | **5.3%** | 4.9% | −32% / −32% | −18% / −18% | 3.0% / **3.2%** |
+| China (2006) | 5.2% | 5.2% | **5.3%** | **−41%** / −53% | **−23%** / −25% | 3.8% / **4.1%** |
+| Brazil (2002) | **11.8%** | 10.4% | 11.2% | **−50%** / −54% | −27% / −27% | **5.1%** / 4.8% |
+| India (2010) | 6.9% | **7.7%** | 6.8% | **−41%** / −43% | −18% / −18% | 4.6% / **5.2%** |
+| Israel (2010) | **4.6%** | 4.5% | 4.1% | **−28%** / −29% | −17% / −17% | 7.5% / 7.4% |
+| Turkey (2010) | −0.9% | **−0.1%** | −0.5% | −47% / **−42%** | −25% / −25% | −1.9% / **−1.6%** |
+| **Average of the 14** | 7.3% | **7.4%** | 7.3% | | | |
+| **The plan's mix** (40% QQQ, 20% SPY, 25% DAX, 15% KOSPI) | **11.2%** | 11.2% | 11.0% | | | 9.2% / 9.2% |
+
+Always in, for reference: 7.7% on the 14, 10.4% on the plan's mix, 11.0% as one account.
+
+- **The equal ladder matches the spec with simpler rules.** +0.1 points on the 14 markets, −0.05 on the plan's mix and
+  the same after tax as one account. It is ahead on 9 markets and behind on 4. It needs no legs, rebounds, held-back
+  half or days between steps: five price levels, fixed on the crash day.
+- **It protects at least as well:** the largest fall is smaller on 8 markets and larger on 4. The DAX gains most: −30%
+  against −39% and a worst year of −9% against −17%. China (−53% against −41%) and Brazil lose most: in 2008 they
+  fell past −50% fast, so all 5 steps were bought by 22 October (China) and 7 October (Brazil), before the lows later
+  that month.
+- **QQQ is its weak spot,** the largest weight in the plan: −0.4 points, and a worst year of −26% against −21%. In 2002 and
+  2008 the ladder reached only its 40% step. The rest of the cash waited for the bear's end (March 2003, May 2009),
+  while the spec's second leg bought near the lows (October 2002, November 2008).
+- **Rising weights don't help:** −0.1 points against equal on the 14 and −0.2 on the plan's mix. Many bears never reach
+  −45% or −50%, so the money saved for the deep steps waits in cash until the bear ends.
+- **Periods ahead look low** (1 to 6 of 9) because most periods have no bear and equal the spec.
+- **Worth keeping as an option.** The equal ladder is as good on these tests and easier to follow by hand. Switching
+  trades a little QQQ protection in a 2000–02-style bear for better results on the DAX and SPY.
+
 ## A third leg, with 1,000 more
 
 The spec plus a third leg: a close 20% below the one that started the second leg drops leg 2's steps still to buy, adds

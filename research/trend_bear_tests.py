@@ -25,7 +25,7 @@ from stl_data import OUT, chart, md_table
 D = dt.date
 COST = {'QQQ': 0.15, 'DAX': 0.0, 'SPY': 0.15, 'N225': 0.0}
 NAME = {'QQQ': 'QQQ', 'DAX': 'DAX', 'SPY': 'SPY', 'N225': 'Nikkei 225'}
-BASE = dict(TER=0.0, PAUSE=None, LEG1_CASH=50, LEG2_DROP=20.0, LEG3_DROP=None, LEG3_EXTRA=1000.0, END_SMA='now', DEPOSITS_AFTER='leg2', SMA=200, BUY=3.0, SELL=3.0, CHASE=20.0, CRASH=25.0, REBOUND=5.0, STEPS=5, EVERY=10, DELAY=0)
+BASE = dict(TER=0.0, PAUSE=None, LEG1_CASH=50, LEG2_DROP=20.0, LEG3_DROP=None, LEG3_EXTRA=1000.0, END_SMA='now', DEPOSITS_AFTER='leg2', LADDER=None, LADDER_WEIGHTS=None, SMA=200, BUY=3.0, SELL=3.0, CHASE=20.0, CRASH=25.0, REBOUND=5.0, STEPS=5, EVERY=10, DELAY=0)
 
 
 def sma_of(close, n):
@@ -494,6 +494,42 @@ def main():
     md += [md_table(['Market', 'Line', 'Crashes', 'Average IRR', 'After tax', 'Worst year', 'Largest fall', 'Ahead of the spec'], rows),
            '', 'One account, from the first year to today:', '',
            md_table(['Market', 'Line', 'IRR', 'After tax', 'Profit after tax', 'Worst year', 'Largest fall'], rows_full), '']
+    md += ['## 15. A price ladder instead of the legs', '',
+           'The bear buys one step at each of 25%, 35%, 40%, 45% and 50% below the SMA 200 of the crash\'s first day, at the '
+           'close that reaches it (several on one day if the price gaps), with no rebound and no days between steps. *Equal*: '
+           'each step buys the cash divided by the steps left. *Rising*: weights 1, 2, 3, 4 and 5, each step buying '
+           'cash × its weight / the weights left. Deposits after the 5th step wait for the bear\'s end; steps not reached are '
+           'dropped there. Same markets and costs as section 14. *Steps*: ladder steps bought in the one account.', '']
+    ladder = (25.0, 35.0, 40.0, 45.0, 50.0)
+    rows, rows_full = [], []
+    for label, days, close, cost, first in markets:
+        spec = None
+        for name, mode, over in (('Always in', 'hold', {}), ('Trend + Bear (the spec)', 'rules', {}),
+                                 ('Ladder, equal', 'rules', dict(LADDER=ladder)),
+                                 ('Ladder, rising', 'rules', dict(LADDER=ladder, LADDER_WEIGHTS=[1, 2, 3, 4, 5]))):
+            per, full = evaluate(days, close, cost, mode, first=first, **over)
+            sm = summary(per)
+            if name.startswith('Trend'):
+                spec = per
+            ahead = f'{sum(a["irr"] > b["irr"] for a, b in zip(per, spec))} of {len(per)}' if name.startswith('Ladder') else ''
+            steps = ''
+            if name.startswith('Ladder'):
+                log = []
+                for k, v in {**BASE, **over}.items():
+                    setattr(tb, k, v)
+                i0 = bisect.bisect_left(days, D(first, 1, 1))
+                tb.run(days, close, sma_of(close, tb.SMA), i0, len(days), cost,
+                       SimpleNamespace(initial=3000, monthly=500, cash_rate=3.0, tax=20), 'rules', log)
+                for k in BASE:
+                    setattr(tb, k, BASE[k])
+                steps = str(sum(1 for r in log if 'bear step' in r['why']))
+            rows.append([label, name, f'{sm["irr"]:.1%}', f'{sm["irr_after"]:.1%}',
+                         f'{sm["worst_year"][1]:+.0%} ({sm["worst_year"][0]})', f'{sm["dd_max"]:.0%}', ahead])
+            rows_full.append([label, name, f'{full["irr"]:.1%}', f'{full["irr_after"]:.1%}', f'{full["profit_after"]:,.0f}',
+                              f'{full["max_dd"]:.0%}', steps])
+    md += [md_table(['Market', 'Line', 'Average IRR', 'After tax', 'Worst year', 'Largest fall', 'Ahead of the spec'], rows),
+           '', 'One account, from the first year to today:', '',
+           md_table(['Market', 'Line', 'IRR', 'After tax', 'Profit after tax', 'Largest fall', 'Steps'], rows_full), '']
     (OUT / 'trend-bear-tests.md').write_text('\n'.join(md) + '\n', encoding='utf-8')
     print('Wrote research/out/trend-bear-tests.md')
 

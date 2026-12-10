@@ -110,6 +110,9 @@ falls in 2000–02 worse (largest fall −68% to −72%), so the spec keeps 25/2
 One leg (all the cash in 5 steps, deposits after them bought) with the crash at 25%, 30%, 35% or 40% is within 0.5
 points of the spec on the plan's mix; only 25% is ahead (+0.1), and only 40% keeps QQQ's 2000–02 fall as small. Two
 legs stay for that protection; one leg at 40% is the simpler option (`research/trend-bear-conclusion.md`).
+A price ladder instead of the legs (one step each at 25, 35, 40, 45 and 50% below the crash day's SMA 200, the
+cash divided by the steps left, deposits after them waiting) matches the spec: +0.1 points on 14 markets, −0.05 on the
+plan's mix, a smaller largest fall on 8 of 14, and −0.4 points on QQQ.
 
 ### Steps
 

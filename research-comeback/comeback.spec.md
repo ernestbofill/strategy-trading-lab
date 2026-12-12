@@ -17,7 +17,7 @@ A signal is read on a day's adjusted close and its trade is made at the next tra
 - `low_days`: `90` days The period of the recent low the turn is measured from
 - `above_low_pct`: `10%` How far above the `low_days` low today's close must be, at least
 - `volume_ratio`: `1.2` The 5-day average volume over the 50-day average, at least
-- `repeat_cooldown_days`: `252` days (1 year) At most 1 buy per stock per crash; a stock can signal again only in a later crash
+- `repeat_cooldown_days`: `365` calendar days (1 year after the buy) At most 1 buy per stock per year; close contender: **until sell** (no repeat while the 18m position is open)
 - `exit_months`: `18` months (548 calendar days) How long to hold each buy before selling at the next trading day's open (close contenders: `12` or `24` months)
 - `per_trade`: `200` The amount of each trade (results scale linearly with any fixed per-signal amount)
 
@@ -39,6 +39,7 @@ None. Each signal asks for `per_trade` from outside money; idle cash is not coun
 Signal pace on the complete Nasdaq pool (2007–26, **57 buys total**):
 - **0 buys** in 11 calm years (2007, 2010, 2012–15, 2017–18, 2021, 2024, 2026).
 - **Crash years:** 2008 (19), 2009 (11), 2011 (2), 2016 (1), 2019 (2), 2020 (7), 2022 (10), 2023 (2), 2025 (3).
+- **Open positions (18m exit):** Avg **4.3** / Med **2** / Max **29** across all trading days (active 68% of days; Avg 6.4 / Med 3 on active days; crash peaks: `2008–10: 29`, `2020–21: 9`, `2022–24: 12`, `2025–26: 3`).
 
 ## Test settings
 
@@ -68,7 +69,10 @@ The signal is bought at the next trading day's open, `per_trade`, as one trade.
 
 ### One buy per crash
 
-After a buy, no new signal on that stock for `repeat_cooldown_days` (**252** trading days / 1 year). Capping at **1 buy per stock per crash** bounds single-stock bankruptcy exposure.
+After a buy, no new signal on that stock for `repeat_cooldown_days` (**365** calendar days / 1 year **after the buy**). Capping at **1 buy per stock per year** bounds single-stock bankruptcy exposure while still allowing a second entry if a crash stretches past 12 months.
+
+Close contender (`cooldown-test.md`):
+- **Until sell (18m / while open):** blocks any repeat buy until the open 18-month lot sells (strictly 1 open lot per stock; open pos Avg **4.0** / Med **2** / Max **26** vs. **4.3 / 2 / 29** for 1y). Identical to 1y throughout 2011–26 and matches out of sample on non-Nasdaq S&P 500 (**43.0% vs. 18.0% SPY, +25.0** on 165 buys vs. **+24.8** on 172 buys), but blocks 4 overlapping 2009 winners on Nasdaq (`AMD`, `SLM`, `ZION`, `HBAN`), costing **−2.9 pts/yr** held IRR (**50.1% vs. 53.0%**; **+24.8 vs. +27.1** edge over `QQQ`).
 
 ### Sell
 
@@ -93,6 +97,7 @@ All in `research-comeback/out/`:
 - **≥ 6m & below high since buy, 0% to −25% (`exits-test.md`):** 0% triggers immediately at 6m; trailing stops (−10% to −25%) get chopped out at 6–9m during volatile crash recoveries and underperform 12–24m on every metric in both Nasdaq and non-Nasdaq pools.
 - **`Close ≤ SMA 90 / 120 / 200` (`exits-test.md`):** Raw sells on day 2 (stocks buy deep below their SMA); reclaim-then-break sells at 4–6m; after-6m sells at 8–10m. All trail 12–24m fixed time exits in both pools.
 - **Hybrid exits at 1y and 18m — cut losers / hold winners to 2–3y, or sell unless above `SMA 252`/`200` (`hybrid-exits-test.md`, `hybrid-exits-18m-test.md`):** Every variant underperforms plain **18 months** (and **24 months**) across Nasdaq and non-Nasdaq S&P 500. At 1y, cutting losers/below-SMA sells early-crash entries right before their Year-2 surge (+75% vs. +37% QQQ; +69% vs. +27% SPY). At 18m, Year-3 gains vanish across every bucket (+13% by 24m → +15% by 36m for 18m winners in both pools), and the `SMA 252`/`200` filter flips sign out of sample (below-SMA stocks beat SPY 71% of the time in 18m→24m).
+- **Dropping or shortening the repeat cooldown (`cooldown-test.md`):** `0d` buys distressed names 7–14× in a single year (`ZION` 14×, `HBAN` 11×, `KEY` 13×, `MBI` 20×), spiking peak open trades from 29 to 151 on Nasdaq with almost no extra edge (+27.9 vs. +27.1). `30d, max 2/yr` adds strong marginal trades (+28.5 on Nasdaq, +46.9 on SPY) but raises peak open trades from 29 to 50.
 
 ## Results so far
 

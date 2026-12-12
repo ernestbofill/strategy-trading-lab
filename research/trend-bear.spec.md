@@ -91,6 +91,9 @@ Tested (`research/trend-bear-conclusion.md`, *A price ladder instead of the legs
 deposits bought after its 5th step averages 7.5% against 7.4% waiting and 7.3% for the two legs it replaced, and 11.21%
 on the plan's mix against 11.20%. It has a smaller largest fall on 7 of 14 markets (the DAX −30% against −39%) but a
 deeper one on 5, QQQ among them (−66% against −64%), where the price kept falling after the 50% step.
+Measuring the ladder from the 52-week high instead (25–50% or 35–60% below it) didn't help: the same return within
+0.1 points on the plan's mix, with larger falls on 10 of 14 markets at 25–50%; bears end 26% to 70% below the crash
+day's SMA, too wide for any fixed ladder.
 
 The rules it replaced, kept for the record: the first leg bought 50% of the cash in 5 steps, 10 days apart, from the
 first 5% rebound off the crash low; a close 20% below the crash day's close started a second leg, whose 5 steps, from a

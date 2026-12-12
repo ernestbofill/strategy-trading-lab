@@ -519,6 +519,50 @@ After the 5th step each deposit is bought the day it arrives, instead of waiting
 - **The same trade-off as the spec's legs:** money in sooner earns a little more and falls further in a long bear.
   The return differences are under 0.1 points on the plan's mix, so neither choice is clearly better.
 
+## The ladder measured from the 52-week high
+
+The spec's ladder against the same ladder measured from the highest close of the 252 days up to the crash day, to see
+whether it fits fast and slow crashes better (`out/trend-bear-tests.md`, section 16). The crash (25% below the SMA 200)
+and the bear's end are unchanged; deposits after the 5th step are bought in all three.
+
+- *From the high, 25–50*: the same levels. On the crash day the price is already 31% to 51% below the 52-week high, so
+  2 to 4 steps are bought that day.
+- *From the high, 35–60*: 35%, 45%, 50%, 55% and 60%, shifted by the usual gap between the high and the SMA on the crash
+  day (10 to 15 points). Chosen after seeing the bears, so it is itself a little fitted.
+
+| Market | The spec (from the SMA, 25–50) | From the high, 25–50 | From the high, 35–60 |
+|---|---|---|---|
+| QQQ | 12.5% / −66% / −25% | 12.3% / −71% / −34% | 12.5% / −67% / −28% |
+| DAX | 10.8% / −30% / −9% | 10.8% / −40% / −17% | 10.7% / −28% / −9% |
+| SPY | 11.1% / −21% / −16% | 11.0% / −28% / −16% | 10.9% / −21% / −16% |
+| Nikkei 225 | 4.9% / −34% / −15% | 4.7% / −38% / −15% | 5.2% / −34% / −15% |
+| KOSPI | 8.6% / −37% / −14% | 9.8% / −37% / −14% | 8.7% / −37% / −14% |
+| UK | 7.3% / −34% / −16% | 6.7% / −45% / −16% | 7.3% / −34% / −16% |
+| France | 7.5% / −38% / −16% | 7.6% / −46% / −16% | 7.8% / −38% / −16% |
+| Sweden | 9.0% / −46% / −25% | 8.3% / −55% / −25% | 8.5% / −49% / −25% |
+| Europe tech | 5.3% / −32% / −18% | 6.4% / −32% / −18% | 5.3% / −32% / −18% |
+| China | 5.4% / −53% / −25% | 4.7% / −62% / −28% | 4.7% / −59% / −25% |
+| Brazil | 10.9% / −54% / −27% | 8.8% / −61% / −34% | 10.8% / −55% / −27% |
+| India | 7.7% / −43% / −18% | 8.5% / −37% / −18% | 6.7% / −46% / −18% |
+| Israel | 4.5% / −29% / −17% | 5.3% / −27% / −17% | 4.7% / −28% / −17% |
+| Turkey | 0.0% / −42% / −25% | 0.8% / −45% / −25% | −0.3% / −42% / −25% |
+| **Average of the 14** | **7.5%** | **7.5%** | 7.4% |
+| **The plan's mix** | 11.21% | **11.29%** | 11.16% |
+| The plan's mix, one account after tax | 9.2% | **9.4%** | 9.1% |
+| Largest fall smaller / larger than the spec | | 2 / 10 | 2 / 5 |
+
+Average IRR / largest fall / worst year.
+
+- **Neither fixes fast and slow crashes.** The bears' lows range from 26% to 70% below the crash day's SMA (31% to 76%
+  below the 52-week high). A 5-step ladder is spent too early in the deepest ones (China and Brazil 2008, −73% from the
+  high) or leaves cash in the moderate ones, whatever it is measured from. On the crash day the high sits 5 to 24 points
+  above the SMA, so changing the anchor mostly shifts every step by about the same amount.
+- **From the high, 25–50 buys too early:** the same return (+0.08 on the plan's mix, +0.15 after tax) for a larger largest
+  fall on 10 of 14 markets: QQQ −71% against −66% (worst year −34% against −25%), the DAX −40% against −30%.
+- **From the high, 35–60 is about the spec, a little worse:** −0.15 points on the 14 markets and −0.05 on the plan's mix,
+  with the same falls on most markets and a deeper one in China (−59% against −53%).
+- **Keep the SMA anchor.** It ties the crash, the ladder and the bear's end to one indicator, and no anchor did better.
+
 ## A third leg, with 1,000 more
 
 The spec plus a third leg: a close 20% below the one that started the second leg drops leg 2's steps still to buy, adds

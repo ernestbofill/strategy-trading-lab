@@ -598,6 +598,40 @@ three (`out/trend-bear-tests.md`, section 17). Average IRR / largest fall / wors
 - **Keep the spec.** None of the three is better on both return and falls, and a difference of 0.16 points rests on a
   few bears.
 
+### 5 even steps to 55%
+
+5 even steps from 25% to 55% (25, 32.5, 40, 47.5 and 55%) against 5 even steps to 50% and the spec (section 17).
+Average IRR / largest fall / worst year:
+
+| Market | The spec | Even to 50% | Even to 55% |
+|---|---|---|---|
+| QQQ | 12.5% / −66% / −25% | 12.5% / −67% / −27% | 12.4% / **−64% / −22%** |
+| DAX | 10.8% / −30% / **−9%** | **11.2%** / −31% / −11% | 10.7% / **−28%** / −11% |
+| SPY | 11.1% / −21% / −16% | 11.0% / −21% / −16% | 11.1% / −21% / −16% |
+| Nikkei 225 | 4.9% / −34% / −15% | 4.9% / −34% / −15% | **5.1%** / −34% / −15% |
+| UK | 7.3% / −34% / −16% | 7.4% / −37% / −16% | **7.5% / −32%** / −16% |
+| France | 7.5% / −38% / −16% | **7.7%** / −39% / −16% | 7.2% / −38% / −16% |
+| Sweden | 9.0% / −46% / −25% | 8.8% / −47% / −25% | **9.3% / −43%** / −25% |
+| China | **5.4%** / −53% / −25% | 5.2% / −53% / −25% | 4.9% / **−49%** / −26% |
+| Brazil | **10.9%** / −54% / −27% | 10.7% / −55% / −27% | 10.6% / **−53%** / −27% |
+| Turkey | 0.0% / −42% / −25% | **0.3%** / −42% / −25% | −0.5% / −42% / −25% |
+| **Average of the 14** | 7.54% | **7.56%** | 7.46% |
+| **The plan's mix** | 11.21% | **11.29%** | 11.15% |
+| The plan's mix, one account after tax | 9.21% | **9.32%** | 9.26% |
+| Largest fall smaller / larger than the spec | | 0 / 6 | **6 / 0** |
+
+The KOSPI, European tech, India and Israel are the same in all three.
+
+- **Going to 55% trades a little return for smaller falls.** Against even steps to 50% it loses 0.10 points on the 14
+  markets and 0.14 on the plan's mix, and its largest fall is smaller on 7 markets and larger on none.
+- **It has the smallest falls of all the ladders tested,** smaller than the spec's on 6 markets and larger on none:
+  QQQ −64% with a worst year of −22% (the spec −66% and −25%, the two legs it replaced −64% and −21%), China −49%
+  against −53%, Sweden −43% against −46%.
+- **The cost against the spec is small:** −0.08 points on the 14 markets and −0.06 on the plan's mix; +0.05 after tax as
+  one account.
+- **Why:** the last step waits for a 55% fall, so more cash is left for the deep bears (QQQ 2000–02, China 2008) and,
+  in bears that stop short of it, the deposits wait for the bear's end.
+
 ## A third leg, with 1,000 more
 
 The spec plus a third leg: a close 20% below the one that started the second leg drops leg 2's steps still to buy, adds

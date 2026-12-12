@@ -96,6 +96,8 @@ Measuring the ladder from the 52-week high instead (25–50% or 35–60% below i
 day's SMA, too wide for any fixed ladder.
 Evenly spaced ladders over 25–50% (5 steps, or 4 steps at 25, 33.3, 41.7 and 50%) are within 0.16 points of the
 spec on the plan's mix, with falls 1 to 3 points deeper on 4 to 6 of 14 markets.
+5 even steps to 55% (25, 32.5, 40, 47.5 and 55%) cost 0.06 points on the plan's mix and have a smaller largest fall
+than the spec on 6 of 14 markets and a larger one on none (QQQ −64% against −66%).
 
 The rules it replaced, kept for the record: the first leg bought 50% of the cash in 5 steps, 10 days apart, from the
 first 5% rebound off the crash low; a close 20% below the crash day's close started a second leg, whose 5 steps, from a

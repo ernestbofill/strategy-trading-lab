@@ -563,7 +563,7 @@ def main():
            md_table(['Market', 'Line', 'IRR', 'After tax', 'Profit after tax', 'Largest fall'], rows_full), '']
     md += ['## 17. Evenly spaced ladders: 4 or 5 steps from 25% to 50%', '',
            "The spec's ladder (25%, 35%, 40%, 45% and 50% below the crash day's SMA 200) against even spacing over the same "
-           'range: 5 steps (25%, 31.25%, 37.5%, 43.75% and 50%) or 4 steps (25%, 33.3%, 41.7% and 50%). Each step buys the cash '
+           'range: 5 steps (25%, 31.25%, 37.5%, 43.75% and 50%) or 4 steps (25%, 33.3%, 41.7% and 50%), and 5 even steps to 55% (25%, 32.5%, 40%, 47.5% and 55%). Each step buys the cash '
            'divided by the steps left; deposits after the last step are bought. Same markets and costs as section 14.', '']
     rows, rows_full = [], []
     for label, days, close, cost, first in markets:
@@ -571,7 +571,8 @@ def main():
         for name, mode, over in (('Always in', 'hold', {}),
                                  ('The spec: 25, 35, 40, 45, 50', 'rules', dict(LADDER=ladder, LADDER_BUY_AFTER=True)),
                                  ('Even, 5 steps', 'rules', dict(LADDER=(25.0, 31.25, 37.5, 43.75, 50.0), LADDER_BUY_AFTER=True)),
-                                 ('Even, 4 steps', 'rules', dict(LADDER=(25.0, 100 / 3, 125 / 3, 50.0), LADDER_BUY_AFTER=True))):
+                                 ('Even, 4 steps', 'rules', dict(LADDER=(25.0, 100 / 3, 125 / 3, 50.0), LADDER_BUY_AFTER=True)),
+                                 ('Even, 5 steps to 55%', 'rules', dict(LADDER=(25.0, 32.5, 40.0, 47.5, 55.0), LADDER_BUY_AFTER=True))):
             per, full = evaluate(days, close, cost, mode, first=first, **over)
             sm = summary(per)
             if name.startswith('The spec'):

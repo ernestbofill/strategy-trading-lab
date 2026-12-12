@@ -28,9 +28,9 @@ A signal is read on a day's adjusted close and its trade is made at the next tra
 Because historical Nasdaq-100 constituent dates are not in the repo yet, tests use **all eligible S&P 500 members listed on the Nasdaq** (`62–151` stocks, refreshed each 1 January from `research/data/draft-6y-refresh12m.json`), matching `research/leaders.spec.md`.
 
 Why the complete pool instead of a 20-stock list:
-- **Captures the crash winners:** Deep crash turnarounds catch power-law rebounders (e.g., NVDA, META, NFLX, TSLA, AMD in 2022–23) alongside losers (PENN, PYPL, MTCH, MRNA, ILMN). Watching the complete pool prevents a bad 20-stock draw from missing the winners.
+- **Captures the crash winners:** Deep crash turnarounds catch power-law rebounders (e.g., `SSP`, `AMD`, `VIAV`, `ISRG`, `WYNN` in 2008–09; `META`, `LUMN`, `ZION`, `NFLX`, `TSLA` in 2022–23; `MRNA` in 2025) alongside losers (`PENN`, `PYPL`, `ILMN`, `MTCH`, `ENPH`). Watching the complete pool prevents a bad 20-stock draw from missing the winners.
 - **Selective yet diversified:** On the complete Nasdaq pool, the 4 rules fire **57 buys in 20 years (~2.9/yr)**—zero buys in 11 of 20 years, concentrated in actual market crashes.
-- **Out of sample:** On the complete non-Nasdaq S&P 500 pool (`228–355` stocks, vs. `SPY`), the exact same 4 rules fire **172 buys in 20 years** and earn **83.2% vs. 30.9% SPY (+52.3 pts)** at 1 year (80% beat SPY) and **50.1% vs. 23.1% SPY (+27.0 pts/yr)** at 2 years (86% win, 72% beat SPY).
+- **Out of sample:** On the complete non-Nasdaq S&P 500 pool (`228–355` stocks, vs. `SPY`), the exact same 4 rules + 18-month exit fire **172 buys in 20 years** and earn **43.3% vs. 18.5% SPY (+24.8 pts/yr)** held IRR (**+98.7%** avg / **+89.0%** med trade; **88%** win, **74%** beat SPY) and **16.6% vs. 14.4% SPY** rotating proceeds into `SPY`.
 
 ## Budget
 
@@ -45,14 +45,13 @@ Signal pace on the complete Nasdaq pool (2007–26, **57 buys total**):
 
 These are not rules of the strategy, only of the tests.
 
-- Four views, matching `research/leaders.spec.md` plus fixed holding horizons:
-  - Fixed holding horizons: **1, 2, and 3 years** after each buy on the continuous 20-year run (2007–26, pool refreshed each 1 January).
-  - Five 4-year periods (2007–10, 2011–14, 2015–18, 2019–22, 2023–26 to 4 December 2026).
+- Three windows, matching `research/leaders.spec.md`, each using the **18-month exit** (or window end if earlier):
+  - One continuous 20-year run (2007–26 to 4 December 2026, pool refreshed each 1 January), evaluated both on **held IRR** and **20-year IRR rotating proceeds into `QQQ`**.
+  - Five 4-year periods (2007–10, 2011–14, 2015–18, 2019–22, 2023–26).
   - Five 6-year periods with 2-year overlap (2005–10, 2009–14, 2013–18, 2017–22, 2021–26).
-  - One continuous 20-year run (2007–26, pool refreshed each 1 January), held to end.
 - Costs: 0.1% fee and 0.1% spread (0.2% total) on each buy and each sell. No tax in baseline tests (20% Spanish tax on realized gains noted separately for exits).
 - Prices: Yahoo's closes and opens adjusted for splits and dividends, in dollars.
-- Compared with: `QQQ` (`SPY` out of sample) bought with the exact same amount on the exact same trade days (*same days*), held for the exact same horizon.
+- Compared with: `QQQ` (`SPY` out of sample) bought and sold with the exact same amount on the exact same trade days (*same days*).
 
 ## Strategy
 
@@ -80,8 +79,8 @@ Sell the entire position at the next trading day's open once it has been held `e
 
 Close contenders (same simplicity, different speed vs. dollar-profit trade-off):
 - **12 months (365 days):** highest annualized edge (**66.3% vs. 28.3% QQQ, +38.0 pts/yr**; 68% beat QQQ) and fastest capital return; slightly less total profit per buy (+70.1% vs. +95.7%).
-- **18 months (default, 548 days):** best overall balance—**53.0% vs. 25.9% QQQ (+27.1 pts/yr)**, +95.7% average trade (+81.8% median), and the highest 20-year wealth on Nasdaq when rotating proceeds into `QQQ` (**21.2%**, \$213k vs. \$157k QQQ).
-- **24 months (730 days):** highest profit per trade (+126.0% avg) and #1 out of sample on non-Nasdaq S&P 500 when rotating proceeds into `SPY` (**16.8%**, \$415k vs. \$290k SPY, ahead of Hold forever even after 20% tax).
+- **18 months (default, 548 days):** best overall balance—**53.0% vs. 25.9% QQQ (+27.1 pts/yr)**, +95.7% average trade (+81.8% median), and the highest 20-year wealth on Nasdaq when rotating proceeds into `QQQ` (**21.2%**, $213k vs. $157k QQQ).
+- **24 months (730 days):** highest profit per trade (+126.0% avg) and #1 out of sample on non-Nasdaq S&P 500 when rotating proceeds into `SPY` (**16.8%**, $415k vs. $290k SPY, ahead of Hold forever even after 20% tax).
 
 ### Tested and dropped
 
@@ -89,7 +88,7 @@ All in `research-comeback/out/`:
 - **`below_sma200` (`simplify-test.md`):** Zero effect at −60% (identical trades on Nasdaq: 84 → 84, 0.0 pt difference).
 - **90-day candidate window (`simplify-test.md`):** Actively hurt. Requiring the stock to still be down ≥ 60% **today** improves 2-year edge on Nasdaq and non-Nasdaq by blocking stale bounces that already recovered to −45%.
 - **Up day, ≤ 22% chase cap, and pullback-from-above bypass (`simple-variants.md`):** Unnecessary once `candidate_days` is removed; dropping them keeps the rule to four plain checks with no state machine.
-- **No volume rule (`simple-variants.md`):** Simple 3-rule without volume gives more trades (69 vs. 57) and slightly higher 2y IRR on Nasdaq (49.4% vs. 47.5%), while `vol ≥ 1.2×` boosts 1y edge on Nasdaq (+37.2 vs. +28.4 pts, 70% beat QQQ) and both 1y and 2y edge out of sample on non-Nasdaq S&P 500 (+52.3 vs. +47.1 at 1y; +27.0 vs. +24.4 at 2y) with fewer buys.
+- **No volume rule (`simple-variants.md`):** Dropping `vol ≥ 1.2×` adds 12 Nasdaq buys (69 vs. 57) but cuts 18-month held IRR edge by **−8.4 pts/yr** (**45.1% vs. 26.4%, +18.7** vs. **+27.1** with volume; rotate→QQQ **20.6%** vs. **21.2%**), and trails at 12m (+24.2 vs. +38.0), 24m (+13.8 vs. +20.2), and out of sample on non-Nasdaq S&P 500 at all three horizons (18m: +23.6 vs. +24.8).
 - **Dropping the +10% bounce (`simplify-test.md`):** Buying immediately on the −60% drop costs **−5.6 pts/yr** at 2y on Nasdaq by catching falling knives.
 - **Dropping the QQQ −15% crash gate (`simplify-test.md`):** Costs another **−4.1 pts/yr** by letting in bull-market value traps.
 - **v1 spec (`−30%`, cap 4) & 2-beatdown state machines (`Def A`, `Def B`):** `−30%` cap 4 trails QQQ over 3 years (−1.5 pts/yr); `Def B` (2 × −30% in same bear) is beaten across every horizon and out-of-sample market by the simpler −60% drop.
@@ -101,26 +100,28 @@ All in `research-comeback/out/`:
 
 ## Results so far
 
-Complete Nasdaq S&P 500 pool (`62–151` stocks), outside-funded per signal, no tax, compared against `QQQ` bought on the exact same days:
+Complete Nasdaq S&P 500 pool (`62–151` stocks), outside-funded per signal, no tax, compared against `QQQ` bought and sold on the exact same days:
 
 ### Exit comparison (continuous 20-year run, 2007–26, 57 buys; `out/exits-test.md`)
 
 | Exit rule | Trade ret avg (med) | Win / Beat QQQ | Held IRR vs QQQ (edge) | Rotate→QQQ 20y IRR (end val) | Out of sample (172 buys vs SPY) |
 |---|---:|---:|---:|---:|---:|
-| **18 months (default)** | **+95.7% (+81.8%)** | **77% / 56%** | **53.0% vs 25.9% (+27.1)** | **21.2% (\$213k)** | **43.3% vs 18.5% (+24.8)**; 74% beat |
-| 12 months (contender) | +70.1% (+85.2%) | 77% / 68% | 66.3% vs 28.3% (+38.0) | 20.9% (\$205k) | 51.6% vs 20.6% (+30.9); 80% beat |
-| 24 months (contender) | +126.0% (+74.0%) | 74% / 56% | 46.9% vs 26.7% (+20.2) | 21.1% (\$212k) | 39.3% vs 18.7% (+20.7); 72% beat |
-| Hold forever (no sell) | +2574% (+364%) | 82% / 37% | 23.7% vs 19.0% (+4.7) | 23.7% (\$305k) | 15.7% vs 14.4% (+1.3); 47% beat |
+| **18 months (default)** | **+95.7% (+81.8%)** | **77% / 56%** | **53.0% vs 25.9% (+27.1)** | **21.2% ($213k)** | **43.3% vs 18.5% (+24.8)**; 74% beat |
+| 12 months (contender) | +70.1% (+85.2%) | 77% / 68% | 66.3% vs 28.3% (+38.0) | 20.9% ($205k) | 51.6% vs 20.6% (+30.9); 80% beat |
+| 24 months (contender) | +126.0% (+74.0%) | 74% / 56% | 46.9% vs 26.7% (+20.2) | 21.1% ($212k) | 39.3% vs 18.7% (+20.7); 72% beat |
+| Hold forever (no sell) | +2574% (+364%) | 82% / 37% | 23.7% vs 19.0% (+4.7) | 23.7% ($305k) | 15.7% vs 14.4% (+1.3); 47% beat |
 
-*Same buys into `QQQ` held to end: **\$157k (19.0%)**. Same buys into `SPY` out of sample: **\$290k (14.4%)** (18m rotate→SPY = \$402k / 16.6%; 24m = \$415k / 16.8%; Hold forever = \$354k / 15.7%).*
+*Same buys into `QQQ` held to end: **$157k (19.0%)**. Same buys into `SPY` out of sample: **$290k (14.4%)** (18m rotate→SPY = $402k / 16.6%; 24m = $415k / 16.8%; Hold forever = $354k / 15.7%).*
 
-### Leaders-spec windows (held to window end, IRR vs. QQQ same days)
+### Leaders-spec windows (18-month exit or window end, held IRR vs. QQQ same days)
 
 | Test window | Buys | Comeback IRR | QQQ same days | Edge (pts/yr) | Periods ahead |
 |---|---:|---:|---:|---:|---:|
-| Five 4-year periods (2007–26) | 48 | **32.0%** | 19.5% | **+12.6** | 4 of 5 |
-| Five 6-year periods (2005–26) | 69 | **31.5%** | 19.2% | **+12.3** | **5 of 5** |
-| Continuous 20-year run (2007–26) | 57 | **23.7%** | 19.0% | **+4.7** | — |
+| Five 4-year periods (2007–26) | 58 | **61.4%** | 28.6% | **+32.8** | 3 of 5* |
+| Five 6-year periods (2005–26) | 90 | **67.4%** | 30.1% | **+37.3** | **4 of 5** |
+| Continuous 20-year run (2007–26) | 57 | **53.0%** | 25.9% | **+27.1** | — |
+
+*\*The two 4-year periods behind `QQQ` are `2011–14` (only 2 buys) and `2019–22` (19 buys, where 2022 crash entries are cut off mid-crash at Dec 2022 before their 2023–24 rebound; in `2021–26` those same entries earn 41.1% vs. 24.2% QQQ).*
 
 ### Complementarity with `Leaders`
 
@@ -128,7 +129,7 @@ On the same 2007–26 Nasdaq pool, `Leaders` (`research/leaders.spec.md`, 84 buy
 
 ### Survivorship note
 
-`draft-6y-refresh12m.json` uses point-in-time S&P 500 membership, but Yahoo lacks price histories for delisted bankruptcies (e.g., Enron, Lehman, WaMu, BBBY, SVB, First Republic). Stocks down 60% carry higher distress risk than −30% drops; however, **24%** of bought Nasdaq stocks (and **33%** outside Nasdaq) would have to go completely to \$0 to erase the 2-year edge over the index.
+`draft-6y-refresh12m.json` uses point-in-time S&P 500 membership, but Yahoo lacks price histories for delisted bankruptcies (e.g., Enron, Lehman, WaMu, BBBY, SVB, First Republic). Stocks down 60% carry higher distress risk than −30% drops; however, at the 18-month exit (+95.7% vs. +49.2% QQQ on Nasdaq; +98.7% vs. +41.4% SPY outside Nasdaq), **24%** of bought Nasdaq stocks (and **29%** outside Nasdaq) would have to go completely to $0 to erase the edge over the index.
 
 ## Still to test
 

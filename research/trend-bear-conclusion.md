@@ -657,7 +657,7 @@ The DAX, SPY, the KOSPI, European tech, India and Israel are the same either way
 - **Buying is ahead by 0.11 points on the 14 markets,** on 7 markets and behind on none. The gain comes from the bears
   that went past the 50% step: Brazil +0.6, Sweden +0.3, China +0.2.
 - **On the plan's mix they are the same** (11.29%), 0.03 points apart after tax. In the plan's 4 markets only QQQ's
-  2000–02 bear reached the 50% step.
+  2000–02 bear and the DAX's 2002 bear went past the 50% step.
 - **Waiting keeps QQQ's largest fall 3 points smaller** (−64% against −67%), and Sweden's and Brazil's 1 point, but QQQ's
   worst year is a point deeper (−28% against −27%).
 - **Keep buying, the spec.** It is the same on the plan's mix and better on the markets with deep bears.

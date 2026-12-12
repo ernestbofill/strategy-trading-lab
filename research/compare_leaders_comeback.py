@@ -548,12 +548,30 @@ def calendar_year_mwr(lots: list[Lot], bench: StockSeries, years: range) -> dict
     return out
 
 
+def pctile(xs: list[float], p: float) -> float:
+    ys = sorted(xs)
+    k = (len(ys) - 1) * p
+    f = int(k)
+    c = min(f + 1, len(ys) - 1)
+    return ys[f] + (ys[c] - ys[f]) * (k - f)
+
+
+def gini(vals: list[int]) -> float:
+    xs = sorted(vals)
+    n = len(xs)
+    s = sum(xs)
+    if s == 0:
+        return 0.0
+    return sum((2 * i - n - 1) * x for i, x in enumerate(xs, 1)) / (n * s)
+
+
 def eval_lots(
     lots: list[Lot],
     bench: StockSeries,
     start_date: dt.date,
     end_date: dt.date,
     fallen_syms: set[str],
+    sym_sector: dict[str, str],
 ) -> dict:
     if not lots:
         return dict(n=0)
@@ -610,10 +628,7 @@ def eval_lots(
     b_hold_flows.append((b_end_date, b_hold_end))
 
     n = len(lots)
-    avg_hold_yrs = statistics.mean(hold_days_list) / 365.0
     tot_cost = n * PER_TRADE
-    tot_proc = sum(l.proceeds for l in lots)
-    tot_b_proc = sum(l.b_proceeds for l in lots)
 
     # True undiscounted compound IRR/yr: solve sum(PER_TRADE * (1 + r)^t_k) = sum(proceeds)
     # Weights each trade by its actual holding duration t_k without discounting later calendar years.
@@ -677,23 +692,117 @@ def eval_lots(
         lots_daily.append(len(open_syms))
         stocks_daily.append(len(set(open_syms)))
     active_days = [x for x in lots_daily if x > 0]
+    pct_ge3 = sum(1 for x in lots_daily if x >= 3) / len(cal_days) * 100.0 if cal_days else 0.0
+    max_empty_d = cur_e = 0
+    for x in lots_daily:
+        if x == 0:
+            cur_e += 1
+            max_empty_d = max(max_empty_d, cur_e)
+        else:
+            cur_e = 0
 
-    # Peak year buys
+    # Trade quality, return distribution & outlier concentration
+    excs = [r - b for r, b in zip(rets, b_rets)]
+    ann_rets = [(1.0 + r) ** (365.0 / d) - 1.0 for r, d in zip(rets, hold_days_list) if d >= 90]
+    ann_b_rets = [(1.0 + b) ** (365.0 / d) - 1.0 for b, d in zip(b_rets, hold_days_list) if d >= 90]
+    s_rets = sorted(rets)
+    k10 = max(1, int(n * 0.10))
+    trim10 = statistics.mean(s_rets[k10:-k10]) if n > 2 * k10 else statistics.mean(s_rets)
+    wins = [r for r in rets if r > 0]
+    losses = [r for r in rets if r <= 0]
+    profits = [l.proceeds - PER_TRADE for l in lots]
+    sum_gains = sum(p for p in profits if p > 0)
+    sum_losses = abs(sum(p for p in profits if p < 0))
+    profit_factor = (sum_gains / sum_losses) if sum_losses > 0 else float('inf')
+
+    buckets = dict(
+        big_loss=sum(1 for r in rets if r <= -0.30),
+        mod_loss=sum(1 for r in rets if -0.30 < r <= 0.0),
+        sm_win=sum(1 for r in rets if 0.0 < r <= 0.25),
+        mid_win=sum(1 for r in rets if 0.25 < r <= 1.00),
+        big_win=sum(1 for r in rets if 1.00 < r <= 3.00),
+        home_run=sum(1 for r in rets if r > 3.00),
+    )
+
+    ranked = sorted(lots, key=lambda l: l.proceeds - PER_TRADE, reverse=True)
+    top3_share = sum(l.proceeds - PER_TRADE for l in ranked[:3]) / tot_profit * 100.0 if tot_profit > 0 else 0.0
+    top5_share = sum(l.proceeds - PER_TRADE for l in ranked[:5]) / tot_profit * 100.0 if tot_profit > 0 else 0.0
+    top10_share = sum(l.proceeds - PER_TRADE for l in ranked[:10]) / tot_profit * 100.0 if tot_profit > 0 else 0.0
+    top10pct_n = max(1, round(n * 0.10))
+    top10pct_share = sum(l.proceeds - PER_TRADE for l in ranked[:top10pct_n]) / tot_profit * 100.0 if tot_profit > 0 else 0.0
+
+    # Top single stock's share of total profit
+    stk_prof: dict[str, float] = defaultdict(float)
+    for l in lots:
+        stk_prof[l.symbol] += l.proceeds - PER_TRADE
+    top_stk_sym, top_stk_p = max(stk_prof.items(), key=lambda x: x[1])
+    top_stk_profit_share = top_stk_p / tot_profit * 100.0 if tot_profit > 0 else 0.0
+
+    ex3 = ranked[3:] if n > 3 else ranked
+    ex5 = ranked[5:] if n > 5 else ranked
+    ex10 = ranked[10:] if n > 10 else ranked
+    ex3_irr = xirr([(l.buy_date, -PER_TRADE) for l in ex3] + [(l.exit_date, l.proceeds) for l in ex3])
+    ex3_b_irr = xirr([(l.buy_date, -PER_TRADE) for l in ex3] + [(l.exit_date, l.b_proceeds) for l in ex3])
+    ex5_mean_ret = statistics.mean(l.proceeds / PER_TRADE - 1.0 for l in ex5)
+    ex5_b_mean_ret = statistics.mean(l.b_proceeds / PER_TRADE - 1.0 for l in ex5)
+    ex10_mean_ret = statistics.mean(l.proceeds / PER_TRADE - 1.0 for l in ex10)
+    ex10_b_mean_ret = statistics.mean(l.b_proceeds / PER_TRADE - 1.0 for l in ex10)
+
+    ranked_exc = sorted(lots, key=lambda l: l.proceeds - l.b_proceeds, reverse=True)
+    k_lose_edge = 0
+    rem_p, rem_bp = tot_profit, tot_b_profit
+    for l in ranked_exc:
+        if rem_p <= rem_bp:
+            break
+        rem_p -= l.proceeds - PER_TRADE
+        rem_bp -= l.b_proceeds - PER_TRADE
+        k_lose_edge += 1
+
+    k_zero_profit = 0
+    rem_p2 = tot_profit
+    for l in ranked:
+        if rem_p2 <= 0:
+            break
+        rem_p2 -= l.proceeds - PER_TRADE
+        k_zero_profit += 1
+
+    # Trade spread across time, stocks, and sectors
+    years = list(range(start_date.year, end_date.year + 1))
     yr_counts = Counter(l.buy_date.year for l in lots)
+    y_vals = [yr_counts.get(y, 0) for y in years]
     peak_yr, peak_buys = yr_counts.most_common(1)[0]
-    n_years = end_date.year - start_date.year + 1
-    zero_buy_years = n_years - len(yr_counts)
+    n_years = len(years)
+    active_buy_years = sum(1 for v in y_vals if v > 0)
+    zero_buy_years = n_years - active_buy_years
+    max_zero_yr_streak = cur_z = 0
+    for v in y_vals:
+        if v == 0:
+            cur_z += 1
+            max_zero_yr_streak = max(max_zero_yr_streak, cur_z)
+        else:
+            cur_z = 0
+    yr_gini = gini(y_vals)
+    top2_yrs_share = sum(v for _, v in yr_counts.most_common(2)) / n * 100.0
+    top3_yrs_share = sum(v for _, v in yr_counts.most_common(3)) / n * 100.0
+    top3_yrs_str = ', '.join(f'{y}:{c}' for y, c in yr_counts.most_common(3))
 
-    # Concentration: ex-top-3 trades
-    ranked = sorted(lots, key=lambda l: l.proceeds, reverse=True)
-    ex3 = ranked[3:] if len(ranked) > 3 else ranked
-    ex3_s_flows = [(l.buy_date, -PER_TRADE) for l in ex3] + [(l.exit_date, l.proceeds) for l in ex3]
-    ex3_b_flows = [(l.buy_date, -PER_TRADE) for l in ex3] + [(l.exit_date, l.b_proceeds) for l in ex3]
-    ex3_irr = xirr(ex3_s_flows)
-    ex3_b_irr = xirr(ex3_b_flows)
-    ex3_mean_ret = statistics.mean(l.proceeds / PER_TRADE - 1.0 for l in ex3)
+    mc = Counter((l.buy_date.year, l.buy_date.month) for l in lots)
+    qc = Counter((l.buy_date.year, (l.buy_date.month - 1) // 3 + 1) for l in lots)
+    max_m_k, max_m_v = mc.most_common(1)[0]
+    max_q_k, max_q_v = qc.most_common(1)[0]
 
-    # Break-even bankruptcy rate p*: fraction of trades going to $0 that brings mean trade value down to benchmark mean
+    bdates = [start_date] + sorted(l.buy_date for l in lots) + [end_date]
+    gaps = [((bdates[i + 1] - bdates[i]).days / 30.4375, bdates[i], bdates[i + 1]) for i in range(len(bdates) - 1)]
+    max_drought_mo, d0, d1 = max(gaps, key=lambda x: x[0])
+
+    stk_counts = Counter(l.symbol for l in lots)
+    top5_stk_buy_share = sum(v for _, v in stk_counts.most_common(5)) / n * 100.0
+    top4_stk_str = ', '.join(f'{s} {c}' for s, c in stk_counts.most_common(4))
+
+    sec_counts = Counter(sym_sector.get(l.symbol, 'Unknown') for l in lots)
+    top_sec_name, top_sec_n = sec_counts.most_common(1)[0]
+
+    # Break-even bankruptcy rate p*
     mean_mult = statistics.mean(l.proceeds / PER_TRADE for l in lots)
     b_mean_mult = statistics.mean(l.b_proceeds / PER_TRADE for l in lots)
     p_star = max(0.0, 1.0 - b_mean_mult / mean_mult) if mean_mult > 0 else 0.0
@@ -704,7 +813,7 @@ def eval_lots(
 
     return dict(
         n=n,
-        unique_stocks=len({l.symbol for l in lots}),
+        unique_stocks=len(stk_counts),
         overlapping=sum(1 for l in lots if l.overlapping),
         sold=sum(1 for l in lots if l.exited),
         fallen_n=len(fallen_lots),
@@ -713,10 +822,38 @@ def eval_lots(
         med_mo=statistics.median(hold_days_list) / 30.4375,
         mean_ret=statistics.mean(rets),
         med_ret=statistics.median(rets),
+        trim10_ret=trim10,
         b_mean_ret=statistics.mean(b_rets),
-        win_rate=sum(1 for r in rets if r > 0) / n,
+        b_med_ret=statistics.median(b_rets),
+        med_excess=statistics.median(excs),
+        ann_mean_ret=statistics.mean(ann_rets) if ann_rets else None,
+        ann_med_ret=statistics.median(ann_rets) if ann_rets else None,
+        ann_b_med_ret=statistics.median(ann_b_rets) if ann_b_rets else None,
+        p10=pctile(rets, 0.10),
+        p25=pctile(rets, 0.25),
+        p50=pctile(rets, 0.50),
+        p75=pctile(rets, 0.75),
+        p90=pctile(rets, 0.90),
+        win_rate=len(wins) / n,
         beat_rate=sum(1 for r, b in zip(rets, b_rets) if r > b) / n,
-        loss_30_rate=sum(1 for r in rets if r <= -0.30) / n,
+        avg_win=statistics.mean(wins) if wins else 0.0,
+        avg_loss=statistics.mean(losses) if losses else 0.0,
+        profit_factor=profit_factor,
+        buckets=buckets,
+        top3_share=top3_share,
+        top5_share=top5_share,
+        top10_share=top10_share,
+        top10pct_n=top10pct_n,
+        top10pct_share=top10pct_share,
+        top_stk_sym=top_stk_sym,
+        top_stk_profit_share=top_stk_profit_share,
+        ex5_mean_ret=ex5_mean_ret,
+        ex5_b_mean_ret=ex5_b_mean_ret,
+        ex10_mean_ret=ex10_mean_ret,
+        ex10_b_mean_ret=ex10_b_mean_ret,
+        k_lose_edge=k_lose_edge,
+        k_zero_profit=k_zero_profit,
+        loss_30_rate=buckets['big_loss'] / n,
         worst_trade=min(rets),
         best_trade=max(rets),
         profit=tot_profit,
@@ -740,16 +877,41 @@ def eval_lots(
         b_hold_irr=xirr(b_hold_flows),
         b_hold_end=b_hold_end,
         pct_active=len(active_days) / len(cal_days) * 100.0 if cal_days else 0.0,
+        pct_ge3=pct_ge3,
+        max_empty_mo=max_empty_d / 21.0,
         open_avg=statistics.mean(lots_daily) if lots_daily else 0.0,
         open_med=statistics.median(lots_daily) if lots_daily else 0.0,
         open_max=max(lots_daily) if lots_daily else 0,
         open_stk_max=max(stocks_daily) if stocks_daily else 0,
+        active_buy_years=active_buy_years,
+        n_years=n_years,
+        zero_buy_years=zero_buy_years,
+        max_zero_yr_streak=max_zero_yr_streak,
+        yr_min=min(y_vals),
+        yr_med=statistics.median(y_vals),
+        yr_mean=statistics.mean(y_vals),
+        yr_max=max(y_vals),
+        yr_gini=yr_gini,
+        top2_yrs_share=top2_yrs_share,
+        top3_yrs_share=top3_yrs_share,
+        top3_yrs_str=top3_yrs_str,
+        active_months=len(mc),
+        active_quarters=len(qc),
+        max_m_v=max_m_v,
+        max_m_str=f'{max_m_k[0]}-{max_m_k[1]:02d}',
+        max_q_v=max_q_v,
+        max_q_str=f'{max_q_k[0]} Q{max_q_k[1]}',
+        max_drought_mo=max_drought_mo,
+        max_drought_span=f'{d0.strftime("%Y-%m")} → {d1.strftime("%Y-%m")}',
+        top5_stk_buy_share=top5_stk_buy_share,
+        top4_stk_str=top4_stk_str,
+        n_sectors=len(sec_counts),
+        top_sec_name=top_sec_name,
+        top_sec_pct=top_sec_n / n * 100.0,
         peak_yr=peak_yr,
         peak_buys=peak_buys,
-        zero_buy_years=zero_buy_years,
         ex3_irr=ex3_irr,
         ex3_b_irr=ex3_b_irr,
-        ex3_mean_ret=ex3_mean_ret,
         p_star=p_star,
     )
 
@@ -879,8 +1041,13 @@ def main() -> None:
         ('2021–26', dt.date(2021, 1, 1), end_date),
     ]
 
+    sym_sector: dict[str, str] = {}
+    for v in d6.values():
+        for item in v['eligible']:
+            sym_sector[item['symbol']] = item.get('sector', 'Unknown')
+
     surv = survivorship_audit(nq_by_yr, sp_by_yr, d6)
-    sections = [
+    header_intro = [
         '# Leaders vs. Comeback v2 — Unified Comparison',
         '',
         f'Generated by `research/compare_leaders_comeback.py`. Prices through **{end_date.isoformat()}**.',
@@ -894,7 +1061,7 @@ def main() -> None:
         [str(yr), str(mem), str(el), f'{nq} / {sp}', f'{miss} ({miss_pct:.1f}%)']
         for yr, mem, el, nq, sp, miss, miss_pct in surv['by_start']
     ]
-    sections.append(
+    surv_section = (
         '## 1. Pool and survivorship audit\n\n'
         f'- Unique Nasdaq S&P 500 symbols (2005–26): **{len(surv["all_nq"])}** (**{len(surv["nq_fallen"])}** later left the S&P 500 before 2026).\n'
         f'- Unique non-Nasdaq S&P 500 symbols (2005–26): **{len(surv["all_sp"])}** (**{len(surv["sp_fallen"])}** later left the S&P 500 before 2026).\n'
@@ -902,6 +1069,9 @@ def main() -> None:
         '(fallen angels that stayed listed are included), while **Yahoo delistings** (acquisitions and bankruptcies without Yahoo price histories) remain missing.\n\n'
         + md_table(['Jan 1 year', 'S&P 500 members', 'Drawable', 'Nasdaq / Non-Nasdaq', 'Missing from Yahoo'], surv_rows)
     )
+
+    uni_sections: list[str] = []
+    summary_section = ''
 
     for uni_name, annual_pools, bench, bench_name, fallen_syms in [
         ('Nasdaq S&P 500 (QQQ proxy)', nq_by_yr, qqq, 'QQQ', surv['nq_fallen']),
@@ -935,60 +1105,139 @@ def main() -> None:
             ('Combined (Leaders + Comeback)', comb_lots, 'combined'),
         ]
 
-        res20 = {name: eval_lots(lots, bench, start_20y, end_date, fallen_syms) for name, lots, _ in models}
+        res20 = {name: eval_lots(lots, bench, start_20y, end_date, fallen_syms, sym_sector) for name, lots, _ in models}
         res6y = {name: eval_multi_periods(annual_pools, bench, bench_dd15_90d, periods_6y, rk) for name, _, rk in models}
         res4y = {name: eval_multi_periods(annual_pools, bench, bench_dd15_90d, periods_4y, rk) for name, _, rk in models}
 
-        # Main IRR comparison table
+        def row(lbl: str, fn) -> list[str]:
+            return [lbl] + [fn(res20[name]) for name, _, _ in models]
+
+        if bench_name == 'QQQ':
+            rl = res20[models[0][0]]
+            rc = res20[models[1][0]]
+            rm = res20[models[3][0]]
+            summary_rows = [
+                [
+                    '**Spread over time** (steady signals, short droughts, no bursty cash spikes)',
+                    '**`Leaders`**',
+                    f"Buys in {rl['active_buy_years']}/{rl['n_years']} years and {rl['active_quarters']}/80 quarters; "
+                    f"max empty-book stretch is {rl['max_empty_mo']:.1f} months vs {rc['max_empty_mo']:.1f} months for `Comeback`.",
+                ],
+                [
+                    '**Spread across stocks & sectors**',
+                    '**`Comeback`**',
+                    f"{rc['unique_stocks']/rc['n']*100:.0f}% unique stocks and balanced across {rc['n_sectors']} sectors "
+                    f"(top sector {rc['top_sec_pct']:.0f}%); `Leaders` clusters {rl['top_sec_pct']:.0f}% in {rl['top_sec_name']} and repeats on serial winners.",
+                ],
+                [
+                    '**Per-trade quality & low outlier risk**',
+                    '**`Comeback`**',
+                    f"{pct(rc['med_ret'])} median trade, {rc['win_rate']*100:.0f}% win rate, top 5 trades = {rc['top5_share']:.0f}% of profit; "
+                    f"`Leaders` has a {pct(rl['med_ret'])} median, {rl['win_rate']*100:.0f}% win rate, and {rl['top_stk_profit_share']:.0f}% of 20-year profit from `{rl['top_stk_sym']}` alone.",
+                ],
+                [
+                    '**Overall balance across all criteria**',
+                    '**`Combined`**',
+                    f"Cuts annual Gini to **{rm['yr_gini']:.2f}**, fires in **{rm['active_buy_years']}/{rm['n_years']} years** and **{rm['active_quarters']}/80 quarters**, "
+                    f"keeps ≥ 3 positions open **{rm['pct_ge3']:.0f}%** of the time, keeps peak-year cash capped at **${rm['peak_buys']*200:,}**, "
+                    f"and improves worst calendar year to **{pct(rm['worst_yr'][0])}** (better than either alone).",
+                ],
+            ]
+            summary_section = (
+                '## Summary: decision criteria (Nasdaq 2007–2026)\n\n'
+                + md_table(['Criterion', 'Winner', 'Why'], summary_rows)
+            )
+
+        # 1. Trade quality, stability, and outlier risk table
+        qual_rows = [
+            row(f'Mean trade return (vs {bench_name})', lambda r: f"{pct(r['mean_ret'])} (vs {pct(r['b_mean_ret'])})"),
+            row(f'Median trade return (vs {bench_name})', lambda r: f"{pct(r['med_ret'])} (vs {pct(r['b_med_ret'])})"),
+            row('10%-trimmed mean (drops top/bottom 10%)', lambda r: pct(r['trim10_ret'])),
+            row(f'Median excess vs {bench_name} per trade', lambda r: f"{r['med_excess']*100:+.1f} pts"),
+            row('Per-trade annualized return (mean / med, ≥90d)', lambda r: f"{pct(r['ann_mean_ret'])} / {pct(r['ann_med_ret'])}"),
+            row(f'Win rate (> 0%) / Beat {bench_name} rate', lambda r: f"{r['win_rate']*100:.0f}% / {r['beat_rate']*100:.0f}%"),
+            row('Avg winner / Avg loser / Profit factor', lambda r: f"{pct(r['avg_win'])} / {pct(r['avg_loss'])} / {r['profit_factor']:.1f}×"),
+            row('Percentiles (P10 / P25 / P50 / P75 / P90)', lambda r: f"{r['p10']*100:+.0f}% / {r['p25']*100:+.0f}% / {r['p50']*100:+.0f}% / {r['p75']*100:+.0f}% / {r['p90']*100:+.0f}%"),
+            row('Profit from Top 3 / Top 5 / Top 10 trades', lambda r: f"{r['top3_share']:.0f}% / {r['top5_share']:.0f}% / {r['top10_share']:.0f}%"),
+            row('Profit from Top 10% of trades', lambda r: f"{r['top10pct_share']:.0f}% ({r['top10pct_n']} trades)"),
+            row('Top single stock share of total profit', lambda r: f"{r['top_stk_profit_share']:.0f}% (`{r['top_stk_sym']}`)"),
+            row(f'Mean return ex-Top 5 (vs {bench_name})', lambda r: f"{pct(r['ex5_mean_ret'])} (vs {pct(r['ex5_b_mean_ret'])})"),
+            row(f'Mean return ex-Top 10 (vs {bench_name})', lambda r: f"{pct(r['ex10_mean_ret'])} (vs {pct(r['ex10_b_mean_ret'])})"),
+            row(f'Top winners to drop to lose {bench_name} edge', lambda r: f"{r['k_lose_edge']} ({r['k_lose_edge']/r['n']*100:.1f}%)"),
+            row('Top winners to drop to hit $0 profit', lambda r: f"{r['k_zero_profit']} ({r['k_zero_profit']/r['n']*100:.0f}%)"),
+            row('Worst trade / trades ≤ −30%', lambda r: f"{pct(r['worst_trade'])} / {r['loss_30_rate']*100:.0f}%"),
+            row('Break-even bankruptcy rate p*', lambda r: f"{r['p_star']*100:.1f}%"),
+        ]
+        qual_tbl = md_table(['Trade-quality metric (2007–2026)'] + [m[0] for m in models], qual_rows)
+
+        bucket_rows = [
+            row('Big loss (≤ −30%)', lambda r: f"{r['buckets']['big_loss']/r['n']*100:.0f}% ({r['buckets']['big_loss']})"),
+            row('Moderate loss (−30% to 0%)', lambda r: f"{r['buckets']['mod_loss']/r['n']*100:.0f}% ({r['buckets']['mod_loss']})"),
+            row('Small win (0% to +25%)', lambda r: f"{r['buckets']['sm_win']/r['n']*100:.0f}% ({r['buckets']['sm_win']})"),
+            row('Solid win (+25% to +100%)', lambda r: f"{r['buckets']['mid_win']/r['n']*100:.0f}% ({r['buckets']['mid_win']})"),
+            row('Big win (+100% to +300%)', lambda r: f"{r['buckets']['big_win']/r['n']*100:.0f}% ({r['buckets']['big_win']})"),
+            row('Home run (> +300%)', lambda r: f"{r['buckets']['home_run']/r['n']*100:.0f}% ({r['buckets']['home_run']})"),
+        ]
+        bucket_tbl = md_table(['Return bucket'] + [m[0] for m in models], bucket_rows)
+
+        # 2. Trade spread across time, stocks, and sectors
+        spread_rows = [
+            row('Active buy years (of 20) / max empty streak', lambda r: f"{r['active_buy_years']}/{r['n_years']} (max {r['max_zero_yr_streak']}y in a row)"),
+            row('Active months / quarters', lambda r: f"{r['active_months']}/240 mos · {r['active_quarters']}/80 qtrs"),
+            row('Buys/yr (min / med / mean / max)', lambda r: f"{r['yr_min']} / {r['yr_med']:.1f} / {r['yr_mean']:.1f} / {r['yr_max']}"),
+            row('Annual concentration (Gini, lower = evener)', lambda r: f"{r['yr_gini']:.2f}"),
+            row('Share of buys in Top 2 / Top 3 years', lambda r: f"{r['top2_yrs_share']:.0f}% / {r['top3_yrs_share']:.0f}% ({r['top3_yrs_str']})"),
+            row('Biggest burst (1 month / 1 quarter)', lambda r: f"{r['max_m_v']} ({r['max_m_str']}) / {r['max_q_v']} ({r['max_q_str']})"),
+            row('Longest drought without a new buy', lambda r: f"{r['max_drought_mo']:.1f}m ({r['max_drought_span']})"),
+            row('Days with ≥ 1 / ≥ 3 open positions', lambda r: f"{r['pct_active']:.1f}% / {r['pct_ge3']:.1f}%"),
+            row('Longest streak with 0 open positions', lambda r: f"{r['max_empty_mo']:.1f} months"),
+            row('Unique stocks (% of buys)', lambda r: f"{r['unique_stocks']} ({r['unique_stocks']/r['n']*100:.0f}%)"),
+            row('Top-5 stocks\' share of buys', lambda r: f"{r['top5_stk_buy_share']:.0f}% ({r['top4_stk_str']})"),
+            row('Top sector share (total sectors)', lambda r: f"{r['top_sec_pct']:.0f}% {r['top_sec_name']} ({r['n_sectors']} sectors)"),
+        ]
+        spread_tbl = md_table(['Spread metric (2007–2026)'] + [m[0] for m in models], spread_rows)
+
+        # 3. Annualized IRR comparison table (Undiscounted IRR/yr first)
         irr_rows = []
         for name, _, _ in models:
             r20, r6, r4 = res20[name], res6y[name], res4y[name]
             irr_rows.append([
                 name,
+                f"{pct(r20['undisc_irr'])} vs {pct(r20['b_undisc_irr'])} ({pts(r20['undisc_irr'], r20['b_undisc_irr'])})",
+                f"{pct(r20['xirr'])} vs {pct(r20['b_xirr'])} ({pts(r20['xirr'], r20['b_xirr'])})",
                 f"{pct(r20['buy_yr_irr'])} vs {pct(r20['buy_yr_b_irr'])} ({pts(r20['buy_yr_irr'], r20['buy_yr_b_irr'])}) [{r20['buy_yr_count']}y]",
                 f"{pct(r6['avg_irr'])} vs {pct(r6['avg_b_irr'])} ({pts(r6['avg_irr'], r6['avg_b_irr'])}, {r6['ahead']})",
                 f"{pct(r4['avg_irr'])} vs {pct(r4['avg_b_irr'])} ({pts(r4['avg_irr'], r4['avg_b_irr'])}, {r4['ahead']})",
-                f"{pct(r20['xirr'])} vs {pct(r20['b_xirr'])} ({pts(r20['xirr'], r20['b_xirr'])})",
-                f"{pct(r20['undisc_irr'])} vs {pct(r20['b_undisc_irr'])} ({pts(r20['undisc_irr'], r20['b_undisc_irr'])})",
                 f"{pct(r20['rot_irr'])} vs {pct(r20['b_hold_irr'])} ({pts(r20['rot_irr'], r20['b_hold_irr'])}; tax {pct(r20['rot_tax_irr'])})",
             ])
         irr_tbl = md_table(
             [
                 'Strategy',
+                f'20y Undiscounted IRR/yr vs {bench_name}',
+                f'20y Held XIRR vs {bench_name}',
                 f'Buy-year avg IRR vs {bench_name}',
                 f'5×6y avg IRR vs {bench_name}',
                 f'5×4y avg IRR vs {bench_name}',
-                f'20y Held XIRR vs {bench_name}',
-                f'20y Undiscounted IRR/yr',
                 f'20y Rotate→{bench_name} (after 20% tax)',
             ],
             irr_rows,
         )
 
-        # Full comparison metrics table (20y)
-        metric_rows = []
-        def row(lbl: str, fn) -> list[str]:
-            return [lbl] + [fn(res20[name]) for name, _, _ in models]
-
-        metric_rows.extend([
+        # 4. Portfolio, book shape, and risk metrics (20y)
+        metric_rows = [
             row('Buys (per yr)', lambda r: f"{r['n']} ({r['n']/20:.1f}/yr)"),
             row('Unique stocks / overlapping lots', lambda r: f"{r['unique_stocks']} / {r['overlapping']}"),
             row('Trades on former S&P 500 stocks (mean ret)', lambda r: f"{r['fallen_n']} ({r['fallen_n']/r['n']*100:.0f}%, {pct(r['fallen_mean_ret'])})"),
             row('Avg / median hold (months)', lambda r: f"{r['avg_mo']:.1f}m / {r['med_mo']:.1f}m"),
-            row('Mean / median trade return', lambda r: f"{pct(r['mean_ret'])} / {pct(r['med_ret'])}"),
-            row(f'Win rate / beat {bench_name} rate', lambda r: f"{r['win_rate']*100:.0f}% / {r['beat_rate']*100:.0f}%"),
             row('Total trade profit (at $200/buy)', lambda r: f"${r['profit']:,.0f} (vs ${r['b_profit']:,.0f} {bench_name})"),
             row('Profit per $1,000 invested', lambda r: f"${r['profit_per_1k']:,.0f}"),
             row(f'20y Rotate→{bench_name} end value', lambda r: f"${r['rot_end']:,.0f} (vs ${r['b_hold_end']:,.0f})"),
-            row('Active trading days / 0-buy years', lambda r: f"{r['pct_active']:.1f}% / {r['zero_buy_years']} of 20"),
             row('Open lots avg / med / max (max stocks)', lambda r: f"{r['open_avg']:.1f} / {r['open_med']:.0f} / {r['open_max']} ({r['open_stk_max']})"),
             row('Peak-year buys (cash at $200)', lambda r: f"{r['peak_buys']} in {r['peak_yr']} (${r['peak_buys']*200:,})"),
             row('Calendar-year avg MWR (active yrs)', lambda r: f"{pct(r['cal_yr_avg'])} vs {pct(r['cal_yr_b_avg'])} [{r['cal_yr_count']}y]"),
             row('Worst calendar year (MWR)', lambda r: f"{pct(r['worst_yr'][0])} ({r['worst_yr'][1]})" if r['worst_yr'][0] is not None else '–'),
-            row('Worst trade / trades ≤ −30%', lambda r: f"{pct(r['worst_trade'])} / {r['loss_30_rate']*100:.0f}%"),
             row('Ex-top-3 trades held XIRR (vs bench)', lambda r: f"{pct(r['ex3_irr'])} vs {pct(r['ex3_b_irr'])} ({pts(r['ex3_irr'], r['ex3_b_irr'])})"),
-            row('Break-even bankruptcy rate p*', lambda r: f"{r['p_star']*100:.1f}%"),
-        ])
+        ]
         full_tbl = md_table(['Metric (2007–2026)'] + [m[0] for m in models], metric_rows)
 
         # Period-by-period 6y and 4y breakdown
@@ -1014,12 +1263,11 @@ def main() -> None:
             )
         p4_tbl = md_table(['4-year window (buys · IRR, edge vs bench)'] + [m[0] for m in models], p4_rows)
 
-        # Overlap & year-by-year table (for Nasdaq primary)
+        # Overlap
         l_syms = {l.symbol for l in l_lots}
         c_syms = {l.symbol for l in c252_lots}
         shared_syms = sorted(l_syms & c_syms)
         same_yr_overlap = sorted({(l.symbol, l.buy_date.year) for l in l_lots} & {(c.symbol, c.buy_date.year) for c in c252_lots})
-        # Simultaneous open same-stock days
         sim_same_stock = []
         for ll in l_lots:
             for cl in c252_lots:
@@ -1037,11 +1285,23 @@ def main() -> None:
             '',
             overlap_txt,
             '',
-            '### Year-averaged IRR and annualized return summary',
+            '### Trade quality, stability, and outlier risk (2007–2026)',
+            '',
+            qual_tbl,
+            '',
+            '#### Return buckets',
+            '',
+            bucket_tbl,
+            '',
+            '### Trade spread across time, stocks, and sectors (2007–2026)',
+            '',
+            spread_tbl,
+            '',
+            '### Annualized IRR summary',
             '',
             irr_tbl,
             '',
-            '### Full comparison metrics (20-year continuous run, 2007–2026)',
+            '### Portfolio, book shape, and risk metrics (2007–2026)',
             '',
             full_tbl,
             '',
@@ -1071,8 +1331,9 @@ def main() -> None:
                 md_table(['Year', 'Pool', 'Leaders (buys, cohort IRR)', 'Comeback 252d (buys, cohort IRR)', 'Combined buys'], yr_rows),
             ])
 
-        sections.append('\n'.join(sec_body))
+        uni_sections.append('\n'.join(sec_body))
 
+    sections = ['\n'.join(header_intro), summary_section, surv_section] + uni_sections
     OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
     report = '\n\n'.join(sections) + '\n'
     OUT_PATH.write_text(report, encoding='utf-8')

@@ -157,5 +157,5 @@ On the same 2007–26 Nasdaq pool, `Leaders` (`research/leaders.spec.md`, 84 buy
 
 ## Still to test
 
-1. **Survivorship-bias-free price data & historical Nasdaq-100 membership:** Re-run `exits_test.py` and `dotcom_2000_test.py` on delisted-inclusive US daily prices (e.g., QuantConnect free cloud AlgoSeek 1998+, Sharadar $39/mo one-shot 1997+, EODHD $19.99/mo, or Norgate Platinum) with historical `QQQ` constituents (`thuningxu/sp500nq100` for 2007+ or Norgate).
+1. **Survivorship-bias-free price data & historical Nasdaq-100 membership:** Run [`qc_comeback_v2.py`](qc_comeback_v2.py) in QuantConnect Cloud (AlgoSeek delisted-inclusive US daily bars + Morningstar point-in-time fundamentals, 1998–2026; raw data stays inside QC per ToS §2.6) for `NASDAQ_TOP100`, `US_TOP500_NON_NASDAQ`, and `QQQ_ETF` (2010–26), and compare against the Yahoo baseline above.
 2. **Combined `Leaders` + `Comeback` calendar:** Measure combined yearly cash demand and return when both run on the same `QQQ` pool.

@@ -1,10 +1,22 @@
-# Comeback: requiring 2 beatdowns (skipping leg 1)
+# Comeback v2 research (`research-comeback/`)
 
 *A backtest study, December 2026. Not investment advice.*
 
+> **Settled spec:** [`comeback.spec.md`](comeback.spec.md) — **4 buy checks** (`QQQ −15%` in last 90d, stock `−60%` today, `≥ +10%` off 90d low, `vol5/vol50 ≥ 1.2`), **1-year cooldown after buy**, **18-month exit** (`53.0%` vs. `25.9%` QQQ held IRR, `+27.1 pts/yr` on 57 Nasdaq buys; `43.3%` vs. `18.5%` SPY, `+24.8 pts/yr` out of sample on 172 non-Nasdaq buys).
+
+This README documents **Phase 1** (the initial 2-beatdown hypothesis from `research/comeback-conclusion.md`). Later phases that narrowed the rules down to `comeback.spec.md` live in:
+- **1-buy deep drawdowns & complete Nasdaq pool:** [`one_buy_test.py`](one_buy_test.py) (`out/one-buy-test.md`), [`qqq_pool_test.py`](qqq_pool_test.py) (`out/qqq-pool-test.md`).
+- **Parameter simplification:** [`simplify_test.py`](simplify_test.py) (`out/simplify-test.md`), [`simple_variants.py`](simple_variants.py) (`out/simple-variants.md`).
+- **Exit rules & Year-1 / 18m hybrids:** [`exits_test.py`](exits_test.py) (`out/exits-test.md`), [`hybrid_exits_test.py`](hybrid_exits_test.py) (`out/hybrid-exits-test.md`), [`hybrid_exits_18m_test.py`](hybrid_exits_18m_test.py) (`out/hybrid-exits-18m-test.md`).
+- **Repeat cooldown & open positions:** [`cooldown_test.py`](cooldown_test.py) (`out/cooldown-test.md`).
+
+---
+
+## Phase 1: Requiring 2 beatdowns (skipping leg 1)
+
 Tests the hypothesis from `research/comeback-conclusion.md`: leg 1 of Comeback (−30% below 52-week high and below SMA 200) adds no edge over buying QQQ/SPY on the same days, while legs 2–4 drive the excess return. Should Comeback skip leg 1 and require 2 beatdowns—or is a simpler deeper drawdown or an index regime filter better?
 
-Scripts: [`fetch_data.py`](fetch_data.py), [`comeback_engine.py`](comeback_engine.py), [`run_study.py`](run_study.py), [`regime_and_skew.py`](regime_and_skew.py), [`strong_signals.py`](strong_signals.py). Full tables: [`out/full-results.md`](out/full-results.md), [`out/regime-and-skew.md`](out/regime-and-skew.md), and [`out/strong-signals.md`](out/strong-signals.md).
+Phase 1 scripts: [`fetch_data.py`](fetch_data.py), [`comeback_engine.py`](comeback_engine.py), [`run_study.py`](run_study.py), [`regime_and_skew.py`](regime_and_skew.py), [`strong_signals.py`](strong_signals.py). Full tables: [`out/full-results.md`](out/full-results.md), [`out/regime-and-skew.md`](out/regime-and-skew.md), and [`out/strong-signals.md`](out/strong-signals.md).
 
 ## Bottom line
 

@@ -1,4 +1,6 @@
-# Comeback spec
+# Comeback spec (v1 — obsolete)
+
+> **Obsolete (2026-12-12):** Replaced by **Comeback v2** in [`research-comeback/comeback.spec.md`](../research-comeback/comeback.spec.md). Kept here as the v1 research archive (`research/comeback-conclusion.md`).
 
 Buys a stock that was beaten down when it turns up on heavier volume, and buys it again after each new beatdown. A watch
 list with no budget: every signal is funded, or not, by hand.

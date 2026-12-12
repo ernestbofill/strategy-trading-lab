@@ -598,8 +598,8 @@ three (`out/trend-bear-tests.md`, section 17). Average IRR / largest fall / wors
 - **Even spacing puts more money in early:** its second step is at 31% or 33% instead of 35%. The falls are 1 to 3
   points deeper on 4 to 6 markets (UK, Sweden, Brazil, the DAX's worst year −10% or −11% against −9%).
 - **4 steps against 5:** the same average, a little more on the plan's mix, and no clear difference in the falls.
-- **Keep the spec.** None of the three is better on both return and falls, and a difference of 0.16 points rests on a
-  few bears.
+- **None of the three is better on both return and falls,** and a difference of 0.16 points rests on a few bears.
+  Ernest chose the even 5 steps as the spec on 2026-12-12, for the simpler rule and the slightly higher return.
 
 ### 5 even steps to 55%
 
@@ -815,7 +815,8 @@ days after the last one (`out/trend-bear-tests.md`, section 4).
 - **Trades at the signal day's close.** A real order fills later; the test with trades a day late changes little.
 - **Euros and dollars aren't converted:** QQQ in dollars, as a euro investor would earn it, also carries the exchange
   rate.
-- **The second leg's bar rests on few bears** (see *Two crash legs*).
+- **The ladder's levels rest on few bears:** 1 to 5 a market. About ten ladders were tested, all within about 0.2 points
+  on return, and the even ladder was chosen after the out-of-sample funds had been seen (see *Evenly spaced ladders*).
 
 ## Ideas to test next
 

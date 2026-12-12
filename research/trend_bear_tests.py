@@ -561,6 +561,29 @@ def main():
     md += [md_table(['Market', 'Line', 'Average IRR', 'After tax', 'Worst year', 'Largest fall', 'Ahead of the spec'], rows),
            '', 'One account, from the first year to today:', '',
            md_table(['Market', 'Line', 'IRR', 'After tax', 'Profit after tax', 'Largest fall'], rows_full), '']
+    md += ['## 17. Evenly spaced ladders: 4 or 5 steps from 25% to 50%', '',
+           "The spec's ladder (25%, 35%, 40%, 45% and 50% below the crash day's SMA 200) against even spacing over the same "
+           'range: 5 steps (25%, 31.25%, 37.5%, 43.75% and 50%) or 4 steps (25%, 33.3%, 41.7% and 50%). Each step buys the cash '
+           'divided by the steps left; deposits after the last step are bought. Same markets and costs as section 14.', '']
+    rows, rows_full = [], []
+    for label, days, close, cost, first in markets:
+        spec = None
+        for name, mode, over in (('Always in', 'hold', {}),
+                                 ('The spec: 25, 35, 40, 45, 50', 'rules', dict(LADDER=ladder, LADDER_BUY_AFTER=True)),
+                                 ('Even, 5 steps', 'rules', dict(LADDER=(25.0, 31.25, 37.5, 43.75, 50.0), LADDER_BUY_AFTER=True)),
+                                 ('Even, 4 steps', 'rules', dict(LADDER=(25.0, 100 / 3, 125 / 3, 50.0), LADDER_BUY_AFTER=True))):
+            per, full = evaluate(days, close, cost, mode, first=first, **over)
+            sm = summary(per)
+            if name.startswith('The spec'):
+                spec = per
+            ahead = f'{sum(a["irr"] > b["irr"] for a, b in zip(per, spec))} of {len(per)}' if name.startswith('Even') else ''
+            rows.append([label, name, f'{sm["irr"]:.1%}', f'{sm["irr_after"]:.1%}',
+                         f'{sm["worst_year"][1]:+.0%} ({sm["worst_year"][0]})', f'{sm["dd_max"]:.0%}', ahead])
+            rows_full.append([label, name, f'{full["irr"]:.1%}', f'{full["irr_after"]:.1%}', f'{full["profit_after"]:,.0f}',
+                              f'{full["max_dd"]:.0%}'])
+    md += [md_table(['Market', 'Line', 'Average IRR', 'After tax', 'Worst year', 'Largest fall', 'Ahead of the spec'], rows),
+           '', 'One account, from the first year to today:', '',
+           md_table(['Market', 'Line', 'IRR', 'After tax', 'Profit after tax', 'Largest fall'], rows_full), '']
     (OUT / 'trend-bear-tests.md').write_text('\n'.join(md) + '\n', encoding='utf-8')
     print('Wrote research/out/trend-bear-tests.md')
 

@@ -563,6 +563,41 @@ Average IRR / largest fall / worst year.
   with the same falls on most markets and a deeper one in China (−59% against −53%).
 - **Keep the SMA anchor.** It ties the crash, the ladder and the bear's end to one indicator, and no anchor did better.
 
+## Evenly spaced ladders: 4 or 5 steps from 25% to 50%
+
+The spec's ladder (25, 35, 40, 45 and 50% below the crash day's SMA 200) against even steps over the same range: 5 steps
+(25, 31.25, 37.5, 43.75 and 50%) or 4 steps (25, 33.3, 41.7 and 50%). Deposits after the last step are bought in all
+three (`out/trend-bear-tests.md`, section 17). Average IRR / largest fall / worst year:
+
+| Market | The spec | Even, 5 steps | Even, 4 steps |
+|---|---|---|---|
+| QQQ | 12.5% / −66% / −25% | 12.5% / −67% / −27% | 12.7% / −66% / −26% |
+| DAX | 10.8% / −30% / −9% | 11.2% / −31% / −11% | 11.1% / −30% / −10% |
+| SPY | 11.1% / −21% / −16% | 11.0% / −21% / −16% | 10.9% / −21% / −16% |
+| Nikkei 225 | 4.9% / −34% / −15% | 4.9% / −34% / −15% | 4.8% / −34% / −15% |
+| KOSPI | 8.6% / −37% / −14% | 8.6% / −37% / −14% | 8.9% / −37% / −14% |
+| UK | 7.3% / −34% / −16% | 7.4% / −37% / −16% | 7.3% / −36% / −16% |
+| France | 7.5% / −38% / −16% | 7.7% / −39% / −16% | 8.0% / −39% / −16% |
+| Sweden | 9.0% / −46% / −25% | 8.8% / −47% / −25% | 8.6% / −48% / −25% |
+| Europe tech | 5.3% / −32% / −18% | 5.3% / −32% / −18% | 5.4% / −32% / −18% |
+| China | 5.4% / −53% / −25% | 5.2% / −53% / −25% | 5.3% / −53% / −25% |
+| Brazil | 10.9% / −54% / −27% | 10.7% / −55% / −27% | 10.6% / −55% / −27% |
+| India | 7.7% / −43% / −18% | 7.7% / −43% / −18% | 7.2% / −41% / −18% |
+| Israel | 4.5% / −29% / −17% | 4.5% / −29% / −17% | 4.6% / −28% / −17% |
+| Turkey | 0.0% / −42% / −25% | 0.3% / −42% / −25% | 0.1% / −42% / −25% |
+| **Average of the 14** | 7.54% | 7.56% | 7.54% |
+| **The plan's mix** | 11.21% | 11.29% | **11.37%** |
+| The plan's mix, one account after tax | 9.21% | 9.32% | 9.30% |
+| Largest fall smaller / larger than the spec | | 0 / 6 | 2 / 4 |
+
+- **All three are the same within noise:** 7.54% to 7.56% on the 14 markets, and within 0.16 points on the plan's mix.
+  The plan's mix gains most on the DAX (+0.3 to +0.4) and QQQ (+0.2 with 4 steps).
+- **Even spacing puts more money in early:** its second step is at 31% or 33% instead of 35%. The falls are 1 to 3
+  points deeper on 4 to 6 markets (UK, Sweden, Brazil, the DAX's worst year −10% or −11% against −9%).
+- **4 steps against 5:** the same average, a little more on the plan's mix, and no clear difference in the falls.
+- **Keep the spec.** None of the three is better on both return and falls, and a difference of 0.16 points rests on a
+  few bears.
+
 ## A third leg, with 1,000 more
 
 The spec plus a third leg: a close 20% below the one that started the second leg drops leg 2's steps still to buy, adds

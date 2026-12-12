@@ -94,6 +94,8 @@ deeper one on 5, QQQ among them (−66% against −64%), where the price kept fa
 Measuring the ladder from the 52-week high instead (25–50% or 35–60% below it) didn't help: the same return within
 0.1 points on the plan's mix, with larger falls on 10 of 14 markets at 25–50%; bears end 26% to 70% below the crash
 day's SMA, too wide for any fixed ladder.
+Evenly spaced ladders over 25–50% (5 steps, or 4 steps at 25, 33.3, 41.7 and 50%) are within 0.16 points of the
+spec on the plan's mix, with falls 1 to 3 points deeper on 4 to 6 of 14 markets.
 
 The rules it replaced, kept for the record: the first leg bought 50% of the cash in 5 steps, 10 days apart, from the
 first 5% rebound off the crash low; a close 20% below the crash day's close started a second leg, whose 5 steps, from a

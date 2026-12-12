@@ -92,7 +92,7 @@ All in `research-comeback/out/`:
 - **6-month exit (`exits-test.md`):** Sells too early (+26.7% avg trade vs. +70%–+126% for 12–24m).
 - **≥ 6m & below high since buy, 0% to −25% (`exits-test.md`):** 0% triggers immediately at 6m; trailing stops (−10% to −25%) get chopped out at 6–9m during volatile crash recoveries and underperform 12–24m on every metric in both Nasdaq and non-Nasdaq pools.
 - **`Close ≤ SMA 90 / 120 / 200` (`exits-test.md`):** Raw sells on day 2 (stocks buy deep below their SMA); reclaim-then-break sells at 4–6m; after-6m sells at 8–10m. All trail 12–24m fixed time exits in both pools.
-- **Hybrid exits — cut losers at 1y / hold winners to 2–3y, or sell at 1y unless above `SMA 252`/`200` (`hybrid-exits-test.md`):** Every variant underperforms plain **18 months** (and **24 months**) on both Nasdaq and non-Nasdaq S&P 500. Year-1 winners have mostly finished mean-reverting (+21.6% vs. +22.8% QQQ in Yr 2; +19.6% vs. +34.3% QQQ across Yr 2–3), while Year-1 losers / below-`SMA 252` buys are early-crash entries whose rebound arrives in Year 2 (+75% vs. +37% QQQ on Nasdaq; +69% vs. +27% SPY out of sample).
+- **Hybrid exits at 1y and 18m — cut losers / hold winners to 2–3y, or sell unless above `SMA 252`/`200` (`hybrid-exits-test.md`, `hybrid-exits-18m-test.md`):** Every variant underperforms plain **18 months** (and **24 months**) across Nasdaq and non-Nasdaq S&P 500. At 1y, cutting losers/below-SMA sells early-crash entries right before their Year-2 surge (+75% vs. +37% QQQ; +69% vs. +27% SPY). At 18m, Year-3 gains vanish across every bucket (+13% by 24m → +15% by 36m for 18m winners in both pools), and the `SMA 252`/`200` filter flips sign out of sample (below-SMA stocks beat SPY 71% of the time in 18m→24m).
 
 ## Results so far
 

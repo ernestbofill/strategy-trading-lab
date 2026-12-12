@@ -2,12 +2,12 @@
 
 Buys large-cap Nasdaq stocks after a deep market-wide sell-off once they bounce off their recent low on heavier volume. No fixed budget: each signal is funded from outside money when it fires.
 
-Status: draft buy rules settled (2026-12-12); sell rules open (next to test, likely no later than 2 years).
+Status: draft buy and sell rules settled (2026-12-12).
 
 ## Parameters
 
 Values are defaults.
-Days are trading days.
+Days are trading days unless noted.
 A signal is read on a day's adjusted close and its trade is made at the next trading day's adjusted open.
 
 - `reference_index`: `QQQ` The index used for the market-crash gate (`SPY` in out-of-sample tests on non-Nasdaq stocks)
@@ -18,6 +18,7 @@ A signal is read on a day's adjusted close and its trade is made at the next tra
 - `above_low_pct`: `10%` How far above the `low_days` low today's close must be, at least
 - `volume_ratio`: `1.2` The 5-day average volume over the 50-day average, at least
 - `repeat_cooldown_days`: `252` days (1 year) At most 1 buy per stock per crash; a stock can signal again only in a later crash
+- `exit_months`: `18` months (548 calendar days) How long to hold each buy before selling at the next trading day's open (close contenders: `12` or `24` months)
 - `per_trade`: `200` The amount of each trade (results scale linearly with any fixed per-signal amount)
 
 ## Stocks
@@ -48,7 +49,7 @@ These are not rules of the strategy, only of the tests.
   - Five 4-year periods (2007–10, 2011–14, 2015–18, 2019–22, 2023–26 to 4 December 2026).
   - Five 6-year periods with 2-year overlap (2005–10, 2009–14, 2013–18, 2017–22, 2021–26).
   - One continuous 20-year run (2007–26, pool refreshed each 1 January), held to end.
-- Costs: 0.1% fee and 0.1% spread (0.2% total) on each buy. No tax in buy-rule tests.
+- Costs: 0.1% fee and 0.1% spread (0.2% total) on each buy and each sell. No tax in baseline tests (20% Spanish tax on realized gains noted separately for exits).
 - Prices: Yahoo's closes and opens adjusted for splits and dividends, in dollars.
 - Compared with: `QQQ` (`SPY` out of sample) bought with the exact same amount on the exact same trade days (*same days*), held for the exact same horizon.
 
@@ -69,6 +70,15 @@ The signal is bought at the next trading day's open, `per_trade`, as one trade.
 
 After a buy, no new signal on that stock for `repeat_cooldown_days` (**252** trading days / 1 year). Capping at **1 buy per stock per crash** bounds single-stock bankruptcy exposure.
 
+### Sell
+
+Sell the entire position at the next trading day's open once it has been held `exit_months` (**18 months** / 548 calendar days).
+
+Close contenders (same simplicity, different speed vs. dollar-profit trade-off):
+- **12 months (365 days):** highest annualized edge (**66.3% vs. 28.3% QQQ, +38.0 pts/yr**; 68% beat QQQ) and fastest capital return; slightly less total profit per buy (+70.1% vs. +95.7%).
+- **18 months (default, 548 days):** best overall balance—**53.0% vs. 25.9% QQQ (+27.1 pts/yr)**, +95.7% average trade (+81.8% median), and the highest 20-year wealth on Nasdaq when rotating proceeds into `QQQ` (**21.2%**, \$213k vs. \$157k QQQ).
+- **24 months (730 days):** highest profit per trade (+126.0% avg) and #1 out of sample on non-Nasdaq S&P 500 when rotating proceeds into `SPY` (**16.8%**, \$415k vs. \$290k SPY, ahead of Hold forever even after 20% tax).
+
 ### Tested and dropped
 
 All in `research-comeback/out/`:
@@ -79,26 +89,25 @@ All in `research-comeback/out/`:
 - **Dropping the +10% bounce (`simplify-test.md`):** Buying immediately on the −60% drop costs **−5.6 pts/yr** at 2y on Nasdaq by catching falling knives.
 - **Dropping the QQQ −15% crash gate (`simplify-test.md`):** Costs another **−4.1 pts/yr** by letting in bull-market value traps.
 - **v1 spec (`−30%`, cap 4) & 2-beatdown state machines (`Def A`, `Def B`):** `−30%` cap 4 trails QQQ over 3 years (−1.5 pts/yr); `Def B` (2 × −30% in same bear) is beaten across every horizon and out-of-sample market by the simpler −60% drop.
-
-### Sells (open)
-
-Put aside while locking in the buy rules. Fixed-horizon checks show nearly all outperformance happens in **Years 1 and 2**, with Year 3 lagging or giving back gains across Nasdaq, non-Nasdaq S&P 500, and Europe.
-
-**Next to test:** exit rules capped around **2 years** (fixed time exits 12–24m, trailing stops, `Close < SMA 200` after recovery, `RS` decay, and rotating proceeds into `QQQ` vs. holding forever, pre-tax and after tax).
+- **6-month exit (`exits-test.md`):** Sells too early (+26.7% avg trade vs. +70%–+126% for 12–24m).
+- **≥ 6m & below high since buy, 0% to −25% (`exits-test.md`):** 0% triggers immediately at 6m; trailing stops (−10% to −25%) get chopped out at 6–9m during volatile crash recoveries and underperform 12–24m on every metric in both Nasdaq and non-Nasdaq pools.
+- **`Close ≤ SMA 90 / 120 / 200` (`exits-test.md`):** Raw sells on day 2 (stocks buy deep below their SMA); reclaim-then-break sells at 4–6m; after-6m sells at 8–10m. All trail 12–24m fixed time exits in both pools.
+- **Hybrid exits — cut losers at 1y / hold winners to 2–3y, or sell at 1y unless above `SMA 252`/`200` (`hybrid-exits-test.md`):** Every variant underperforms plain **18 months** (and **24 months**) on both Nasdaq and non-Nasdaq S&P 500. Year-1 winners have mostly finished mean-reverting (+21.6% vs. +22.8% QQQ in Yr 2; +19.6% vs. +34.3% QQQ across Yr 2–3), while Year-1 losers / below-`SMA 252` buys are early-crash entries whose rebound arrives in Year 2 (+75% vs. +37% QQQ on Nasdaq; +69% vs. +27% SPY out of sample).
 
 ## Results so far
 
 Complete Nasdaq S&P 500 pool (`62–151` stocks), outside-funded per signal, no tax, compared against `QQQ` bought on the exact same days:
 
-### Fixed holding horizons (continuous 20-year run, 2007–26, 57 buys)
+### Exit comparison (continuous 20-year run, 2007–26, 57 buys; `out/exits-test.md`)
 
-| Horizon | Comeback IRR/yr | QQQ same days | Edge (pts/yr) | Win rate | Beat QQQ | Break-even zero rate $p^*$ |
-|---|---:|---:|---:|---:|---:|---:|
-| **1 year** (n=57) | **70.7%** | 33.5% | **+37.2** | 77% | **70%** | 22% |
-| **2 years** (n=54) | **47.5%** | 28.6% | **+18.8** | 74% | **56%** | 24% |
-| **3 years** (n=54) | **30.0%** | 22.4% | **+7.6** | 76% | **54%** | 17% |
+| Exit rule | Trade ret avg (med) | Win / Beat QQQ | Held IRR vs QQQ (edge) | Rotate→QQQ 20y IRR (end val) | Out of sample (172 buys vs SPY) |
+|---|---:|---:|---:|---:|---:|
+| **18 months (default)** | **+95.7% (+81.8%)** | **77% / 56%** | **53.0% vs 25.9% (+27.1)** | **21.2% (\$213k)** | **43.3% vs 18.5% (+24.8)**; 74% beat |
+| 12 months (contender) | +70.1% (+85.2%) | 77% / 68% | 66.3% vs 28.3% (+38.0) | 20.9% (\$205k) | 51.6% vs 20.6% (+30.9); 80% beat |
+| 24 months (contender) | +126.0% (+74.0%) | 74% / 56% | 46.9% vs 26.7% (+20.2) | 21.1% (\$212k) | 39.3% vs 18.7% (+20.7); 72% beat |
+| Hold forever (no sell) | +2574% (+364%) | 82% / 37% | 23.7% vs 19.0% (+4.7) | 23.7% (\$305k) | 15.7% vs 14.4% (+1.3); 47% beat |
 
-Out of sample on the complete non-Nasdaq S&P 500 pool (172 buys vs. `SPY` same days): **1y: 83.2% vs. 30.9% (+52.3, 80% beat SPY)**, **2y: 50.1% vs. 23.1% (+27.0/yr, 72% beat SPY, $p^* = 33\%$)**, **3y: 31.7% vs. 16.1% (+15.7/yr, 63% beat SPY)**.
+*Same buys into `QQQ` held to end: **\$157k (19.0%)**. Same buys into `SPY` out of sample: **\$290k (14.4%)** (18m rotate→SPY = \$402k / 16.6%; 24m = \$415k / 16.8%; Hold forever = \$354k / 15.7%).*
 
 ### Leaders-spec windows (held to window end, IRR vs. QQQ same days)
 
@@ -118,6 +127,5 @@ On the same 2007–26 Nasdaq pool, `Leaders` (`research/leaders.spec.md`, 84 buy
 
 ## Still to test
 
-1. **Exit rules (next):** Fixed time exits (12, 18, 24 months), trailing stops, `Close < SMA 200` after recovery, and `RS` decay—comparing pre-tax and after 20% Spanish tax, and rotating proceeds into `QQQ` vs. holding forever.
-2. **Historical Nasdaq-100 membership:** Verify against true historical `QQQ` constituents (including delisted names) once available.
-3. **Combined `Leaders` + `Comeback` calendar:** Measure combined yearly cash demand and return when both run on the same `QQQ` pool.
+1. **Historical Nasdaq-100 membership:** Verify against true historical `QQQ` constituents (including delisted names) once available.
+2. **Combined `Leaders` + `Comeback` calendar:** Measure combined yearly cash demand and return when both run on the same `QQQ` pool.

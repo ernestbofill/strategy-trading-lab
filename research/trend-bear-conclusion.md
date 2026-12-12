@@ -12,7 +12,8 @@ the first leg, the spec before 2026-12-08) is compared in *Two crash legs*.
 **The spec since 2026-12-10** replaces the two legs with a price ladder: one step at each of 25%, 35%, 40%, 45% and 50%
 below the crash day's SMA 200, each the cash divided by the steps left, and deposits after the 5th step bought on
 arrival (see *A price ladder instead of the legs*). The sections before it test the two-leg version; on the plan's mix
-the two are within 0.01 points.
+the two are within 0.01 points. **Since 2026-12-12** the steps are evenly spaced: 25%, 31.25%, 37.5%, 43.75% and 50%
+(see *Evenly spaced ladders*).
 
 **The setup of every test:** 3,000 to start and 500 a month, in each index's own currency. Idle cash earns 3% a year.
 20% tax on the gains sold and the interest, paid each July; the account is held at the end, so only the tax paid along the
@@ -562,6 +563,104 @@ Average IRR / largest fall / worst year.
 - **From the high, 35–60 is about the spec, a little worse:** −0.15 points on the 14 markets and −0.05 on the plan's mix,
   with the same falls on most markets and a deeper one in China (−59% against −53%).
 - **Keep the SMA anchor.** It ties the crash, the ladder and the bear's end to one indicator, and no anchor did better.
+
+## Evenly spaced ladders: 4 or 5 steps from 25% to 50%
+
+The spec's ladder (25, 35, 40, 45 and 50% below the crash day's SMA 200) against even steps over the same range: 5 steps
+(25, 31.25, 37.5, 43.75 and 50%) or 4 steps (25, 33.3, 41.7 and 50%). Deposits after the last step are bought in all
+three (`out/trend-bear-tests.md`, section 17). Average IRR / largest fall / worst year:
+
+| Market | The spec | Even, 5 steps | Even, 4 steps |
+|---|---|---|---|
+| QQQ | 12.5% / −66% / −25% | 12.5% / −67% / −27% | 12.7% / −66% / −26% |
+| DAX | 10.8% / −30% / −9% | 11.2% / −31% / −11% | 11.1% / −30% / −10% |
+| SPY | 11.1% / −21% / −16% | 11.0% / −21% / −16% | 10.9% / −21% / −16% |
+| Nikkei 225 | 4.9% / −34% / −15% | 4.9% / −34% / −15% | 4.8% / −34% / −15% |
+| KOSPI | 8.6% / −37% / −14% | 8.6% / −37% / −14% | 8.9% / −37% / −14% |
+| UK | 7.3% / −34% / −16% | 7.4% / −37% / −16% | 7.3% / −36% / −16% |
+| France | 7.5% / −38% / −16% | 7.7% / −39% / −16% | 8.0% / −39% / −16% |
+| Sweden | 9.0% / −46% / −25% | 8.8% / −47% / −25% | 8.6% / −48% / −25% |
+| Europe tech | 5.3% / −32% / −18% | 5.3% / −32% / −18% | 5.4% / −32% / −18% |
+| China | 5.4% / −53% / −25% | 5.2% / −53% / −25% | 5.3% / −53% / −25% |
+| Brazil | 10.9% / −54% / −27% | 10.7% / −55% / −27% | 10.6% / −55% / −27% |
+| India | 7.7% / −43% / −18% | 7.7% / −43% / −18% | 7.2% / −41% / −18% |
+| Israel | 4.5% / −29% / −17% | 4.5% / −29% / −17% | 4.6% / −28% / −17% |
+| Turkey | 0.0% / −42% / −25% | 0.3% / −42% / −25% | 0.1% / −42% / −25% |
+| **Average of the 14** | 7.54% | 7.56% | 7.54% |
+| **The plan's mix** | 11.21% | 11.29% | **11.37%** |
+| The plan's mix, one account after tax | 9.21% | 9.32% | 9.30% |
+| Largest fall smaller / larger than the spec | | 0 / 6 | 2 / 4 |
+
+- **All three are the same within noise:** 7.54% to 7.56% on the 14 markets, and within 0.16 points on the plan's mix.
+  The plan's mix gains most on the DAX (+0.3 to +0.4) and QQQ (+0.2 with 4 steps).
+- **Even spacing puts more money in early:** its second step is at 31% or 33% instead of 35%. The falls are 1 to 3
+  points deeper on 4 to 6 markets (UK, Sweden, Brazil, the DAX's worst year −10% or −11% against −9%).
+- **4 steps against 5:** the same average, a little more on the plan's mix, and no clear difference in the falls.
+- **Keep the spec.** None of the three is better on both return and falls, and a difference of 0.16 points rests on a
+  few bears.
+
+### 5 even steps to 55%
+
+5 even steps from 25% to 55% (25, 32.5, 40, 47.5 and 55%) against 5 even steps to 50% and the spec (section 17).
+Average IRR / largest fall / worst year:
+
+| Market | The spec | Even to 50% | Even to 55% |
+|---|---|---|---|
+| QQQ | 12.5% / −66% / −25% | 12.5% / −67% / −27% | 12.4% / **−64% / −22%** |
+| DAX | 10.8% / −30% / **−9%** | **11.2%** / −31% / −11% | 10.7% / **−28%** / −11% |
+| SPY | 11.1% / −21% / −16% | 11.0% / −21% / −16% | 11.1% / −21% / −16% |
+| Nikkei 225 | 4.9% / −34% / −15% | 4.9% / −34% / −15% | **5.1%** / −34% / −15% |
+| UK | 7.3% / −34% / −16% | 7.4% / −37% / −16% | **7.5% / −32%** / −16% |
+| France | 7.5% / −38% / −16% | **7.7%** / −39% / −16% | 7.2% / −38% / −16% |
+| Sweden | 9.0% / −46% / −25% | 8.8% / −47% / −25% | **9.3% / −43%** / −25% |
+| China | **5.4%** / −53% / −25% | 5.2% / −53% / −25% | 4.9% / **−49%** / −26% |
+| Brazil | **10.9%** / −54% / −27% | 10.7% / −55% / −27% | 10.6% / **−53%** / −27% |
+| Turkey | 0.0% / −42% / −25% | **0.3%** / −42% / −25% | −0.5% / −42% / −25% |
+| **Average of the 14** | 7.54% | **7.56%** | 7.46% |
+| **The plan's mix** | 11.21% | **11.29%** | 11.15% |
+| The plan's mix, one account after tax | 9.21% | **9.32%** | 9.26% |
+| Largest fall smaller / larger than the spec | | 0 / 6 | **6 / 0** |
+
+The KOSPI, European tech, India and Israel are the same in all three.
+
+- **Going to 55% trades a little return for smaller falls.** Against even steps to 50% it loses 0.10 points on the 14
+  markets and 0.14 on the plan's mix, and its largest fall is smaller on 7 markets and larger on none.
+- **It has the smallest falls of all the ladders tested,** smaller than the spec's on 6 markets and larger on none:
+  QQQ −64% with a worst year of −22% (the spec −66% and −25%, the two legs it replaced −64% and −21%), China −49%
+  against −53%, Sweden −43% against −46%.
+- **The cost against the spec is small:** −0.08 points on the 14 markets and −0.06 on the plan's mix; +0.05 after tax as
+  one account.
+- **Why:** the last step waits for a 55% fall, so more cash is left for the deep bears (QQQ 2000–02, China 2008) and,
+  in bears that stop short of it, the deposits wait for the bear's end.
+
+### Even steps: deposits after the 5th step bought or waiting
+
+The spec's even ladder (25% to 50%) with deposits after the 5th step bought on arrival (the spec) or waiting for the
+bear's end (section 17, *Even, 5 steps, deposits wait*). Average IRR / largest fall / worst year:
+
+| Market | Bought (the spec) | Wait |
+|---|---|---|
+| QQQ | 12.5% / −67% / **−27%** | 12.5% / **−64%** / −28% |
+| Nikkei 225 | **4.9%** / −34% / −15% | 4.8% / −34% / −15% |
+| UK | **7.4%** / −37% / −16% | 7.3% / −37% / −16% |
+| France | **7.7%** / −39% / −16% | 7.6% / −39% / −16% |
+| Sweden | **8.8%** / −47% / −25% | 8.5% / **−46%** / −25% |
+| China | **5.2%** / −53% / −25% | 5.0% / −53% / −25% |
+| Brazil | **10.7%** / −55% / −27% | 10.1% / **−54%** / −27% |
+| Turkey | **0.3%** / −42% / −25% | 0.2% / −42% / −25% |
+| **Average of the 14** | **7.56%** | 7.45% |
+| **The plan's mix** | 11.29% | 11.29% |
+| The plan's mix, one account after tax | **9.32%** | 9.29% |
+
+The DAX, SPY, the KOSPI, European tech, India and Israel are the same either way.
+
+- **Buying is ahead by 0.11 points on the 14 markets,** on 7 markets and behind on none. The gain comes from the bears
+  that went past the 50% step: Brazil +0.6, Sweden +0.3, China +0.2.
+- **On the plan's mix they are the same** (11.29%), 0.03 points apart after tax. In the plan's 4 markets only QQQ's
+  2000–02 bear and the DAX's 2002 bear went past the 50% step.
+- **Waiting keeps QQQ's largest fall 3 points smaller** (−64% against −67%), and Sweden's and Brazil's 1 point, but QQQ's
+  worst year is a point deeper (−28% against −27%).
+- **Keep buying, the spec.** It is the same on the plan's mix and better on the markets with deep bears.
 
 ## A third leg, with 1,000 more
 

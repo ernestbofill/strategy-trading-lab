@@ -1185,3 +1185,183 @@ One account, from the first year to today:
 | Turkey | From the high, 25-50 | -1.1% | -1.5% | -12,480 | -50% |
 | Turkey | From the high, 35-60 | -1.4% | -1.8% | -15,108 | -49% |
 
+## 17. Evenly spaced ladders: 4 or 5 steps from 25% to 50%
+
+The spec's ladder (25%, 35%, 40%, 45% and 50% below the crash day's SMA 200) against even spacing over the same range: 5 steps (25%, 31.25%, 37.5%, 43.75% and 50%) or 4 steps (25%, 33.3%, 41.7% and 50%), and 5 even steps to 55% (25%, 32.5%, 40%, 47.5% and 55%). *Deposits wait*: deposits after the last step wait for the bear's end. Each step buys the cash divided by the steps left; deposits after the last step are bought. Same markets and costs as section 14.
+
+| Market | Line | Average IRR | After tax | Worst year | Largest fall | Ahead of the spec |
+|---|---|---|---|---|---|---|
+| QQQ | Always in | 13.3% | 13.3% | -42% (2008) | -83% |  |
+| QQQ | The spec: 25, 35, 40, 45, 50 | 12.5% | 11.9% | -25% (2001) | -66% |  |
+| QQQ | Even, 5 steps | 12.5% | 12.0% | -27% (2001) | -67% | 2 of 9 |
+| QQQ | Even, 4 steps | 12.7% | 12.1% | -26% (2001) | -66% | 4 of 9 |
+| QQQ | Even, 5 steps to 55% | 12.4% | 11.9% | -22% (2001) | -64% | 1 of 9 |
+| QQQ | Even, 5 steps, deposits wait | 12.5% | 11.9% | -28% (2001) | -64% | 2 of 9 |
+| DAX | Always in | 7.4% | 7.4% | -44% (2002) | -73% |  |
+| DAX | The spec: 25, 35, 40, 45, 50 | 10.8% | 10.2% | -9% (2018) | -30% |  |
+| DAX | Even, 5 steps | 11.2% | 10.6% | -11% (2002) | -31% | 4 of 9 |
+| DAX | Even, 4 steps | 11.1% | 10.5% | -10% (2002) | -30% | 6 of 9 |
+| DAX | Even, 5 steps to 55% | 10.7% | 10.1% | -11% (2002) | -28% | 2 of 9 |
+| DAX | Even, 5 steps, deposits wait | 11.2% | 10.5% | -11% (2002) | -31% | 4 of 9 |
+| SPY | Always in | 10.1% | 10.1% | -37% (2008) | -55% |  |
+| SPY | The spec: 25, 35, 40, 45, 50 | 11.1% | 10.7% | -16% (2022) | -21% |  |
+| SPY | Even, 5 steps | 11.0% | 10.5% | -16% (2022) | -21% | 0 of 9 |
+| SPY | Even, 4 steps | 10.9% | 10.4% | -16% (2022) | -21% | 4 of 9 |
+| SPY | Even, 5 steps to 55% | 11.1% | 10.7% | -16% (2022) | -21% | 2 of 9 |
+| SPY | Even, 5 steps, deposits wait | 11.0% | 10.5% | -16% (2022) | -21% | 0 of 9 |
+| Nikkei 225 | Always in | 7.8% | 7.8% | -42% (2008) | -63% |  |
+| Nikkei 225 | The spec: 25, 35, 40, 45, 50 | 4.9% | 4.6% | -15% (2011) | -34% |  |
+| Nikkei 225 | Even, 5 steps | 4.9% | 4.6% | -15% (2011) | -34% | 0 of 9 |
+| Nikkei 225 | Even, 4 steps | 4.8% | 4.5% | -15% (2011) | -34% | 2 of 9 |
+| Nikkei 225 | Even, 5 steps to 55% | 5.1% | 4.8% | -15% (2011) | -34% | 2 of 9 |
+| Nikkei 225 | Even, 5 steps, deposits wait | 4.8% | 4.5% | -15% (2011) | -34% | 0 of 9 |
+| KOSPI | Always in | 8.2% | 8.2% | -41% (2008) | -55% |  |
+| KOSPI | The spec: 25, 35, 40, 45, 50 | 8.6% | 8.1% | -14% (2012) | -37% |  |
+| KOSPI | Even, 5 steps | 8.6% | 8.1% | -14% (2012) | -37% | 0 of 6 |
+| KOSPI | Even, 4 steps | 8.9% | 8.4% | -14% (2012) | -37% | 4 of 6 |
+| KOSPI | Even, 5 steps to 55% | 8.6% | 8.1% | -14% (2012) | -37% | 0 of 6 |
+| KOSPI | Even, 5 steps, deposits wait | 8.6% | 8.1% | -14% (2012) | -37% | 0 of 6 |
+| UK | Always in | 6.2% | 6.2% | -46% (2008) | -64% |  |
+| UK | The spec: 25, 35, 40, 45, 50 | 7.3% | 7.1% | -16% (2000) | -34% |  |
+| UK | Even, 5 steps | 7.4% | 7.1% | -16% (2000) | -37% | 2 of 9 |
+| UK | Even, 4 steps | 7.3% | 7.0% | -16% (2000) | -36% | 2 of 9 |
+| UK | Even, 5 steps to 55% | 7.5% | 7.2% | -16% (2000) | -32% | 2 of 9 |
+| UK | Even, 5 steps, deposits wait | 7.3% | 7.0% | -16% (2000) | -37% | 2 of 9 |
+| France | Always in | 6.5% | 6.5% | -42% (2008) | -61% |  |
+| France | The spec: 25, 35, 40, 45, 50 | 7.5% | 7.1% | -16% (2016) | -38% |  |
+| France | Even, 5 steps | 7.7% | 7.2% | -16% (2016) | -39% | 2 of 9 |
+| France | Even, 4 steps | 8.0% | 7.5% | -16% (2016) | -39% | 6 of 9 |
+| France | Even, 5 steps to 55% | 7.2% | 6.8% | -16% (2016) | -38% | 2 of 9 |
+| France | Even, 5 steps, deposits wait | 7.6% | 7.2% | -16% (2016) | -39% | 2 of 9 |
+| Sweden | Always in | 9.4% | 9.4% | -47% (2008) | -74% |  |
+| Sweden | The spec: 25, 35, 40, 45, 50 | 9.0% | 8.7% | -25% (2016) | -46% |  |
+| Sweden | Even, 5 steps | 8.8% | 8.5% | -25% (2016) | -47% | 1 of 9 |
+| Sweden | Even, 4 steps | 8.6% | 8.3% | -25% (2016) | -48% | 4 of 9 |
+| Sweden | Even, 5 steps to 55% | 9.3% | 8.9% | -25% (2016) | -43% | 3 of 9 |
+| Sweden | Even, 5 steps, deposits wait | 8.5% | 8.2% | -25% (2016) | -46% | 1 of 9 |
+| Europe tech | Always in | 10.2% | 10.2% | -28% (2022) | -40% |  |
+| Europe tech | The spec: 25, 35, 40, 45, 50 | 5.3% | 4.8% | -18% (2025) | -32% |  |
+| Europe tech | Even, 5 steps | 5.3% | 4.7% | -18% (2025) | -32% | 0 of 5 |
+| Europe tech | Even, 4 steps | 5.4% | 4.9% | -18% (2025) | -32% | 2 of 5 |
+| Europe tech | Even, 5 steps to 55% | 5.3% | 4.8% | -18% (2025) | -32% | 1 of 5 |
+| Europe tech | Even, 5 steps, deposits wait | 5.3% | 4.7% | -18% (2025) | -32% | 0 of 5 |
+| China | Always in | 3.1% | 3.1% | -48% (2008) | -73% |  |
+| China | The spec: 25, 35, 40, 45, 50 | 5.4% | 4.8% | -25% (2023) | -53% |  |
+| China | Even, 5 steps | 5.2% | 4.6% | -25% (2023) | -53% | 0 of 6 |
+| China | Even, 4 steps | 5.3% | 4.7% | -25% (2023) | -53% | 4 of 6 |
+| China | Even, 5 steps to 55% | 4.9% | 4.4% | -26% (2023) | -49% | 1 of 6 |
+| China | Even, 5 steps, deposits wait | 5.0% | 4.4% | -25% (2023) | -53% | 0 of 6 |
+| Brazil | Always in | 6.4% | 6.4% | -55% (2008) | -73% |  |
+| Brazil | The spec: 25, 35, 40, 45, 50 | 10.9% | 10.1% | -27% (2022) | -54% |  |
+| Brazil | Even, 5 steps | 10.7% | 9.9% | -27% (2022) | -55% | 0 of 8 |
+| Brazil | Even, 4 steps | 10.6% | 9.8% | -27% (2022) | -55% | 1 of 8 |
+| Brazil | Even, 5 steps to 55% | 10.6% | 9.8% | -27% (2022) | -53% | 4 of 8 |
+| Brazil | Even, 5 steps, deposits wait | 10.1% | 9.4% | -27% (2022) | -54% | 0 of 8 |
+| India | Always in | 9.7% | 9.7% | -40% (2011) | -53% |  |
+| India | The spec: 25, 35, 40, 45, 50 | 7.7% | 7.2% | -18% (2011) | -43% |  |
+| India | Even, 5 steps | 7.7% | 7.1% | -18% (2011) | -43% | 0 of 5 |
+| India | Even, 4 steps | 7.2% | 6.7% | -18% (2011) | -41% | 2 of 5 |
+| India | Even, 5 steps to 55% | 7.7% | 7.1% | -18% (2011) | -43% | 0 of 5 |
+| India | Even, 5 steps, deposits wait | 7.7% | 7.1% | -18% (2011) | -43% | 0 of 5 |
+| Israel | Always in | 7.0% | 7.0% | -33% (2011) | -42% |  |
+| Israel | The spec: 25, 35, 40, 45, 50 | 4.5% | 4.4% | -17% (2022) | -29% |  |
+| Israel | Even, 5 steps | 4.5% | 4.4% | -17% (2022) | -29% | 0 of 5 |
+| Israel | Even, 4 steps | 4.6% | 4.5% | -17% (2022) | -28% | 3 of 5 |
+| Israel | Even, 5 steps to 55% | 4.5% | 4.4% | -17% (2022) | -29% | 0 of 5 |
+| Israel | Even, 5 steps, deposits wait | 4.5% | 4.4% | -17% (2022) | -29% | 0 of 5 |
+| Turkey | Always in | 2.8% | 2.8% | -41% (2018) | -59% |  |
+| Turkey | The spec: 25, 35, 40, 45, 50 | 0.0% | -0.2% | -25% (2023) | -42% |  |
+| Turkey | Even, 5 steps | 0.3% | 0.1% | -25% (2023) | -42% | 2 of 5 |
+| Turkey | Even, 4 steps | 0.1% | -0.1% | -25% (2023) | -42% | 4 of 5 |
+| Turkey | Even, 5 steps to 55% | -0.5% | -0.6% | -25% (2023) | -42% | 0 of 5 |
+| Turkey | Even, 5 steps, deposits wait | 0.2% | 0.0% | -25% (2023) | -42% | 2 of 5 |
+
+One account, from the first year to today:
+
+| Market | Line | IRR | After tax | Profit after tax | Largest fall |
+|---|---|---|---|---|---|
+| QQQ | Always in | 14.1% | 14.1% | 1,687,441 | -83% |
+| QQQ | The spec: 25, 35, 40, 45, 50 | 11.7% | 10.3% | 865,728 | -66% |
+| QQQ | Even, 5 steps | 11.8% | 10.4% | 883,443 | -67% |
+| QQQ | Even, 4 steps | 11.9% | 10.4% | 891,954 | -66% |
+| QQQ | Even, 5 steps to 55% | 11.7% | 10.3% | 864,062 | -64% |
+| QQQ | Even, 5 steps, deposits wait | 11.8% | 10.3% | 878,494 | -64% |
+| DAX | Always in | 7.8% | 7.8% | 427,258 | -73% |
+| DAX | The spec: 25, 35, 40, 45, 50 | 9.7% | 8.3% | 587,134 | -30% |
+| DAX | Even, 5 steps | 10.2% | 8.7% | 660,627 | -31% |
+| DAX | Even, 4 steps | 10.0% | 8.5% | 626,658 | -30% |
+| DAX | Even, 5 steps to 55% | 10.0% | 8.5% | 623,125 | -28% |
+| DAX | Even, 5 steps, deposits wait | 10.2% | 8.7% | 659,228 | -31% |
+| SPY | Always in | 10.7% | 10.7% | 831,500 | -55% |
+| SPY | The spec: 25, 35, 40, 45, 50 | 9.9% | 8.3% | 565,875 | -21% |
+| SPY | Even, 5 steps | 9.8% | 8.2% | 553,298 | -21% |
+| SPY | Even, 4 steps | 9.8% | 8.2% | 551,507 | -21% |
+| SPY | Even, 5 steps to 55% | 9.9% | 8.3% | 566,933 | -21% |
+| SPY | Even, 5 steps, deposits wait | 9.8% | 8.2% | 553,298 | -21% |
+| Nikkei 225 | Always in | 8.5% | 8.5% | 496,012 | -66% |
+| Nikkei 225 | The spec: 25, 35, 40, 45, 50 | 5.1% | 4.5% | 182,995 | -34% |
+| Nikkei 225 | Even, 5 steps | 5.1% | 4.4% | 182,055 | -34% |
+| Nikkei 225 | Even, 4 steps | 5.0% | 4.4% | 177,633 | -34% |
+| Nikkei 225 | Even, 5 steps to 55% | 5.2% | 4.5% | 186,811 | -34% |
+| Nikkei 225 | Even, 5 steps, deposits wait | 5.1% | 4.4% | 181,074 | -34% |
+| KOSPI | Always in | 8.4% | 8.4% | 187,666 | -55% |
+| KOSPI | The spec: 25, 35, 40, 45, 50 | 9.5% | 9.0% | 221,169 | -39% |
+| KOSPI | Even, 5 steps | 9.5% | 9.0% | 220,335 | -39% |
+| KOSPI | Even, 4 steps | 9.8% | 9.2% | 229,734 | -39% |
+| KOSPI | Even, 5 steps to 55% | 9.5% | 9.0% | 221,169 | -39% |
+| KOSPI | Even, 5 steps, deposits wait | 9.5% | 9.0% | 220,335 | -39% |
+| UK | Always in | 5.9% | 5.9% | 258,048 | -64% |
+| UK | The spec: 25, 35, 40, 45, 50 | 4.8% | 4.0% | 158,204 | -35% |
+| UK | Even, 5 steps | 5.0% | 4.1% | 167,214 | -37% |
+| UK | Even, 4 steps | 4.8% | 4.0% | 159,168 | -37% |
+| UK | Even, 5 steps to 55% | 4.8% | 4.0% | 161,041 | -33% |
+| UK | Even, 5 steps, deposits wait | 4.9% | 4.1% | 166,603 | -37% |
+| France | Always in | 6.1% | 6.1% | 271,337 | -61% |
+| France | The spec: 25, 35, 40, 45, 50 | 4.6% | 3.4% | 130,304 | -39% |
+| France | Even, 5 steps | 5.0% | 3.7% | 147,118 | -40% |
+| France | Even, 4 steps | 5.3% | 3.9% | 163,737 | -40% |
+| France | Even, 5 steps to 55% | 4.8% | 3.5% | 138,747 | -38% |
+| France | Even, 5 steps, deposits wait | 5.0% | 3.7% | 146,594 | -40% |
+| Sweden | Always in | 8.1% | 8.1% | 459,526 | -74% |
+| Sweden | The spec: 25, 35, 40, 45, 50 | 5.2% | 3.9% | 163,996 | -47% |
+| Sweden | Even, 5 steps | 5.2% | 3.9% | 164,925 | -47% |
+| Sweden | Even, 4 steps | 5.1% | 3.8% | 157,927 | -48% |
+| Sweden | Even, 5 steps to 55% | 5.3% | 4.0% | 171,156 | -47% |
+| Sweden | Even, 5 steps, deposits wait | 5.1% | 3.9% | 162,269 | -47% |
+| Europe tech | Always in | 10.7% | 10.7% | 214,339 | -40% |
+| Europe tech | The spec: 25, 35, 40, 45, 50 | 4.6% | 3.2% | 42,281 | -33% |
+| Europe tech | Even, 5 steps | 4.6% | 3.2% | 42,026 | -33% |
+| Europe tech | Even, 4 steps | 4.8% | 3.3% | 44,645 | -33% |
+| Europe tech | Even, 5 steps to 55% | 4.6% | 3.2% | 42,429 | -33% |
+| Europe tech | Even, 5 steps, deposits wait | 4.6% | 3.2% | 42,026 | -33% |
+| China | Always in | 1.1% | 1.1% | 16,664 | -73% |
+| China | The spec: 25, 35, 40, 45, 50 | 4.7% | 4.1% | 81,372 | -53% |
+| China | Even, 5 steps | 4.6% | 4.0% | 77,364 | -53% |
+| China | Even, 4 steps | 4.6% | 4.0% | 78,252 | -53% |
+| China | Even, 5 steps to 55% | 4.3% | 3.6% | 68,480 | -49% |
+| China | Even, 5 steps, deposits wait | 4.5% | 3.9% | 76,282 | -53% |
+| Brazil | Always in | 5.3% | 5.3% | 161,069 | -77% |
+| Brazil | The spec: 25, 35, 40, 45, 50 | 7.3% | 4.9% | 204,479 | -59% |
+| Brazil | Even, 5 steps | 7.1% | 4.8% | 194,055 | -60% |
+| Brazil | Even, 4 steps | 6.9% | 4.7% | 188,484 | -59% |
+| Brazil | Even, 5 steps to 55% | 6.9% | 4.6% | 186,618 | -57% |
+| Brazil | Even, 5 steps, deposits wait | 6.9% | 4.7% | 188,663 | -60% |
+| India | Always in | 7.3% | 7.3% | 101,354 | -53% |
+| India | The spec: 25, 35, 40, 45, 50 | 6.4% | 5.2% | 65,192 | -43% |
+| India | Even, 5 steps | 6.3% | 5.1% | 64,453 | -43% |
+| India | Even, 4 steps | 5.9% | 4.8% | 58,739 | -41% |
+| India | Even, 5 steps to 55% | 6.3% | 5.1% | 64,453 | -43% |
+| India | Even, 5 steps, deposits wait | 6.3% | 5.1% | 64,453 | -43% |
+| Israel | Always in | 9.1% | 9.1% | 139,618 | -42% |
+| Israel | The spec: 25, 35, 40, 45, 50 | 7.5% | 7.4% | 102,930 | -33% |
+| Israel | Even, 5 steps | 7.5% | 7.4% | 102,930 | -33% |
+| Israel | Even, 4 steps | 7.6% | 7.5% | 104,959 | -32% |
+| Israel | Even, 5 steps to 55% | 7.5% | 7.4% | 102,930 | -33% |
+| Israel | Even, 5 steps, deposits wait | 7.5% | 7.4% | 102,930 | -33% |
+| Turkey | Always in | 0.1% | 0.1% | 831 | -72% |
+| Turkey | The spec: 25, 35, 40, 45, 50 | -1.1% | -1.5% | -13,072 | -47% |
+| Turkey | Even, 5 steps | -1.1% | -1.5% | -12,744 | -47% |
+| Turkey | Even, 4 steps | -1.0% | -1.5% | -12,640 | -47% |
+| Turkey | Even, 5 steps to 55% | -1.5% | -1.9% | -15,779 | -50% |
+| Turkey | Even, 5 steps, deposits wait | -1.1% | -1.5% | -13,033 | -47% |
+

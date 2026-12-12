@@ -18,7 +18,7 @@ Prices on close: a signal is read on a day's close and its trade is made at that
 - `crash_pct`: 25% The percentage drop below the `crash_sma_period` SMA to consider a crash
 - `crash_sma_period`: 200 days The period of the SMA to use for crash detection
 - `crash_sma`: the `crash_sma_period` SMA on the day the crash is detected. The ladder's steps are measured from it.
-- `crash_ladder_pct`: 25%, 35%, 40%, 45%, 50% One step at each of these drops below `crash_sma`. The first is
+- `crash_ladder_pct`: 25%, 31.25%, 37.5%, 43.75%, 50% One step at each of these drops below `crash_sma`. The first is
   `crash_pct`, so it is bought on the crash day.
 - `crash_ends`: `trend_buy_sma_pct` above the `trend_sma_period` SMA (it ends when the price is back to the buy zone of the trend strategy, at this point the trend rules take over). The SMA of that day, not of the crash's day: tested, the crash's SMA kept QQQ's 2000 bear until 2014 and gave up the sales of 2002 and 2008 (`research/trend-bear-conclusion.md`).
 
@@ -45,7 +45,7 @@ Default budget for the tests:
 The trades are made based on the available cash at the time of the trade. A trend buy invests all the cash.
 
 A bear step invests the cash divided by the steps left, so the 5th step invests all of it: with 1000 of cash, the
-25% step is 1000/5 = 200; if a deposit has brought the cash to 1300 by the 35% step, it is 1300/4 = 325.
+25% step is 1000/5 = 200; if a deposit has brought the cash to 1300 by the 31.25% step, it is 1300/4 = 325.
 
 ## Test settings
 
@@ -76,12 +76,12 @@ Trend rules: Buy when the price is above the `trend_sma_period` SMA by `trend_bu
 - A sale sells everything.
 - Each day in the trend state: first the sale (if in the downtrend zone), then the crash check, then the buy.
 
-Bear market rules (a price ladder, since 2026-12-10):
+Bear market rules (a price ladder, since 2026-12-10; evenly spaced since 2026-12-12):
 
 - A crash is detected, from the trend state only, when the price drops by `crash_pct` below the `crash_sma_period` SMA.
   By then the trend rules have already sold everything, so the bear starts in cash. `crash_sma` is fixed that day.
 - One step is bought at the first close at or below each level of `crash_ladder_pct` under `crash_sma`: 25% (the crash
-  day), 35%, 40%, 45% and 50%. If a close passes several levels at once, each of their steps is bought that day, in order.
+  day), 31.25%, 37.5%, 43.75% and 50%, evenly spaced. If a close passes several levels at once, each of their steps is bought that day, in order.
 - There is no rebound to wait for and no days between steps. A level the price never reaches is not bought.
 - The bear market ends when the price is back to the buy zone of the trend strategy (more than `trend_buy_sma_pct` above
   the SMA of that day), at which point the trend rules take over the same day: the cash is bought unless the price is in
@@ -94,10 +94,11 @@ deeper one on 5, QQQ among them (−66% against −64%), where the price kept fa
 Measuring the ladder from the 52-week high instead (25–50% or 35–60% below it) didn't help: the same return within
 0.1 points on the plan's mix, with larger falls on 10 of 14 markets at 25–50%; bears end 26% to 70% below the crash
 day's SMA, too wide for any fixed ladder.
-Evenly spaced ladders over 25–50% (5 steps, or 4 steps at 25, 33.3, 41.7 and 50%) are within 0.16 points of the
-spec on the plan's mix, with falls 1 to 3 points deeper on 4 to 6 of 14 markets.
-5 even steps to 55% (25, 32.5, 40, 47.5 and 55%) cost 0.06 points on the plan's mix and have a smaller largest fall
-than the spec on 6 of 14 markets and a larger one on none (QQQ −64% against −66%).
+The even steps (since 2026-12-12) replaced 25, 35, 40, 45 and 50%: 7.56% against 7.54% on the 14 markets, 11.29%
+against 11.21% on the plan's mix and 9.32% against 9.21% after tax as one account, with falls 1 to 3 points deeper
+on 6 of 14 markets (QQQ −67% against −66%, the DAX's worst year −11% against −9%). 4 even steps (25, 33.3, 41.7 and
+50%) did about the same (11.37% on the plan's mix). 5 even steps to 55% (25, 32.5, 40, 47.5 and 55%) had the smallest
+falls (smaller than 25–50% on 7 of 14 markets, larger on none; QQQ −64%) for 0.14 points less on the plan's mix.
 
 The rules it replaced, kept for the record: the first leg bought 50% of the cash in 5 steps, 10 days apart, from the
 first 5% rebound off the crash low; a close 20% below the crash day's close started a second leg, whose 5 steps, from a

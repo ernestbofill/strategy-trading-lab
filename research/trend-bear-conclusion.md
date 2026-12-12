@@ -12,7 +12,8 @@ the first leg, the spec before 2026-12-08) is compared in *Two crash legs*.
 **The spec since 2026-12-10** replaces the two legs with a price ladder: one step at each of 25%, 35%, 40%, 45% and 50%
 below the crash day's SMA 200, each the cash divided by the steps left, and deposits after the 5th step bought on
 arrival (see *A price ladder instead of the legs*). The sections before it test the two-leg version; on the plan's mix
-the two are within 0.01 points.
+the two are within 0.01 points. **Since 2026-12-12** the steps are evenly spaced: 25%, 31.25%, 37.5%, 43.75% and 50%
+(see *Evenly spaced ladders*).
 
 **The setup of every test:** 3,000 to start and 500 a month, in each index's own currency. Idle cash earns 3% a year.
 20% tax on the gains sold and the interest, paid each July; the account is held at the end, so only the tax paid along the

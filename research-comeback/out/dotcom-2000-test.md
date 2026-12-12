@@ -1,30 +1,28 @@
 # Comeback v2: 2000–02 Dot-Com Bear Test, Survivorship Audit & Beta Analysis
 
-
-
 Rules tested: `comeback.spec.md` (`QQQ`/`SPY` −15% 90d + stock −60% today + ≥ +10% off 90d low + `vol5/vol50 ≥ 1.2`, 1 buy/stock/year, 18-month default exit, $200/trade, 0.2% cost each way). Pre-1999-03-10 `QQQ` warm-up splices scaled `^NDX` (already in `comeback_engine.py`).
 
 ## 1. Survivorship Audit (Point-in-Time S&P 500 vs. Yahoo Coverage)
 
-| Jan 1 | S&P 500 total | Eligible w/ Yahoo | Nasdaq / Non-NQ | Missing from Yahoo | Removed within 2y |
-|---|---|---|---|---|---|
-| 2000 | 492 | 239 (49%) | 48 / 191 | 253 (51%) | 87 |
-| 2001 | 492 | 245 (50%) | 52 / 193 | 247 (50%) | 51 |
-| 2002 | 496 | 253 (51%) | 56 / 197 | 243 (49%) | 45 |
-| 2003 | 494 | 261 (53%) | 57 / 204 | 233 (47%) | 38 |
-| 2007 | 497 | 295 (59%) | 67 / 228 | 202 (41%) | 74 |
-| 2008 | 497 | 313 (63%) | 71 / 242 | 184 (37%) | 59 |
-| 2009 | 498 | 321 (64%) | 74 / 247 | 177 (36%) | 55 |
-| 2010 | 499 | 336 (67%) | 82 / 254 | 163 (33%) | 48 |
-| 2015 | 499 | 379 (76%) | 94 / 285 | 120 (24%) | 59 |
-| 2020 | 505 | 448 (89%) | 123 / 325 | 57 (11%) | 31 |
-| 2022 | 505 | 464 (92%) | 139 / 325 | 41 (8%) | 27 |
-| 2023 | 503 | 472 (94%) | 145 / 327 | 31 (6%) | 22 |
-| 2026 | 503 | 490 (97%) | 154 / 336 | 13 (3%) | 6 |
+| Jan 1 | S&P 500 total | Eligible w/ Yahoo | Nasdaq / Non-NQ | Missing/delisted | Warm-up (<15m) | Missing removed <2y |
+|---|---|---|---|---|---|---|
+| 2000 | 492 | 237 (48%) | 48 / 189 | 203 (41%) | 52 | 54 |
+| 2001 | 492 | 244 (50%) | 52 / 192 | 195 (40%) | 53 | 32 |
+| 2002 | 496 | 252 (51%) | 56 / 196 | 198 (40%) | 46 | 23 |
+| 2003 | 494 | 260 (53%) | 57 / 203 | 189 (38%) | 44 | 18 |
+| 2007 | 497 | 294 (59%) | 67 / 227 | 174 (35%) | 28 | 46 |
+| 2008 | 497 | 312 (63%) | 71 / 241 | 164 (33%) | 20 | 39 |
+| 2009 | 498 | 321 (64%) | 74 / 247 | 158 (32%) | 19 | 32 |
+| 2010 | 499 | 336 (67%) | 82 / 254 | 150 (30%) | 13 | 32 |
+| 2015 | 499 | 379 (76%) | 94 / 285 | 106 (21%) | 14 | 39 |
+| 2020 | 505 | 448 (89%) | 123 / 325 | 46 (9%) | 11 | 17 |
+| 2022 | 505 | 464 (92%) | 139 / 325 | 32 (6%) | 9 | 17 |
+| 2023 | 503 | 472 (94%) | 145 / 327 | 20 (4%) | 11 | 11 |
+| 2026 | 503 | 490 (97%) | 154 / 336 | 3 (1%) | 10 | 3 |
 
-- **2000–02 missing stocks removed in 2000–03 (100 names):** `RNB` (2000), `NLV` (2000), `CNG` (2000), `FLTWQ` (2000), `FWLT` (2000), `PBY` (2000), `PNU` (2000), `ARC` (2000), `RLM` (2000), `JOS` (2000), `MIR` (2000), `SMS` (2000), `TMC.A` (2000), `TMC` (2000), `UMG` (2000), `CHA` (2000), `WLA` (2000), `SGID` (2000), `IKN` (2000), `MZIAQ` (2000), `USW` (2000), `GTE` (2000), `KSU` (2000), `UPR` (2000), `RAD` (2000), `COMS` (2000), `NCE` (2000), `GAPTQ` (2000), `OWENQ` (2000), `BFO` (2000), `MKG` (2000), `UCM` (2000), `CG` (2000), `EFU` (2000), `PWJ` (2000) ...
-- **2008–09 missing stocks removed in 2008–10 (59 names):** `SNV` (2008), `HET` (2008), `CBH` (2008), `CCTYQ` (2008), `BSC` (2008), `ABKFQ` (2008), `OMX` (2008), `CFC` (2008), `IAC` (2008), `EDS` (2008), `LEHMQ` (2008), `SAF` (2008), `WAMUQ` (2008), `WWY` (2008), `GGP` (2008), `HPC` (2008), `BUD` (2008), `ABI` (2008), `KATE` (2008), `AW` (2008), `BRL` (2008), `MER` (2009), `NCC` (2009), `WB` (2009), `UST` (2009), `SOV` (2009), `WFT` (2009), `ACAS` (2009), `JNY` (2009), `NE` (2009), `DDR` (2009), `ROH` (2009), `MTLQQ` (2009), `COV` (2009), `TEL` (2009) ...
-- **2022–23 missing stocks removed in 2022–24 (27 names):** `XLNX` (2022), `VIAC` (2022), `INFO` (2022), `PBCT` (2022), `DISCK` (2022), `DISCA` (2022), `CERN` (2022), `CTXS` (2022), `DRE` (2022), `NLSN` (2022), `TWTR` (2022), `NLOK` (2022), `ABMD` (2022), `SIVB` (2023), `SBNY` (2023), `FRC` (2023), `DISH` (2023), `ATVI` (2023), `OGN` (2023), `SEE` (2023), `CDAY` (2024), `PXD` (2024), `CMA` (2024), `WRK` (2024), `MRO` (2024)
+- **2000–02 missing/delisted stocks removed in 2000–03 (79 names):** `RNB` (2000), `NLV` (2000), `CNG` (2000), `FLTWQ` (2000), `FWLT` (2000), `PBY` (2000), `PNU` (2000), `ARC` (2000), `RLM` (2000), `JOS` (2000), `SMS` (2000), `TMC` (2000), `TMC.A` (2000), `UMG` (2000), `CSR` (2000), `WLA` (2000), `SGID` (2000), `IKN` (2000), `MZIAQ` (2000), `USW` (2000), `KSU` (2000), `UPR` (2000), `RAD` (2000), `NCE` (2000), `GAPTQ` (2000), `OWENQ` (2000), `BFO` (2000), `MKG` (2000), `UCM` (2000), `PWJ` (2000), `ACKH` (2000), `FJ` (2000), `AFS.A` (2000), `FPC` (2000), `BHMSQ` (2000) ...
+- **2008–09 missing/delisted stocks removed in 2008–10 (53 names):** `SNV` (2008), `HET` (2008), `CBH` (2008), `CCTYQ` (2008), `BSC` (2008), `ABKFQ` (2008), `OMX` (2008), `CFC` (2008), `CCU` (2008), `IAC` (2008), `EDS` (2008), `LEHMQ` (2008), `SAF` (2008), `WAMUQ` (2008), `WWY` (2008), `GGP` (2008), `HPC` (2008), `KATE` (2008), `AW` (2008), `BRL` (2008), `MER` (2009), `NCC` (2009), `WB` (2009), `SOV` (2009), `WFT` (2009), `ACAS` (2009), `JNY` (2009), `NE` (2009), `DDR` (2009), `ROH` (2009), `MTLQQ` (2009), `COV` (2009), `CITGQ` (2009), `CTX` (2009), `CBE` (2009) ...
+- **2022–23 missing/delisted stocks removed in 2022–24 (23 names):** `XLNX` (2022), `VIAC` (2022), `INFO` (2022), `PBCT` (2022), `DISCK` (2022), `CERN` (2022), `CTXS` (2022), `DRE` (2022), `NLSN` (2022), `TWTR` (2022), `NLOK` (2022), `ABMD` (2022), `SIVB` (2023), `FRC` (2023), `DISH` (2023), `ATVI` (2023), `SEE` (2023), `CDAY` (2024), `PXD` (2024), `CMA` (2024), `WRK` (2024), `MRO` (2024), `CTLT` (2024)
 
 ## 2. 2000–02 Nasdaq S&P 500 (vs. QQQ) (Surviving Yahoo Pool Only)
 
@@ -46,11 +44,11 @@ Rules tested: `comeback.spec.md` (`QQQ`/`SPY` −15% 90d + stock −60% today + 
 | 2001 | 12 | -46.1% / -41.2% | -43.2% / -49.4% | 0% / 58% | -33.4% vs -30.2% (-3.2) |
 | 2002 | 10 | +88.0% / +82.9% | +39.6% / +39.5% | 70% / 70% | 50.9% vs 24.4% (+26.5) |
 
-### 2000–02 Nasdaq Excluding Later NYSE→Nasdaq Switchers (`GT`, `MAT`, `CAR`, `XRX`, `XEL`)
+### 2000–02 Nasdaq Excluding Non-Tech NYSE→Nasdaq Switchers (`GT`, `MAT`, `CAR`, `XRX`, `XEL`)
 
-Yahoo reports each stock's *current* exchange, so 5 stocks that traded on NYSE in 2000–02 and switched to Nasdaq later appear in the raw Nasdaq S&P 500 pool. Excluding them isolates the actual 2000–02 dot-com tech/Nasdaq cohort:
+Yahoo reports each stock's *current* exchange, so non-tech stocks that switched from NYSE to Nasdaq years later appear in the raw Nasdaq S&P 500 pool (similarly, `ORCL`/`CIEN` switched Nasdaq→NYSE later). Excluding the 5 non-tech switchers isolates the 2000–02 tech/semiconductor cohort:
 
-| Pure 2000–02 Nasdaq tech (excl. NYSE→NQ switchers) | Buys | Trade ret avg / med | QQQ ret avg / med | Win / Beat idx | Held IRR vs QQQ (edge) |
+| Pure 2000–02 tech cohort (excl. 5 non-tech NYSE→NQ switchers) | Buys | Trade ret avg / med | QQQ ret avg / med | Win / Beat idx | Held IRR vs QQQ (edge) |
 |---|---|---|---|---|---|
 | 6 months | 26 | -8.6% / -7.7% | -20.6% / -25.2% | 42% / 62% | -14.5% vs -28.6% (+14.0) |
 | 12 months | 26 | -3.0% / -18.4% | -19.9% / -29.9% | 38% / 62% | -2.3% vs -15.4% (+13.1) |
@@ -99,7 +97,7 @@ Yahoo reports each stock's *current* exchange, so 5 stocks that traded on NYSE i
 | 2002-11-13 | PTC | -78% | +61.5% | +103.1% | +35.9% | +165.9% | +195.4% |
 | 2002-11-20 | AMD | -72% | +201.7% | +161.3% | +31.4% | +271.2% | +388.0% |
 
-## 2. 2000–02 Non-Nasdaq S&P 500 (vs. SPY) (Surviving Yahoo Pool Only)
+## 3. 2000–02 Non-Nasdaq S&P 500 (vs. SPY) (Surviving Yahoo Pool Only)
 
 | Exit rule | Buys | Trade ret avg / med | SPY ret avg / med | Win / Beat idx | Held IRR vs SPY (edge) | Profit ($200/buy) |
 |---|---|---|---|---|---|---|
@@ -119,7 +117,7 @@ Yahoo reports each stock's *current* exchange, so 5 stocks that traded on NYSE i
 | 2001 | 9 | -6.4% / +3.2% | -20.9% / -24.6% | 56% / 67% | -3.9% vs -14.2% (+10.3) |
 | 2002 | 14 | +36.8% / +10.0% | +14.9% / +22.3% | 64% / 57% | 22.1% vs 9.5% (+12.6) |
 
-## 3. Full 27-Year Run (2000–26) vs. 20-Year Baseline (2007–26)
+## 4. Full 27-Year Run (2000–26) vs. 20-Year Baseline (2007–26)
 
 | Window & pool (18m exit) | Buys | Trade ret avg / med | Win / Beat idx | Held IRR vs idx (edge) | Rotate→idx IRR (edge) |
 |---|---|---|---|---|---|
@@ -130,44 +128,46 @@ Yahoo reports each stock's *current* exchange, so 5 stocks that traded on NYSE i
 | Non-Nasdaq 2007–26 (20y, sp500-membership) | 174 | +98.3% / +89.0% | 87% / 74% | 43.3% vs 18.5% (+24.8) | 16.6% vs 14.4% (+2.2) |
 | Non-Nasdaq 2007–26 (20y, spec baseline pool) | 172 | +98.7% / +89.0% | 88% / 74% | 43.3% vs 18.5% (+24.8) | 16.6% vs 14.4% (+2.2) |
 
-## 4. Survivorship Sensitivity (Adding Synthetic −90% Delisted Failures)
+## 5. Survivorship Sensitivity (Adding Synthetic −90% Delisted Failures)
 
-| Dataset (18m exit, −90% per failed stock) | Added failure rate | Total buys | Adj avg ret | Held IRR vs idx (edge) |
+| Dataset (18m exit, −90% fail at 9m, same-day bench) | Added failure rate | Total buys | Adj avg ret vs idx | Held IRR vs idx (edge) |
 |---|---|---|---|---|
-| Nasdaq 2000–02 | 0% (+0 fails) | 33 | +11.1% | 6.0% vs -13.2% (+19.2) |
-| Nasdaq 2000–02 | 10% (+4 fails) | 37 | +0.2% | 0.1% vs -14.1% (+14.2) |
-| Nasdaq 2000–02 | 20% (+8 fails) | 41 | -8.6% | -4.8% vs -13.7% (+8.9) |
-| Nasdaq 2000–02 | 25% (+11 fails) | 44 | -14.2% | -8.1% vs -13.5% (+5.4) |
-| Nasdaq 2007–26 (baseline) | 0% (+0 fails) | 57 | +95.7% | 53.0% vs 25.9% (+27.1) |
-| Nasdaq 2007–26 (baseline) | 10% (+6 fails) | 63 | +78.0% | 42.3% vs 25.5% (+16.7) |
-| Nasdaq 2007–26 (baseline) | 20% (+14 fails) | 71 | +59.1% | 33.4% vs 25.6% (+7.8) |
-| Nasdaq 2007–26 (baseline) | 25% (+19 fails) | 76 | +49.3% | 28.7% vs 25.5% (+3.2) |
-| Nasdaq 2000–26 (full 27y) | 0% (+0 fails) | 91 | +67.4% | 18.6% vs 5.5% (+13.1) |
-| Nasdaq 2000–26 (full 27y) | 10% (+10 fails) | 101 | +51.8% | 14.2% vs 5.4% (+8.8) |
-| Nasdaq 2000–26 (full 27y) | 20% (+23 fails) | 114 | +35.7% | 10.1% vs 5.4% (+4.7) |
-| Nasdaq 2000–26 (full 27y) | 25% (+30 fails) | 121 | +28.4% | 8.2% vs 5.4% (+2.7) |
-| Non-Nasdaq 2007–26 (baseline) | 0% (+0 fails) | 172 | +98.7% | 43.3% vs 18.5% (+24.8) |
-| Non-Nasdaq 2007–26 (baseline) | 10% (+19 fails) | 191 | +80.0% | 34.8% vs 18.4% (+16.4) |
-| Non-Nasdaq 2007–26 (baseline) | 20% (+43 fails) | 215 | +61.0% | 26.4% vs 18.4% (+8.0) |
-| Non-Nasdaq 2007–26 (baseline) | 25% (+57 fails) | 229 | +51.8% | 22.3% vs 18.4% (+3.9) |
+| Nasdaq 2000–02 | 0% (+0 fails) | 33 | +11.1% vs -24.8% | 6.0% vs -13.2% (+19.2) |
+| Nasdaq 2000–02 | 10% (+4 fails) | 37 | +0.2% vs -24.8% | 0.1% vs -14.0% (+14.1) |
+| Nasdaq 2000–02 | 20% (+8 fails) | 41 | -8.6% vs -24.3% | -4.8% vs -14.2% (+9.4) |
+| Nasdaq 2000–02 | 25% (+11 fails) | 44 | -14.2% vs -23.9% | -8.1% vs -14.4% (+6.3) |
+| Nasdaq 2007–26 (baseline) | 0% (+0 fails) | 57 | +95.7% vs +49.2% | 53.0% vs 25.9% (+27.1) |
+| Nasdaq 2007–26 (baseline) | 10% (+6 fails) | 63 | +78.0% vs +46.9% | 42.3% vs 25.4% (+16.8) |
+| Nasdaq 2007–26 (baseline) | 20% (+14 fails) | 71 | +59.1% vs +44.0% | 33.4% vs 26.0% (+7.4) |
+| Nasdaq 2007–26 (baseline) | 25% (+19 fails) | 76 | +49.3% vs +42.2% | 28.7% vs 25.6% (+3.1) |
+| Nasdaq 2000–26 (full 27y) | 0% (+0 fails) | 91 | +67.4% vs +22.1% | 18.6% vs 5.5% (+13.1) |
+| Nasdaq 2000–26 (full 27y) | 10% (+10 fails) | 101 | +51.8% vs +20.8% | 14.2% vs 5.4% (+8.8) |
+| Nasdaq 2000–26 (full 27y) | 20% (+23 fails) | 114 | +35.7% vs +19.6% | 10.1% vs 5.3% (+4.8) |
+| Nasdaq 2000–26 (full 27y) | 25% (+30 fails) | 121 | +28.4% vs +18.6% | 8.2% vs 5.1% (+3.0) |
+| Non-Nasdaq 2007–26 (baseline) | 0% (+0 fails) | 172 | +98.7% vs +41.4% | 43.3% vs 18.5% (+24.8) |
+| Non-Nasdaq 2007–26 (baseline) | 10% (+19 fails) | 191 | +80.0% vs +39.4% | 34.8% vs 18.5% (+16.3) |
+| Non-Nasdaq 2007–26 (baseline) | 20% (+43 fails) | 215 | +61.0% vs +37.4% | 26.4% vs 18.4% (+8.0) |
+| Non-Nasdaq 2007–26 (baseline) | 25% (+57 fails) | 229 | +51.8% vs +36.7% | 22.3% vs 18.5% (+3.8) |
 
-## 5. Empirical Beta Leverage & Crash Funding Profile
+## 6. Empirical Beta Leverage & Crash Funding Profile
 
-| Pool (18m exit) | Realized β (up / dn) | Ann vol vs idx | Trade ret = β·idx + alpha | Daily Jensen α | Peak open funding | Worst open MTM P/L |
-|---|---|---|---|---|---|---|
-| Nasdaq 2007–26 (spec baseline, 57 buys) | 1.33 (up 1.25 / dn 1.47) | 56% vs 23% | +95.7% vs +65.6% β-lev (+30.1% alpha) | +18.9%/yr (R²=0.31) | 29 lots ($5,800, 2009-07-22) | -44.2% (4 lots, 2020-03-18) |
-| Non-Nasdaq 2007–26 (spec baseline, 172 buys) | 1.61 (up 1.46 / dn 1.65) | 55% vs 21% | +98.7% vs +66.7% β-lev (+32.1% alpha) | +16.8%/yr (R²=0.40) | 114 lots ($22,800, 2009-06-17) | -51.9% (55 lots, 2008-11-20) |
-| Nasdaq 2000–02 (dot-com crash) | 0.80 (up 0.75 / dn 0.61) | 46% vs 44% | +11.1% vs -19.8% β-lev (+30.9% alpha) | +20.3%/yr (R²=0.58) | 20 lots ($4,000, 2001-06-22) | -48.7% (11 lots, 2002-10-09) |
-| Nasdaq 2000–26 (full 27y) | 1.06 (up 0.94 / dn 1.01) | 53% vs 29% | +67.4% vs +23.4% β-lev (+44.0% alpha) | +29.4%/yr (R²=0.33) | 29 lots ($5,800, 2009-07-22) | -48.7% (11 lots, 2002-10-09) |
-| Non-Nasdaq 2000–26 (full 27y) | 1.52 (up 1.40 / dn 1.58) | 51% vs 21% | +89.2% vs +55.3% β-lev (+33.9% alpha) | +20.4%/yr (R²=0.40) | 114 lots ($22,800, 2009-06-17) | -51.9% (55 lots, 2008-11-20) |
+Daily basket returns are regressed against the benchmark using **capital-weighted WLS** (weighted by open portfolio value each day so a 29-lot crash day carries 29× the weight of a 1-lot quiet day). *`β·idx + resid` is a linear trade-level illustration multiplying capital-weighted β by average matched 18-month index return.*
+
+| Pool (18m exit, capital-weighted WLS β) | Realized β (up / dn) | Ann vol vs idx | Avg trade = β·idx + resid* | Peak open funding | Worst open MTM P/L |
+|---|---|---|---|---|---|
+| Nasdaq 2007–26 (spec baseline, 57 buys) | 1.38 (up 1.32 / dn 1.49) | 48% vs 23% (R²=0.44) | +95.7% vs +67.8% β·idx (+27.9% resid) | 29 lots ($5,800, 2009-07-22) | -44.2% (4 lots, 2020-03-18) |
+| Non-Nasdaq 2007–26 (spec baseline, 172 buys) | 1.67 (up 1.61 / dn 1.64) | 44% vs 22% (R²=0.69) | +98.7% vs +68.9% β·idx (+29.8% resid) | 114 lots ($22,800, 2009-06-17) | -51.9% (55 lots, 2008-11-20) |
+| Nasdaq 2000–02 (dot-com crash) | 0.91 (up 0.86 / dn 0.73) | 45% vs 42% (R²=0.71) | +11.1% vs -22.5% β·idx (+33.6% resid) | 20 lots ($4,000, 2001-06-22) | -48.7% (11 lots, 2002-10-09) |
+| Nasdaq 2000–26 (full 27y) | 1.11 (up 1.03 / dn 1.02) | 47% vs 29% (R²=0.49) | +67.4% vs +24.5% β·idx (+42.9% resid) | 29 lots ($5,800, 2009-07-22) | -48.7% (11 lots, 2002-10-09) |
+| Non-Nasdaq 2000–26 (full 27y) | 1.62 (up 1.57 / dn 1.61) | 43% vs 22% (R²=0.68) | +89.2% vs +59.1% β·idx (+30.1% resid) | 114 lots ($22,800, 2009-06-17) | -51.9% (55 lots, 2008-11-20) |
 
 ### Per-Crash Beta & Unrealized Drawdown (2007–26 Baseline)
 
-| Crash window (18m exit) | Realized β (up / dn) | Ann vol vs idx | Peak open funding | Worst open MTM P/L |
+| Crash window (18m exit, capital-weighted WLS β) | Realized β (up / dn) | Ann vol vs idx | Peak open funding | Worst open MTM P/L |
 |---|---|---|---|---|
-| Nasdaq (vs QQQ) — GFC 2008–10 | 1.47 (up 1.28 / dn 1.53) | 56% vs 30% | 29 lots ($5,800, 2009-07-22) | -41.1% (12 lots, 2008-11-20) |
-| Nasdaq (vs QQQ) — COVID 2020–21 | 0.91 (up 0.66 / dn 1.39) | 56% vs 29% | 9 lots ($1,800, 2020-03-31) | -44.2% (4 lots, 2020-03-18) |
-| Nasdaq (vs QQQ) — Bear 2022–24 | 1.23 (up 1.35 / dn 1.17) | 48% vs 23% | 12 lots ($2,400, 2023-06-14) | -31.9% (3 lots, 2022-06-16) |
-| Non-Nasdaq (vs SPY) — GFC 2008–10 | 1.70 (up 1.52 / dn 1.63) | 60% vs 30% | 114 lots ($22,800, 2009-06-17) | -51.9% (55 lots, 2008-11-20) |
-| Non-Nasdaq (vs SPY) — COVID 2020–21 | 1.51 (up 1.35 / dn 1.52) | 57% vs 26% | 41 lots ($8,200, 2020-05-11) | -21.0% (15 lots, 2020-03-18) |
-| Non-Nasdaq (vs SPY) — Bear 2022–24 | 1.65 (up 1.53 / dn 1.69) | 42% vs 16% | 11 lots ($2,200, 2023-06-15) | -17.9% (3 lots, 2022-06-16) |
+| Nasdaq (vs QQQ) — GFC 2008–10 | 1.57 (up 1.48 / dn 1.59) | 44% vs 24% (R²=0.75) | 29 lots ($5,800, 2009-07-22) | -41.1% (12 lots, 2008-11-20) |
+| Nasdaq (vs QQQ) — COVID 2020–21 | 0.74 (up 0.59 / dn 1.16) | 48% vs 24% (R²=0.13) | 9 lots ($1,800, 2020-03-31) | -44.2% (4 lots, 2020-03-18) |
+| Nasdaq (vs QQQ) — Bear 2022–24 | 1.22 (up 1.29 / dn 1.17) | 38% vs 21% (R²=0.45) | 12 lots ($2,400, 2023-06-14) | -31.9% (3 lots, 2022-06-16) |
+| Non-Nasdaq (vs SPY) — GFC 2008–10 | 1.68 (up 1.62 / dn 1.65) | 45% vs 25% (R²=0.86) | 114 lots ($22,800, 2009-06-17) | -51.9% (55 lots, 2008-11-20) |
+| Non-Nasdaq (vs SPY) — COVID 2020–21 | 1.62 (up 1.54 / dn 1.57) | 44% vs 18% (R²=0.43) | 41 lots ($8,200, 2020-05-11) | -21.0% (15 lots, 2020-03-18) |
+| Non-Nasdaq (vs SPY) — Bear 2022–24 | 1.69 (up 1.61 / dn 1.61) | 37% vs 15% (R²=0.49) | 11 lots ($2,200, 2023-06-15) | -17.9% (3 lots, 2022-06-16) |

@@ -125,25 +125,27 @@ Complete Nasdaq S&P 500 pool (`62–151` stocks), outside-funded per signal, no 
 
 ### Multi-year deflationary bear check (2000–02 dot-com bust; `out/dotcom-2000-test.md`)
 
-On point-in-time `sp500-membership.csv` (Yahoo survivors only — **51%** of Jan 2000 members are missing from Yahoo), the exact same 4 buy rules + 18-month exit face a 2.5-year bear market:
+On point-in-time `sp500-membership.csv` (Yahoo survivors only — **41%** of Jan 2000 members are missing/delisted from Yahoo, plus 52 excluded for <15m warm-up), the exact same 4 buy rules + 18-month exit face a 2.5-year bear market:
 
 | Cohort (18m exit, survivors only) | Buys | Trade ret avg (med) | Win / Beat idx | Held IRR vs idx (edge) |
 |---|---:|---:|---:|---:|
 | 2000–02 Nasdaq (all Yahoo-tagged) | 33 | +11.1% (−19.9%) | 39% / 73% | 6.0% vs −13.2% (+19.2) |
-| 2000–02 Nasdaq pure tech (excl. 5 later NYSE→NQ switchers) | 26 | +3.7% (−29.9%) | 35% / 69% | 2.0% vs −13.4% (+15.4) |
 | — 2001 entries only (sold into 2002–03 trough) | 12 | **−46.1% (−41.2%)** | **0% / 58%** | **−33.4% vs −30.2% (−3.2)** |
 | — 2002 entries only (near bottom) | 10 | +88.0% (+82.9%) | 70% / 70% | 50.9% vs 24.4% (+26.5) |
+| 2000–02 Nasdaq tech cohort (excl. 5 non-tech NYSE→NQ switchers*) | 26 | +3.7% (−29.9%) | 35% / 69% | 2.0% vs −13.4% (+15.4) |
 | 2000–02 Non-Nasdaq S&P 500 (vs. `SPY`) | 24 | +24.8% (+6.8%) | 62% / 62% | 14.7% vs −0.1% (+14.7) |
 | Full 27-year Nasdaq (2000–26) | 91 | +67.4% (+51.4%) | 64% / 63% | 18.6% vs 5.5% (+13.1) |
 
+*\*Yahoo reports each stock's current exchange: 5 non-tech NYSE stocks in 2000 (`GT`, `MAT`, `CAR`, `XRX`, `XEL`) moved to Nasdaq later (similarly, `ORCL`/`CIEN` moved Nasdaq→NYSE later). On the 26-buy tech cohort, 2001 entries were 11 buys at −48.1% avg (0% win) and 2002 entries were 8 buys at +86.6% avg (75% win).*
+
 - **2001 confirms the fixed-18m risk:** 0 of 12 Nasdaq buys made money at 18 months; a 36-month exit turned 2000–02 Nasdaq positive on median (+32.4% avg / +12.1% med, 58% win) by holding past the Oct 2002 trough.
-- **With 10%–25% added delisted failures (−90% loss each):** 2000–02 Nasdaq 18m held IRR drops from **+6.0%** to **+0.1% / −4.8% / −8.1%** (still ahead of `QQQ`'s −13.5%, but negative in absolute dollars).
+- **With 10%–25% added delisted failures (−90% loss at 9m, same-day bench exit):** 2000–02 Nasdaq 18m held IRR drops from **+6.0%** to **+0.1% / −4.8% / −8.1%** (still ahead of `QQQ`'s −14.0% to −14.4%, but negative in absolute dollars).
 
 ### Beta and crash drawdown (`out/dotcom-2000-test.md`)
 
-On the 2007–26 baseline (18m exit):
-- **Nasdaq (57 buys vs. `QQQ`):** realized daily **β = 1.33** (**1.47** in 2008–10; 56% vs. 23% annualized vol). Beta-leveraged `QQQ` explains **+65.6%** of the **+95.7%** average trade return, leaving **+30.1%** excess (pre-survivorship haircut). Open lots hit **−41.1%** unrealized P/L in Nov 2008 (12 lots) and **−44.2%** in Mar 2020 (4 lots).
-- **Non-Nasdaq (172 buys vs. `SPY`):** realized daily **β = 1.61** (**1.70** in 2008–10; 55% vs. 21% vol). Worst open unrealized P/L: **−51.9%** in Nov 2008 (55 lots).
+On the 2007–26 baseline (18m exit, capital-weighted daily WLS regression):
+- **Nasdaq (57 buys vs. `QQQ`):** realized daily **β = 1.38** (**1.57** in 2008–10, R² = 0.75; 48% vs. 23% annualized vol). Linearly, `β × QQQ` (`1.38 × +49.2% = +67.8%`) accounts for part of the **+95.7%** average trade return, leaving **+27.9%** residual (pre-survivorship haircut). Open lots hit **−41.1%** unrealized P/L in Nov 2008 (12 lots) and **−44.2%** in Mar 2020 (4 lots).
+- **Non-Nasdaq (172 buys vs. `SPY`):** realized daily **β = 1.67** (**1.68** in 2008–10, R² = 0.86; 44% vs. 22% vol). Worst open unrealized P/L: **−51.9%** in Nov 2008 (55 lots).
 
 ### Complementarity with `Leaders`
 
@@ -151,7 +153,7 @@ On the same 2007–26 Nasdaq pool, `Leaders` (`research/leaders.spec.md`, 84 buy
 
 ### Survivorship note
 
-`sp500-membership.csv` uses point-in-time S&P 500 membership, but Yahoo lacks price histories for delisted stocks: **51%** of Jan 2000 members (100 removed in 2000–03), **37%–41%** of 2007–08 members (59 removed in 2008–10, incl. `LEHMQ`, `BSC`, `WAMUQ`, `WB`, `MER`, `CFC`, `MTLQQ`), and **8%–11%** in 2020–22 (incl. `SIVB`, `FRC`, `SBNY`). At the 18-month exit (2007–26), adding **10% / 20% / 25%** synthetic −90% failures cuts Nasdaq held IRR from **53.0%** to **42.3% / 33.4% / 28.7%** (vs. 25.5% `QQQ`) and non-Nasdaq from **43.3%** to **34.8% / 26.4% / 22.3%** (vs. 18.4% `SPY`).
+`sp500-membership.csv` uses point-in-time S&P 500 membership, but Yahoo lacks price histories for delisted stocks (excluding recent IPOs/spinoffs with <15m warm-up): **41%** of Jan 2000 members (79 removed in 2000–03), **33%–35%** of 2007–08 members (53 removed in 2008–10, incl. `LEHMQ`, `BSC`, `WAMUQ`, `WB`, `MER`, `CFC`, `MTLQQ`), and **6%–9%** in 2020–22 (incl. `SIVB`, `FRC`). At the 18-month exit (2007–26), adding **10% / 20% / 25%** synthetic −90% failures (at 9m, same-day benchmark exit) cuts Nasdaq held IRR from **53.0%** to **42.3% / 33.4% / 28.7%** (vs. 25.4%–26.0% `QQQ`) and non-Nasdaq from **43.3%** to **34.8% / 26.4% / 22.3%** (vs. 18.4%–18.5% `SPY`).
 
 ## Still to test
 

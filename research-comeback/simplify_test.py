@@ -121,7 +121,7 @@ def generate_ablation_trades(
             if not use_volume:
                 vol_ok = True
             else:
-                from_above = _from_above(closes, vol50, i, lowest, buy_line, limit, 90)
+                from_above = use_chase_cap and _from_above(closes, vol50, i, lowest, buy_line, limit, 90)
                 v5, v50 = vol5[i], vol50[i]
                 vol_ok = from_above or (v5 is not None and v50 is not None and v50 > 0 and (v5 / v50) >= 1.2)
             buy_signal = in_range and up_ok and vol_ok

@@ -1,6 +1,6 @@
-# Comeback spec (v2 — simple crash turnarounds)
+# Comeback spec (v2 — crash turnarounds)
 
-Buys large-cap Nasdaq stocks after a deep market-wide sell-off once they bounce off their recent low. No fixed budget: each signal is funded from outside money when it fires.
+Buys large-cap Nasdaq stocks after a deep market-wide sell-off once they bounce off their recent low on heavier volume. No fixed budget: each signal is funded from outside money when it fires.
 
 Status: draft buy rules settled (2026-12-12); sell rules open (next to test, likely no later than 2 years).
 
@@ -13,9 +13,10 @@ A signal is read on a day's adjusted close and its trade is made at the next tra
 - `reference_index`: `QQQ` The index used for the market-crash gate (`SPY` in out-of-sample tests on non-Nasdaq stocks)
 - `index_drawdown_pct`: `15%` How far below its 52-week high the reference index must have been to allow buys
 - `index_window_days`: `90` days How long after an index `index_drawdown_pct` close the market-crash gate stays open
-- `drawdown_pct`: `60%` How far below its 52-week high (252 days) today's close must be *(tighter option: `65%` to cut buys from ~3.5/yr to ~2.6/yr)*
+- `drawdown_pct`: `60%` How far below its 52-week high (252 days) today's close must be
 - `low_days`: `90` days The period of the recent low the turn is measured from
 - `above_low_pct`: `10%` How far above the `low_days` low today's close must be, at least
+- `volume_ratio`: `1.2` The 5-day average volume over the 50-day average, at least
 - `repeat_cooldown_days`: `252` days (1 year) At most 1 buy per stock per crash; a stock can signal again only in a later crash
 - `per_trade`: `200` The amount of each trade (results scale linearly with any fixed per-signal amount)
 
@@ -26,17 +27,17 @@ A signal is read on a day's adjusted close and its trade is made at the next tra
 Because historical Nasdaq-100 constituent dates are not in the repo yet, tests use **all eligible S&P 500 members listed on the Nasdaq** (`62–151` stocks, refreshed each 1 January from `research/data/draft-6y-refresh12m.json`), matching `research/leaders.spec.md`.
 
 Why the complete pool instead of a 20-stock list:
-- **Captures the crash winners:** In 2022–23, deep crash turnarounds caught NVDA, META, NFLX, TSLA, and AMD alongside losers (PENN, PYPL, MTCH, MRNA, ILMN). Watching the complete pool guarantees catching those rebounders rather than risking a bad 20-stock subset.
-- **Enough signals at −60% / −65%:** On the complete Nasdaq pool, the simple 3-rule spec fires **69 buys in 20 years (~3.5/yr)** at −60% and **52 buys (~2.6/yr)** at −65%—selective, yet diversified across each crash.
-- **Out of sample:** On the complete non-Nasdaq S&P 500 pool (`228–355` stocks, vs. `SPY`), the same 3 rules earn **47.2% vs. 22.8% SPY (+24.4 pts/yr)** at 2 years for −60% (86% win, 71% beat SPY) and **53.7% vs. 23.1% SPY (+30.6 pts/yr)** for −65% (87% win, 75% beat SPY).
+- **Captures the crash winners:** Deep crash turnarounds catch power-law rebounders (e.g., NVDA, META, NFLX, TSLA, AMD in 2022–23) alongside losers (PENN, PYPL, MTCH, MRNA, ILMN). Watching the complete pool prevents a bad 20-stock draw from missing the winners.
+- **Selective yet diversified:** On the complete Nasdaq pool, the 4 rules fire **57 buys in 20 years (~2.9/yr)**—zero buys in 11 of 20 years, concentrated in actual market crashes.
+- **Out of sample:** On the complete non-Nasdaq S&P 500 pool (`228–355` stocks, vs. `SPY`), the exact same 4 rules fire **172 buys in 20 years** and earn **83.2% vs. 30.9% SPY (+52.3 pts)** at 1 year (80% beat SPY) and **50.1% vs. 23.1% SPY (+27.0 pts/yr)** at 2 years (86% win, 72% beat SPY).
 
 ## Budget
 
 None. Each signal asks for `per_trade` from outside money; idle cash is not counted. Separate from `Trend + Bear` so the trend account is never compromised.
 
-Signal pace on the complete Nasdaq pool (2007–26):
-- **−60%:** **69 buys in 20 years** (~3.5/yr). Zero buys in 10 of 20 years; fires almost exclusively in crashes: 2008–09 (34), 2011 (4), 2016 (2), 2019 (2), 2020 (8), 2022–23 (14), 2025–26 (5).
-- **−65%:** **52 buys in 20 years** (~2.6/yr). 2008–09 (29), 2011 (2), 2016 (1), 2019 (1), 2020 (5), 2022–23 (10), 2025–26 (4).
+Signal pace on the complete Nasdaq pool (2007–26, **57 buys total**):
+- **0 buys** in 11 calm years (2007, 2010, 2012–15, 2017–18, 2021, 2024, 2026).
+- **Crash years:** 2008 (19), 2009 (11), 2011 (2), 2016 (1), 2019 (2), 2020 (7), 2022 (10), 2023 (2), 2025 (3).
 
 ## Test settings
 
@@ -55,11 +56,12 @@ These are not rules of the strategy, only of the tests.
 
 ### Buy
 
-No state machine beyond the 1-year repeat cooldown. A stock gives a buy signal on a close when all three conditions hold **today**:
+No state machine beyond the 1-year repeat cooldown. A stock gives a buy signal on a close when all four conditions hold **today**:
 
 1. **Market crash:** `QQQ` closed at least `index_drawdown_pct` (**15%**) below its 52-week high at least once in the last `index_window_days` (**90**) trading days.
-2. **Deeply beaten down:** the stock's close is at least `drawdown_pct` (**60%**, or **65%** for fewer buys) below its 52-week high **today**.
+2. **Deeply beaten down:** the stock's close is at least `drawdown_pct` (**60%**) below its 52-week high **today**.
 3. **Turning up:** the stock's close is at least `above_low_pct` (**10%**) above its `low_days` (**90**-day) low.
+4. **Heavier volume:** 5-day average volume is at least `volume_ratio` (**1.2×**) the 50-day average volume.
 
 The signal is bought at the next trading day's open, `per_trade`, as one trade.
 
@@ -70,47 +72,49 @@ After a buy, no new signal on that stock for `repeat_cooldown_days` (**252** tra
 ### Tested and dropped
 
 All in `research-comeback/out/`:
-- **`below_sma200` (`simplify-test.md`):** Zero effect at −60% / −65% (literally identical trades on Nasdaq: 84 → 84, 0.0 pt difference).
-- **90-day candidate window (`simplify-test.md`):** Actively hurt. Requiring the stock to still be down ≥ 60% **today** improves 2-year edge on Nasdaq (+19.7 → +21.8 pts/yr) and non-Nasdaq (+23.8 → +29.6 pts/yr) by blocking stale bounces that already recovered to −45%.
-- **Up day + ≤ 22% chase cap (`simple-variants.md`):** Essentially flat on Nasdaq (−0.1 pt/yr at 2y on −60%, −1.7 pts/yr on −65%; loses ~4 pts/yr on 4y/6y windows), while adding +2.7 to +4.2 pts/yr outside Nasdaq. Left out for simplicity.
-- **Volume ≥ 1.2× (`simple-variants.md`):** Adds +2.6 pts/yr at 2y on Nasdaq −60% (52.5% vs. 49.4%, cutting buys 69 → 61), but adds only +0.1 pt/yr on −65%, drops 4y consistency from 5/5 to 4/5 (3/4 at −65%), and changes non-Nasdaq by <1 pt. Left out for simplicity.
-- **Dropping the +10% bounce (`simplify-test.md`):** Buying immediately on the −60% drop costs **−5.6 pts/yr** at 2y on Nasdaq (43.3% vs. 49.4%) by catching falling knives. Keep the +10% bounce.
-- **Dropping the QQQ −15% crash gate (`simplify-test.md`):** Costs another **−4.1 pts/yr** by letting in bull-market value traps. Keep the QQQ gate.
-- **v1 spec (`−30%`, cap 4) & 2-beatdown state machines (`Def A`, `Def B`):** `−30%` cap 4 trails QQQ over 3 years (−1.5 pts/yr); `Def B` (2 × −30% in same bear) is beaten across every horizon and out-of-sample market by the simpler −60% / −65% rule.
+- **`below_sma200` (`simplify-test.md`):** Zero effect at −60% (identical trades on Nasdaq: 84 → 84, 0.0 pt difference).
+- **90-day candidate window (`simplify-test.md`):** Actively hurt. Requiring the stock to still be down ≥ 60% **today** improves 2-year edge on Nasdaq and non-Nasdaq by blocking stale bounces that already recovered to −45%.
+- **Up day, ≤ 22% chase cap, and pullback-from-above bypass (`simple-variants.md`):** Unnecessary once `candidate_days` is removed; dropping them keeps the rule to four plain checks with no state machine.
+- **No volume rule (`simple-variants.md`):** Simple 3-rule without volume gives more trades (69 vs. 57) and slightly higher 2y IRR on Nasdaq (49.4% vs. 47.5%), while `vol ≥ 1.2×` boosts 1y edge on Nasdaq (+37.2 vs. +28.4 pts, 70% beat QQQ) and both 1y and 2y edge out of sample on non-Nasdaq S&P 500 (+52.3 vs. +47.1 at 1y; +27.0 vs. +24.4 at 2y) with fewer buys.
+- **Dropping the +10% bounce (`simplify-test.md`):** Buying immediately on the −60% drop costs **−5.6 pts/yr** at 2y on Nasdaq by catching falling knives.
+- **Dropping the QQQ −15% crash gate (`simplify-test.md`):** Costs another **−4.1 pts/yr** by letting in bull-market value traps.
+- **v1 spec (`−30%`, cap 4) & 2-beatdown state machines (`Def A`, `Def B`):** `−30%` cap 4 trails QQQ over 3 years (−1.5 pts/yr); `Def B` (2 × −30% in same bear) is beaten across every horizon and out-of-sample market by the simpler −60% drop.
 
 ### Sells (open)
 
-Put aside while locking in the buy rules. Fixed-horizon checks (`research-comeback/out/simple-variants.md`, `qqq-pool-test.md`) show nearly all outperformance happens in **Years 1 and 2**, with Year 3 lagging or giving back gains across Nasdaq, non-Nasdaq S&P 500, and Europe.
+Put aside while locking in the buy rules. Fixed-horizon checks show nearly all outperformance happens in **Years 1 and 2**, with Year 3 lagging or giving back gains across Nasdaq, non-Nasdaq S&P 500, and Europe.
 
 **Next to test:** exit rules capped around **2 years** (fixed time exits 12–24m, trailing stops, `Close < SMA 200` after recovery, `RS` decay, and rotating proceeds into `QQQ` vs. holding forever, pre-tax and after tax).
 
 ## Results so far
 
-Complete Nasdaq S&P 500 pool (`62–151` stocks), outside-funded per signal, no tax, compared against `QQQ` bought on the exact same days (`research-comeback/out/simple-variants.md`):
+Complete Nasdaq S&P 500 pool (`62–151` stocks), outside-funded per signal, no tax, compared against `QQQ` bought on the exact same days:
 
-### Simple 3-rule vs. optional filters (−60%, 2007–26)
+### Fixed holding horizons (continuous 20-year run, 2007–26, 57 buys)
 
-| Variant (−60%) | 20y buys | 1y IRR vs. QQQ (edge) | 2y IRR/yr vs. QQQ (edge) | 3y IRR/yr vs. QQQ (edge) | 2y Win / Beat QQQ | 2y $p^*$ |
-|---|---:|---|---|---|---|---:|
-| **Simple (3 rules)** | **69 (3.5/yr)** | **62.7% vs. 34.3% (+28.4)** | **49.4% vs. 28.6% (+20.7)** | **34.4% vs. 23.1% (+11.4)** | **75% / 59%** | **26%** |
-| + Up day & ≤ 22% chase cap | 68 (3.4/yr) | 61.9% vs. 34.6% (+27.3) | 49.8% vs. 29.2% (+20.6) | 33.8% vs. 23.2% (+10.6) | 77% / 60% | 26% |
-| + Vol ≥ 1.2× | 61 (3.0/yr) | 70.6% vs. 34.3% (+36.3) | 52.5% vs. 29.2% (+23.3) | 35.0% vs. 22.7% (+12.3) | 75% / 55% | 28% |
-| + Up day, ≤ 22% cap & Vol ≥ 1.2× | 53 (2.6/yr) | 68.7% vs. 34.3% (+34.3) | 50.9% vs. 29.5% (+21.4) | 30.8% vs. 22.7% (+8.1) | 77% / 54% | 26% |
+| Horizon | Comeback IRR/yr | QQQ same days | Edge (pts/yr) | Win rate | Beat QQQ | Break-even zero rate $p^*$ |
+|---|---:|---:|---:|---:|---:|---:|
+| **1 year** (n=57) | **70.7%** | 33.5% | **+37.2** | 77% | **70%** | 22% |
+| **2 years** (n=54) | **47.5%** | 28.6% | **+18.8** | 74% | **56%** | 24% |
+| **3 years** (n=54) | **30.0%** | 22.4% | **+7.6** | 76% | **54%** | 17% |
 
-### Simple 3-rule: −60% vs. −65% across `leaders.spec.md` windows (held to window end)
+Out of sample on the complete non-Nasdaq S&P 500 pool (172 buys vs. `SPY` same days): **1y: 83.2% vs. 30.9% (+52.3, 80% beat SPY)**, **2y: 50.1% vs. 23.1% (+27.0/yr, 72% beat SPY, $p^* = 33\%$)**, **3y: 31.7% vs. 16.1% (+15.7/yr, 63% beat SPY)**.
 
-| Rule | Five 4y periods (2007–26) | Five 6y periods (2005–26) | Continuous 20y (2007–26) |
-|---|---|---|---|
-| **Simple −60%** | 33.1% vs. 20.8% (**+12.4**, 5/5) | 33.2% vs. 20.0% (**+13.2**, 5/5) | 23.2% vs. 19.0% (**+4.1**) |
-| **Simple −65%** | 36.9% vs. 20.5% (**+16.4**, 5/5) | 32.9% vs. 20.0% (**+12.9**, 5/5) | 25.0% vs. 19.2% (**+5.8**) |
+### Leaders-spec windows (held to window end, IRR vs. QQQ same days)
+
+| Test window | Buys | Comeback IRR | QQQ same days | Edge (pts/yr) | Periods ahead |
+|---|---:|---:|---:|---:|---:|
+| Five 4-year periods (2007–26) | 48 | **32.0%** | 19.5% | **+12.6** | 4 of 5 |
+| Five 6-year periods (2005–26) | 69 | **31.5%** | 19.2% | **+12.3** | **5 of 5** |
+| Continuous 20-year run (2007–26) | 57 | **23.7%** | 19.0% | **+4.7** | — |
 
 ### Complementarity with `Leaders`
 
-On the same 2007–26 Nasdaq pool, `Leaders` (`research/leaders.spec.md`, 84 buys) and `Comeback Simple −60%` (69 buys) fire in opposite regimes: `Leaders` buys bull-market pullbacks (0 buys in 2008; 11 in 2010; 12 in 2021; 26 in 2025–26), while `Comeback Simple −60%` buys crash turnarounds (34 in 2008–09; 8 in 2020; 14 in 2022–23; 0 in 10 bull years).
+On the same 2007–26 Nasdaq pool, `Leaders` (`research/leaders.spec.md`, 84 buys) and `Comeback` (57 buys) fire in opposite regimes: `Leaders` buys bull-market pullbacks (0 buys in 2008; 11 in 2010; 12 in 2021; 26 in 2025–26), while `Comeback` buys crash turnarounds (30 in 2008–09; 7 in 2020; 12 in 2022–23; 0 in 11 bull years).
 
 ### Survivorship note
 
-`draft-6y-refresh12m.json` uses point-in-time S&P 500 membership, but Yahoo lacks price histories for delisted bankruptcies (e.g., Enron, Lehman, WaMu, BBBY, SVB, First Republic). Stocks down 60%–65% carry higher distress risk than −30% drops; however, **26%** of bought Nasdaq stocks (and **30%–36%** outside Nasdaq) would have to go completely to \$0 to erase the 2-year edge over the index.
+`draft-6y-refresh12m.json` uses point-in-time S&P 500 membership, but Yahoo lacks price histories for delisted bankruptcies (e.g., Enron, Lehman, WaMu, BBBY, SVB, First Republic). Stocks down 60% carry higher distress risk than −30% drops; however, **24%** of bought Nasdaq stocks (and **33%** outside Nasdaq) would have to go completely to \$0 to erase the 2-year edge over the index.
 
 ## Still to test
 

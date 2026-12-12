@@ -633,6 +633,35 @@ The KOSPI, European tech, India and Israel are the same in all three.
 - **Why:** the last step waits for a 55% fall, so more cash is left for the deep bears (QQQ 2000–02, China 2008) and,
   in bears that stop short of it, the deposits wait for the bear's end.
 
+### Even steps: deposits after the 5th step bought or waiting
+
+The spec's even ladder (25% to 50%) with deposits after the 5th step bought on arrival (the spec) or waiting for the
+bear's end (section 17, *Even, 5 steps, deposits wait*). Average IRR / largest fall / worst year:
+
+| Market | Bought (the spec) | Wait |
+|---|---|---|
+| QQQ | 12.5% / −67% / **−27%** | 12.5% / **−64%** / −28% |
+| Nikkei 225 | **4.9%** / −34% / −15% | 4.8% / −34% / −15% |
+| UK | **7.4%** / −37% / −16% | 7.3% / −37% / −16% |
+| France | **7.7%** / −39% / −16% | 7.6% / −39% / −16% |
+| Sweden | **8.8%** / −47% / −25% | 8.5% / **−46%** / −25% |
+| China | **5.2%** / −53% / −25% | 5.0% / −53% / −25% |
+| Brazil | **10.7%** / −55% / −27% | 10.1% / **−54%** / −27% |
+| Turkey | **0.3%** / −42% / −25% | 0.2% / −42% / −25% |
+| **Average of the 14** | **7.56%** | 7.45% |
+| **The plan's mix** | 11.29% | 11.29% |
+| The plan's mix, one account after tax | **9.32%** | 9.29% |
+
+The DAX, SPY, the KOSPI, European tech, India and Israel are the same either way.
+
+- **Buying is ahead by 0.11 points on the 14 markets,** on 7 markets and behind on none. The gain comes from the bears
+  that went past the 50% step: Brazil +0.6, Sweden +0.3, China +0.2.
+- **On the plan's mix they are the same** (11.29%), 0.03 points apart after tax. In the plan's 4 markets only QQQ's
+  2000–02 bear reached the 50% step.
+- **Waiting keeps QQQ's largest fall 3 points smaller** (−64% against −67%), and Sweden's and Brazil's 1 point, but QQQ's
+  worst year is a point deeper (−28% against −27%).
+- **Keep buying, the spec.** It is the same on the plan's mix and better on the markets with deep bears.
+
 ## A third leg, with 1,000 more
 
 The spec plus a third leg: a close 20% below the one that started the second leg drops leg 2's steps still to buy, adds

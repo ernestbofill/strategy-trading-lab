@@ -99,6 +99,8 @@ against 11.21% on the plan's mix and 9.32% against 9.21% after tax as one accoun
 on 6 of 14 markets (QQQ −67% against −66%, the DAX's worst year −11% against −9%). 4 even steps (25, 33.3, 41.7 and
 50%) did about the same (11.37% on the plan's mix). 5 even steps to 55% (25, 32.5, 40, 47.5 and 55%) had the smallest
 falls (smaller than 25–50% on 7 of 14 markets, larger on none; QQQ −64%) for 0.14 points less on the plan's mix.
+With the even steps, letting deposits after the 5th step wait for the bear's end is the same on the plan's mix
+(11.29%) and 0.11 points behind on the 14 markets, for QQQ's largest fall 3 points smaller (−64% against −67%).
 
 The rules it replaced, kept for the record: the first leg bought 50% of the cash in 5 steps, 10 days apart, from the
 first 5% rebound off the crash low; a close 20% below the crash day's close started a second leg, whose 5 steps, from a

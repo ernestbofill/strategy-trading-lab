@@ -25,7 +25,9 @@ from stl_data import OUT, chart, md_table
 D = dt.date
 COST = {'QQQ': 0.15, 'DAX': 0.0, 'SPY': 0.15, 'N225': 0.0}
 NAME = {'QQQ': 'QQQ', 'DAX': 'DAX', 'SPY': 'SPY', 'N225': 'Nikkei 225'}
-BASE = dict(TER=0.0, PAUSE=None, LEG1_CASH=50, LEG2_DROP=20.0, LEG3_DROP=None, LEG3_EXTRA=1000.0, END_SMA='now', DEPOSITS_AFTER='leg2', LADDER=None, LADDER_WEIGHTS=None, LADDER_BUY_AFTER=False, LADDER_ANCHOR='sma', SMA=200, BUY=3.0, SELL=3.0, CHASE=20.0, CRASH=25.0, REBOUND=5.0, STEPS=5, EVERY=10, DELAY=0)
+LADDER = (25.0, 31.25, 37.5, 43.75, 50.0)  # The spec's ladder since 2026-12-12.
+LEGS = dict(LADDER=None, LADDER_BUY_AFTER=False)  # The two legs, the spec before 2026-12-10 (sections 4, 6, 9, 11, 14, 15).
+BASE = dict(TER=0.0, PAUSE=None, LEG1_CASH=50, LEG2_DROP=20.0, LEG3_DROP=None, LEG3_EXTRA=1000.0, END_SMA='now', DEPOSITS_AFTER='leg2', LADDER=LADDER, LADDER_WEIGHTS=None, LADDER_BUY_AFTER=True, LADDER_ANCHOR='sma', SMA=200, BUY=3.0, SELL=3.0, CHASE=20.0, CRASH=25.0, REBOUND=5.0, STEPS=5, EVERY=10, DELAY=0)
 
 
 def sma_of(close, n):
@@ -94,7 +96,7 @@ def main():
           'IRR: money-weighted, a year; the periods\' average is a plain mean. Costs: 0.15% on QQQ and SPY, 0 on the DAX and '
           'the Nikkei. The Nikkei is a price index (no dividends): always in loses about 1.5% a year of dividends there.', '',
           '## 1. The parts, on four indexes', '',
-          '*Trend + Bear*: the spec, with two crash legs. *Trend only*: the trend rules with no bear state (out below the SMA 200 − 3% until it is 3% above). '
+          '*Trend + Bear*: the spec, with the price ladder (5 even steps from 25% to 50% below the crash day\'s SMA 200). *Trend only*: the trend rules with no bear state (out below the SMA 200 − 3% until it is 3% above). '
           '*Ahead*: periods with a higher IRR than always in.', '']
     rows, rows_full, heads = [], [], []
     modes = [('hold', 'Always in'), ('trend', 'Trend only'), ('rules', 'Trend + Bear')]
@@ -127,18 +129,14 @@ def main():
                        rows_full))
     md += ['', '## 2. Robustness on QQQ and the DAX', '',
            'Trend + Bear against always in, the average IRR of the 9 periods, one change at a time from the spec\'s values '
-           '(SMA 200, buy and sell bands 3%, chase 20%, crash 25%, rebound 5%, 5 steps 10 days apart, the first leg 50% of the cash, a second leg 20% below the crash point). *Edge*: points of '
+           '(SMA 200, buy and sell bands 3%, chase 20%, crash 25%, the ladder 25% to 50% below the crash day\'s SMA). *Edge*: points of '
            'IRR above always in (which only changes with the delay).', '']
     tests = [('The spec', {}, 3.0), ('Cash at 0%', {}, 0.0), ('Trades a day after the signal', dict(DELAY=1), 3.0),
              ('SMA 150', dict(SMA=150), 3.0), ('SMA 250', dict(SMA=250), 3.0),
              ('Bands 1%', dict(BUY=1.0, SELL=1.0), 3.0), ('Bands 5%', dict(BUY=5.0, SELL=5.0), 3.0),
              ('Chase 10%', dict(CHASE=10.0), 3.0), ('No chase limit', dict(CHASE=1000.0), 3.0),
              ('Crash 20%', dict(CRASH=20.0), 3.0), ('Crash 30%', dict(CRASH=30.0), 3.0),
-             ('Rebound 3%', dict(REBOUND=3.0), 3.0), ('Rebound 10%', dict(REBOUND=10.0), 3.0),
-             ('3 steps', dict(STEPS=3), 3.0), ('10 steps', dict(STEPS=10), 3.0),
-             ('Steps 5 days apart', dict(EVERY=5), 3.0), ('Steps 20 days apart', dict(EVERY=20), 3.0),
-             ('First leg 30%', dict(LEG1_CASH=30), 3.0), ('First leg 70%', dict(LEG1_CASH=70), 3.0),
-             ('One leg (the spec before 2026-12-08)', dict(LEG1_CASH=None), 3.0)]
+             ('Two legs (the spec before 2026-12-10)', dict(LEGS), 3.0)]
     rows = []
     hold = {}
     for name, over, rate in tests:
@@ -178,16 +176,16 @@ def main():
         rows.append(row)
     md.append(md_table(['First period', 'QQQ: Trend + Bear against always in', 'DAX', 'SPY'], rows))
     md.append('')
-    md += ['## 4. Variants: a broken rebound pauses the steps', '',
-           'In the spec, once the first rebound has started the steps go on every 10 days whatever the price. *Pause*: a close '
+    md += ['## 4. Variants: a broken rebound pauses the steps (two legs)', '',
+           'On the two legs (the spec before 2026-12-10; the ladder has no rebound). There, once the first rebound has started the steps go on every 10 days whatever the price. *Pause*: a close '
            'below the crash low pauses them; a new 5% rebound from the new low buys the next step at once and restarts the 10 '
            'days. *Pause, 10 days apart*: the same, but the step after a new rebound also waits until 10 trading days after '
            'the last one. The count is kept (3 left stay 3). Same measures as section 1; the one account from 1999 below.', '']
     rows, rows_full = [], []
     for index in COST:
         days, close = data[index]
-        for name, over in (('Always in', None), ('Trend + Bear', {}), ('Variant: pause', dict(PAUSE='now')),
-                           ('Variant: pause, 10 days apart', dict(PAUSE='spaced'))):
+        for name, over in (('Always in', None), ('Two legs', dict(LEGS)), ('Variant: pause', dict(LEGS, PAUSE='now')),
+                           ('Variant: pause, 10 days apart', dict(LEGS, PAUSE='spaced'))):
             per, full = evaluate(days, close, COST[index], 'hold' if over is None else 'rules', **(over or {}))
             sm = summary(per)
             rows.append([NAME[index], name, f'{sm["irr"]:.1%}', f'{sm["irr_after"]:.1%}', f'{sm["profit"]:,.0f}',
@@ -215,7 +213,7 @@ def main():
     md += ['', 'One account, 1999 to today:', '']
     md.append(md_table(['Index', 'Line', 'IRR', 'After tax', 'Profit', 'After tax', 'Worst year', 'Largest fall'], rows_full))
     md += ['', '## 6. Two crash legs, and the bar for the second', '',
-           "The spec: the first leg's 5 steps invest 50% of the cash held at its first step; the rest, and the deposits "
+           "The two legs (the spec from 2026-12-08 to 2026-12-10): the first leg's 5 steps invest 50% of the cash held at its first step; the rest, and the deposits "
            "during the bear, wait. A second leg starts when the close is 20% below the close that set off the crash: leg 1's "
            'steps still to buy are dropped, and after a new 5% rebound from the new low 5 steps invest all the cash (cash / '
            'steps left), with deposits after them bought on arrival. Without a second leg the cash waits for the end of the '
@@ -224,9 +222,9 @@ def main():
     rows, rows_full, legs = [], [], []
     for index in COST:
         days, close = data[index]
-        for name, over in (('Always in', None), ('One leg (the spec before)', dict(LEG1_CASH=None)),
-                           ('Second leg at 25%', dict(LEG2_DROP=25.0)), ('Trend + Bear (second leg at 20%)', {}),
-                           ('Second leg at 15%', dict(LEG2_DROP=15.0))):
+        for name, over in (('Always in', None), ('One leg (the spec before)', dict(LEGS, LEG1_CASH=None)),
+                           ('Second leg at 25%', dict(LEGS, LEG2_DROP=25.0)), ('Two legs (second leg at 20%)', dict(LEGS)),
+                           ('Second leg at 15%', dict(LEGS, LEG2_DROP=15.0))):
             per, full = evaluate(days, close, COST[index], 'hold' if over is None else 'rules', **(over or {}))
             sm = summary(per)
             rows.append([NAME[index], name, f'{sm["irr"]:.1%}', f'{sm["irr_after"]:.1%}', f'{sm["profit"]:,.0f}',
@@ -234,7 +232,7 @@ def main():
             rows_full.append([NAME[index], name, f'{full["irr"]:.1%}', f'{full["irr_after"]:.1%}', f'{full["profit"]:,.0f}',
                               f'{full["profit_after"]:,.0f}', f'{full["worst"][1]:+.0%} ({full["worst"][0]})', f'{full["max_dd"]:.0%}'])
         log = []
-        for k, v in BASE.items():
+        for k, v in {**BASE, **LEGS}.items():
             setattr(tb, k, v)
         i0 = bisect.bisect_left(days, D(1999, 1, 1))
         tb.run(days, close, sma_of(close, tb.SMA), i0, len(days), COST[index],
@@ -257,7 +255,7 @@ def main():
     rows, rows_full, per_rows = [], [], []
     res = {}
     for name, mode, over in (('Always in', 'hold', {}), ('Trend only', 'trend', {}), ('Trend + Bear', 'rules', {}),
-                             ('One leg', 'rules', dict(LEG1_CASH=None)), ('70/30', 'mix', {})):
+                             ('Two legs (before 2026-12-10)', 'rules', dict(LEGS)), ('70/30', 'mix', {})):
         per, full = evaluate(days, close, 0.0, mode, first=2007, **over)
         res[name] = per
         sm = summary(per)
@@ -309,8 +307,8 @@ def main():
     md += ['', 'One account, from the first year to today (spread paid in the last column; the TER is in the returns):', '']
     md.append(md_table(['Index', 'Line', 'IRR', 'After tax', 'Profit', 'After tax', 'Spread paid', 'Largest fall'], rows_full))
     md.append('')
-    md += ['## 9. A third leg, with 1,000 more', '',
-           "The spec, plus a third leg: when the close is 20% below the close that started the second leg, leg 2's steps "
+    md += ['## 9. A third leg, with 1,000 more (two legs)', '',
+           "The two legs (the spec before 2026-12-10), plus a third leg: when the close is 20% below the close that started the second leg, leg 2's steps "
            'still to buy are dropped, 1,000 of outside money is added that day, and after a new 5% rebound from the new low '
            '5 steps invest all the cash; deposits after them are bought on arrival. Nothing is held back for it. The 1,000 '
            'counts as money put in (in the IRR and the profit) and is left out of the worst year and the largest fall. No '
@@ -325,10 +323,10 @@ def main():
         else:
             (days, close), cost, first = data[index], COST[index], 1999
         name_i = NAME.get(index, index)
-        for name, mode, over in (('Always in', 'hold', {}), ('Trend + Bear (two legs, 25/20)', 'rules', {}),
-                                 ('Third leg, 25/20/20', 'rules', dict(LEG3_DROP=20.0)),
-                                 ('Third leg, 20/15/10', 'rules', dict(CRASH=20.0, LEG2_DROP=15.0, LEG3_DROP=10.0)),
-                                 ('Third leg, 25/10/10', 'rules', dict(LEG2_DROP=10.0, LEG3_DROP=10.0))):
+        for name, mode, over in (('Always in', 'hold', {}), ('Two legs, 25/20', 'rules', dict(LEGS)),
+                                 ('Third leg, 25/20/20', 'rules', dict(LEGS, LEG3_DROP=20.0)),
+                                 ('Third leg, 20/15/10', 'rules', dict(LEGS, CRASH=20.0, LEG2_DROP=15.0, LEG3_DROP=10.0)),
+                                 ('Third leg, 25/10/10', 'rules', dict(LEGS, LEG2_DROP=10.0, LEG3_DROP=10.0))):
             per, full = evaluate(days, close, cost, mode, first=first, **over)
             sm = summary(per)
             hit = [r for r in per if r['extra']]
@@ -340,7 +338,7 @@ def main():
                               f'{full["profit"]:,.0f}', f'{full["profit_after"]:,.0f}', f'{full["max_dd"]:.0%}',
                               f'{sum(v for _, v in full["extra"]):,.0f}' if mode == 'rules' else ''])
         log = []
-        for k, v in {**BASE, 'LEG3_DROP': 20.0}.items():
+        for k, v in {**BASE, **LEGS, 'LEG3_DROP': 20.0}.items():
             setattr(tb, k, v)
         i0 = bisect.bisect_left(days, D(first, 1, 1))
         tb.run(days, close, sma_of(close, tb.SMA), i0, len(days), cost,
@@ -406,8 +404,8 @@ def main():
            'so a bear that lasts longer can skip later crashes:', '']
     md.append(md_table(['Index', 'Bear ends 3% above', 'Crash', 'Ends', 'Years'], ends))
     md.append('')
-    md += ["## 11. Deposits after a leg's 5 steps", '',
-           "The spec: after the first leg's 5 steps, each deposit waits for a second leg or the bear's end; after the second "
+    md += ["## 11. Deposits after a leg's 5 steps (two legs)", '',
+           "The two legs (the spec before 2026-12-10): after the first leg's 5 steps, each deposit waits for a second leg or the bear's end; after the second "
            "leg's, each is bought the day it arrives. *Bought after either leg*: after leg 1's steps each deposit is bought "
            "on arrival too (the half held back still waits). *Wait after either leg*: no deposit is bought after the steps; "
            "they wait for the bear's end. Same measures as section 1.", '']
@@ -419,9 +417,9 @@ def main():
         else:
             (days, close), cost, first = data[index], COST[index], 1999
         name_i = NAME.get(index, index)
-        for name, mode, over in (('Always in', 'hold', {}), ('Trend + Bear (bought after leg 2)', 'rules', {}),
-                                 ('Bought after either leg', 'rules', dict(DEPOSITS_AFTER='both')),
-                                 ('Wait after either leg', 'rules', dict(DEPOSITS_AFTER='none'))):
+        for name, mode, over in (('Always in', 'hold', {}), ('Two legs (bought after leg 2)', 'rules', dict(LEGS)),
+                                 ('Bought after either leg', 'rules', dict(LEGS, DEPOSITS_AFTER='both')),
+                                 ('Wait after either leg', 'rules', dict(LEGS, DEPOSITS_AFTER='none'))):
             per, full = evaluate(days, close, cost, mode, first=first, **over)
             sm = summary(per)
             rows.append([name_i, name, f'{sm["irr"]:.1%}', f'{sm["irr_after"]:.1%}', f'{sm["profit"]:,.0f}',
@@ -448,7 +446,7 @@ def main():
     md += fund_tables((('FXI', 'China (FXI)', 2006), ('EWZ', 'Brazil (EWZ)', 2002), ('EPI', 'India (EPI)', 2010),
                        ('EIS', 'Israel (EIS)', 2010), ('TUR', 'Turkey (TUR)', 2010)))
     md += ['## 14. One leg at a 30%, 35% or 40% crash', '',
-           "The spec (a crash 25% below the SMA 200, two legs: 50% of the cash, then all of it 20% below the crash point) "
+           "The two legs (the spec before 2026-12-10: a crash 25% below the SMA 200, two legs: 50% of the cash, then all of it 20% below the crash point) "
            'against one leg: all the cash in the 5 steps, and each deposit after them bought on arrival, with the crash at '
            '25%, 30%, 35% or 40% below the SMA 200. *Crashes*: closes that cross the crash line after a close above the SMA 200, from '
            'the first year. QQQ, the DAX, SPY and the Nikkei from 1999 (section 1 costs), the KOSPI from 2007 (cost 0), and '
@@ -477,11 +475,11 @@ def main():
                     n, armed = n + 1, False
             return n
         spec = None
-        for name, mode, over, crash in (('Always in', 'hold', {}, None), ('Trend + Bear (the spec)', 'rules', {}, 25.0),
-                                        ('One leg at 25%', 'rules', dict(LEG1_CASH=None), 25.0),
-                                        ('One leg at 30%', 'rules', dict(LEG1_CASH=None, CRASH=30.0), 30.0),
-                                        ('One leg at 35%', 'rules', dict(LEG1_CASH=None, CRASH=35.0), 35.0),
-                                        ('One leg at 40%', 'rules', dict(LEG1_CASH=None, CRASH=40.0), 40.0)):
+        for name, mode, over, crash in (('Always in', 'hold', {}, None), ('Trend + Bear (two legs)', 'rules', dict(LEGS), 25.0),
+                                        ('One leg at 25%', 'rules', dict(LEGS, LEG1_CASH=None), 25.0),
+                                        ('One leg at 30%', 'rules', dict(LEGS, LEG1_CASH=None, CRASH=30.0), 30.0),
+                                        ('One leg at 35%', 'rules', dict(LEGS, LEG1_CASH=None, CRASH=35.0), 35.0),
+                                        ('One leg at 40%', 'rules', dict(LEGS, LEG1_CASH=None, CRASH=40.0), 40.0)):
             per, full = evaluate(days, close, cost, mode, first=first, **over)
             sm = summary(per)
             if name.startswith('Trend'):
@@ -506,13 +504,13 @@ def main():
     rows, rows_full = [], []
     for label, days, close, cost, first in markets:
         spec = None
-        for name, mode, over in (('Always in', 'hold', {}), ('Trend + Bear (the spec)', 'rules', {}),
-                                 ('Ladder, equal', 'rules', dict(LADDER=ladder)),
-                                 ('Ladder 25-45, equal', 'rules', dict(LADDER=(25.0, 30.0, 35.0, 40.0, 45.0))),
+        for name, mode, over in (('Always in', 'hold', {}), ('Trend + Bear (two legs)', 'rules', dict(LEGS)),
+                                 ('Ladder, equal', 'rules', dict(LADDER=ladder, LADDER_BUY_AFTER=False)),
+                                 ('Ladder 25-45, equal', 'rules', dict(LADDER=(25.0, 30.0, 35.0, 40.0, 45.0), LADDER_BUY_AFTER=False)),
                                  ('Ladder, equal, deposits bought', 'rules', dict(LADDER=ladder, LADDER_BUY_AFTER=True)),
                                  ('Ladder 25-45, equal, deposits bought', 'rules',
                                   dict(LADDER=(25.0, 30.0, 35.0, 40.0, 45.0), LADDER_BUY_AFTER=True)),
-                                 ('Ladder, rising', 'rules', dict(LADDER=ladder, LADDER_WEIGHTS=[1, 2, 3, 4, 5]))):
+                                 ('Ladder, rising', 'rules', dict(LADDER=ladder, LADDER_WEIGHTS=[1, 2, 3, 4, 5], LADDER_BUY_AFTER=False))):
             per, full = evaluate(days, close, cost, mode, first=first, **over)
             sm = summary(per)
             if name.startswith('Trend'):
@@ -545,7 +543,7 @@ def main():
     for label, days, close, cost, first in markets:
         spec = None
         for name, mode, over in (('Always in', 'hold', {}),
-                                 ('Ladder from the SMA, 25-50 (the spec)', 'rules', dict(LADDER=ladder, LADDER_BUY_AFTER=True)),
+                                 ('Ladder from the SMA, 25-50 (the spec until 2026-12-12)', 'rules', dict(LADDER=ladder, LADDER_BUY_AFTER=True)),
                                  ('From the high, 25-50', 'rules', dict(LADDER=ladder, LADDER_BUY_AFTER=True, LADDER_ANCHOR='high')),
                                  ('From the high, 35-60', 'rules', dict(LADDER=(35.0, 45.0, 50.0, 55.0, 60.0), LADDER_BUY_AFTER=True,
                                                                         LADDER_ANCHOR='high'))):
@@ -569,14 +567,14 @@ def main():
     for label, days, close, cost, first in markets:
         spec = None
         for name, mode, over in (('Always in', 'hold', {}),
-                                 ('The spec: 25, 35, 40, 45, 50', 'rules', dict(LADDER=ladder, LADDER_BUY_AFTER=True)),
-                                 ('Even, 5 steps', 'rules', dict(LADDER=(25.0, 31.25, 37.5, 43.75, 50.0), LADDER_BUY_AFTER=True)),
+                                 ('Before 2026-12-12: 25, 35, 40, 45, 50', 'rules', dict(LADDER=ladder, LADDER_BUY_AFTER=True)),
+                                 ('Even, 5 steps (the spec)', 'rules', dict(LADDER=(25.0, 31.25, 37.5, 43.75, 50.0), LADDER_BUY_AFTER=True)),
                                  ('Even, 4 steps', 'rules', dict(LADDER=(25.0, 100 / 3, 125 / 3, 50.0), LADDER_BUY_AFTER=True)),
                                  ('Even, 5 steps to 55%', 'rules', dict(LADDER=(25.0, 32.5, 40.0, 47.5, 55.0), LADDER_BUY_AFTER=True)),
-                                 ('Even, 5 steps, deposits wait', 'rules', dict(LADDER=(25.0, 31.25, 37.5, 43.75, 50.0)))):
+                                 ('Even, 5 steps, deposits wait', 'rules', dict(LADDER=(25.0, 31.25, 37.5, 43.75, 50.0), LADDER_BUY_AFTER=False))):
             per, full = evaluate(days, close, cost, mode, first=first, **over)
             sm = summary(per)
-            if name.startswith('The spec'):
+            if name.startswith('Before'):
                 spec = per
             ahead = f'{sum(a["irr"] > b["irr"] for a, b in zip(per, spec))} of {len(per)}' if name.startswith('Even') else ''
             rows.append([label, name, f'{sm["irr"]:.1%}', f'{sm["irr_after"]:.1%}',

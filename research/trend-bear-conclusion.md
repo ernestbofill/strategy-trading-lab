@@ -13,7 +13,9 @@ the first leg, the spec before 2026-12-08) is compared in *Two crash legs*.
 below the crash day's SMA 200, each the cash divided by the steps left, and deposits after the 5th step bought on
 arrival (see *A price ladder instead of the legs*). The sections before it test the two-leg version; on the plan's mix
 the two are within 0.01 points. **Since 2026-12-12** the steps are evenly spaced: 25%, 31.25%, 37.5%, 43.75% and 50%
-(see *Evenly spaced ladders*).
+(see *Evenly spaced ladders*). Since then `trend_bear.py` and `trend_bear_tests.py` run the even ladder by default, so
+sections 1–3, 5, 7, 8, 10, 12 and 13 of `out/trend-bear-tests.md` now show it; the numbers quoted below for those
+sections are the two-leg version's (in git history before this change). Sections 4, 6, 9, 11, 14 and 15 still run the two legs.
 
 **The setup of every test:** 3,000 to start and 500 a month, in each index's own currency. Idle cash earns 3% a year.
 20% tax on the gains sold and the interest, paid each July; the account is held at the end, so only the tax paid along the

@@ -12,14 +12,17 @@ close of the signal day. Idle cash earns `cash-rate`% a year, by calendar day.
 Trend state (the default):
   - sell everything once the close is more than 3% below the SMA 200;
   - buy with all the cash while the close is more than 3% and at most 20% above it (a deposit then is bought that day).
-Bear state: entered from the trend state when the close is 25% or more below the SMA 200. Its crash low is the lowest close since. Once the close is 5% above the crash low (rebound),
-it buys cash / steps left, then a step every 10 trading days whatever the price (a new low doesn't stop them), 5 steps a
-bear; after the 5th, each deposit is bought the day it arrives. Two legs (LEG1_CASH, LEG2_DROP): the first leg's steps invest 50%
-of the cash; a close 20% below the crash's first close starts a second leg, whose 5 steps invest all the cash. The bear ends when the close is more than 3% above the SMA 200: the trend rules take over that day. No sales
-in the bear state (the trend sale has run by then).
-Start: the state at the period's start comes from running the rules on the history before it; in a crash it waits for the
-rebound, in a rebound the first step is bought at once and the rest every 10 days (5 steps, a fresh budget). A broken
-rebound (a close below the crash low since, without a 5% rebound from the new low) waits for a new rebound, as a crash.
+Bear state (the spec since 2026-12-12): entered from the trend state when the close is 25% or more below the SMA 200.
+A price ladder (LADDER): one step at the first close at or below each of 25%, 31.25%, 37.5%, 43.75% and 50% below the SMA
+200 of the crash day, each buying the cash divided by the steps left; after the 5th step each deposit is bought the day it
+arrives (LADDER_BUY_AFTER). The bear ends when the close is more than 3% above the SMA 200: the trend rules take over that
+day and unreached steps are dropped. No sales in the bear state (the trend sale has run by then).
+The two legs it replaced (LADDER=None, LADDER_BUY_AFTER=False): once the close is 5% above the crash low (rebound), a step
+of cash / steps left every 10 trading days, 5 steps; the first leg's steps invest 50% of the cash, and a close 20% below
+the crash's first close starts a second leg, whose 5 steps invest all the cash, with deposits after them bought.
+Start: the state at the period's start comes from running the rules on the history before it; in a bear, the ladder
+starts again for the new budget, buying on the first day a step for each level the price is already at or below. (Two
+legs: in a crash it waits for the rebound, in a rebound the first step is bought at once and the rest every 10 days.)
 Always in: every deposit bought at that close, never sold.
 
 Tax (`tax`%, flat): each calendar year's gains less losses on the sales plus the interest, losses carried 4 years, paid on
@@ -48,12 +51,13 @@ LEG3_DROP = None  # A third leg (None: none, the spec): a close this % below the
 LEG3_EXTRA = 1000.0
 DEPOSITS_AFTER = 'leg2'  # After a leg's last step, a deposit is bought on arrival after leg 2's only ('leg2', the
 # spec), after either leg's ('both': after leg 1 only the deposit, the held-back cash still waits) or after neither ('none').
-LADDER = None  # A price ladder instead of the legs (None: the spec): one step at each of these % below the SMA 200 of
-# the crash's first day, each investing the cash divided by the steps left (weighted by LADDER_WEIGHTS), no rebound or
-# days between steps; deposits after the last step wait for the bear's end.
+LADDER = (25.0, 31.25, 37.5, 43.75, 50.0)  # The spec's price ladder (None: the two legs, the spec before 2026-12-10): one
+# step at each of these % below the SMA 200 of the crash's first day, each investing the cash divided by the steps left
+# (weighted by LADDER_WEIGHTS), no rebound or days between steps.
 LADDER_ANCHOR = 'sma'  # The ladder's levels below the SMA 200 of the crash day ('sma', the spec) or below the highest
 # close of the 252 days up to the crash day ('high').
-LADDER_BUY_AFTER = False  # True: after the ladder's 5th step, each deposit is bought the day it arrives.
+LADDER_BUY_AFTER = True  # After the ladder's last step, each deposit is bought the day it arrives (the spec); False: it waits
+# for the bear's end.
 LADDER_WEIGHTS = None  # None: equal; else one weight a step, each step buying cash * w / (sum of the weights left).
 END_SMA = 'now'  # The bear ends 3% above the SMA 200 of the day ('now', the spec) or of the crash's first day ('crash').
 MIX = 70  # Stock share of the 'mix' line (trend_bear_tests.py).

@@ -123,15 +123,37 @@ Complete Nasdaq S&P 500 pool (`62–151` stocks), outside-funded per signal, no 
 
 *\*The two 4-year periods behind `QQQ` are `2011–14` (only 2 buys) and `2019–22` (19 buys, where 2022 crash entries are cut off mid-crash at Dec 2022 before their 2023–24 rebound; in `2021–26` those same entries earn 41.1% vs. 24.2% QQQ).*
 
+### Multi-year deflationary bear check (2000–02 dot-com bust; `out/dotcom-2000-test.md`)
+
+On point-in-time `sp500-membership.csv` (Yahoo survivors only — **51%** of Jan 2000 members are missing from Yahoo), the exact same 4 buy rules + 18-month exit face a 2.5-year bear market:
+
+| Cohort (18m exit, survivors only) | Buys | Trade ret avg (med) | Win / Beat idx | Held IRR vs idx (edge) |
+|---|---:|---:|---:|---:|
+| 2000–02 Nasdaq (all Yahoo-tagged) | 33 | +11.1% (−19.9%) | 39% / 73% | 6.0% vs −13.2% (+19.2) |
+| 2000–02 Nasdaq pure tech (excl. 5 later NYSE→NQ switchers) | 26 | +3.7% (−29.9%) | 35% / 69% | 2.0% vs −13.4% (+15.4) |
+| — 2001 entries only (sold into 2002–03 trough) | 12 | **−46.1% (−41.2%)** | **0% / 58%** | **−33.4% vs −30.2% (−3.2)** |
+| — 2002 entries only (near bottom) | 10 | +88.0% (+82.9%) | 70% / 70% | 50.9% vs 24.4% (+26.5) |
+| 2000–02 Non-Nasdaq S&P 500 (vs. `SPY`) | 24 | +24.8% (+6.8%) | 62% / 62% | 14.7% vs −0.1% (+14.7) |
+| Full 27-year Nasdaq (2000–26) | 91 | +67.4% (+51.4%) | 64% / 63% | 18.6% vs 5.5% (+13.1) |
+
+- **2001 confirms the fixed-18m risk:** 0 of 12 Nasdaq buys made money at 18 months; a 36-month exit turned 2000–02 Nasdaq positive on median (+32.4% avg / +12.1% med, 58% win) by holding past the Oct 2002 trough.
+- **With 10%–25% added delisted failures (−90% loss each):** 2000–02 Nasdaq 18m held IRR drops from **+6.0%** to **+0.1% / −4.8% / −8.1%** (still ahead of `QQQ`'s −13.5%, but negative in absolute dollars).
+
+### Beta and crash drawdown (`out/dotcom-2000-test.md`)
+
+On the 2007–26 baseline (18m exit):
+- **Nasdaq (57 buys vs. `QQQ`):** realized daily **β = 1.33** (**1.47** in 2008–10; 56% vs. 23% annualized vol). Beta-leveraged `QQQ` explains **+65.6%** of the **+95.7%** average trade return, leaving **+30.1%** excess (pre-survivorship haircut). Open lots hit **−41.1%** unrealized P/L in Nov 2008 (12 lots) and **−44.2%** in Mar 2020 (4 lots).
+- **Non-Nasdaq (172 buys vs. `SPY`):** realized daily **β = 1.61** (**1.70** in 2008–10; 55% vs. 21% vol). Worst open unrealized P/L: **−51.9%** in Nov 2008 (55 lots).
+
 ### Complementarity with `Leaders`
 
 On the same 2007–26 Nasdaq pool, `Leaders` (`research/leaders.spec.md`, 84 buys) and `Comeback` (57 buys) fire in opposite regimes: `Leaders` buys bull-market pullbacks (0 buys in 2008; 11 in 2010; 12 in 2021; 26 in 2025–26), while `Comeback` buys crash turnarounds (30 in 2008–09; 7 in 2020; 12 in 2022–23; 0 in 11 bull years).
 
 ### Survivorship note
 
-`draft-6y-refresh12m.json` uses point-in-time S&P 500 membership, but Yahoo lacks price histories for delisted bankruptcies (e.g., Enron, Lehman, WaMu, BBBY, SVB, First Republic). Stocks down 60% carry higher distress risk than −30% drops; however, at the 18-month exit (+95.7% vs. +49.2% QQQ on Nasdaq; +98.7% vs. +41.4% SPY outside Nasdaq), **24%** of bought Nasdaq stocks (and **29%** outside Nasdaq) would have to go completely to $0 to erase the edge over the index.
+`sp500-membership.csv` uses point-in-time S&P 500 membership, but Yahoo lacks price histories for delisted stocks: **51%** of Jan 2000 members (100 removed in 2000–03), **37%–41%** of 2007–08 members (59 removed in 2008–10, incl. `LEHMQ`, `BSC`, `WAMUQ`, `WB`, `MER`, `CFC`, `MTLQQ`), and **8%–11%** in 2020–22 (incl. `SIVB`, `FRC`, `SBNY`). At the 18-month exit (2007–26), adding **10% / 20% / 25%** synthetic −90% failures cuts Nasdaq held IRR from **53.0%** to **42.3% / 33.4% / 28.7%** (vs. 25.5% `QQQ`) and non-Nasdaq from **43.3%** to **34.8% / 26.4% / 22.3%** (vs. 18.4% `SPY`).
 
 ## Still to test
 
-1. **Historical Nasdaq-100 membership:** Verify against true historical `QQQ` constituents (including delisted names) once available.
+1. **Survivorship-bias-free price data & historical Nasdaq-100 membership:** Re-run `exits_test.py` and `dotcom_2000_test.py` on delisted-inclusive US daily prices (e.g., QuantConnect free cloud AlgoSeek 1998+, Sharadar $39/mo one-shot 1997+, EODHD $19.99/mo, or Norgate Platinum) with historical `QQQ` constituents (`thuningxu/sp500nq100` for 2007+ or Norgate).
 2. **Combined `Leaders` + `Comeback` calendar:** Measure combined yearly cash demand and return when both run on the same `QQQ` pool.

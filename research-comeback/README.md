@@ -9,6 +9,7 @@ This README documents **Phase 1** (the initial 2-beatdown hypothesis from `resea
 - **Parameter simplification:** [`simplify_test.py`](simplify_test.py) (`out/simplify-test.md`), [`simple_variants.py`](simple_variants.py) (`out/simple-variants.md`).
 - **Exit rules & Year-1 / 18m hybrids:** [`exits_test.py`](exits_test.py) (`out/exits-test.md`), [`hybrid_exits_test.py`](hybrid_exits_test.py) (`out/hybrid-exits-test.md`), [`hybrid_exits_18m_test.py`](hybrid_exits_18m_test.py) (`out/hybrid-exits-18m-test.md`).
 - **Repeat cooldown & open positions:** [`cooldown_test.py`](cooldown_test.py) (`out/cooldown-test.md`).
+- **2000–02 dot-com bear, survivorship audit & empirical beta:** [`dotcom_2000_test.py`](dotcom_2000_test.py) (`out/dotcom-2000-test.md`).
 
 ---
 

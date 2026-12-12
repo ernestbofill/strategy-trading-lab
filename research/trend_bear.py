@@ -51,6 +51,8 @@ DEPOSITS_AFTER = 'leg2'  # After a leg's last step, a deposit is bought on arriv
 LADDER = None  # A price ladder instead of the legs (None: the spec): one step at each of these % below the SMA 200 of
 # the crash's first day, each investing the cash divided by the steps left (weighted by LADDER_WEIGHTS), no rebound or
 # days between steps; deposits after the last step wait for the bear's end.
+LADDER_ANCHOR = 'sma'  # The ladder's levels below the SMA 200 of the crash day ('sma', the spec) or below the highest
+# close of the 252 days up to the crash day ('high').
 LADDER_BUY_AFTER = False  # True: after the ladder's 5th step, each deposit is bought the day it arrives.
 LADDER_WEIGHTS = None  # None: equal; else one weight a step, each step buying cash * w / (sum of the weights left).
 END_SMA = 'now'  # The bear ends 3% above the SMA 200 of the day ('now', the spec) or of the crash's first day ('crash').
@@ -182,7 +184,8 @@ def run(days, close, sma, i0, i1, cost, a, mode, log=None):
             if mode == 'rules' and c <= s * (1 - CRASH / 100):
                 state, low, steps_left, next_step, last_step = 'crash', c, STEPS, None, None
                 leg, crash_px, pool, crash_sma, rung = 1, c, None, s, 0
-                while LADDER and rung < len(LADDER) and c <= crash_sma * (1 - LADDER[rung] / 100):  # The crash day's steps.
+                anchor = max(close[max(0, i - 251):i + 1]) if LADDER_ANCHOR == 'high' else s
+                while LADDER and rung < len(LADDER) and c <= anchor * (1 - LADDER[rung] / 100):  # The crash day's steps.
                     w = LADDER_WEIGHTS or [1] * len(LADDER)
                     buy(cash * w[rung] / sum(w[rung:]), i, f'bear step {rung + 1} ({LADDER[rung]:g}% below the SMA)')
                     rung += 1
@@ -198,7 +201,7 @@ def run(days, close, sma, i0, i1, cost, a, mode, log=None):
                 if c <= s * (1 + CHASE / 100):
                     buy(cash, i, 'trend up')
             elif LADDER:
-                while rung < len(LADDER) and c <= crash_sma * (1 - LADDER[rung] / 100):
+                while rung < len(LADDER) and c <= anchor * (1 - LADDER[rung] / 100):
                     w = LADDER_WEIGHTS or [1] * len(LADDER)
                     buy(cash * w[rung] / sum(w[rung:]), i, f'bear step {rung + 1} ({LADDER[rung]:g}% below the SMA)')
                     rung += 1

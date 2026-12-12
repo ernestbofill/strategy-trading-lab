@@ -1061,3 +1061,127 @@ One account, from the first year to today:
 | Turkey | Ladder 25-45, equal, deposits bought | -1.4% | -1.7% | -14,626 | -50% | 13 |
 | Turkey | Ladder, rising | -1.2% | -1.6% | -13,610 | -47% | 11 |
 
+## 16. The ladder measured from the 52-week high
+
+The spec's ladder (25%, 35%, 40%, 45% and 50% below the crash day's SMA 200, deposits after the 5th step bought) against the same ladder measured from the highest close of the 252 days up to the crash day, at 25–50% and at 35–60% (35%, 45%, 50%, 55% and 60%). The crash (25% below the SMA 200) and the bear's end are unchanged. Same markets and costs as section 14.
+
+| Market | Line | Average IRR | After tax | Worst year | Largest fall | Ahead of the spec |
+|---|---|---|---|---|---|---|
+| QQQ | Always in | 13.3% | 13.3% | -42% (2008) | -83% |  |
+| QQQ | Ladder from the SMA, 25-50 (the spec) | 12.5% | 11.9% | -25% (2001) | -66% |  |
+| QQQ | From the high, 25-50 | 12.3% | 11.7% | -34% (2001) | -71% | 2 of 9 |
+| QQQ | From the high, 35-60 | 12.5% | 11.9% | -28% (2001) | -67% | 1 of 9 |
+| DAX | Always in | 7.4% | 7.4% | -44% (2002) | -73% |  |
+| DAX | Ladder from the SMA, 25-50 (the spec) | 10.8% | 10.2% | -9% (2018) | -30% |  |
+| DAX | From the high, 25-50 | 10.8% | 10.1% | -17% (2002) | -40% | 4 of 9 |
+| DAX | From the high, 35-60 | 10.7% | 10.1% | -9% (2018) | -28% | 4 of 9 |
+| SPY | Always in | 10.1% | 10.1% | -37% (2008) | -55% |  |
+| SPY | Ladder from the SMA, 25-50 (the spec) | 11.1% | 10.7% | -16% (2022) | -21% |  |
+| SPY | From the high, 25-50 | 11.0% | 10.6% | -16% (2022) | -28% | 2 of 9 |
+| SPY | From the high, 35-60 | 10.9% | 10.5% | -16% (2022) | -21% | 4 of 9 |
+| Nikkei 225 | Always in | 7.8% | 7.8% | -42% (2008) | -63% |  |
+| Nikkei 225 | Ladder from the SMA, 25-50 (the spec) | 4.9% | 4.6% | -15% (2011) | -34% |  |
+| Nikkei 225 | From the high, 25-50 | 4.7% | 4.4% | -15% (2011) | -38% | 2 of 9 |
+| Nikkei 225 | From the high, 35-60 | 5.2% | 4.9% | -15% (2011) | -34% | 2 of 9 |
+| KOSPI | Always in | 8.2% | 8.2% | -41% (2008) | -55% |  |
+| KOSPI | Ladder from the SMA, 25-50 (the spec) | 8.6% | 8.1% | -14% (2012) | -37% |  |
+| KOSPI | From the high, 25-50 | 9.8% | 9.2% | -14% (2008) | -37% | 4 of 6 |
+| KOSPI | From the high, 35-60 | 8.7% | 8.2% | -14% (2012) | -37% | 1 of 6 |
+| UK | Always in | 6.2% | 6.2% | -46% (2008) | -64% |  |
+| UK | Ladder from the SMA, 25-50 (the spec) | 7.3% | 7.1% | -16% (2000) | -34% |  |
+| UK | From the high, 25-50 | 6.7% | 6.5% | -16% (2000) | -45% | 2 of 9 |
+| UK | From the high, 35-60 | 7.3% | 7.0% | -16% (2000) | -34% | 2 of 9 |
+| France | Always in | 6.5% | 6.5% | -42% (2008) | -61% |  |
+| France | Ladder from the SMA, 25-50 (the spec) | 7.5% | 7.1% | -16% (2016) | -38% |  |
+| France | From the high, 25-50 | 7.6% | 7.2% | -16% (2016) | -46% | 5 of 9 |
+| France | From the high, 35-60 | 7.8% | 7.4% | -16% (2016) | -38% | 6 of 9 |
+| Sweden | Always in | 9.4% | 9.4% | -47% (2008) | -74% |  |
+| Sweden | Ladder from the SMA, 25-50 (the spec) | 9.0% | 8.7% | -25% (2016) | -46% |  |
+| Sweden | From the high, 25-50 | 8.3% | 7.9% | -25% (2008) | -55% | 3 of 9 |
+| Sweden | From the high, 35-60 | 8.5% | 8.1% | -25% (2016) | -49% | 1 of 9 |
+| Europe tech | Always in | 10.2% | 10.2% | -28% (2022) | -40% |  |
+| Europe tech | Ladder from the SMA, 25-50 (the spec) | 5.3% | 4.8% | -18% (2025) | -32% |  |
+| Europe tech | From the high, 25-50 | 6.4% | 5.8% | -18% (2025) | -32% | 3 of 5 |
+| Europe tech | From the high, 35-60 | 5.3% | 4.8% | -18% (2025) | -32% | 0 of 5 |
+| China | Always in | 3.1% | 3.1% | -48% (2008) | -73% |  |
+| China | Ladder from the SMA, 25-50 (the spec) | 5.4% | 4.8% | -25% (2023) | -53% |  |
+| China | From the high, 25-50 | 4.7% | 4.1% | -28% (2008) | -62% | 3 of 6 |
+| China | From the high, 35-60 | 4.7% | 4.2% | -25% (2023) | -59% | 2 of 6 |
+| Brazil | Always in | 6.4% | 6.4% | -55% (2008) | -73% |  |
+| Brazil | Ladder from the SMA, 25-50 (the spec) | 10.9% | 10.1% | -27% (2022) | -54% |  |
+| Brazil | From the high, 25-50 | 8.8% | 8.1% | -34% (2008) | -61% | 1 of 8 |
+| Brazil | From the high, 35-60 | 10.8% | 10.0% | -27% (2022) | -55% | 4 of 8 |
+| India | Always in | 9.7% | 9.7% | -40% (2011) | -53% |  |
+| India | Ladder from the SMA, 25-50 (the spec) | 7.7% | 7.2% | -18% (2011) | -43% |  |
+| India | From the high, 25-50 | 8.5% | 7.9% | -18% (2011) | -37% | 3 of 5 |
+| India | From the high, 35-60 | 6.7% | 6.2% | -18% (2013) | -46% | 0 of 5 |
+| Israel | Always in | 7.0% | 7.0% | -33% (2011) | -42% |  |
+| Israel | Ladder from the SMA, 25-50 (the spec) | 4.5% | 4.4% | -17% (2022) | -29% |  |
+| Israel | From the high, 25-50 | 5.3% | 5.1% | -17% (2022) | -27% | 3 of 5 |
+| Israel | From the high, 35-60 | 4.7% | 4.6% | -17% (2022) | -28% | 3 of 5 |
+| Turkey | Always in | 2.8% | 2.8% | -41% (2018) | -59% |  |
+| Turkey | Ladder from the SMA, 25-50 (the spec) | 0.0% | -0.2% | -25% (2023) | -42% |  |
+| Turkey | From the high, 25-50 | 0.8% | 0.5% | -25% (2023) | -45% | 3 of 5 |
+| Turkey | From the high, 35-60 | -0.3% | -0.5% | -25% (2023) | -42% | 0 of 5 |
+
+One account, from the first year to today:
+
+| Market | Line | IRR | After tax | Profit after tax | Largest fall |
+|---|---|---|---|---|---|
+| QQQ | Always in | 14.1% | 14.1% | 1,687,441 | -83% |
+| QQQ | Ladder from the SMA, 25-50 (the spec) | 11.7% | 10.3% | 865,728 | -66% |
+| QQQ | From the high, 25-50 | 11.6% | 10.2% | 846,333 | -71% |
+| QQQ | From the high, 35-60 | 11.7% | 10.3% | 863,504 | -67% |
+| DAX | Always in | 7.8% | 7.8% | 427,258 | -73% |
+| DAX | Ladder from the SMA, 25-50 (the spec) | 9.7% | 8.3% | 587,134 | -30% |
+| DAX | From the high, 25-50 | 10.0% | 8.6% | 626,635 | -40% |
+| DAX | From the high, 35-60 | 9.6% | 8.2% | 569,987 | -28% |
+| SPY | Always in | 10.7% | 10.7% | 831,500 | -55% |
+| SPY | Ladder from the SMA, 25-50 (the spec) | 9.9% | 8.3% | 565,875 | -21% |
+| SPY | From the high, 25-50 | 9.7% | 8.2% | 546,255 | -28% |
+| SPY | From the high, 35-60 | 9.6% | 8.0% | 525,668 | -21% |
+| Nikkei 225 | Always in | 8.5% | 8.5% | 496,012 | -66% |
+| Nikkei 225 | Ladder from the SMA, 25-50 (the spec) | 5.1% | 4.5% | 182,995 | -34% |
+| Nikkei 225 | From the high, 25-50 | 4.9% | 4.3% | 170,447 | -39% |
+| Nikkei 225 | From the high, 35-60 | 5.4% | 4.6% | 196,006 | -34% |
+| KOSPI | Always in | 8.4% | 8.4% | 187,666 | -55% |
+| KOSPI | Ladder from the SMA, 25-50 (the spec) | 9.5% | 9.0% | 221,169 | -39% |
+| KOSPI | From the high, 25-50 | 10.6% | 9.9% | 265,573 | -39% |
+| KOSPI | From the high, 35-60 | 9.7% | 9.1% | 226,781 | -39% |
+| UK | Always in | 5.9% | 5.9% | 258,048 | -64% |
+| UK | Ladder from the SMA, 25-50 (the spec) | 4.8% | 4.0% | 158,204 | -35% |
+| UK | From the high, 25-50 | 4.5% | 3.8% | 144,701 | -45% |
+| UK | From the high, 35-60 | 4.6% | 3.8% | 147,558 | -35% |
+| France | Always in | 6.1% | 6.1% | 271,337 | -61% |
+| France | Ladder from the SMA, 25-50 (the spec) | 4.6% | 3.4% | 130,304 | -39% |
+| France | From the high, 25-50 | 4.9% | 3.6% | 142,984 | -46% |
+| France | From the high, 35-60 | 4.9% | 3.5% | 140,862 | -38% |
+| Sweden | Always in | 8.1% | 8.1% | 459,526 | -74% |
+| Sweden | Ladder from the SMA, 25-50 (the spec) | 5.2% | 3.9% | 163,996 | -47% |
+| Sweden | From the high, 25-50 | 5.0% | 3.8% | 154,657 | -55% |
+| Sweden | From the high, 35-60 | 4.8% | 3.6% | 144,226 | -49% |
+| Europe tech | Always in | 10.7% | 10.7% | 214,339 | -40% |
+| Europe tech | Ladder from the SMA, 25-50 (the spec) | 4.6% | 3.2% | 42,281 | -33% |
+| Europe tech | From the high, 25-50 | 5.9% | 4.2% | 59,297 | -33% |
+| Europe tech | From the high, 35-60 | 4.6% | 3.2% | 42,232 | -33% |
+| China | Always in | 1.1% | 1.1% | 16,664 | -73% |
+| China | Ladder from the SMA, 25-50 (the spec) | 4.7% | 4.1% | 81,372 | -53% |
+| China | From the high, 25-50 | 4.5% | 3.9% | 75,459 | -62% |
+| China | From the high, 35-60 | 4.5% | 4.0% | 76,372 | -59% |
+| Brazil | Always in | 5.3% | 5.3% | 161,069 | -77% |
+| Brazil | Ladder from the SMA, 25-50 (the spec) | 7.3% | 4.9% | 204,479 | -59% |
+| Brazil | From the high, 25-50 | 5.4% | 3.6% | 125,031 | -63% |
+| Brazil | From the high, 35-60 | 7.2% | 4.8% | 199,186 | -58% |
+| India | Always in | 7.3% | 7.3% | 101,354 | -53% |
+| India | Ladder from the SMA, 25-50 (the spec) | 6.4% | 5.2% | 65,192 | -43% |
+| India | From the high, 25-50 | 6.9% | 5.6% | 73,183 | -37% |
+| India | From the high, 35-60 | 5.7% | 4.6% | 55,291 | -46% |
+| Israel | Always in | 9.1% | 9.1% | 139,618 | -42% |
+| Israel | Ladder from the SMA, 25-50 (the spec) | 7.5% | 7.4% | 102,930 | -33% |
+| Israel | From the high, 25-50 | 8.0% | 7.9% | 114,232 | -31% |
+| Israel | From the high, 35-60 | 7.6% | 7.5% | 105,515 | -32% |
+| Turkey | Always in | 0.1% | 0.1% | 831 | -72% |
+| Turkey | Ladder from the SMA, 25-50 (the spec) | -1.1% | -1.5% | -13,072 | -47% |
+| Turkey | From the high, 25-50 | -1.1% | -1.5% | -12,480 | -50% |
+| Turkey | From the high, 35-60 | -1.4% | -1.8% | -15,108 | -49% |
+

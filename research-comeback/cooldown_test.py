@@ -1,12 +1,12 @@
 """Repeat-cooldown study for Comeback v2.
 
-Tests dropping or shortening the 1-year repeat cooldown (repeat_cooldown_days = 365 cal days)
+Tests dropping or shortening the 1-year repeat cooldown (repeat_cooldown_days = 252 trading days)
 on the settled Comeback v2 spec (18-month default exit, plus 12m/24m check):
   - No cooldown (0d — every fresh False->True signal transition)
-  - 30d, 60d, 90d, 180d cooldowns
-  - 365d (1 year — current spec default)
-  - While open (548d — 1 open position per stock at a time)
-  - 0d / 30d with max 2 or 4 buys per stock per 365 days
+  - 21d (~1m), 42d (~2m), 63d (~3m), 126d (~6m) trading-day cooldowns
+  - 252 trading days (1 year — current spec default)
+  - Until sell (while open — 1 open position per stock at a time)
+  - 0d / 21d with max 2 or 4 buys per stock per 252 trading days
 
 Also inspects:
   - Marginal performance of the EXTRA repeat buys alone (vs the baseline first-in-year buys)
@@ -76,10 +76,11 @@ def open_pos_stats(entries, bench: str, hold_days: int) -> dict:
 def get_v2_entries_cooldown(
     annual_pools: dict[int, list[str]],
     bench: str,
-    cooldown_cal_days: int,
+    cooldown_tr_days: int | None,  # None = until open 18m position sells
     max_per_year: int | None = None,
+    exit_cal_days: int = 548,
 ) -> list[tuple[str, int, dt.date, dt.date, float]]:
-    """Return Comeback v2 entries under a given calendar-day cooldown and optional 365d cap."""
+    """Return Comeback v2 entries under a given trading-day cooldown (or until-sell) and optional 252-trading-day cap."""
     reg = get_index_regime(bench)
     sym_years: dict[str, set[int]] = defaultdict(set)
     for yr in range(2007, 2027):
@@ -100,11 +101,15 @@ def get_v2_entries_cooldown(
         if pre.dates[0] > warm + dt.timedelta(days=7) or pre.dates[end_idx - 1] < start:
             continue
         start_idx = bisect.bisect_left(pre.dates, start, 0, end_idx)
-        recent_fills: list[dt.date] = []
+        recent_fill_idxs: list[int] = []
+        open_fill_dates: list[dt.date] = []
         prev_sig = False
 
         for i in range(start_idx, end_idx - 1):
             today = pre.dates[i]
+            # Close any open lots whose 18m hold matured on or before today
+            open_fill_dates = [fd for fd in open_fill_dates if (today - fd).days < exit_cal_days]
+
             if i + 1 < 252 or today.year not in yrs:
                 prev_sig = False
                 continue
@@ -118,14 +123,18 @@ def get_v2_entries_cooldown(
             prev_sig = sig
             if not new_buy or not passes_regime(reg, today, 'idx_dd15_90d'):
                 continue
-            fb = pre.bars[i + 1]
-            if cooldown_cal_days > 0 and recent_fills and (fb.date - recent_fills[-1]).days < cooldown_cal_days:
+            if cooldown_tr_days is None:
+                if open_fill_dates:
+                    continue
+            elif cooldown_tr_days > 0 and recent_fill_idxs and (i - recent_fill_idxs[-1]) < cooldown_tr_days:
                 continue
             if max_per_year is not None:
-                in_yr = [d for d in recent_fills if (fb.date - d).days < 365]
+                in_yr = [fi for fi in recent_fill_idxs if (i - fi) < 252]
                 if len(in_yr) >= max_per_year:
                     continue
-            recent_fills.append(fb.date)
+            fb = pre.bars[i + 1]
+            recent_fill_idxs.append(i + 1)
+            open_fill_dates.append(fb.date)
             entries.append((sym, i + 1, today, fb.date, fb.open))
     return sorted(entries, key=lambda x: (x[3], x[0]))
 
@@ -140,15 +149,15 @@ def max_buys_same_stock_yr(entries) -> tuple[int, str]:
 
 COOLDOWNS = [
     ('No cooldown (0d)', 0, None),
-    ('30 days (1m)', 30, None),
-    ('60 days (2m)', 60, None),
-    ('90 days (3m)', 90, None),
-    ('180 days (6m)', 180, None),
-    ('365 days (1y — spec default)', 365, None),
-    ('548 days (while 18m trade open)', 548, None),
-    ('0d, max 2 buys / stock / yr', 0, 2),
-    ('30d, max 2 buys / stock / yr', 30, 2),
-    ('30d, max 4 buys / stock / yr', 30, 4),
+    ('21 trading days (~1m)', 21, None),
+    ('42 trading days (~2m)', 42, None),
+    ('63 trading days (~3m)', 63, None),
+    ('126 trading days (~6m)', 126, None),
+    ('252 trading days (1y — spec default)', 252, None),
+    ('Until sell (while 18m trade open)', None, None),
+    ('0d, max 2 buys / stock / 252d', 0, 2),
+    ('21d, max 2 buys / stock / 252d', 21, 2),
+    ('21d, max 4 buys / stock / 252d', 21, 4),
 ]
 
 
@@ -167,7 +176,7 @@ def main() -> None:
         ('Nasdaq S&P 500 (2007–26, vs. QQQ)', nq_by_yr, 'QQQ'),
         ('Non-Nasdaq S&P 500 — Out of Sample (2007–26, vs. SPY)', sp_by_yr, 'SPY'),
     ]:
-        base_entries = get_v2_entries_cooldown(pools, bench, 365, None)
+        base_entries = get_v2_entries_cooldown(pools, bench, 252, None)
         base_keys = {(sym, fd) for sym, _, _, fd, _ in base_entries}
 
         rows = []
@@ -190,7 +199,7 @@ def main() -> None:
                 f"{pct(r['rot_irr'])} vs {pct(r['b_hold_irr'])} ({pts(r['rot_irr'], r['b_hold_irr'])})",
             ])
 
-            if cd < 365:
+            if cd is not None and cd < 252:
                 extras = [e for e in entries if (e[0], e[3]) not in base_keys]
                 if extras:
                     re = eval_exit_rule(extras, bench, 'time_days', 548)
@@ -206,7 +215,7 @@ def main() -> None:
         # Also add baseline row to marginal table for direct comparison
         rb = eval_exit_rule(base_entries, bench, 'time_days', 548)
         extra_rows.insert(0, [
-            'Baseline buys only (365d spec)',
+            'Baseline buys only (252d spec)',
             str(len(base_entries)),
             f"{pct(rb['mean_ret'], True)} / {pct(rb['med_ret'], True)}",
             f"{rb['win']*100:.0f}% / {rb['beat']*100:.0f}%",
@@ -239,10 +248,10 @@ def main() -> None:
             extra_rows,
         )
 
-        # Quick 12m / 18m / 24m check comparing 0d vs 365d
+        # Quick 12m / 18m / 24m check comparing 0d vs 252d
         h_rows = []
         for hlabel, hdays in [('12 months', 365), ('18 months', 548), ('24 months', 730)]:
-            for clabel in ['No cooldown (0d)', '30 days (1m)', '365 days (1y — spec default)']:
+            for clabel in ['No cooldown (0d)', '21 trading days (~1m)', '252 trading days (1y — spec default)']:
                 ents = entries_by_label[clabel]
                 rh = eval_exit_rule(ents, bench, 'time_days', hdays)
                 h_rows.append([
@@ -262,9 +271,9 @@ def main() -> None:
         # Open positions summary (18m exit) for key cooldowns
         op_rows = []
         for clabel in [
-            '365 days (1y — spec default)',
-            '548 days (while 18m trade open)',
-            '30d, max 2 buys / stock / yr',
+            '252 trading days (1y — spec default)',
+            'Until sell (while 18m trade open)',
+            '21d, max 2 buys / stock / 252d',
             'No cooldown (0d)',
         ]:
             ents = entries_by_label[clabel]
@@ -288,8 +297,8 @@ def main() -> None:
         top_syrs = Counter((sym, fd.year) for sym, _, _, fd, _ in e0).most_common(8)
         top_str = ', '.join(f'`{s}` {y} ({n}×)' for (s, y), n in top_syrs)
         yr_counts_0 = Counter(fd.year for _, _, _, fd, _ in e0)
-        yr_counts_365 = Counter(fd.year for _, _, _, fd, _ in base_entries)
-        yr_str = ', '.join(f'{y}: {yr_counts_0[y]} (vs {yr_counts_365[y]})' for y in sorted(yr_counts_0))
+        yr_counts_252 = Counter(fd.year for _, _, _, fd, _ in base_entries)
+        yr_str = ', '.join(f'{y}: {yr_counts_0[y]} (vs {yr_counts_252[y]})' for y in sorted(yr_counts_0))
 
         print(f'\n=== {uname} ===\n{tbl}\n\n--- Open Positions (18m exit) ---\n{tbl_op}\n', flush=True)
         sections.append(

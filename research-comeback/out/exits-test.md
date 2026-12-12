@@ -2,11 +2,11 @@
 
 
 
-Buy rule: `comeback.spec.md` (`QQQ −15% 90d` + `stock −60% today` + `≥ +10% off 90d low` + `vol5/vol50 ≥ 1.2`, 1 buy/stock/year, \$200/trade). 0.2% cost on buy and on sell, no idle cash counted, no tax (20% Spanish tax shown separately in the rotate-to-index column).
+Buy rule: `comeback.spec.md` (`QQQ −15% 90d` + `stock −60% today` + `≥ +10% off 90d low` + `vol5/vol50 ≥ 1.2`, 1 buy/stock/year, $200/trade). 0.2% cost on buy and on sell, no idle cash counted, no tax (20% Spanish tax shown separately in the rotate-to-index column).
 
 ## Nasdaq S&P 500 (57 buys, 2007–26, vs. QQQ)
 
-Invested: **\$11,400** (57 × \$200). Same buys into QQQ held to end: **\$157,087** (**19.0%**).
+Invested: **$11,400** (57 × $200). Same buys into QQQ held to end: **$157,087** (**19.0%**).
 
 | Exit rule | Hold avg (med) | Trade ret mean/med | Win / Beat idx | Held IRR vs QQQ (edge) | Trade profit ($200/buy) | 20y IRR if rotate→QQQ | 20y end val (idx=$157,087) | After 20% tax |
 |---|---|---|---|---|---|---|---|---|
@@ -34,7 +34,7 @@ Invested: **\$11,400** (57 × \$200). Same buys into QQQ held to end: **\$157,08
 
 ## Non-Nasdaq S&P 500 — Out of Sample (172 buys, 2007–26, vs. SPY)
 
-Invested: **\$34,400** (172 × \$200). Same buys into SPY held to end: **\$290,300** (**14.4%**).
+Invested: **$34,400** (172 × $200). Same buys into SPY held to end: **$290,300** (**14.4%**).
 
 | Exit rule | Hold avg (med) | Trade ret mean/med | Win / Beat idx | Held IRR vs SPY (edge) | Trade profit ($200/buy) | 20y IRR if rotate→SPY | 20y end val (idx=$290,300) | After 20% tax |
 |---|---|---|---|---|---|---|---|---|
@@ -48,14 +48,14 @@ Invested: **\$34,400** (172 × \$200). Same buys into SPY held to end: **\$290,3
 | ≥ 6m & −10% below high since buy | 6.6m (6m) | +33.7% / +23.5% | 70% / 60% | 43.4% vs 16.1% (+27.3) | $11,590 | 15.4% (+1.0) | $337,948 | 15.0% |
 | ≥ 6m & −15% below high since buy | 8.1m (6m) | +39.9% / +26.9% | 70% / 62% | 39.4% vs 16.1% (+23.4) | $13,713 | 15.5% (+1.1) | $343,098 | 15.0% |
 | ≥ 6m & −20% below high since buy | 10.4m (6m) | +48.2% / +29.4% | 71% / 62% | 33.4% vs 14.9% (+18.5) | $16,576 | 15.6% (+1.2) | $349,129 | 15.1% |
-| ≥ 6m & −25% below high since buy | 15.9m (8m) | +77.9% / +28.5% | 71% / 59% | 27.9% vs 14.4% (+13.5) | $26,787 | 15.9% (+1.5) | $364,302 | 15.3% |
+| ≥ 6m & −25% below high since buy | 15.9m (8m) | +77.8% / +28.5% | 71% / 58% | 27.9% vs 14.4% (+13.5) | $26,779 | 15.9% (+1.5) | $364,261 | 15.3% |
 | ≥ 6m & −20% below high, max 2y | 10.0m (6m) | +48.8% / +29.4% | 71% / 62% | 36.6% vs 15.9% (+20.6) | $16,790 | 15.6% (+1.3) | $350,710 | 15.1% |
 | Close ≤ SMA 90 (raw, from day 1) | 0.2m (0m) | +0.7% / -0.5% | 49% / 48% | 53.2% vs 8.0% (+45.2) | $236 | 14.4% (+0.0) | $290,870 | 14.3% |
 | Close ≤ SMA 90 (after ≥ 6m) | 8.5m (7m) | +48.8% / +31.9% | 74% / 65% | 44.2% vs 18.5% (+25.6) | $16,772 | 15.6% (+1.2) | $348,873 | 15.1% |
 | Close ≤ SMA 90 (after reclaiming SMA 90) | 3.6m (3m) | +18.0% / +14.1% | 69% / 62% | 24.0% vs 7.5% (+16.5) | $6,193 | 14.8% (+0.5) | $312,015 | 14.6% |
 | Close ≤ SMA 90 (reclaim, max 2y) | 3.6m (3m) | +18.0% / +14.1% | 69% / 62% | 24.0% vs 7.5% (+16.5) | $6,193 | 14.8% (+0.5) | $312,015 | 14.6% |
-| Close ≤ SMA 120 (raw, from day 1) | 0.2m (0m) | +0.5% / -0.5% | 49% / 48% | – vs 5.8% (–) | $173 | 14.4% (+0.0) | $290,500 | 14.3% |
+| Close ≤ SMA 120 (raw, from day 1) | 0.2m (0m) | +0.5% / -0.5% | 49% / 48% | – vs 5.8% (–) | $173 | 14.4% (+0.0) | $290,499 | 14.3% |
 | Close ≤ SMA 120 (after ≥ 6m) | 9.3m (7m) | +52.8% / +30.6% | 72% / 62% | 43.0% vs 18.4% (+24.7) | $18,171 | 15.7% (+1.3) | $354,172 | 15.2% |
 | Close ≤ SMA 120 (after reclaiming SMA 120) | 5.3m (4m) | +31.1% / +21.8% | 72% / 63% | 44.7% vs 11.2% (+33.6) | $10,692 | 15.4% (+1.1) | $340,280 | 15.1% |
 | Close ≤ SMA 120 (reclaim, max 2y) | 5.3m (4m) | +31.2% / +21.8% | 72% / 63% | 45.0% vs 11.2% (+33.9) | $10,738 | 15.4% (+1.1) | $340,613 | 15.1% |
-| Close ≤ SMA 200 (after ≥ 6m) | 9.3m (6m) | +48.4% / +26.3% | 70% / 62% | 37.7% vs 15.1% (+22.6) | $16,640 | 15.8% (+1.4) | $357,302 | 15.2% |
+| Close ≤ SMA 200 (after ≥ 6m) | 9.3m (6m) | +48.4% / +26.3% | 70% / 62% | 37.7% vs 15.1% (+22.6) | $16,640 | 15.8% (+1.4) | $357,301 | 15.2% |

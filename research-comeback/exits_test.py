@@ -59,7 +59,7 @@ def get_v2_entries(annual_pools: dict[int, list[str]], bench: str) -> list[tuple
         if pre.dates[0] > warm + dt.timedelta(days=7) or pre.dates[end_idx - 1] < start:
             continue
         start_idx = bisect.bisect_left(pre.dates, start, 0, end_idx)
-        last_fill: dt.date | None = None
+        last_fill_i = -10**9
         prev_sig = False
 
         for i in range(start_idx, end_idx - 1):
@@ -77,10 +77,10 @@ def get_v2_entries(annual_pools: dict[int, list[str]], bench: str) -> list[tuple
             prev_sig = sig
             if not new_buy or not passes_regime(reg, today, 'idx_dd15_90d'):
                 continue
-            fb = pre.bars[i + 1]
-            if last_fill is not None and (fb.date - last_fill).days < 365:
+            if (i - last_fill_i) < 252:
                 continue
-            last_fill = fb.date
+            fb = pre.bars[i + 1]
+            last_fill_i = i + 1
             entries.append((sym, i + 1, today, fb.date, fb.open))
     return sorted(entries, key=lambda x: (x[3], x[0]))
 

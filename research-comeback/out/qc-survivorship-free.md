@@ -28,6 +28,7 @@ Exact `comeback.spec.md` rules:
 | **Non-Nasdaq 2007–26** | **QC `US_TOP500_NON_NASDAQ`** | **240 (5)** | **+73.0% / +64.3%** | **+34.0%** | **84% / 69%** | **40.7% vs 18.1% (+22.6)** |
 | **Official `SPY` 2010–26** | **QC `SPY_ETF`** | **108 (7)** | **+106.9% / +89.3%** | **+57.3%** | **80% / 60%** | **41.5% vs 29.7% (+11.8)** |
 | **Official `SPY` 2020–26** | **QC `SPY_ETF`** | **93 (6)** | **+121.5% / +94.5%** | **+61.6%** | **84% / 63%** | **87.3% vs 44.5% (+42.8)** |
+| **2008–09 GFC (zero Morningstar)** | **QC `GFC_2008_COARSE`** | **302 (17)** | **+55.4% / +45.0%** | **+22.1%** | **72% / 64%** | **32.3% vs 14.1% (+18.2)** |
 | **Non-Nasdaq 2000–26 (27y)** | **QC `US_TOP500_NON_NASDAQ`** | **332 (7)** | **+58.7% / +50.0%** | **+24.7%** | **75% / 64%** | **21.0% vs 9.9% (+11.2)** |
 
 *\*On `QQQ_AND_SPY` (2010–26), total dollar profit beat `QQQ` (`+$2,305` vs `+$1,969` on 17 × `$200` buys; +67.8% avg / +61.9% med vs +57.9% `QQQ`), and every 2020–26 crash year (`2020`, `2022`, `2025`) beat `QQQ` (+7.6 pts IRR). The full-period XIRR trailed (`24.5%` vs `29.2%`) solely because the very first trade in `2011` (`−58.3%`) sits 9–14 years earlier than the 13 `2020–25` winners and dominates multi-decade XIRR discounting.*
@@ -40,7 +41,8 @@ Exact `comeback.spec.md` rules:
    - Restricting `QQQ` to stocks **also in `SPY`** (`QQQ_AND_SPY`, 70–87 stocks, 17 buys) removed the non-S&P-500 2021-bubble IPOs and foreign ADRs: median return jumped from **+17.0% → +61.9%**, average trade jumped from **+38.7% → +67.8%** (beating `QQQ`'s +57.9%), and **2020–26** flipped from **−3.5 pts → +7.6 pts** (`2020` +8.2, `2022` +4.8, `2025` +20.9). However, with only **17 buys in 17 years**, a single `2011` loser (`−58.3%`) still pulled full-window XIRR to −4.7 pts, showing the concentration risk of a tiny ~80-stock Nasdaq pool vs. the 500-stock `SPY_ETF` pool.
 3. **2008 alone carried almost the entire 20-year `NASDAQ_TOP100` edge:** On `NASDAQ_TOP100` (2000–26, 195 buys), 2007–26 beat `QQQ` by **+20.1 pts/yr** (49.2% vs. 29.1%)—but **2008** (26 buys, 100% win, 85% beat, +28.7 pts) accounted for virtually all of it.
 4. **2000–02 dot-com survivorship bias was severe on Nasdaq, much milder outside Nasdaq:** On `NASDAQ_TOP100`, 2000–02 expanded from 33 → **125 buys**, cutting 18m IRR from +6.0% → **−4.7%** (vs. −13.2% `QQQ`; 2001: −60.7% avg, **2% win**; peak **82 lots / $16,400**, **−57.8% MTM**; 36m barely broke even at +0.8% IRR / −32.3% med). On `US_TOP500_NON_NASDAQ`, 2000–02 stayed solidly positive (**10.1% vs. −0.9% `SPY`, +11.0 pts** across 86 buys).
-5. **Broad non-Nasdaq (`US_TOP500_NON_NASDAQ`, 2000–26, 332 buys) reinforced `SPY_ETF`'s long-term edge:** **21.0% vs. 9.9% `SPY` (+11.2 pts/yr, +50.0% med)** across all 27 years (2007–26: **+22.6 pts**). *(Morningstar caveat: Morningstar dropped fundamental rows for some pre-2010 delisted firms such as `BSC`, so a handful of 2008 financial wipeouts beyond `NCC` −79.8% may be missing from `US_TOP500_NON_NASDAQ`. `SPY_ETF`, `QQQ_ETF`, and `QQQ_AND_SPY` do not use Morningstar fundamentals and have zero such gap.)*
+5. **Broad non-Nasdaq (`US_TOP500_NON_NASDAQ`, 2000–26, 332 buys) reinforced `SPY_ETF`'s long-term edge:** **21.0% vs. 9.9% `SPY` (+11.2 pts/yr, +50.0% med)** across all 27 years (2007–26: **+22.6 pts**).
+6. **Closed the pre-2010 Morningstar gap (`GFC_2008_COARSE`, zero Morningstar filter) — edge survived every 2008 bank failure:** Our coarse dollar-volume audit confirmed Morningstar dropped fundamental rows for **11 of 14** iconic 2008 failures (`LEH`, `BSC`, `WM`, `WB`, `MER`, `CFC`, `GM`, `FNM`, `FRE`, `CIT`, `ABK`) even though every single one ranked organically in the Jan 1, 2008 `top500`. After absorbing **all 17 delistings** (incl. `LEH` −99.5%, `WM` −98.9%, `NT` −97.3%, `CC` −94.2%, `GM` −93.3%, `NCC` −79.8%, `SOV` −70.1%, `WB` −63.4%, `MER` −57.9%) plus `CIT` (−95.9%), `AIG` (−94.1%), `FNM` (−92.6%), `FRE` (−90.9%), and `ABK` (−87.9%), the 2008–09 GFC edge took only a **23% haircut** from Run 2's +23.5 pts down to **+18.2 pts/yr** (**32.3% vs. 14.1% `SPY`** across 302 buys, +55.4% avg / +45.0% med, 72% win / 64% beat; **+18.0 pts** with `$0` delisting floor; **Rotate → `SPY` 16.2% vs. 11.1%, +5.1 pts/yr after 20% tax**). Nearly all total wipeouts were Financials, directly reinforcing the case for a 25%–30% sector cap.
 
 ---
 
@@ -257,3 +259,66 @@ Delisted before 18m (7 of 108): `CHK` (`2018-12-31 -> 2020-07-18`, −97.3%), `C
 | 2020 | 4 (0) | +120.7% / +107.6% | +105.0% | 100% / 50% | 69.4% vs 61.2% (+8.2) |
 | 2022 | 8 (0) | +54.7% / −11.2% | +43.1% | 50% / 25% | 30.8% vs 26.1% (+4.8) |
 | 2025 | 1 (0) | +90.0% / +90.0% | +55.3% | 100% / 100% | 57.2% vs 36.3% (+20.9) |
+
+---
+
+## Run 6: `GFC_2008_COARSE` vs. `SPY` (2008–09 Financials Audit, Zero Morningstar Filter)
+
+- Backtest ID: `1da6eadf9ea0ca9a2689fd13b679e1b3` (9,463,507 data points, 136.3s; window `2007-01-02` to `2011-12-31`)
+- Pool sizes: `500–502` top US stocks by AlgoSeek coarse dollar volume (`price ≥ $5`, ETFs excluded, **zero** Morningstar `has_fundamental_data` filter) refreshed every Jan 1 (2007–2011)
+- Total buys: **324** (302 in 2008–09 GFC) | 18m active days: `995 / 1,009` (99%) | Peak 18m open: **287 lots ($57,400 on `2009-07-22`)** | Worst open MTM: **−50.0% (179 lots on `2008-11-20`)**
+
+### Key Windows & Exit Horizon Comparison
+
+| Window / Exit | Buys (delisted) | Trade avg / med | Bench avg | Win / Beat | Held IRR vs Bench (edge) |
+|---|---:|---:|---:|---:|---:|
+| **2008–09 GFC @ 18m (default)** | **302 (17 delist / 7 ≤−70%)** | **+55.4% / +45.0%** | **+22.1%** | **72% / 64%** | **32.3% vs 14.1% (+18.2)** |
+| 2008–09 GFC @ 18m ($0 floor on ≤−70%) | 302 (17 delist / 7 ≤−70%) | +55.2% / +45.0% | +22.1% | 72% / 64% | 32.1% vs 14.1% (+18.0) |
+| Full 2008–11 @ 12m | 324 (13 delist / 7 ≤−70%) | +34.9% / +33.3% | +13.6% | 67% / 62% | 33.6% vs 13.4% (+20.1) |
+| Full 2008–11 @ 18m | 324 (17 delist / 7 ≤−70%) | +50.0% / +40.2% | +21.1% | 69% / 61% | 31.3% vs 14.1% (+17.2) |
+| Full 2008–11 @ 24m | 324 (21 delist / 8 ≤−70%) | +64.3% / +48.4% | +29.3% | 66% / 57% | 28.8% vs 14.4% (+14.4) |
+| Full 2008–11 @ 36m | 324 (34 delist / 12 ≤−70%) | +58.2% / +35.3% | +33.3% | 63% / 50% | 17.8% vs 11.2% (+6.7) |
+
+### By Entry Year (18m exit)
+
+| Year | Buys (delisted) | Trade avg / med | Bench avg | Win / Beat | Held IRR vs Bench (edge) |
+|---|---:|---:|---:|---:|---:|
+| 2008 | 216 (16 delist / 7 ≤−70%) | +39.7% / +29.7% | +13.4% | 66% / 60% | 23.8% vs 8.7% (+15.0) |
+| 2009 | 86 (1 delist / 0 ≤−70%) | +94.7% / +85.1% | +44.2% | 88% / 76% | 56.4% vs 27.7% (+28.7) |
+| 2010 | 3 (0) | −60.1% / −45.3% | +20.6% | 0% / 0% | −43.6% vs 13.4% (−57.0) |
+| 2011 | 19 (0) | −18.4% / −21.2% | +5.3% | 21% / 16% | −55.9% vs 22.5% (−78.3) |
+
+### Rotate → `SPY` Compounding (Pre-Tax & After 20% Tax, Held to `2011-12-31`)
+
+| Exit | Buys | Rotate pre-tax IRR (end $) | Rotate after-20% tax IRR (end $) | SPY held-to-end IRR (end $) | Edge pre / tax |
+|---|---:|---:|---:|---:|---:|
+| **2008–09 GFC @ 18m** | **302** | **19.6% ($106,592)** | **16.2% ($97,296)** | **11.1% ($84,440)** | **+8.4 / +5.1** |
+| 2008–09 GFC @ 18m ($0 floor) | 302 | 19.5% ($106,390) | 16.1% ($97,094) | 11.1% ($84,440) | +8.4 / +5.0 |
+| Full run @ 12m | 324 | 17.1% ($104,513) | 14.3% ($96,861) | 11.2% ($89,157) | +6.0 / +3.1 |
+| Full run @ 18m | 324 | 19.1% ($109,931) | 15.7% ($100,634) | 11.2% ($89,157) | +7.9 / +4.5 |
+| Full run @ 24m | 324 | 19.8% ($111,974) | 16.0% ($101,530) | 11.2% ($89,157) | +8.6 / +4.8 |
+| Full run @ 36m | 324 | 17.4% ($105,133) | 15.1% ($99,122) | 11.2% ($89,157) | +6.2 / +3.9 |
+
+### 2008 Financials & Distressed Coarse Audit
+
+Every iconic 2008 failure below ranked organically in the Jan 1, 2008 `top500` by coarse dollar volume; **11 of 14** had `has_fundamental_data == False` in Morningstar:
+
+| Ticker | Jan 2008 coarse rank | Morningstar fund? | 2008–09 trade (18m vs. SPY) |
+|---|---|---|---|
+| `LEH` | `$405M/d` (`top500`) | **NO** | `2008-06-16 -> 2008-09-18` DELISTED **−99.5%** (SPY −14.1%) |
+| `WM` | `$389M/d` (`top500`) | **NO** | `2008-01-23 -> 2008-09-27` DELISTED **−98.9%** (SPY −3.4%) |
+| `CIT` | `$80M/d` (`top500`) | **NO** | `2008-01-28 -> 2009-07-30` TIME_548D **−95.9%** (SPY −23.4%) |
+| `AIG` | `$562M/d` (`top500`) | Yes | `2008-07-17 -> 2010-01-20` TIME_548D **−94.1%** (SPY −5.6%) |
+| `GM` | `$296M/d` (`top500`) | **NO** | `2008-09-15 -> 2009-06-02` DELISTED **−93.3%** (SPY −20.8%) |
+| `FNM` | `$314M/d` (`top500`) | **NO** | `2008-03-12 -> 2009-09-14` TIME_548D **−92.6%** (SPY −19.2%) |
+| `FRE` | `$205M/d` (`top500`) | **NO** | `2008-03-12 -> 2009-09-14` TIME_548D **−90.9%** (SPY −19.2%) |
+| `ABK` | `$102M/d` (`top500`) | **NO** | `2008-01-23 -> 2009-07-27` TIME_548D **−87.9%** (SPY −20.4%) |
+| `NCC` | `$96M/d` (`top500`) | Yes | `2008-03-19 -> 2009-01-01` DELISTED **−79.8%** (SPY −31.3%) |
+| `WB` | `$536M/d` (`top500`) | **NO** | `2008-07-09 -> 2009-01-01` DELISTED **−63.4%** (SPY −28.4%) |
+| `MBI` | `$178M/d` (`top500`) | Yes | `2008-01-23 -> 2009-07-27` TIME_548D **−63.1%** (SPY −20.4%) |
+| `MER` | `$669M/d` (`top500`) | **NO** | `2008-07-17 -> 2009-01-01` DELISTED **−57.9%** (SPY −27.1%) |
+| `CFC` | `$190M/d` (`top500`) | **NO** | `2008-05-06 -> 2008-07-01` DELISTED **−16.5%** (SPY −8.6%) |
+| `BSC` | `$215M/d` (`top500`) | **NO** | `2008-03-19 -> 2008-05-31` DELISTED **+33.5%** (SPY +4.5%) |
+
+Additional organic delistings caught in `top500` (not in audit list): `NT` (−97.3%), `CC` (−94.2%), `SOV` (−70.1%), `ALD` (−14.2%), `CTX` (−11.1%), `UBB` (+14.9%), `ESV` (+50.1%), `JAVA` (+57.1%), `PCZ` (+79.2%).
+

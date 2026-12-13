@@ -10,7 +10,7 @@ Compared with the local Yahoo proxy (`leaders-review.md`: Nasdaq-listed S&P 500,
 |---|---|---|---|---|---|---|---|
 | Local proxy, 2007–26 | 77 | +20.1% vs +16.0% (+4.0) | +17.5% vs +17.5% (+0.0) | 1.34 / +5.7% | −60.8% vs −53.4% | −47.4% (2008) | +2.7 |
 | **`QQQ_ETF`, 2010–26** | **89** | **+22.1% vs +18.4% (+3.7)** | **+19.2% vs +19.2% (+0.0)** | **1.38 / +2.2%** | **−60.6% vs −35.3%** | **−56.0% (2022)** | **+1.9** |
-| `QQQ_AND_SPY` | pending | | | | | | |
+| **`QQQ_AND_SPY`, 2010–26** | **51** | **+25.4% vs +18.8% (+6.5)** | **+19.9% vs +19.2% (+0.7)** | **1.40 / +5.1%** | **−57.2% vs −35.4%** | **−52.8% (2022)** | **+4.2** |
 | `SPY_ETF` | pending | | | | | | |
 
 ## Findings, `QQQ_ETF`
@@ -21,6 +21,15 @@ Compared with the local Yahoo proxy (`leaders-review.md`: Nasdaq-listed S&P 500,
 4. **The threshold isn't fragile here.** The edge rises with the threshold (+2.7, +2.0, +3.7, +4.0 for +50% to +80%), so +70% is not a lone peak. Rebuying only after a sale gives +3.1.
 5. **One stock.** `NVDA` makes 45% of the profit. Without it the edge is +1.9; without the 3 best trades, +2.1.
 6. **Slow sell.** Lots sold by `RS < −25%` are a median 27.8% below their peak (worst −71.5%). Lots up 50% or more at their peak: median peak +153.6%, median at sale +61.0%.
+
+## Findings, `QQQ_AND_SPY` (Nasdaq-100 stocks also in the S&P 500)
+
+1. **Better than the raw `QQQ` holdings, as for `Comeback`.** The S&P 500 filter drops 15–25 stocks a year and cuts buys from 89 to 51, but the edge rises from +3.7 to **+6.5** points a year held, the median trade from +5.7% to **+28.8%**, and the beat rate from 43% to 49%.
+2. **Less dependent on one stock.** `NVDA` still makes 52% of the profit, but without it the edge is +4.2 (+1.9 on `QQQ_ETF`), and +4.4 without the 3 best trades.
+3. **A small after-tax edge.** +19.9% vs +19.2% with `QQQ` unsold (+0.7), +0.8 when both are sold at the end; every threshold is +0.4 to +0.8.
+4. **Same risk.** Beta 1.40, alpha +5.1% a year, volatility 36% vs 21%, worst year 2022 at −52.8% vs −32.9%. Peak 14 open lots.
+5. **Threshold.** +5.0, +4.9, +6.5, +6.7 for +50% to +80%: +70% and +80% are the best, with no sharp peak. Rebuying only after a sale gives +5.8.
+6. **Slow sell.** A median 26.8% below the peak at sale (worst −63.7%, `AMD` 2019: +557% at peak, sold at +137%).
 
 ## Raw tables, `QQQ_ETF` vs `QQQ` (backtest `d955b5be32a034d8022dea1b4926c6db`)
 
@@ -97,3 +106,77 @@ Total profit $12,512; top stocks: NVDA $5,636 (45%), PCLN $1,056 (8%), AMZN $781
 | Without NVDA | 84 (0) | +40.9% / +4.9% | +30.7% | 54% / 39% | +20.3% vs +18.4% (+1.9) | $6,876 vs $5,151 |
 
 Sold by RS: 73; fall from peak to sale median -27.8% (worst -71.5%). Lots up 50%+ at peak: 37; median peak +153.6%, median at sale +61.0%.
+
+## Raw tables, `QQQ_AND_SPY` vs `QQQ` (backtest `9c7833ae666d34d9135b24c11d786456`)
+
+Pool size each January: 2009:65, 2010:70, 2011:75, 2012:73, 2013:77, 2014:77, 2015:82, 2016:83, 2017:84, 2018:84, 2019:87, 2020:85, 2021:79, 2022:77, 2023:80, 2024:83, 2025:84, 2026:87
+
+### Variants, all buys
+
+| Variant | Buys (delisted) | Trade avg / med | QQQ avg | Win / Beat | Held XIRR vs QQQ (edge) | Profit vs QQQ |
+|---|---|---|---|---|---|---|
+| RS +50% | 86 (0) | +121.5% / +21.1% | +44.2% | 64% / 42% | +25.7% vs +20.7% (+5.0) | $20,891 vs $7,607 |
+| RS +60% | 61 (0) | +90.8% / +20.1% | +36.7% | 62% / 43% | +24.3% vs +19.5% (+4.9) | $11,073 vs $4,478 |
+| RS +70% (spec) | 51 (0) | +105.3% / +28.8% | +38.5% | 65% / 49% | +25.4% vs +18.8% (+6.5) | $10,743 vs $3,926 |
+| RS +80% | 42 (0) | +123.4% / +26.5% | +41.6% | 62% / 50% | +25.9% vs +19.2% (+6.7) | $10,362 vs $3,492 |
+| RS +70%, rebuy only after sale | 44 (0) | +91.1% / +15.7% | +35.4% | 61% / 45% | +24.3% vs +18.6% (+5.8) | $8,021 vs $3,119 |
+
+### After 20% tax on realized gains (proceeds into the index)
+
+| Variant | After tax, QQQ unsold (edge) | After tax, both sold at end (edge) |
+|---|---|---|
+| RS +50% | +20.1% vs +19.4% (+0.6) | +18.4% vs +17.6% (+0.7) |
+| RS +60% | +19.7% vs +19.3% (+0.4) | +18.0% vs +17.6% (+0.4) |
+| RS +70% (spec) | +19.9% vs +19.2% (+0.7) | +18.2% vs +17.5% (+0.8) |
+| RS +80% | +20.0% vs +19.2% (+0.8) | +18.4% vs +17.5% (+0.8) |
+| RS +70%, rebuy only after sale | +19.6% vs +19.2% (+0.4) | +18.0% vs +17.5% (+0.5) |
+
+### Risk: daily book (open lots, idle cash left out)
+
+| Variant | Beta (R²) | Alpha a year | Volatility vs same lots in QQQ | Max drawdown vs QQQ lots | Peak open lots | Three worst years (vs QQQ lots) |
+|---|---|---|---|---|---|---|
+| RS +50% | 1.34 (0.73) | +2.8% | 32% vs 21% | -52.7% vs -35.2% | 19 (2026-01-20) | 2022: -45.1% vs -32.7%; 2018: -15.4% vs +0.9%; 2015: -12.7% vs +8.8% |
+| RS +60% | 1.38 (0.67) | +3.3% | 35% vs 21% | -55.8% vs -35.1% | 16 (2026-04-01) | 2022: -51.5% vs -32.6%; 2018: -20.4% vs +1.1%; 2011: -11.6% vs +2.9% |
+| RS +70% (spec) | 1.40 (0.66) | +5.1% | 36% vs 21% | -57.2% vs -35.4% | 14 (2026-02-10) | 2022: -52.8% vs -32.9%; 2018: -11.5% vs +1.2%; 2011: -11.2% vs +2.9% |
+| RS +80% | 1.42 (0.65) | +5.9% | 37% vs 21% | -60.3% vs -35.4% | 13 (2026-04-08) | 2022: -54.1% vs -32.9%; 2018: -12.6% vs +1.5%; 2011: -11.1% vs +3.0% |
+| RS +70%, rebuy only after sale | 1.39 (0.68) | +4.1% | 35% vs 21% | -55.3% vs -35.2% | 10 (2026-02-10) | 2022: -51.2% vs -32.7%; 2011: -13.6% vs +2.9%; 2018: -11.5% vs +1.2% |
+
+### RS +70% (spec): by buy window
+
+| Window | Buys (delisted) | Trade avg / med | QQQ avg | Win / Beat | Held XIRR vs QQQ (edge) | Profit vs QQQ |
+|---|---|---|---|---|---|---|
+| 2010–14 | 13 (0) | +73.7% / +26.6% | +48.8% | 54% / 46% | +23.5% vs +19.4% (+4.1) | $1,915 vs $1,268 |
+| 2015–19 | 9 (0) | +44.6% / +1.6% | +32.5% | 56% / 44% | +20.4% vs +17.4% (+3.0) | $803 vs $585 |
+| 2020–22 | 10 (0) | +236.5% / +15.8% | +47.6% | 60% / 20% | +33.5% vs +14.4% (+19.1) | $4,730 vs $952 |
+| 2023–26 | 19 (0) | +86.7% / +45.0% | +29.5% | 79% / 68% | +59.8% vs +25.3% (+34.4) | $3,294 vs $1,122 |
+
+### RS +70% (spec): by buy year
+
+| Year | Buys (delisted) | Trade avg / med | QQQ avg | Win / Beat | Held XIRR vs QQQ (edge) | Profit vs QQQ |
+|---|---|---|---|---|---|---|
+| 2010 | 7 (0) | +96.5% / +71.3% | +54.7% | 57% / 57% | +27.4% vs +20.4% (+7.0) | $1,351 vs $765 |
+| 2011 | 3 (0) | +26.3% / -31.4% | +29.7% | 33% / 33% | +10.1% vs +14.4% (-4.3) | $158 vs $178 |
+| 2014 | 3 (0) | +67.8% / +26.6% | +54.1% | 67% / 33% | +22.2% vs +21.4% (+0.8) | $407 vs $324 |
+| 2015 | 1 (0) | -5.4% / -5.4% | +7.3% | 0% / 0% | -6.8% vs +9.2% (-16.1) | $-11 vs $15 |
+| 2016 | 1 (0) | +223.2% / +223.2% | +123.4% | 100% / 100% | +34.0% vs +22.2% (+11.8) | $446 vs $247 |
+| 2017 | 3 (0) | +27.1% / +38.2% | +19.6% | 67% / 67% | +21.5% vs +17.4% (+4.0) | $162 vs $118 |
+| 2018 | 2 (0) | -8.9% / -8.9% | +11.3% | 50% / 0% | -7.7% vs +9.7% (-17.4) | $-35 vs $45 |
+| 2019 | 2 (0) | +60.2% / +60.2% | +40.2% | 50% / 50% | +19.7% vs +16.6% (+3.1) | $241 vs $161 |
+| 2020 | 3 (0) | +565.1% / +60.3% | +87.6% | 100% / 33% | +41.6% vs +15.6% (+25.9) | $3,391 vs $526 |
+| 2021 | 6 (0) | +112.0% / -1.1% | +35.8% | 50% / 17% | +24.6% vs +14.8% (+9.9) | $1,344 vs $430 |
+| 2022 | 1 (0) | -2.5% / -2.5% | -1.6% | 0% / 0% | -1.6% vs -1.0% (-0.6) | $-5 vs $-3 |
+| 2023 | 2 (0) | +347.6% / +347.6% | +107.0% | 100% / 100% | +65.1% vs +28.1% (+37.0) | $1,390 vs $428 |
+| 2024 | 3 (0) | +24.1% / +45.0% | +26.1% | 67% / 67% | +16.5% vs +19.6% (-3.1) | $145 vs $156 |
+| 2025 | 7 (0) | +89.4% / +73.2% | +27.1% | 86% / 57% | +71.8% vs +24.7% (+47.2) | $1,251 vs $379 |
+| 2026 | 7 (0) | +36.3% / +21.0% | +11.3% | 71% / 71% | +94.6% vs +27.7% (+66.9) | $508 vs $158 |
+
+### RS +70% (spec): concentration and giveback
+
+Total profit $10,743; top stocks: NVDA $5,636 (52%), PCLN $1,056 (10%), AMZN $781 (7%), MU $766 (7%), CEG $695 (6%). `NVDA` was bought 4 times (2020, 2021, 2023, 2025), all still open.
+
+| Variant | Buys (delisted) | Trade avg / med | QQQ avg | Win / Beat | Held XIRR vs QQQ (edge) | Profit vs QQQ |
+|---|---|---|---|---|---|---|
+| Without the 3 best trades | 48 (0) | +56.1% / +23.8% | +33.5% | 62% / 46% | +23.3% vs +18.9% (+4.4) | $5,386 vs $3,218 |
+| Without NVDA | 46 (0) | +55.5% / +15.7% | +33.5% | 61% / 43% | +23.1% vs +18.9% (+4.2) | $5,106 vs $3,081 |
+
+Sold by RS: 39; fall from peak to sale median -26.8% (worst -63.7%). Lots up 50%+ at peak: 21; median peak +191.5%, median at sale +67.5%.

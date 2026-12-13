@@ -25,7 +25,7 @@ A signal is read on a day's adjusted close and its trade is made at the next tra
 
 **Candidate pool:** the **Nasdaq-100 (`QQQ`)** (~100 large-cap US tech and growth leaders, no personal stock-picking bias).
 
-Because historical Nasdaq-100 constituent dates are not in the repo yet, tests so far use **all eligible S&P 500 members listed on the Nasdaq** (62–142 stocks a period) as a proxy. It is close to `QQQ ∩ SPY` (plus Nasdaq-listed banks, which the Nasdaq-100 leaves out). It is free of index-membership bias (point-in-time S&P 500), not of survivorship bias: Yahoo has no prices for 33–35% of the 2007–08 members (delistings, bankruptcies). It also differs from the real `QQQ`, which has no profitability rule and holds non-S&P 500 growth stocks and foreign ADRs. `research/qc_leaders.py` runs the rules on the official `QQQ`, `QQQ ∩ SPY` and `SPY` holdings in QuantConnect, with delisted stocks (`research/out/qc-leaders.md`; `QQQ` done, `QQQ ∩ SPY` and `SPY` pending).
+Because historical Nasdaq-100 constituent dates are not in the repo yet, tests so far use **all eligible S&P 500 members listed on the Nasdaq** (62–142 stocks a period) as a proxy. It is close to `QQQ ∩ SPY` (plus Nasdaq-listed banks, which the Nasdaq-100 leaves out). It is free of index-membership bias (point-in-time S&P 500), not of survivorship bias: Yahoo has no prices for 33–35% of the 2007–08 members (delistings, bankruptcies). It also differs from the real `QQQ`, which has no profitability rule and holds non-S&P 500 growth stocks and foreign ADRs. `research/qc_leaders.py` runs the rules on the official `QQQ`, `QQQ ∩ SPY` and `SPY` holdings in QuantConnect, with delisted stocks (`research/out/qc-leaders.md`; `QQQ` and `QQQ ∩ SPY` done, `SPY` pending).
 
 Why `QQQ` instead of other pools:
 - **Curated 20-stock lists** (200 draws from the Nasdaq S&P 500 pool, 6-year periods, no sells, vs `QQQ` same days):
@@ -132,6 +132,7 @@ Checks raised by outside feedback, in `research/leaders_review.py` (`research/ou
 - **Pool.** The full S&P 500 against `SPY` makes 205 buys (+0.9 held, +4.7 on 6-year periods, 4 of 5), but after tax it trails `SPY` (−0.3), and its 118 non-Nasdaq buys trail `SPY` over 20 years (−0.9 held, alpha −5.3%): `+70%` outside tech mostly finds cyclicals, as in Europe. Unlike `Comeback`, a wider pool doesn't help `Leaders`.
 
 - **Official `QQQ` holdings (QuantConnect, delisted stocks included, 2010 to 2026-09-15):** 89 buys, **+22.1% vs +18.4%** held (+3.7, close to the proxy's +4.0), none delisted while held. After tax **+19.2% vs +19.2%**. Beta 1.38, alpha +2.2% a year, max drawdown −60.6% vs −35.3% (2022: −56.0% vs −32.8%). The edge rises with the threshold (+2.7, +2.0, +3.7, +4.0 for +50% to +80%). `NVDA` makes 45% of the profit; without it +1.9.
+- **Official `QQQ ∩ SPY` holdings (QuantConnect):** 51 buys, **+25.4% vs +18.8%** held (+6.5), median trade +28.8% (+5.7% on `QQQ`). After tax **+19.9% vs +19.2%** (+0.7). Beta 1.40, alpha +5.1%, worst year 2022 at −52.8% vs −32.9%. Without `NVDA` +4.2. As for `Comeback`, the S&P 500 filter on the Nasdaq-100 is the better pool.
 
 Open: whether `Leaders` stays a strategy when its after-tax edge is near zero and its beta is 1.3, or becomes a signal list for manual mode only. Decide after the QuantConnect runs.
 

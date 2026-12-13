@@ -2,7 +2,7 @@
 
 Buys strong 12-month winners on a pullback from their 52-week high, betting their momentum continues. No fixed budget: each signal is funded when it fires.
 
-Status: draft buy, repeat, and sell rules settled (2026-12-12).
+Status: **research only** (Ernest, 2026-12-13). The edge is too small to use: on the best pool (`QQQ ∩ SPY`) +6.5 points a year over `QQQ` before tax, +0.7 after 20% tax, at beta 1.4 and −52.8% in 2022 (`QQQ` −32.9%). Not planned as a template or a strategy. Rules settled 2026-12-12; pool set to `QQQ ∩ SPY` on 2026-12-13.
 
 ## Parameters
 
@@ -23,11 +23,11 @@ A signal is read on a day's adjusted close and its trade is made at the next tra
 
 ## Stocks
 
-**Candidate pool:** the **Nasdaq-100 (`QQQ`)** (~100 large-cap US tech and growth leaders, no personal stock-picking bias).
+**Candidate pool:** **`QQQ ∩ SPY`**, the Nasdaq-100 stocks that are also in the S&P 500 (65–87 stocks, refreshed each January; no personal stock-picking bias). The reference index stays `QQQ`. Best of the three official pools in QuantConnect (`research/out/qc-leaders.md`): +6.5 points a year held over `QQQ` vs +3.7 on all `QQQ` holdings and +0.6 on `SPY` holdings vs `SPY`; median trade +28.8% vs +5.7%; +4.2 without `NVDA` vs +1.9.
 
 Because historical Nasdaq-100 constituent dates are not in the repo yet, tests so far use **all eligible S&P 500 members listed on the Nasdaq** (62–142 stocks a period) as a proxy. It is close to `QQQ ∩ SPY` (plus Nasdaq-listed banks, which the Nasdaq-100 leaves out). It is free of index-membership bias (point-in-time S&P 500), not of survivorship bias: Yahoo has no prices for 33–35% of the 2007–08 members (delistings, bankruptcies). It also differs from the real `QQQ`, which has no profitability rule and holds non-S&P 500 growth stocks and foreign ADRs. `research/qc_leaders.py` runs the rules on the official `QQQ`, `QQQ ∩ SPY` and `SPY` holdings in QuantConnect, with delisted stocks (`research/out/qc-leaders.md`; all three runs done).
 
-Why `QQQ` instead of other pools:
+Earlier pool tests (Yahoo proxy), why a whole index rather than a short list:
 - **Curated 20-stock lists** (200 draws from the Nasdaq S&P 500 pool, 6-year periods, no sells, vs `QQQ` same days):
   - Whole pool (~90 stocks): 21.4 buys/period, **+18.1% IRR** (+6.3 pts vs `QQQ`, +4.0 pts vs pool at start).
   - `+10%` picker bias (hindsight filter, as in `comeback-conclusion.md`): 5.8 buys/period, **+25.5% IRR** (+14.2 pts vs `QQQ`, 81% of lists ahead).
@@ -135,9 +135,11 @@ Checks raised by outside feedback, in `research/leaders_review.py` (`research/ou
 - **Official `QQQ ∩ SPY` holdings (QuantConnect):** 51 buys, **+25.4% vs +18.8%** held (+6.5), median trade +28.8% (+5.7% on `QQQ`). After tax **+19.9% vs +19.2%** (+0.7). Beta 1.40, alpha +5.1%, worst year 2022 at −52.8% vs −32.9%. Without `NVDA` +4.2. As for `Comeback`, the S&P 500 filter on the Nasdaq-100 is the better pool.
 - **Official `SPY` holdings (QuantConnect, vs `SPY`):** 243 buys, +14.0% vs +13.5% held (+0.6), median trade +0.1%, after tax −0.4, alpha −1.2%. Unlike `Comeback`, the S&P 500 is the worst pool for `Leaders`: 12-month leadership works among large profitable tech and growth stocks, not in every sector.
 
-Open (Ernest): the pool and the role. Recommended: switch the candidate pool to `QQQ ∩ SPY` (Nasdaq-100 stocks also in the S&P 500), the best on every measure. With beta 1.4 and +0.7 a year after tax, keep `Leaders` as a high-risk satellite next to an index holding, sized small, rather than as a replacement for `QQQ`.
+Decided (Ernest, 2026-12-13): pool `QQQ ∩ SPY`; `Leaders` stays research only, the after-tax edge being too small for its risk.
 
 ## Still to test
+
+Not pursued while `Leaders` is research only (2026-12-13).
 
 1. **Official holdings in QuantConnect (`research/qc_leaders.py`):** the rules on `QQQ`, `QQQ ∩ SPY` and `SPY` holdings with delisted stocks, 2010–26 (Ernest runs them). Then selling when a stock leaves the Nasdaq-100.
 2. **Overlap with `comeback`:** whether `leaders` buys at different times and on different stocks than `comeback` (bull pullbacks vs crash turnarounds).

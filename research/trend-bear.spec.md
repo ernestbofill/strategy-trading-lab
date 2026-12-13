@@ -1,6 +1,7 @@
 # Trend + Bear spec
 
-It unifies the Trend and Bear strategies.
+It unifies the Trend and Bear strategies. The rules `trend_bear.py` tests. STL2 builds Trend only, without Bear: its spec
+is [trend.spec.md](trend.spec.md).
 
 ## Parameters
 

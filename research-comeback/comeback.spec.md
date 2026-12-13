@@ -86,10 +86,10 @@ Close contender (`cooldown-test.md`):
 
 Sell the entire position at the next trading day's open once it has been held `exit_months` (**18 months** / 548 calendar days).
 
-Close contenders (same simplicity, different speed vs. dollar-profit trade-off):
-- **12 months (365 days):** highest annualized edge (**66.3% vs. 28.3% QQQ, +38.0 pts/yr**; 68% beat QQQ) and fastest capital return; slightly less total profit per buy (+70.1% vs. +95.7%).
-- **18 months (default, 548 days):** best overall balance—**53.0% vs. 25.9% QQQ (+27.1 pts/yr)**, +95.7% average trade (+81.8% median), and the highest 20-year wealth on Nasdaq when rotating proceeds into `QQQ` (**21.2%**, $213k vs. $157k QQQ).
-- **24 months (730 days):** highest profit per trade (+126.0% avg) and #1 out of sample on non-Nasdaq S&P 500 when rotating proceeds into `SPY` (**16.8%**, $415k vs. $290k SPY, ahead of Hold forever even after 20% tax).
+Horizon comparison (survivorship-free `SPY_ETF` 2010–26, 108 buys, vs. earlier Yahoo Nasdaq/non-Nasdaq baselines):
+- **12 months (365 days):** faster capital return; **41.2% vs. 31.6% `SPY` (+9.6 pts/yr)** on `SPY_ETF` (+94.9% avg, 70% beat; earlier Yahoo: +38.0 on Nasdaq, +30.9 on non-Nasdaq).
+- **18 months (default, 548 days):** **#1 annualized edge on `SPY_ETF`**—**41.5% vs. 29.7% `SPY` (+11.8 pts/yr)**, +106.9% avg / +89.3% med, 80% win / 60% beat (earlier Yahoo: 53.0% vs. 25.9% `QQQ`, +27.1; 43.3% vs. 18.5% `SPY`, +24.8).
+- **24 months (730 days):** highest average trade return (**+133.9% avg / +90.8% med**, **37.0% vs. 25.8% `SPY`, +11.2 pts/yr** on `SPY_ETF`; earlier Yahoo non-Nasdaq Rotate→`SPY` #1 at 16.8% / $415k).
 
 ### Tested and dropped
 
@@ -99,7 +99,7 @@ All in `research-comeback/out/`:
 - **Up day, ≤ 22% chase cap, and pullback-from-above bypass (`simple-variants.md`):** Unnecessary once `candidate_days` is removed; dropping them keeps the rule to four plain checks with no state machine.
 - **No volume rule (`simple-variants.md`):** Dropping `vol ≥ 1.2×` adds 12 Nasdaq buys (69 vs. 57) but cuts 18-month held IRR edge by **−8.4 pts/yr** (**45.1% vs. 26.4%, +18.7** vs. **+27.1** with volume; rotate→QQQ **20.6%** vs. **21.2%**), and trails at 12m (+24.2 vs. +38.0), 24m (+13.8 vs. +20.2), and out of sample on non-Nasdaq S&P 500 at all three horizons (18m: +23.6 vs. +24.8).
 - **Dropping the +10% bounce (`simplify-test.md`):** Buying immediately on the −60% drop costs **−5.6 pts/yr** at 2y on Nasdaq by catching falling knives.
-- **Dropping the QQQ −15% crash gate (`simplify-test.md`):** Costs another **−4.1 pts/yr** by letting in bull-market value traps.
+- **Dropping the index −15% crash gate (`simplify-test.md`):** Costs another **−4.1 pts/yr** by letting in bull-market value traps.
 - **v1 spec (`−30%`, cap 4) & 2-beatdown state machines (`Def A`, `Def B`):** `−30%` cap 4 trails QQQ over 3 years (−1.5 pts/yr); `Def B` (2 × −30% in same bear) is beaten across every horizon and out-of-sample market by the simpler −60% drop.
 - **6-month exit (`exits-test.md`):** Sells too early (+26.7% avg trade vs. +70%–+126% for 12–24m).
 - **≥ 6m & below high since buy, 0% to −25% (`exits-test.md`):** 0% triggers immediately at 6m; trailing stops (−10% to −25%) get chopped out at 6–9m during volatile crash recoveries and underperform 12–24m on every metric in both Nasdaq and non-Nasdaq pools.
@@ -109,7 +109,7 @@ All in `research-comeback/out/`:
 
 ## Results so far
 
-Complete Nasdaq S&P 500 pool (`62–151` stocks), outside-funded per signal, no tax, compared against `QQQ` bought and sold on the exact same days:
+*The primary survivorship-bias-free QuantConnect validation (`SPY_ETF`, `QQQ_ETF`, `QQQ_AND_SPY`, `US_TOP500_NON_NASDAQ`, `NASDAQ_TOP100`) is summarized under **Survivorship note & QuantConnect validation** below. The first three sub-tables record the earlier Phase 2 Yahoo development baseline (complete Nasdaq S&P 500 pool, `62–151` stocks, vs. `QQQ`, and non-Nasdaq S&P 500 out of sample vs. `SPY`, outside-funded per signal, no tax):*
 
 ### Exit comparison (continuous 20-year run, 2007–26, 57 buys; `out/exits-test.md`)
 

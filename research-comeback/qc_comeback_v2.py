@@ -286,8 +286,8 @@ class ComebackV2SurvivorshipFree(QCAlgorithm):
         self.pool_year: int | None = None
         self.pool_sizes_by_year: dict[int, int] = {}
         self._last_selected: set = set()
-        # 2008 Financials coarse audit: ticker -> (yr, has_fundamental_data, dollar_volume, price)
-        self._audit_2008_seen: dict[str, tuple[int, bool, float, float]] = {}
+        # 2008 Financials coarse audit: ticker -> (yr, has_fundamental_data, dollar_volume, price, in_top500)
+        self._audit_2008_seen: dict[str, tuple[int, bool, float, float, bool]] = {}
         # Intersection-pool tracking (QQQ_AND_SPY)
         self._qqq_etf_symbols: set = set()
         self._qqq_etf_year: int | None = None
@@ -433,22 +433,25 @@ class ComebackV2SurvivorshipFree(QCAlgorithm):
             if not coarse_valid:
                 return self._finalize_selection(keep)
             selected = sorted(coarse_valid, key=lambda f: f.dollar_volume, reverse=True)[:500]
-            sel_syms = {f.symbol for f in selected}
-            # Audit & force-include named 2008 financial casualties so none are missed on Jan 2007/2008
+            top500_syms = {f.symbol for f in selected}
+            sel_syms = set(top500_syms)
+            # Audit named 2008 financial casualties (force-include only in GFC_2008_COARSE so US_TOP500_COARSE stays unbiased)
             if yr in (2007, 2008):
                 audit_set = set(GFC_2008_AUDIT_TICKERS)
                 for f in coarse_valid:
                     tk = f.symbol.value
                     if tk in audit_set:
-                        # Prefer Jan 2008 snapshot over Jan 2007 when both exist
+                        in_top500 = f.symbol in top500_syms
                         if yr == 2008 or tk not in self._audit_2008_seen:
                             self._audit_2008_seen[tk] = (
                                 yr,
                                 bool(f.has_fundamental_data),
                                 float(f.dollar_volume),
                                 float(f.price),
+                                in_top500,
                             )
-                        sel_syms.add(f.symbol)
+                        if POOL == "GFC_2008_COARSE":
+                            sel_syms.add(f.symbol)
             self.pool_symbols = sel_syms
             self.pool_year = yr
             self.pool_sizes_by_year[yr] = len(self.pool_symbols)
@@ -938,6 +941,13 @@ class ComebackV2SurvivorshipFree(QCAlgorithm):
                     "2007–26 @ 18m ($0 floor)", lots_07, PRIMARY_EXIT_DAYS, end_date, bench_end, zero_distressed_delistings=True
                 )
             )
+        if POOL == "GFC_2008_COARSE" and lots_gfc and len(lots_gfc) != len(self.lots):
+            lines.append(self._summarize_rotate("2008–09 GFC @ 18m", lots_gfc, PRIMARY_EXIT_DAYS, end_date, bench_end))
+            lines.append(
+                self._summarize_rotate(
+                    "2008–09 GFC @ 18m ($0 floor)", lots_gfc, PRIMARY_EXIT_DAYS, end_date, bench_end, zero_distressed_delistings=True
+                )
+            )
 
         if self.is_coarse_pool:
             lots_by_tk = defaultdict(list)
@@ -952,7 +962,11 @@ class ComebackV2SurvivorshipFree(QCAlgorithm):
             ]
             for tk in GFC_2008_AUDIT_TICKERS:
                 info = self._audit_2008_seen.get(tk)
-                seen_s = f"Yes ({info[0]}, ${info[2]/1e6:.0f}M/d)" if info else "No"
+                if info:
+                    tag = "top500" if info[4] else ("force-added" if POOL == "GFC_2008_COARSE" else "outside top500")
+                    seen_s = f"Yes ({info[0]}, ${info[2]/1e6:.0f}M/d, {tag})"
+                else:
+                    seen_s = "No"
                 fund_s = ("Yes" if info[1] else "NO (missed by Morningstar!)") if info else "–"
                 tk_lots = lots_by_tk.get(tk, [])
                 if not tk_lots:

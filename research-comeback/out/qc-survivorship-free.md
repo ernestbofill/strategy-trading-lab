@@ -322,3 +322,49 @@ Every iconic 2008 failure below ranked organically in the Jan 1, 2008 `top500` b
 
 Additional organic delistings caught in `top500` (not in audit list): `NT` (−97.3%), `CC` (−94.2%), `SOV` (−70.1%), `ALD` (−14.2%), `CTX` (−11.1%), `UBB` (+14.9%), `ESV` (+50.1%), `JAVA` (+57.1%), `PCZ` (+79.2%).
 
+---
+
+## Run 7: Updated Spec Retest — `SPY_ETF` (`24m` Exit, `18m` Cooldown, `30%` Sector Cap, 2010–2026)
+
+- Backtest ID: `5e5a5d171a7ff5dbb6a219577355597a` (3,906,521 data points, 146.6s; data through `2026-09-15`)
+- Config: `exit=24m (730d)` | `cooldown=18m (548d)` | `sector_cap=30% (min 3 lots, ranked by 50d avg dollar volume)`
+- Sector lookup coverage: `113` Morningstar, `0` fallback, `7` unknown (`94%` direct Morningstar coverage)
+- Total buys: **93** (uncapped: **108**, cap-blocked: **27**, of which 12 later re-entered on fresh signals) | 24m active days: `2,944 / 4,199` (70%)
+- Peak 24m open: **55 lots ($11,000 on `2020-06-02`)** vs. uncapped **62 lots ($12,400 on `2020-05-11`)** | Worst open MTM: **−30.0%** (15 lots on `2020-03-18`) vs. uncapped **−27.0%** (25 lots)
+
+### Capped vs. Uncapped & Blocked Counterfactual (`24m` Exit)
+
+| Variant | Buys (delisted) | Trade avg / med | Bench avg | Win / Beat | Held IRR vs Bench (edge) | Rotate→`SPY` pre / after-20% tax (edge) |
+|---|---:|---:|---:|---:|---:|---:|
+| **Capped (30% cap)** | **93 (7 / 2 ≤−70%)** | **+132.9% / +88.5%** | **+62.1%** | **77% / 54%** | **38.2% vs 25.6% (+12.6)** | **21.5% ($85,879) / 20.0% ($76,032) (+4.2 / +2.6)** |
+| Uncapped (18m cd only) | 108 (8 / 2 ≤−70%) | +133.9% / +90.8% | +62.4% | 78% / 56% | 37.0% vs 25.6% (+11.3) | 21.7% ($98,584) / 20.1% ($87,150) (+4.2 / +2.6) |
+| Blocked by 30% cap | 27 (3 / 0 ≤−70%) | +204.0% / +187.2% | +66.3% | 81% / 70% | 42.9% vs 28.8% (+14.1) | — |
+
+### Exit Horizon Comparison on Capped `SPY_ETF` (93 Buys, Held to `2026-09-15`)
+
+| Exit | Held IRR vs `SPY` (edge) | Rotate pre-tax IRR (end $) | Rotate after-20% tax IRR (end $) | `SPY` held-to-end (end $) | Edge pre / tax |
+|---|---:|---:|---:|---:|---:|
+| 12m | 42.4% vs 31.4% (+11.0) | 20.8% ($81,288) | 19.5% ($73,134) | 17.4% ($62,155) | +3.5 / +2.1 |
+| 18m | 44.4% vs 29.2% (+15.1) | 20.6% ($79,919) | 19.2% ($71,445) | 17.4% ($62,155) | +3.3 / +1.8 |
+| **24m (spec default)** | **38.2% vs 25.6% (+12.6)** | **21.5% ($85,879)** | **20.0% ($76,032)** | **17.4% ($62,155)** | **+4.2 / +2.6** |
+| 24m ($0 floor on ≤−70%) | 38.2% vs 25.6% (+12.6) | 21.5% ($85,841) | 20.0% ($75,994) | 17.4% ($62,155) | +4.2 / +2.6 |
+| 36m | 29.0% vs 19.1% (+10.0) | 21.4% ($84,727) | 19.8% ($74,926) | 17.4% ($62,155) | +4.0 / +2.4 |
+
+### Per-Sector Breakdown (`24m` Exit, 30% Cap)
+
+| Sector | Buys (delist) | Blocked | Peak open (max % ≥10) | Avg / Med ret | Win % |
+|---|---:|---:|---:|---:|---:|
+| Consumer Cyclical (`Cyc`) | 22 (0) | 12 | 16 (36%) | +118.6% / +80.2% | 82% |
+| Energy (`Engy`) | 16 (2) | 14 | 16 (31%) | +304.1% / +222.1% | 94% |
+| Financials (`Fin`) | 13 (3) | 0 | 7 (26%) | +102.2% / +156.7% | 69% |
+| Communication (`Comm`) | 7 (1) | 0 | 5 (30%) | +140.0% / +74.8% | 71% |
+| Unknown (`Unk`) | 6 (1) | 1 | 3 (10%) | +34.8% / +6.0% | 50% |
+| Healthcare (`Hlth`) | 6 (0) | 0 | 4 (30%) | +54.9% / −22.9% | 33% |
+| Industrials (`Ind`) | 6 (0) | 0 | 5 (27%) | +58.6% / +55.7% | 100% |
+| Technology (`Tech`) | 6 (0) | 0 | 2 (13%) | +43.4% / +29.6% | 67% |
+| Basic Materials (`Mat`) | 4 (0) | 0 | 2 (13%) | +166.6% / +69.4% | 75% |
+| Real Estate (`RE`) | 3 (0) | 0 | 2 (10%) | +169.2% / +152.7% | 100% |
+| Consumer Defensive (`Def`) | 3 (0) | 0 | 2 (9%) | +60.9% / +82.1% | 100% |
+| Utilities (`Util`) | 1 (0) | 0 | 1 (7%) | +65.8% / +65.8% | 100% |
+
+

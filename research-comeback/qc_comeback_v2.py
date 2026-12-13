@@ -45,6 +45,7 @@ from AlgorithmImports import *  # noqa: F401, F403  (QuantConnect LEAN runtime)
 #   "US_TOP500_ALL"         : Top 500 US stocks across all exchanges (S&P 500 proxy, 2000–2026)
 #   "QQQ_ETF"               : Official QQQ ETF constituents (available from June 2009 onward)
 #   "SPY_ETF"               : Official SPY ETF constituents (available from June 2009 onward)
+#   "QQQ_AND_SPY"           : Official QQQ ∩ SPY overlap (Nasdaq-100 stocks also in S&P 500, June 2009 onward)
 POOL = "NASDAQ_TOP100"
 
 START_YEAR = 2000  # Backtest warms up from START_YEAR - 1 (min 1999 for 2000 start)
@@ -219,8 +220,8 @@ class ComebackV2SurvivorshipFree(QCAlgorithm):
     """Exact Comeback v2 study on QuantConnect's survivorship-bias-free US Equities dataset."""
 
     def initialize(self) -> None:
-        use_etf_universe = POOL in ("QQQ_ETF", "SPY_ETF")
-        self.is_nasdaq_pool = POOL in ("NASDAQ_TOP100", "NASDAQ_TOP100_ALL", "QQQ_ETF")
+        use_etf_universe = POOL in ("QQQ_ETF", "SPY_ETF", "QQQ_AND_SPY")
+        self.is_nasdaq_pool = POOL in ("NASDAQ_TOP100", "NASDAQ_TOP100_ALL", "QQQ_ETF", "QQQ_AND_SPY")
         self.bench_ticker = "QQQ" if self.is_nasdaq_pool else "SPY"
 
         # Start 1 year early (or 2009-06-01 for ETF constituents) for 252d warm-up
@@ -256,11 +257,21 @@ class ComebackV2SurvivorshipFree(QCAlgorithm):
         self.pool_year: int | None = None
         self.pool_sizes_by_year: dict[int, int] = {}
         self._last_selected: set = set()
+        # Intersection-pool tracking (QQQ_AND_SPY)
+        self._qqq_etf_symbols: set = set()
+        self._qqq_etf_year: int | None = None
+        self._spy_etf_symbols: set = set()
+        self._spy_etf_year: int | None = None
+        self._spy_empty_sent: bool = False
 
         if POOL == "QQQ_ETF":
             self.add_universe(self.universe.etf("QQQ", self.universe_settings, self.select_etf))
         elif POOL == "SPY_ETF":
             self.add_universe(self.universe.etf("SPY", self.universe_settings, self.select_etf))
+        elif POOL == "QQQ_AND_SPY":
+            # Subscribe to QQQ holdings (~100 stocks) and use SPY constituents purely as a membership filter
+            self.add_universe(self.universe.etf("QQQ", self.universe_settings, self.select_etf_qqq))
+            self.add_universe(self.universe.etf("SPY", self.universe_settings, self.select_etf_spy))
         else:
             self.add_universe(self.select_fundamental)
 
@@ -326,12 +337,42 @@ class ComebackV2SurvivorshipFree(QCAlgorithm):
     def _keep_open_symbols(self) -> set:
         return {sym for sym, ls in self.open_lots_by_symbol.items() if any(l.any_open() for l in ls)}
 
-    def _finalize_selection(self, keep: set):
-        desired = self.pool_symbols | keep
+    def _finalize_selection(self, keep: set, base: set | None = None):
+        desired = (self.pool_symbols if base is None else base) | keep
         if desired == self._last_selected:
             return Universe.UNCHANGED
         self._last_selected = set(desired)
         return list(desired)
+
+    def _refresh_qqq_spy_intersection(self, yr: int) -> None:
+        if self._qqq_etf_symbols and self._spy_etf_symbols:
+            self.pool_symbols = self._qqq_etf_symbols & self._spy_etf_symbols
+            self.pool_year = yr
+            self.pool_sizes_by_year[yr] = len(self.pool_symbols)
+
+    def select_etf_qqq(self, constituents):
+        yr = self.time.year
+        keep = self._keep_open_symbols()
+        if self._qqq_etf_year != yr:
+            syms = {c.symbol for c in constituents}
+            if syms:
+                self._qqq_etf_symbols = syms
+                self._qqq_etf_year = yr
+                self._refresh_qqq_spy_intersection(yr)
+        return self._finalize_selection(keep, base=self._qqq_etf_symbols)
+
+    def select_etf_spy(self, constituents):
+        yr = self.time.year
+        if self._spy_etf_year != yr:
+            syms = {c.symbol for c in constituents}
+            if syms:
+                self._spy_etf_symbols = syms
+                self._spy_etf_year = yr
+                self._refresh_qqq_spy_intersection(yr)
+        if self._spy_empty_sent:
+            return Universe.UNCHANGED
+        self._spy_empty_sent = True
+        return []
 
     def select_etf(self, constituents):
         yr = self.time.year

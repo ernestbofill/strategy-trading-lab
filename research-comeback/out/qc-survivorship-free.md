@@ -367,4 +367,53 @@ Additional organic delistings caught in `top500` (not in audit list): `NT` (−9
 | Consumer Defensive (`Def`) | 3 (0) | 0 | 2 (9%) | +60.9% / +82.1% | 100% |
 | Utilities (`Util`) | 1 (0) | 0 | 1 (7%) | +65.8% / +65.8% | 100% |
 
+---
+
+## Run 8: Updated Spec Retest — `GFC_2008_COARSE` (`24m` Exit, `18m` Cooldown, `30%` Sector Cap, 2008–2011)
+
+- Backtest ID: `e0ace6718004b869c2d200a1d79252de` (9,463,765 data points, 127.1s; window `2007-01-02` to `2011-12-31`)
+- Config: `exit=24m (730d)` | `cooldown=18m (548d)` | `sector_cap=30% (min 3 lots, ranked by 50d avg dollar volume)`
+- Sector lookup coverage: `219` Morningstar, `23` fallback, `108` unknown
+- Total buys: **298** (288 in 2008–09 GFC; uncapped: **317**, cap-blocked: **52**) | 24m active days: `995 / 1,009` (99%)
+- Peak 24m open: **276 lots ($55,200 on `2009-07-10`)** vs. uncapped **282 lots ($56,400 on `2009-07-10`)** | Worst open MTM: **−53.0%** (4 lots on `2011-08-02`)
+
+### Capped vs. Uncapped & Blocked Counterfactual (`24m` Exit)
+
+| Variant | Buys (delisted) | Trade avg / med | Bench avg | Win / Beat | Held IRR vs Bench (edge) | Rotate→`SPY` pre / after-20% tax (edge) |
+|---|---:|---:|---:|---:|---:|---:|
+| **Capped (30% cap)** | **298 (22 / 9 ≤−70%)** | **+71.9% / +61.8%** | **+31.9%** | **69% / 60%** | **31.0% vs 15.2% (+15.8)** | **21.2% ($108,017) / 17.3% ($97,612) (+9.5 / +5.6)** |
+| **2008–09 GFC only (capped)** | **288 (22 / 9 ≤−70%)** | **+75.4% / +64.0%** | **+32.7%** | **70% / 62%** | **31.5% vs 15.2% (+16.3)** | **21.5% ($106,547) / 17.6% ($96,142) (+9.8 / +5.9)** |
+| Uncapped (18m cd only) | 317 (21 / 8 ≤−70%) | +63.1% / +49.2% | +28.9% | 66% / 58% | 28.4% vs 14.2% (+14.2) | 19.6% ($109,055) / 15.8% ($98,952) (+8.5 / +4.7) |
+| **Blocked by 30% cap** | **52 (9 / 5 ≤−70%)** | **−1.8% / −21.2%** | **+2.6%** | **37% / 35%** | **−1.2% vs 1.8% (−3.0)** | — |
+
+### Exit Horizon Comparison on Capped `GFC_2008_COARSE` (298 Buys, Held to `2011-12-31`)
+
+| Exit | Held IRR vs `SPY` (edge) | Rotate pre-tax IRR (end $) | Rotate after-20% tax IRR (end $) | `SPY` held-to-end (end $) | Edge pre / tax |
+|---|---:|---:|---:|---:|---:|
+| 12m | 38.6% vs 15.3% (+23.4) | 18.6% ($101,060) | 15.7% ($93,383) | 11.7% ($83,803) | +6.9 / +4.0 |
+| 18m | 34.1% vs 14.9% (+19.2) | 20.5% ($106,100) | 17.0% ($96,841) | 11.7% ($83,803) | +8.8 / +5.3 |
+| **24m (spec default)** | **31.0% vs 15.2% (+15.8)** | **21.2% ($108,017)** | **17.3% ($97,612)** | **11.7% ($83,803)** | **+9.5 / +5.6** |
+| 24m ($0 floor on ≤−70%) | 30.9% vs 15.2% (+15.7) | 21.1% ($107,805) | 17.2% ($97,401) | 11.7% ($83,803) | +9.4 / +5.5 |
+| 36m | 19.3% vs 11.6% (+7.7) | 18.8% ($101,492) | 16.5% ($95,454) | 11.7% ($83,803) | +7.1 / +4.8 |
+
+### Per-Sector Breakdown (`24m` Exit, 30% Cap)
+
+| Sector | Buys (delist) | Blocked | Peak open (max % ≥10) | Avg / Med ret | Win % |
+|---|---:|---:|---:|---:|---:|
+| Unknown (`Unk`) | 81 (5) | 27 | 76 (60%) | +59.3% / +36.0% | 60% |
+| Financials (`Fin`) | 54 (10) | 21 | 46 (30%) | +37.7% / +44.4% | 56% |
+| Consumer Cyclical (`Cyc`) | 35 (3) | 3 | 34 (30%) | +104.3% / +121.1% | 71% |
+| Technology (`Tech`) | 27 (2) | 1 | 23 (30%) | +79.7% / +57.1% | 74% |
+| Energy (`Engy`) | 25 (2) | 0 | 25 (11%) | +62.8% / +64.2% | 80% |
+| Industrials (`Ind`) | 25 (0) | 0 | 24 (16%) | +83.5% / +64.6% | 80% |
+| Real Estate (`RE`) | 14 (0) | 0 | 14 (21%) | +151.1% / +125.6% | 93% |
+| Basic Materials (`Mat`) | 13 (0) | 0 | 12 (10%) | +98.3% / +82.0% | 85% |
+| Communication (`Comm`) | 9 (0) | 0 | 9 (11%) | +50.9% / −10.1% | 44% |
+| Healthcare (`Hlth`) | 7 (0) | 0 | 6 (10%) | +67.2% / +76.0% | 86% |
+| Consumer Defensive (`Def`) | 5 (0) | 0 | 5 (10%) | +145.2% / +82.0% | 100% |
+| Utilities (`Util`) | 3 (0) | 0 | 3 (8%) | +30.9% / +28.3% | 67% |
+
+*Cap highlights in 2008 Financials:* Completely dodged `AIG` (−92.6%) and blocked early 2008 entries in `CIT` (−98.9%), `FNM` (−95.1%), `FRE` (−93.5%), `LEH` (−99.5%), `NCC` (−79.8%), `WB` (−63.4%), `MER` (−57.9%), and `CFC` (−16.5%), capping `Fin` strictly at `30%` max open share (`46` peak lots) while boosting median trade from **+49.2% → +61.8%** and Rotate→`SPY` after-20% tax edge from **+4.7 → +5.6 pts/yr**.
+
+
 

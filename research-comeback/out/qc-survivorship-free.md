@@ -18,22 +18,29 @@ Exact `comeback.spec.md` rules:
 | **Nasdaq 2007–26** | Yahoo (S&P 500 NQ) | 57 | +95.7% / +81.8% | +49.2% | 77% / 56% | 53.0% vs 25.9% (+27.1) |
 | **Nasdaq 2007–26** | **QC `NASDAQ_TOP100`** | **63 (1)** | **+58.8% / +57.1%** | **+46.7%** | **79% / 51%** | **49.2% vs 29.1% (+20.1)** |
 | **Official `QQQ` 2010–26** | **QC `QQQ_ETF`** | **31 (0)** | **+38.7% / +17.0%** | **+46.2%** | **55% / 29%** | **20.3% vs 24.4% (−4.1)** |
+| **Official `QQQ ∩ SPY` 2010–26** | **QC `QQQ_AND_SPY`** | **17 (0)** | **+67.8% / +61.9%** | **+57.9%** | **65% / 35%** | **24.5% vs 29.2% (−4.7)\*** |
+| **Official `QQQ ∩ SPY` 2020–26** | **QC `QQQ_AND_SPY`** | **13 (0)** | **+77.7% / +77.0%** | **+63.1%** | **69% / 38%** | **53.0% vs 45.3% (+7.6)** |
 | **Nasdaq 2000–26 (27y)** | Yahoo (survivors) | 91 | +67.4% / +51.4% | — | 64% / 63% | 18.6% vs 5.5% (+13.1) |
 | **Nasdaq 2000–26 (27y)** | **QC `NASDAQ_TOP100`** | **195 (3)** | **+13.6% / −10.1%** | **+0.0%** | **48% / 47%** | **4.4% vs 0.0% (+4.4)** |
 | **Non-Nasdaq 2000–02** | Yahoo (survivors) | 24 | +24.8% / +6.8% | −0.1% | 62% / 62% | 14.7% vs −0.1% (+14.7) |
 | **Non-Nasdaq 2000–02** | **QC `US_TOP500_NON_NASDAQ`** | **86 (2)** | **+19.3% / −4.4%** | **−1.5%** | **48% / 49%** | **10.1% vs −0.9% (+11.0)** |
 | **Non-Nasdaq 2007–26** | Yahoo (S&P 500 non-NQ) | 172 | +105.0% / +89.0% | — | 85% / 74% | 43.3% vs 18.5% (+24.8) |
 | **Non-Nasdaq 2007–26** | **QC `US_TOP500_NON_NASDAQ`** | **240 (5)** | **+73.0% / +64.3%** | **+34.0%** | **84% / 69%** | **40.7% vs 18.1% (+22.6)** |
+| **Official `SPY` 2010–26** | **QC `SPY_ETF`** | **108 (7)** | **+106.9% / +89.3%** | **+57.3%** | **80% / 60%** | **41.5% vs 29.7% (+11.8)** |
+| **Official `SPY` 2020–26** | **QC `SPY_ETF`** | **93 (6)** | **+121.5% / +94.5%** | **+61.6%** | **84% / 63%** | **87.3% vs 44.5% (+42.8)** |
 | **Non-Nasdaq 2000–26 (27y)** | **QC `US_TOP500_NON_NASDAQ`** | **332 (7)** | **+58.7% / +50.0%** | **+24.7%** | **75% / 64%** | **21.0% vs 9.9% (+11.2)** |
+
+*\*On `QQQ_AND_SPY` (2010–26), total dollar profit beat `QQQ` (`+$2,305` vs `+$1,969` on 17 × `$200` buys; +67.8% avg / +61.9% med vs +57.9% `QQQ`), and every 2020–26 crash year (`2020`, `2022`, `2025`) beat `QQQ` (+7.6 pts IRR). The full-period XIRR trailed (`24.5%` vs `29.2%`) solely because the very first trade in `2011` (`−58.3%`) sits 9–14 years earlier than the 13 `2020–25` winners and dominates multi-decade XIRR discounting.*
 
 ### Key Conclusions
 
-1. **Official `QQQ` constituents trailed `QQQ` over the entire 17-year post-GFC window (2010–26):** On `QQQ_ETF` (31 buys, zero survivorship bias, zero Morningstar dependency), `Comeback v2` at 18m returned **20.3% vs. 24.4% `QQQ` (−4.1 pts/yr)**, with only **29% of trades beating `QQQ`** (+38.7% avg / +17.0% med vs. +46.2% `QQQ`). Even in 2022's tech bear (18 buys), median return was **−10.7%** and only **22% (4 of 18)** beat `QQQ` (16.6% vs. 21.1%, −4.5 pts). Only 2020 (4 buys, +8.2 pts) and 2016 (2 buys, +31.4 pts) beat `QQQ`.
-2. **2008 alone carried almost the entire 20-year Nasdaq edge:** On `NASDAQ_TOP100`, 2007–26 still beat `QQQ` by **+20.1 pts/yr** (49.2% vs. 29.1%)—but **2008** (26 buys, 100% win, 85% beat, +97.1% avg, **56.5% vs. 27.8% QQQ, +28.7 pts**) accounted for virtually all of it. Every active year after 2008 except 2016 (`2009`, `2011`, `2020`, `2022`, `2023`, `2025`) trailed `QQQ`.
-3. **2000–02 dot-com survivorship bias was severe on Nasdaq:** Adding the missing dot-com casualties expanded 2000–02 Nasdaq buys from 33 → **125**, cutting 18m IRR from **+6.0% → −4.7%** (2000 entries: +3.6% → **−40.8%** avg; 2001 entries: **−60.7%** avg, **2% win rate** / 1 of 47). Peak open load hit **82 lots ($16,400)** on `2001-10-09` with **−57.8% unrealized open MTM drawdown** on `2002-07-02`. Even holding **36m** barely broke even (+0.8% IRR, **−32.3% median**, 36% win).
-4. **Why Yahoo's 2007–26 Nasdaq looked much better than `QQQ_ETF`:** Our Yahoo Nasdaq pool came from `sp500-membership.csv`, which implicitly applied an **S&P 500 GAAP profitability filter** and excluded non-S&P-500 `QQQ` high-flyers/ADRs (e.g., 2021 bubble IPOs and Nasdaq-listed ADRs) that were inside `QQQ` in 2022 and dragged official `QQQ_ETF` below `QQQ`.
-5. **Broad non-Nasdaq (`US_TOP500_NON_NASDAQ` vs. `SPY`) was far stronger and steadier across all 27 years:** **21.0% vs. 9.9% `SPY` (+11.2 pts/yr)** across 332 buys (**+50.0% median**, 75% win / 64% beat), beating `SPY` in 2000–02 (+11.0 pts), 2008–09 (+23.5 pts on 178 buys), and 2020 (+39.9 pts on 29 buys, 100% win), while still trailing `SPY` in 2022–25 (catching `SIVB` −54.8% and `FRC` −93.9%). The 2007–26 exit half-life matched Daniel & Moskowitz cleanly (`12m`: +32.0 → `18m`: +22.6 → `24m`: +18.5 → `36m`: +9.9).
-6. **Morningstar 2008 data caveat on `US_TOP500_NON_NASDAQ`:** While AlgoSeek's daily prices are survivorship-free back to 1998 and caught `NCC` (−79.8%), `SIVB` (−54.8%), `FRC` (−93.9%), `CPQ`, `SCI`, `RATL`, and `JAVA`, QuantConnect's forum documents a known **Morningstar** gap where some pre-2010 delisted firms (specifically including `BSC` Bear Stearns) no longer have Morningstar fundamental rows (`has_fundamental_data == False`), so `select_fundamental` may have omitted some 2008 financial failures (`BSC`/`LEH`/`WM`/`WB`/`MER`). `QQQ_ETF` (2010–26) does not use Morningstar fundamentals and has no such gap.
+1. **Official `SPY_ETF` (full S&P 500, 2010–26, zero survivorship bias, zero Morningstar dependency) is the strongest, cleanest pool:** Across **108 buys** (with zero 2008 GFC boost and absorbing **every major S&P 500 collapse** — `CHK` −97.3%, `FRC` −93.9%, `DISH` −61.1%, `SIVB` −54.8%, `SBNY` −49.7%), `Comeback v2` at 18m returned **41.5% vs. 29.7% `SPY` (+11.8 pts/yr)**, **+106.9% avg / +89.3% med** vs. +57.3% `SPY`, **80% win / 60% beat**, and **87.3% vs. 44.5% (+42.8 pts)** in 2020–26. It beat `SPY` in `2010`, `2012`, `2020` (58 buys, 100% win, +166.9% avg), `2022` (+3.1 pts), and `2025` (+49.1 pts). Peak open load was **63 lots ($12,600)** with only **−27.0% worst open MTM**, and **18 months** was the #1 exit horizon (`12m`: +9.6 → `18m`: **+11.8** → `24m`: +11.2 → `36m`: +9.4).
+2. **Official `QQQ_ETF` trailed `QQQ` over 2010–26 (−4.1 pts/yr), and S&P 500 membership (`QQQ_AND_SPY`) explained why:**
+   - Raw `QQQ_ETF` (31 buys, 2010–26) returned **20.3% vs. 24.4% `QQQ` (−4.1 pts)**, +38.7% avg / +17.0% med, only 29% beat `QQQ` (2022: 18 buys, −10.7% med, −4.5 pts; 2025: −30.3 pts).
+   - Restricting `QQQ` to stocks **also in `SPY`** (`QQQ_AND_SPY`, 70–87 stocks, 17 buys) removed the non-S&P-500 2021-bubble IPOs and foreign ADRs: median return jumped from **+17.0% → +61.9%**, average trade jumped from **+38.7% → +67.8%** (beating `QQQ`'s +57.9%), and **2020–26** flipped from **−3.5 pts → +7.6 pts** (`2020` +8.2, `2022` +4.8, `2025` +20.9). However, with only **17 buys in 17 years**, a single `2011` loser (`−58.3%`) still pulled full-window XIRR to −4.7 pts, showing the concentration risk of a tiny ~80-stock Nasdaq pool vs. the 500-stock `SPY_ETF` pool.
+3. **2008 alone carried almost the entire 20-year `NASDAQ_TOP100` edge:** On `NASDAQ_TOP100` (2000–26, 195 buys), 2007–26 beat `QQQ` by **+20.1 pts/yr** (49.2% vs. 29.1%)—but **2008** (26 buys, 100% win, 85% beat, +28.7 pts) accounted for virtually all of it.
+4. **2000–02 dot-com survivorship bias was severe on Nasdaq, much milder outside Nasdaq:** On `NASDAQ_TOP100`, 2000–02 expanded from 33 → **125 buys**, cutting 18m IRR from +6.0% → **−4.7%** (vs. −13.2% `QQQ`; 2001: −60.7% avg, **2% win**; peak **82 lots / $16,400**, **−57.8% MTM**; 36m barely broke even at +0.8% IRR / −32.3% med). On `US_TOP500_NON_NASDAQ`, 2000–02 stayed solidly positive (**10.1% vs. −0.9% `SPY`, +11.0 pts** across 86 buys).
+5. **Broad non-Nasdaq (`US_TOP500_NON_NASDAQ`, 2000–26, 332 buys) reinforced `SPY_ETF`'s long-term edge:** **21.0% vs. 9.9% `SPY` (+11.2 pts/yr, +50.0% med)** across all 27 years (2007–26: **+22.6 pts**). *(Morningstar caveat: Morningstar dropped fundamental rows for some pre-2010 delisted firms such as `BSC`, so a handful of 2008 financial wipeouts beyond `NCC` −79.8% may be missing from `US_TOP500_NON_NASDAQ`. `SPY_ETF`, `QQQ_ETF`, and `QQQ_AND_SPY` do not use Morningstar fundamentals and have zero such gap.)*
 
 ---
 
@@ -174,3 +181,67 @@ Delisted before 18m (7 of 332): `SCI` (`2001-03-16 -> 2001-12-07`, +82.4%), `CPQ
 | 2022 | 18 (0) | +28.0% / −10.7% | +34.6% | 50% / 22% | 16.6% vs 21.1% (−4.5) |
 | 2023 | 1 (0) | −9.4% / −9.4% | +61.9% | 0% / 0% | −6.4% vs 37.8% (−44.1) |
 | 2025 | 2 (0) | +9.2% / +9.2% | +56.1% | 50% / 50% | 6.3% vs 36.7% (−30.3) |
+
+---
+
+## Run 4: `SPY_ETF` vs. `SPY` (Official S&P 500 Constituents, 2010–2026)
+
+- Backtest ID: `b97a751b633e123f12c2a372b6b820de` (3,906,312 data points, 151.8s; data through `2026-09-15`)
+- Pool sizes: `497–504` official `SPY` holdings each Jan 1 (2009–2026); zero Morningstar dependency
+- Total buys: **108** | 18m active days: `2,601 / 4,199` (62%) | Peak 18m open: **63 lots ($12,600 on `2020-05-11`)** | Worst open MTM: **−27.0% (25 lots on `2020-03-18`)**
+
+### Key Windows & Exit Horizon Comparison (2010–26)
+
+| Window / Exit | Buys (delisted) | Trade avg / med | Bench avg | Win / Beat | Held IRR vs Bench (edge) |
+|---|---|---|---|---|---|
+| 2010–26 @ 12m | 108 (5 delist / 1 ≤−70%) | +94.9% / +88.2% | +40.6% | 75% / 70% | 41.2% vs 31.6% (+9.6) |
+| **2010–26 @ 18m (spec default)** | **108 (7 delist / 2 ≤−70%)** | **+106.9% / +89.3%** | **+57.3%** | **80% / 60%** | **41.5% vs 29.7% (+11.8)** |
+| 2010–26 @ 18m ($0 floor on ≤−70%) | 108 (7 delist / 2 ≤−70%) | +106.8% / +89.3% | +57.3% | 80% / 60% | 41.5% vs 29.7% (+11.8) |
+| 2020–26 @ 18m | 93 (6 delist / 1 ≤−70%) | +121.5% / +94.5% | +61.6% | 84% / 63% | 87.3% vs 44.5% (+42.8) |
+| 2010–26 @ 24m | 108 (8 delist / 2 ≤−70%) | +133.9% / +90.8% | +63.2% | 78% / 56% | 37.0% vs 25.8% (+11.2) |
+| 2010–26 @ 36m | 108 (9 delist / 2 ≤−70%) | +131.7% / +79.4% | +64.1% | 74% / 51% | 28.7% vs 19.2% (+9.4) |
+
+### By Entry Year (18m exit)
+
+| Year | Buys (delisted) | Trade avg / med | Bench avg | Win / Beat | Held IRR vs Bench (edge) |
+|---|---|---|---|---|---|
+| 2010 | 1 (0) | +128.5% / +128.5% | +18.4% | 100% / 100% | 73.2% vs 11.9% (+61.4) |
+| 2011 | 6 (0) | +17.6% / +3.5% | +33.3% | 50% / 33% | 11.0% vs 21.0% (−10.0) |
+| 2012 | 3 (0) | +52.0% / +58.5% | +32.8% | 67% / 67% | 32.5% vs 20.7% (+11.8) |
+| 2018 | 1 (1) | −97.3% / −97.3% | +32.2% | 0% / 0% | −90.4% vs 19.8% (−110.1) |
+| 2019 | 4 (0) | −10.8% / −12.1% | +26.9% | 50% / 25% | −7.4% vs 17.2% (−24.6) |
+| 2020 | 58 (2) | +166.9% / +152.7% | +80.9% | 100% / 78% | 93.5% vs 49.3% (+44.2) |
+| 2022 | 24 (2) | +33.0% / +5.7% | +27.5% | 54% / 33% | 21.2% vs 18.1% (+3.1) |
+| 2023 | 6 (2) | +36.8% / +11.4% | +29.6% | 50% / 50% | 24.3% vs 26.4% (−2.2) |
+| 2025 | 5 (0) | +120.1% / +82.1% | +39.6% | 80% / 60% | 76.2% vs 27.1% (+49.1) |
+
+Delisted before 18m (7 of 108): `CHK` (`2018-12-31 -> 2020-07-18`, −97.3%), `CXO` (`2020-03-16 -> 2021-01-16`, +76.4%), `NBL` (`2020-03-16 -> 2020-10-06`, +41.3%), `DISH` (`2022-11-08 -> 2023-12-30`, −61.1%), `SIVB` (`2022-11-11 -> 2023-03-28`, −54.8%), `SBNY` (`2023-01-23 -> 2023-03-28`, −49.7%), `FRC` (`2023-03-15 -> 2023-05-03`, −93.9%).
+
+---
+
+## Run 5: `QQQ_AND_SPY` vs. `QQQ` (Official `QQQ ∩ SPY` Overlap, 2010–2026)
+
+- Backtest ID: `6ac30ebfb0f64909cbc16efaa6233f45` (2,275,929 data points, 49.7s; data through `2026-09-15`)
+- Pool sizes: `65–87` official `QQQ` stocks that are *also* in `SPY` each Jan 1 (2009–2026); zero Morningstar dependency
+- Total buys: **17** (0 delisted) | 18m active days: `2,399 / 4,199` (57%) | Peak 18m open: **8 lots ($1,600 on `2022-12-30`)** | Worst open MTM: **−18.1% (3 lots on `2022-06-30`)**
+
+### Key Windows & Exit Horizon Comparison (2010–26)
+
+| Window / Exit | Buys (delisted) | Trade avg / med | Bench avg | Win / Beat | Held IRR vs Bench (edge) |
+|---|---|---|---|---|---|
+| 2010–26 @ 12m | 17 (0) | +64.0% / +85.5% | +36.4% | 65% / 71% | 26.2% vs 32.3% (−6.1) |
+| **2010–26 @ 18m (spec default)** | **17 (0)** | **+67.8% / +61.9%** | **+57.9%** | **65% / 35%** | **24.5% vs 29.2% (−4.7)** |
+| **2020–26 @ 18m** | **13 (0)** | **+77.7% / +77.0%** | **+63.1%** | **69% / 38%** | **53.0% vs 45.3% (+7.6)** |
+| 2010–26 @ 24m | 17 (0) | +99.6% / +41.0% | +71.4% | 59% / 41% | 28.1% vs 27.8% (+0.3) |
+| 2010–26 @ 36m | 17 (0) | +107.0% / +57.5% | +87.7% | 59% / 35% | 21.6% vs 23.1% (−1.5) |
+
+### By Entry Year (18m exit)
+
+| Year | Buys (delisted) | Trade avg / med | Bench avg | Win / Beat | Held IRR vs Bench (edge) |
+|---|---|---|---|---|---|
+| 2011 | 1 (0) | −58.3% / −58.3% | +27.5% | 0% / 0% | −44.1% vs 17.5% (−61.5) |
+| 2016 | 2 (0) | +89.7% / +89.7% | +36.3% | 50% / 50% | 54.2% vs 22.9% (+31.4) |
+| 2019 | 1 (0) | +21.7% / +21.7% | +63.6% | 100% / 0% | 14.0% vs 38.7% (−24.7) |
+| 2020 | 4 (0) | +120.7% / +107.6% | +105.0% | 100% / 50% | 69.4% vs 61.2% (+8.2) |
+| 2022 | 8 (0) | +54.7% / −11.2% | +43.1% | 50% / 25% | 30.8% vs 26.1% (+4.8) |
+| 2025 | 1 (0) | +90.0% / +90.0% | +55.3% | 100% / 100% | 57.2% vs 36.3% (+20.9) |

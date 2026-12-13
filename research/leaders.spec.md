@@ -25,7 +25,7 @@ A signal is read on a day's adjusted close and its trade is made at the next tra
 
 **Candidate pool:** the **Nasdaq-100 (`QQQ`)** (~100 large-cap US tech and growth leaders, no personal stock-picking bias).
 
-Because historical Nasdaq-100 constituent dates are not in the repo yet, tests so far use **all eligible S&P 500 members listed on the Nasdaq** (62–142 stocks a period) as a survivorship-bias-free proxy.
+Because historical Nasdaq-100 constituent dates are not in the repo yet, tests so far use **all eligible S&P 500 members listed on the Nasdaq** (62–142 stocks a period) as a proxy. It is close to `QQQ ∩ SPY` (plus Nasdaq-listed banks, which the Nasdaq-100 leaves out). It is free of index-membership bias (point-in-time S&P 500), not of survivorship bias: Yahoo has no prices for 33–35% of the 2007–08 members (delistings, bankruptcies). It also differs from the real `QQQ`, which has no profitability rule and holds non-S&P 500 growth stocks and foreign ADRs. `research/qc_leaders.py` runs the rules on the official `QQQ`, `QQQ ∩ SPY` and `SPY` holdings in QuantConnect, with delisted stocks (results pending).
 
 Why `QQQ` instead of other pools:
 - **Curated 20-stock lists** (200 draws from the Nasdaq S&P 500 pool, 6-year periods, no sells, vs `QQQ` same days):
@@ -119,8 +119,22 @@ Default rules (`RS +70%`, `15%–25%` below 52-week high, sell `RS 12m < −25%`
 | Buy-rule baseline: five 6-year periods (no sell) | 107 (3.6/yr) | +18.1% | +11.8% | +6.3 | 4 of 5 |
 | Buy-rule baseline: 20-year run (no sell, XIRR) | 84 (4.2/yr) | +20.9% | +17.4% | +3.5 | — |
 
+## Review (2026-12-13)
+
+Checks raised by outside feedback, in `research/leaders_review.py` (`research/out/leaders-review.md`). Same engine as `research/out/leaders-vs-comeback.md`; with prices through 2026-12-11 the default rules make 77 buys on the Nasdaq pool (84 in the tables above, from an earlier price download).
+
+- **Literature.** The buy rule is a threshold form of 12-month momentum (Jegadeesh & Titman 1993; Asness 1994; Novy-Marx 2012) bought on a short-term dip (Jegadeesh 1990). The pullback cliff past 25%–30% matches George & Hwang (2004): nearness to the 52-week high carries momentum. The Year 2 hangover of 18–24 month holds matches Jegadeesh & Titman (2001). Watching the whole pool rather than 20 stocks follows Bessembinder (2018): a few stocks make most of the gains.
+- **Risk.** Worst year **−47.4% (2008)**, against −38.8% for the same lots in `QQQ` (all lots bought in 2007; no buys in 2008). Max drawdown of the open book **−60.8%** vs −53.4%. Beta **1.34** to `QQQ`, volatility 37% vs 23%. The edge is not only beta on Nasdaq: alpha **+5.7%** a year after beta. Out of sample it is not: alpha −5.3% on the non-Nasdaq S&P 500.
+- **Slow sell.** A lot sold by `RS 12m < −25%` is a median **27%** below its peak when sold (worst −64%: `AMD` 2018, +477% at peak, sold at +109%). Lots up 50% or more at their peak: median peak +173%, median gain at sale +77%. Faster sells cut the big winners (`leaders-exits-rs.md`).
+- **Tax (20% on realized gains).** The 20-year edge goes: **+17.5% vs +17.5%** `QQQ` with sale proceeds rotated into `QQQ` (+0.6 before tax), +16.1% vs +16.0% with both sold and taxed at the end. Every other pool trails its index after tax (−0.3 to −0.7).
+- **Threshold.** `+70%` is the best of `+50%`…`+80%` on Nasdaq 6-year periods (+6.3, 4 of 5 ahead; `+50%` and `+60%` are 2 of 5), and the held-IRR edge is positive at every threshold (+2.7 to +4.6). Out of sample every threshold trails `SPY` on the 20-year held IRR (−0.9 to −2.1) while leading on 6-year periods (−1.1 to +2.7, 4 of 5).
+- **Concentration.** Without `NVDA` the 20-year edge falls from +4.0 to +2.7 (+3.7 on 6-year periods) and goes negative without the 3 best trades (−1.9). Rebuying only after a sale keeps it (+4.2, 4 of 5) with fewer open lots (4.9 vs 6.0).
+- **Pool.** The full S&P 500 against `SPY` makes 205 buys (+0.9 held, +4.7 on 6-year periods, 4 of 5), but after tax it trails `SPY` (−0.3), and its 118 non-Nasdaq buys trail `SPY` over 20 years (−0.9 held, alpha −5.3%): `+70%` outside tech mostly finds cyclicals, as in Europe. Unlike `Comeback`, a wider pool doesn't help `Leaders`.
+
+Open: whether `Leaders` stays a strategy when its after-tax edge is near zero and its beta is 1.3, or becomes a signal list for manual mode only. Decide after the QuantConnect runs.
+
 ## Still to test
 
-1. **Historical Nasdaq-100 membership & `Leaves Nasdaq-100` exit:** verify the Nasdaq S&P 500 proxy results against true historical Nasdaq-100 (`QQQ`) constituents (capturing fast growers before S&P 500 inclusion and removed losers), and test selling when a stock leaves the Nasdaq-100.
+1. **Official holdings in QuantConnect (`research/qc_leaders.py`):** the rules on `QQQ`, `QQQ ∩ SPY` and `SPY` holdings with delisted stocks, 2010–26 (Ernest runs them). Then selling when a stock leaves the Nasdaq-100.
 2. **Overlap with `comeback`:** whether `leaders` buys at different times and on different stocks than `comeback` (bull pullbacks vs crash turnarounds).
 3. **Formal conclusion report:** `research/leaders-conclusion.md` once the remaining checks are done.

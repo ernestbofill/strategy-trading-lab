@@ -34,7 +34,7 @@ Exact `comeback.spec.md` rules:
 
 ### Key Conclusions
 
-1. **Official `SPY_ETF` (full S&P 500, 2010–26, zero survivorship bias, zero Morningstar dependency) is the strongest, cleanest pool:** Across **108 buys** (with zero 2008 GFC boost and absorbing **every major S&P 500 collapse** — `CHK` −97.3%, `FRC` −93.9%, `DISH` −61.1%, `SIVB` −54.8%, `SBNY` −49.7%), `Comeback v2` at 18m returned **41.5% vs. 29.7% `SPY` (+11.8 pts/yr)**, **+106.9% avg / +89.3% med** vs. +57.3% `SPY`, **80% win / 60% beat**, and **87.3% vs. 44.5% (+42.8 pts)** in 2020–26. It beat `SPY` in `2010`, `2012`, `2020` (58 buys, 100% win, +166.9% avg), `2022` (+3.1 pts), and `2025` (+49.1 pts). Peak open load was **63 lots ($12,600)** with only **−27.0% worst open MTM**, and **18 months** was the #1 exit horizon (`12m`: +9.6 → `18m`: **+11.8** → `24m`: +11.2 → `36m`: +9.4).
+1. **Official `SPY_ETF` (full S&P 500, 2010–26, zero survivorship bias, zero Morningstar dependency) is the strongest, cleanest pool:** Across **108 buys** (with zero 2008 GFC boost and absorbing **every major S&P 500 collapse** — `CHK` −97.3%, `FRC` −93.9%, `DISH` −61.1%, `SIVB` −54.8%, `SBNY` −49.7%), `Comeback v2` at 18m returned **41.5% vs. 29.7% `SPY` (+11.8 pts/yr)**, **+106.9% avg / +89.3% med** vs. +57.3% `SPY`, **80% win / 60% beat**, and **87.3% vs. 44.5% (+42.8 pts)** in 2020–26. It beat `SPY` in `2010`, `2012`, `2020` (58 buys, 100% win, +166.9% avg), `2022` (+3.1 pts), and `2025` (+49.1 pts). Rotating 18m proceeds into `SPY` (held to `2026-09-15` on `$21,600` invested) compounded at **20.6% pre-tax ($90,460)** and **19.1% after 20% tax ($80,871)** vs. **17.5% ($71,699)** for `SPY` held to end (**+3.1 pts/yr pre-tax / +1.6 pts/yr after tax**; **+2.2 to +2.6 pts/yr after tax** at 12m/24m/36m). Peak open load was **63 lots ($12,600)** with only **−27.0% worst open MTM**, and **18 months** was the #1 exit horizon on held IRR (`12m`: +9.6 → `18m`: **+11.8** → `24m`: +11.2 → `36m`: +9.4).
 2. **Official `QQQ_ETF` trailed `QQQ` over 2010–26 (−4.1 pts/yr), and S&P 500 membership (`QQQ_AND_SPY`) explained why:**
    - Raw `QQQ_ETF` (31 buys, 2010–26) returned **20.3% vs. 24.4% `QQQ` (−4.1 pts)**, +38.7% avg / +17.0% med, only 29% beat `QQQ` (2022: 18 buys, −10.7% med, −4.5 pts; 2025: −30.3 pts).
    - Restricting `QQQ` to stocks **also in `SPY`** (`QQQ_AND_SPY`, 70–87 stocks, 17 buys) removed the non-S&P-500 2021-bubble IPOs and foreign ADRs: median return jumped from **+17.0% → +61.9%**, average trade jumped from **+38.7% → +67.8%** (beating `QQQ`'s +57.9%), and **2020–26** flipped from **−3.5 pts → +7.6 pts** (`2020` +8.2, `2022` +4.8, `2025` +20.9). However, with only **17 buys in 17 years**, a single `2011` loser (`−58.3%`) still pulled full-window XIRR to −4.7 pts, showing the concentration risk of a tiny ~80-stock Nasdaq pool vs. the 500-stock `SPY_ETF` pool.
@@ -216,6 +216,18 @@ Delisted before 18m (7 of 332): `SCI` (`2001-03-16 -> 2001-12-07`, +82.4%), `CPQ
 | 2025 | 5 (0) | +120.1% / +82.1% | +39.6% | 80% / 60% | 76.2% vs 27.1% (+49.1) |
 
 Delisted before 18m (7 of 108): `CHK` (`2018-12-31 -> 2020-07-18`, −97.3%), `CXO` (`2020-03-16 -> 2021-01-16`, +76.4%), `NBL` (`2020-03-16 -> 2020-10-06`, +41.3%), `DISH` (`2022-11-08 -> 2023-12-30`, −61.1%), `SIVB` (`2022-11-11 -> 2023-03-28`, −54.8%), `SBNY` (`2023-01-23 -> 2023-03-28`, −49.7%), `FRC` (`2023-03-15 -> 2023-05-03`, −93.9%).
+
+### Rotate → `SPY` Compounding (Pre-Tax & After 20% Tax, Held to `2026-09-15`)
+
+- Re-run backtest ID: `1d0b9b06d2b90f31986c09779ba9d78d` (`$21,600` total invested across 108 buys; same deposit dates as `SPY` held-to-end; 20% realized gains tax deducted on profitable exits before rotating proceeds into `SPY`)
+
+| Exit | Buys | Rotate pre-tax IRR (end $) | Rotate after-20% tax IRR (end $) | SPY held-to-end IRR (end $) | Edge pre / tax |
+|---|---:|---:|---:|---:|---:|
+| Full run @ 12m | 108 | 21.1% ($93,985) | 19.7% ($84,500) | 17.5% ($71,699) | +3.6 / +2.2 |
+| **Full run @ 18m (spec default)** | **108** | **20.6% ($90,460)** | **19.1% ($80,871)** | **17.5% ($71,699)** | **+3.1 / +1.6** |
+| Full run @ 18m ($0 floor on ≤−70%) | 108 | 20.6% ($90,422) | 19.1% ($80,834) | 17.5% ($71,699) | +3.1 / +1.6 |
+| Full run @ 24m | 108 | 21.7% ($98,487) | 20.1% ($87,063) | 17.5% ($71,699) | +4.2 / +2.6 |
+| Full run @ 36m | 108 | 21.7% ($98,725) | 20.1% ($87,022) | 17.5% ($71,699) | +4.2 / +2.6 |
 
 ---
 

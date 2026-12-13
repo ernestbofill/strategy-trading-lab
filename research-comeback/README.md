@@ -2,7 +2,7 @@
 
 *A backtest study, December 2026. Not investment advice.*
 
-> **Settled spec:** [`comeback.spec.md`](comeback.spec.md) — **S&P 500 (`SPY`) pool**, **4 buy checks** (`SPY −15%` in last 90d, stock `−60%` today, `≥ +10%` off 90d low, `vol5/vol50 ≥ 1.2`), **1-year cooldown after buy**, **18-month exit** — survivorship-free QuantConnect `SPY_ETF` (2010–26, 108 buys incl. all bankruptcies): **41.5% vs. 29.7% SPY (+11.8 pts/yr)**, 80% win / 60% beat; 2000–26 `US_TOP500_NON_NASDAQ` (332 buys): **21.0% vs. 9.9% SPY (+11.2 pts/yr)**.
+> **Settled spec:** [`comeback.spec.md`](comeback.spec.md) — **S&P 500 (`SPY`) pool**, **4 buy checks** (`SPY −15%` in last 90d, stock `−60%` today, `≥ +10%` off 90d low, `vol5/vol50 ≥ 1.2`), **18-month cooldown after buy**, **30% single-sector open-lot cap (min 3 lots)**, **24-month exit** — survivorship-free QuantConnect `SPY_ETF` (2010–26, 108 buys incl. all bankruptcies, pre-cap baseline @ 24m): **37.0% vs. 25.8% SPY (+11.2 pts/yr)** held IRR, **20.1% vs. 17.5% SPY (+2.6 pts/yr after 20% tax)** rotating into `SPY`; 2008–09 `GFC_2008_COARSE` (zero Morningstar gap, incl. `LEH`/`WM`/`WB`/`MER`/`GM`/`FNM`/`FRE`/`AIG`): **+18.2 pts/yr** held IRR (**+4.8 pts/yr after tax** @ 24m).
 
 This README documents **Phase 1** (the initial 2-beatdown hypothesis from `research/comeback-conclusion.md`). Later phases that narrowed the rules down to `comeback.spec.md` live in:
 - **1-buy deep drawdowns & complete Nasdaq pool:** [`one_buy_test.py`](one_buy_test.py) (`out/one-buy-test.md`), [`qqq_pool_test.py`](qqq_pool_test.py) (`out/qqq-pool-test.md`).

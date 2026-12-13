@@ -2,7 +2,7 @@
 
 Buys large-cap S&P 500 (`SPY`) stocks after a deep market-wide sell-off once they bounce off their recent low on heavier volume. No fixed budget: each signal is funded from outside money when it fires.
 
-Status: draft buy, sell, and pool rules settled (2026-12-13 — moved pool from Nasdaq-100/`QQQ` to S&P 500/`SPY` after QuantConnect survivorship-free validation).
+Status: draft buy, sell, pool, and risk-cap rules settled (2026-12-13 — S&P 500/`SPY` pool, **24-month** exit, **18-month** rebuy cooldown, **30%** single-sector open-lot cap; pending QuantConnect retest with the new values).
 
 ## Parameters
 
@@ -17,8 +17,9 @@ A signal is read on a day's adjusted close and its trade is made at the next tra
 - `low_days`: `90` days The period of the recent low the turn is measured from
 - `above_low_pct`: `10%` How far above the `low_days` low today's close must be, at least
 - `volume_ratio`: `1.2` The 5-day average volume over the 50-day average, at least
-- `repeat_cooldown_days`: `252` days (1 year after the buy) Minimum trading days after a buy on a stock before it can buy again; close contender: **until sell** (no repeat while the 18m position is open)
-- `exit_months`: `18` months (548 calendar days) How long to hold each buy before selling at the next trading day's open (close contenders: `12` or `24` months)
+- `repeat_cooldown_months`: `18` months (`548` calendar days / ~`378` trading days after the buy) Minimum wait after a buy on a stock before it can buy again (raised from 12m to lower simultaneous open lots in multi-year crashes)
+- `max_sector_pct`: `30%` (with a `3`-lot minimum allowance per sector) Maximum share of open lots in a single sector at buy time: skip a buy if its sector already holds `≥ max(3, floor(30% × (open_lots + 1)))` open lots (same-day candidates ranked by highest 50-day average dollar volume; existing open lots are never force-sold)
+- `exit_months`: `24` months (`730` calendar days) How long to hold each buy before selling at the next trading day's open (close contenders: `18` or `12` months)
 - `per_trade`: `200` Reference unit in backtests (results scale linearly; **size down** on a 500-stock pool to handle 60–180+ concurrent crisis lots — see *Budget & crash concurrency* below)
 
 ## Stocks
@@ -49,7 +50,7 @@ None in backtests: each signal asks for `per_trade` from outside money; idle cas
 - **Official `SPY_ETF` (2010–26, 108 buys total, active 62% of days):** **0 buys** in 8 calm years (2013–17, 2021, 2024, 2026); **peak 63 simultaneous open lots** in May 2020 (`$12,600` at `$200`/lot; worst open MTM **−27.0%** on 25 lots in Mar 2020).
 - **2008-scale GFC (`US_TOP500_NON_NASDAQ` & `GFC_2008_COARSE`):** `US_TOP500_NON_NASDAQ` (~385 stocks) hit **177 simultaneous open lots** in Aug 2009 (`$35,400` at `$200`/lot) with **−43.0% open unrealized MTM** on 104 lots in Nov 2008; the full 500-stock coarse GFC run (`GFC_2008_COARSE`, including every 2008 bank failure) peaked at **287 open lots** (`$57,400` on `2009-07-22`) with **−50.0% worst open MTM** on 179 lots (`2008-11-20`).
 - **Practical sizing rule:** Size `per_trade` so ~200–290 concurrent crash buys (and a −50% unrealized drawdown while open) never exceed available outside funding (e.g., `$50`/lot ≈ `$10k–$14k` peak GFC bill vs. `$200`/lot ≈ `$40k–$57k`).
-- **Sector concentration risk:** Without a sector cap, a single-sector meltdown (2008 Financials — which accounted for almost every total wipeout in `GFC_2008_COARSE` — or 2020 Energy/Travel) can dominate the open book; see *Still to test* for capping sector exposure.
+- **Sector concentration risk:** Mitigated by the **30% single-sector open-lot cap** (min 3 lots; see *Sector cap* below) so a 2008-style Financials wipeout (which caused almost every total loss in `GFC_2008_COARSE`) or 2020-style Energy/Travel flood cannot dominate the open book.
 
 ## Test settings
 
@@ -66,30 +67,40 @@ These are not rules of the strategy, only of the tests.
 
 ### Buy
 
-No state machine beyond the 1-year repeat cooldown. A stock in the S&P 500 (`SPY`) gives a buy signal on a close when all four conditions hold **today**:
+No state machine beyond the 18-month repeat cooldown and 30% single-sector open-lot cap. A stock in the S&P 500 (`SPY`) gives a buy signal on a close when all four conditions hold **today**:
 
 1. **Market crash:** `SPY` closed at least `index_drawdown_pct` (**15%**) below its 52-week high at least once in the last `index_window_days` (**90**) trading days.
 2. **Deeply beaten down:** the stock's close is at least `drawdown_pct` (**60%**) below its 52-week high **today**.
 3. **Turning up:** the stock's close is at least `above_low_pct` (**10%**) above its `low_days` (**90**-day) low.
 4. **Heavier volume:** 5-day average volume is at least `volume_ratio` (**1.2×**) the 50-day average volume.
 
-The signal is bought at the next trading day's open, `per_trade`, as one trade.
+The signal is bought at the next trading day's open, `per_trade`, as one trade (subject to the cooldown and sector cap below).
 
-### One buy per crash
+### One buy per crash (18-month cooldown)
 
-After a buy, no new signal on that stock for `repeat_cooldown_days` (**252** trading days / 1 year **after the buy**), aligned with `research/leaders.spec.md`. Capping at **1 buy per stock per year** bounds single-stock bankruptcy exposure while still allowing a second entry if a crash stretches past 12 months.
+After a buy, no new signal on that stock for `repeat_cooldown_months` (**18 months** / `548` calendar days / ~`378` trading days **after the buy**). Raised from 12 months (`252` trading days) to lower simultaneous open lots during multi-year crashes while still allowing a second entry if a prolonged bust stretches past 18 months.
 
-Close contender (`cooldown-test.md`):
-- **Until sell (18m / while open):** blocks any repeat buy until the open 18-month lot sells (strictly 1 open lot per stock; open pos Avg **4.0** / Med **2** / Max **26** vs. **4.3 / 2 / 29** for 1y). Identical to 1y throughout 2011–26 and matches out of sample on non-Nasdaq S&P 500 (**43.0% vs. 18.0% SPY, +25.0** on 165 buys vs. **+24.8** on 172 buys), but blocks 4 overlapping 2009 winners on Nasdaq (`AMD`, `SLM`, `ZION`, `HBAN`), costing **−2.9 pts/yr** held IRR (**50.1% vs. 53.0%**; **+24.8 vs. +27.1** edge over `QQQ`).
+### Sector cap (30% single-sector limit)
+
+At buy time (next trading day's open, after any scheduled sells or delistings free up slots), skip a buy if its sector already holds:
+
+```
+open_lots_in_sector >= max(3, floor(30% * (total_open_lots + 1)))
+```
+
+- The **3-lot minimum allowance** per sector prevents deadlocking the first 1–9 crash buys before the book builds up (`3 / 10 = 30%`).
+- When multiple signals fire on the same day, evaluate them in descending order of **50-day average dollar volume** (largest, most liquid S&P 500 names first).
+- **Existing open lots are never force-sold** if other sectors later expire; the cap applies strictly to new buys.
+- A buy skipped by the sector cap does **not** trigger the stock's 18-month cooldown (it remains eligible on a future fresh signal once a sector slot opens).
 
 ### Sell
 
-Sell the entire position at the next trading day's open once it has been held `exit_months` (**18 months** / 548 calendar days).
+Sell the entire position at the next trading day's open once it has been held `exit_months` (**24 months** / `730` calendar days).
 
-Horizon comparison (survivorship-free `SPY_ETF` 2010–26, 108 buys, vs. earlier Yahoo Nasdaq/non-Nasdaq baselines):
-- **12 months (365 days):** faster capital return; **41.2% vs. 31.6% `SPY` (+9.6 pts/yr)** on `SPY_ETF` (+94.9% avg, 70% beat; earlier Yahoo: +38.0 on Nasdaq, +30.9 on non-Nasdaq).
-- **18 months (default, 548 days):** **#1 annualized edge on `SPY_ETF`**—**41.5% vs. 29.7% `SPY` (+11.8 pts/yr)**, +106.9% avg / +89.3% med, 80% win / 60% beat (earlier Yahoo: 53.0% vs. 25.9% `QQQ`, +27.1; 43.3% vs. 18.5% `SPY`, +24.8).
-- **24 months (730 days):** highest average trade return (**+133.9% avg / +90.8% med**, **37.0% vs. 25.8% `SPY`, +11.2 pts/yr** on `SPY_ETF`; earlier Yahoo non-Nasdaq Rotate→`SPY` #1 at 16.8% / $415k).
+Horizon comparison (survivorship-free `SPY_ETF` 2010–26, 108 buys, and `GFC_2008_COARSE`, 324 buys, pre-cap baseline with 12m cooldown):
+- **24 months (default, 730 days):** **#1 on Rotate → `SPY` after-20% tax compounding** in both `SPY_ETF` (**20.1% / $87,063** vs. **17.5% / $71,699**, **+2.6 pts/yr after tax**; +133.9% avg / +90.8% med; 37.0% vs. 25.8% held IRR) and `GFC_2008_COARSE` (**16.0% / $101,530** vs. **11.2% / $89,157**, **+4.8 pts/yr after tax**), as well as earlier Yahoo non-Nasdaq Rotate→`SPY` (#1 at 16.8% / $415k).
+- **18 months (close contender, 548 days):** **#1 on `SPY_ETF` held IRR** (**41.5% vs. 29.7% `SPY`, +11.8 pts/yr**, +106.9% avg / +89.3% med, 80% win / 60% beat), **19.1% ($80,871, +1.6 pts/yr after tax)** rotating into `SPY`.
+- **12 months (contender, 365 days):** fastest capital return; **41.2% vs. 31.6% `SPY` (+9.6 pts/yr)** held IRR and **19.7% ($84,500, +2.2 pts/yr after tax)** rotating into `SPY`.
 
 ### Tested and dropped
 
@@ -173,5 +184,5 @@ Running [`qc_comeback_v2.py`](qc_comeback_v2.py) inside QuantConnect Cloud on Al
 
 ## Still to test
 
-1. **Sector cap (concentration control):** Test a simple cap (e.g., max **25%–30%** of open lots in one sector) so a 2008-style Financials wipeout (which caused nearly every total loss in `GFC_2008_COARSE`) or 2020-style Energy/Travel flood cannot over-concentrate the open book.
+1. **QuantConnect survivorship-free retest of updated spec (`24m` exit + `18m` cooldown + `30%` sector cap):** Run updated [`qc_comeback_v2.py`](qc_comeback_v2.py) on `SPY_ETF` and `GFC_2008_COARSE` (includes Section 7 capped vs. uncapped counterfactual & per-sector breakdown).
 2. **Combined `Leaders` + `Comeback` calendar:** Measure combined yearly cash demand and return when `Leaders` (`QQQ`) and `Comeback v2` (`SPY`) run together.

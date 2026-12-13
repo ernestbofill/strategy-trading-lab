@@ -9,9 +9,10 @@ Why this runs inside QuantConnect Cloud instead of exporting local CSVs:
 How to run (QuantConnect Web IDE — free tier):
   1. Create a new Python project in QuantConnect Cloud.
   2. Paste this entire file into `main.py`.
-  3. Pick `POOL` below (default: "NASDAQ_TOP100"; also try "US_TOP500_NON_NASDAQ" for
-     the non-Nasdaq S&P 500 out-of-sample test including 2008 financials).
-  4. Click Backtest (~30–60s). Read the full summary tables in the Logs tab.
+  3. Pick `POOL` below (default: "SPY_ETF" for official S&P 500 constituents 2010–2026;
+     use "GFC_2008_COARSE" for the fast 2008–09 zero-Morningstar-gap financials audit).
+  4. Click Backtest (~45–150s). Read the full summary tables (including Rotate -> Bench
+     pre-tax / after-20% tax compounding and 2008 financials audit) in the Logs tab.
 
 Matches `research-comeback/comeback.spec.md`:
   - Crash gate: reference index closed <= -15% below 252d high at least once in last 90 trading days
@@ -23,8 +24,8 @@ Matches `research-comeback/comeback.spec.md`:
   - Fill at next trading day's adjusted open ($200/trade, 0.1% fee + 0.1% spread = 0.2% each way)
   - Fixed time exit at 18 months (548 calendar days) at next trading day's open (also tracks
     12m / 24m / 36m in parallel in the same run), or immediately on `Delisting` events
-  - Benchmarked against QQQ (for Nasdaq pools) or SPY (for non-Nasdaq/all-US pools) bought
-    and sold on the exact same trade dates.
+  - Benchmarked against SPY (spec default / US pools) or QQQ (Nasdaq pools) bought and sold
+    on the exact same trade dates, plus Rotate -> Bench pre-tax and after-20% tax compounding.
 """
 from __future__ import annotations
 
@@ -39,14 +40,16 @@ from AlgorithmImports import *  # noqa: F401, F403  (QuantConnect LEAN runtime)
 
 # ===================== CONFIGURATION =====================
 # Choose one pool:
-#   "NASDAQ_TOP100"         : Top 100 Nasdaq non-financials by point-in-time market cap (QQQ proxy, 2000–2026)
-#   "NASDAQ_TOP100_ALL"     : Top 100 Nasdaq stocks incl. financials (2000–2026)
-#   "US_TOP500_NON_NASDAQ"  : Top 500 US stocks listed outside Nasdaq (non-Nasdaq S&P 500 proxy, 2000–2026)
-#   "US_TOP500_ALL"         : Top 500 US stocks across all exchanges (S&P 500 proxy, 2000–2026)
-#   "QQQ_ETF"               : Official QQQ ETF constituents (available from June 2009 onward)
-#   "SPY_ETF"               : Official SPY ETF constituents (available from June 2009 onward)
-#   "QQQ_AND_SPY"           : Official QQQ ∩ SPY overlap (Nasdaq-100 stocks also in S&P 500, June 2009 onward)
-POOL = "NASDAQ_TOP100"
+#   "SPY_ETF"               : Official SPY ETF constituents (spec default, June 2009 onward, vs SPY)
+#   "GFC_2008_COARSE"       : Fast 2008–09 GFC audit (top 500 by AlgoSeek dollar vol, NO Morningstar filter + 2008 banks audit)
+#   "US_TOP500_COARSE"      : Full 2000–2026 top 500 by AlgoSeek dollar vol (NO Morningstar filter, vs SPY)
+#   "US_TOP500_NON_NASDAQ"  : Top 500 US stocks listed outside Nasdaq (Morningstar proxy, 2000–2026, vs SPY)
+#   "US_TOP500_ALL"         : Top 500 US stocks across all exchanges (Morningstar proxy, 2000–2026, vs SPY)
+#   "QQQ_ETF"               : Official QQQ ETF constituents (June 2009 onward, vs QQQ)
+#   "QQQ_AND_SPY"           : Official QQQ ∩ SPY overlap (Nasdaq-100 stocks also in S&P 500, June 2009 onward, vs QQQ)
+#   "NASDAQ_TOP100"         : Top 100 Nasdaq non-financials by point-in-time market cap (2000–2026, vs QQQ)
+#   "NASDAQ_TOP100_ALL"     : Top 100 Nasdaq stocks incl. financials (2000–2026, vs QQQ)
+POOL = "SPY_ETF"
 
 START_YEAR = 2000  # Backtest warms up from START_YEAR - 1 (min 1999 for 2000 start)
 END_DATE = dt.date(2026, 12, 4)  # Clamped automatically by LEAN if earlier than latest cloud data
@@ -64,9 +67,27 @@ HORIZON_DAYS = (365, 548, 730, 1095)  # 12m, 18m, 24m, 36m tracked simultaneousl
 PER_TRADE = 200.0
 BUY_COST_FACTOR = 1.001 * 1.001   # 0.1% fee + 0.1% spread
 SELL_COST_FACTOR = 0.999 * 0.999  # 0.1% fee + 0.1% spread
+TAX_RATE = 0.20                   # 20% realized capital gains tax for Rotate -> Bench after-tax column
 
 FINANCIAL_SERVICES_SECTOR = 103  # MorningstarSectorCode.FinancialServices
 MAX_DELISTED_LOG_ROWS = 60       # Keeps full log well under QuantConnect's 100 KB backtest log cap
+
+GFC_2008_AUDIT_TICKERS = (
+    "LEH", "BSC", "WM", "WAMU", "WB", "MER", "CFC",
+    "GM", "FNM", "FRE", "AIG", "CIT", "NCC", "ABK", "MBI",
+)
+# Major liquid ETFs excluded from coarse dollar-volume pools so ETFs don't displace common stocks
+COMMON_ETFS = frozenset({
+    "SPY", "QQQ", "QQQQ", "IWM", "DIA", "VTI", "VOO", "IVV", "MDY", "IJH", "IJR",
+    "XLF", "XLE", "XLK", "XLI", "XLV", "XLY", "XLP", "XLU", "XLB", "XLRE", "XLC",
+    "EEM", "EFA", "FXI", "EWZ", "EWJ", "EWY", "EWT", "EWW", "EWC", "EWG", "EWU", "VEA", "VWO",
+    "GLD", "SLV", "GDX", "GDXJ", "USO", "UNG", "DBC", "TLT", "IEF", "SHY", "AGG", "BND", "LQD", "HYG", "JNK", "TIP",
+    "SDS", "SSO", "UPRO", "SPXU", "SPXL", "SPXS", "QID", "QLD", "TQQQ", "SQQQ",
+    "SKF", "UYG", "FAZ", "FAS", "SRS", "URE", "DRV", "DRN", "TNA", "TZA", "UWM", "TWM",
+    "DXD", "DDM", "SDOW", "UDOW", "DIG", "DUG", "ERX", "ERY", "NUGT", "DUST", "VXX", "UVXY", "SVXY",
+    "VNQ", "IYR", "OIH", "SMH", "SOXL", "SOXS", "RTH", "BBH", "IBB", "XBI", "XRT", "XHB", "XOP", "XME", "KRE", "KBE",
+    "ARKK", "JEPI", "SCHD",
+})
 # =========================================================
 
 
@@ -178,6 +199,7 @@ class Lot:
                 exit_date=None,
                 exit_val=None,
                 bench_exit_val=None,
+                bench_exit_px=None,
                 sold=False,
                 reason="OPEN",
             )
@@ -205,6 +227,7 @@ class Lot:
         st["exit_date"] = exit_date
         st["exit_val"] = self.shares * exit_px * factor
         st["bench_exit_val"] = self.bench_shares * bench_exit_px * factor
+        st["bench_exit_px"] = bench_exit_px
         st["sold"] = sold
         st["reason"] = reason
 
@@ -221,17 +244,23 @@ class ComebackV2SurvivorshipFree(QCAlgorithm):
 
     def initialize(self) -> None:
         use_etf_universe = POOL in ("QQQ_ETF", "SPY_ETF", "QQQ_AND_SPY")
+        self.is_coarse_pool = POOL in ("GFC_2008_COARSE", "US_TOP500_COARSE")
         self.is_nasdaq_pool = POOL in ("NASDAQ_TOP100", "NASDAQ_TOP100_ALL", "QQQ_ETF", "QQQ_AND_SPY")
         self.bench_ticker = "QQQ" if self.is_nasdaq_pool else "SPY"
 
         # Start 1 year early (or 2009-06-01 for ETF constituents) for 252d warm-up
-        if use_etf_universe:
+        if POOL == "GFC_2008_COARSE":
+            self.test_start = dt.date(2008, 1, 1)
+            self.set_start_date(2007, 1, 2)
+            self.set_end_date(2011, 12, 31)
+        elif use_etf_universe:
             self.test_start = dt.date(2010, 1, 1)
             self.set_start_date(2009, 6, 1)
+            self.set_end_date(END_DATE.year, END_DATE.month, END_DATE.day)
         else:
             self.test_start = dt.date(START_YEAR, 1, 1)
             self.set_start_date(max(1998, START_YEAR - 1), 1, 2)
-        self.set_end_date(END_DATE.year, END_DATE.month, END_DATE.day)
+            self.set_end_date(END_DATE.year, END_DATE.month, END_DATE.day)
         self.set_cash(100000)
 
         # Match Yahoo adjusted OHLCV; disable fill_forward so halted/delisted stocks never emit synthetic bars
@@ -257,6 +286,8 @@ class ComebackV2SurvivorshipFree(QCAlgorithm):
         self.pool_year: int | None = None
         self.pool_sizes_by_year: dict[int, int] = {}
         self._last_selected: set = set()
+        # 2008 Financials coarse audit: ticker -> (yr, has_fundamental_data, dollar_volume, price)
+        self._audit_2008_seen: dict[str, tuple[int, bool, float, float]] = {}
         # Intersection-pool tracking (QQQ_AND_SPY)
         self._qqq_etf_symbols: set = set()
         self._qqq_etf_year: int | None = None
@@ -387,10 +418,40 @@ class ComebackV2SurvivorshipFree(QCAlgorithm):
         return self._finalize_selection(keep)
 
     def select_fundamental(self, fundamental):
-        """Refresh candidate pool once each January using point-in-time market cap & exchange."""
+        """Refresh candidate pool once each January (Morningstar market-cap or AlgoSeek coarse dollar-volume)."""
         yr = self.time.year
         keep = self._keep_open_symbols()
         if self.pool_year == yr and self.pool_symbols:
+            return self._finalize_selection(keep)
+
+        if self.is_coarse_pool:
+            # Zero Morningstar dependency: rank ALL AlgoSeek US equities (excl. known ETFs) by dollar volume
+            coarse_valid = [
+                f for f in fundamental
+                if f.price > 0 and f.dollar_volume > 0 and f.symbol.value not in COMMON_ETFS
+            ]
+            if not coarse_valid:
+                return self._finalize_selection(keep)
+            selected = sorted(coarse_valid, key=lambda f: f.dollar_volume, reverse=True)[:500]
+            sel_syms = {f.symbol for f in selected}
+            # Audit & force-include named 2008 financial casualties so none are missed on Jan 2007/2008
+            if yr in (2007, 2008):
+                audit_set = set(GFC_2008_AUDIT_TICKERS)
+                for f in coarse_valid:
+                    tk = f.symbol.value
+                    if tk in audit_set:
+                        # Prefer Jan 2008 snapshot over Jan 2007 when both exist
+                        if yr == 2008 or tk not in self._audit_2008_seen:
+                            self._audit_2008_seen[tk] = (
+                                yr,
+                                bool(f.has_fundamental_data),
+                                float(f.dollar_volume),
+                                float(f.price),
+                            )
+                        sel_syms.add(f.symbol)
+            self.pool_symbols = sel_syms
+            self.pool_year = yr
+            self.pool_sizes_by_year[yr] = len(self.pool_symbols)
             return self._finalize_selection(keep)
 
         valid = [f for f in fundamental if f.has_fundamental_data and f.market_cap > 0 and f.price > 0]
@@ -721,6 +782,60 @@ class ComebackV2SurvivorshipFree(QCAlgorithm):
             f"{irr_s} vs {birr_s} ({edge_s}) |"
         )
 
+    def _summarize_rotate(
+        self,
+        label: str,
+        lots: list[Lot],
+        horizon: int,
+        end_date: dt.date,
+        bench_end: float,
+        zero_distressed_delistings: bool = False,
+    ) -> str:
+        """Compute Rotate -> Bench compounding IRR and end value (pre-tax & after 20% tax) matching exits_test.py."""
+        if not lots:
+            return f"| {label} | 0 | – | – | – | – |"
+        deposits = [(lot.fill_date, -PER_TRADE) for lot in lots]
+        rot_end_val = 0.0
+        rot_tax_end_val = 0.0
+        b_hold_end_val = 0.0
+
+        for lot in lots:
+            st = lot.horizons[horizon]
+            ev = st["exit_val"]
+            if (
+                zero_distressed_delistings
+                and st["reason"] == "DELISTED"
+                and (ev / PER_TRADE - 1.0) <= -0.70
+            ):
+                ev = 0.0
+            b_hold_end_val += lot.bench_shares * bench_end
+            if st["sold"] and st["bench_exit_px"] and st["bench_exit_px"] > 0:
+                bp1 = st["bench_exit_px"]
+                rot_end_val += (ev / (BUY_COST_FACTOR * bp1)) * bench_end
+                gain = max(0.0, ev - PER_TRADE)
+                net_after_tax = ev - TAX_RATE * gain
+                rot_tax_end_val += (net_after_tax / (BUY_COST_FACTOR * bp1)) * bench_end
+            else:
+                rot_end_val += ev
+                rot_tax_end_val += ev
+
+        rot_irr = xirr(deposits + [(end_date, rot_end_val)])
+        tax_irr = xirr(deposits + [(end_date, rot_tax_end_val)])
+        bh_irr = xirr(deposits + [(end_date, b_hold_end_val)])
+
+        def fmt_irr(v: float | None) -> str:
+            return f"{v*100:.1f}%" if v is not None else "–"
+
+        edge_pre = f"{(rot_irr - bh_irr)*100:+.1f}" if (rot_irr is not None and bh_irr is not None) else "–"
+        edge_tax = f"{(tax_irr - bh_irr)*100:+.1f}" if (tax_irr is not None and bh_irr is not None) else "–"
+        return (
+            f"| {label} | {len(lots)} | "
+            f"{fmt_irr(rot_irr)} (${rot_end_val:,.0f}) | "
+            f"{fmt_irr(tax_irr)} (${rot_tax_end_val:,.0f}) | "
+            f"{fmt_irr(bh_irr)} (${b_hold_end_val:,.0f}) | "
+            f"{edge_pre} / {edge_tax} |"
+        )
+
     def on_end_of_algorithm(self) -> None:
         end_date = self.time.date()
         bench_end = self.bench_last_px or 1.0
@@ -743,6 +858,7 @@ class ComebackV2SurvivorshipFree(QCAlgorithm):
             "|---|---|---|---|---|---|",
         ]
 
+        lots_gfc = [l for l in self.lots if l.fill_date.year in (2008, 2009)]
         windows = [
             ("2000–02 Dot-Com", [l for l in self.lots if 2000 <= l.fill_date.year <= 2002]),
             ("  — 2000 entries", [l for l in self.lots if l.fill_date.year == 2000]),
@@ -750,7 +866,8 @@ class ComebackV2SurvivorshipFree(QCAlgorithm):
             ("  — 2002 entries", [l for l in self.lots if l.fill_date.year == 2002]),
             ("2007–26 (20y baseline window)", [l for l in self.lots if l.fill_date.year >= 2007]),
             ("2007–26 ($0 floor on <=-70% delist)", [l for l in self.lots if l.fill_date.year >= 2007]),
-            ("2008–09 GFC only", [l for l in self.lots if l.fill_date.year in (2008, 2009)]),
+            ("2008–09 GFC only", lots_gfc),
+            ("2008–09 GFC ($0 floor on <=-70% delist)", lots_gfc),
             ("2020–26 Recent crashes", [l for l in self.lots if l.fill_date.year >= 2020]),
             ("Full run (all years)", self.lots),
             ("Full run ($0 floor on <=-70% delist)", self.lots),
@@ -800,7 +917,64 @@ class ComebackV2SurvivorshipFree(QCAlgorithm):
         if len(delisted_18m) > MAX_DELISTED_LOG_ROWS:
             lines.append(f"  ... (+{len(delisted_18m) - MAX_DELISTED_LOG_ROWS} more delisted trades)")
 
-        out = "\n".join(lines)
-        chunk = 3500
-        for i in range(0, len(out), chunk):
-            self.log(out[i:i + chunk])
+        lines += [
+            "",
+            f"--- 5. Rotate -> {self.bench_ticker} Compounding (Pre-Tax & After 20% Tax, Held to {end_date}) ---",
+            f"| Exit | Buys | Rotate pre-tax IRR (end $) | Rotate after-20% tax IRR (end $) | {self.bench_ticker} held-to-end IRR (end $) | Edge pre / tax |",
+            "|---|---|---|---|---|---|",
+        ]
+        for h, hlbl in ((365, "12m"), (548, "18m"), (730, "24m"), (1095, "36m")):
+            lines.append(self._summarize_rotate(f"Full run @ {hlbl}", self.lots, h, end_date, bench_end))
+            if h == PRIMARY_EXIT_DAYS:
+                lines.append(
+                    self._summarize_rotate(
+                        f"Full run @ {hlbl} ($0 floor)", self.lots, h, end_date, bench_end, zero_distressed_delistings=True
+                    )
+                )
+        if lots_07 and len(lots_07) != len(self.lots):
+            lines.append(self._summarize_rotate("2007–26 @ 18m", lots_07, PRIMARY_EXIT_DAYS, end_date, bench_end))
+            lines.append(
+                self._summarize_rotate(
+                    "2007–26 @ 18m ($0 floor)", lots_07, PRIMARY_EXIT_DAYS, end_date, bench_end, zero_distressed_delistings=True
+                )
+            )
+
+        if self.is_coarse_pool:
+            lots_by_tk = defaultdict(list)
+            for l in self.lots:
+                if l.fill_date.year in (2008, 2009):
+                    lots_by_tk[l.ticker].append(l)
+            lines += [
+                "",
+                "--- 6. 2008 Financials & Distressed Coarse Audit (Zero Morningstar Filter) ---",
+                f"| Ticker | Coarse seen (yr) | Has Morningstar fund? | 2008–09 buys (18m outcomes vs {self.bench_ticker}) |",
+                "|---|---|---|---|",
+            ]
+            for tk in GFC_2008_AUDIT_TICKERS:
+                info = self._audit_2008_seen.get(tk)
+                seen_s = f"Yes ({info[0]}, ${info[2]/1e6:.0f}M/d)" if info else "No"
+                fund_s = ("Yes" if info[1] else "NO (missed by Morningstar!)") if info else "–"
+                tk_lots = lots_by_tk.get(tk, [])
+                if not tk_lots:
+                    buy_s = "0 buys"
+                else:
+                    parts = []
+                    for l in tk_lots:
+                        st = l.horizons[PRIMARY_EXIT_DAYS]
+                        r = (st["exit_val"] / PER_TRADE - 1.0) * 100
+                        br = (st["bench_exit_val"] / PER_TRADE - 1.0) * 100
+                        parts.append(f"{l.fill_date}->{st['exit_date']} {st['reason']} {r:+.1f}% (bench {br:+.1f}%)")
+                    buy_s = "; ".join(parts)
+                lines.append(f"| {tk} | {seen_s} | {fund_s} | {buy_s} |")
+
+        # Log in chunks on line boundaries so QuantConnect never splits a table row mid-line
+        buf: list[str] = []
+        buf_len = 0
+        for line in lines:
+            if buf and buf_len + len(line) + 1 > 3500:
+                self.log("\n".join(buf))
+                buf, buf_len = [], 0
+            buf.append(line)
+            buf_len += len(line) + 1
+        if buf:
+            self.log("\n".join(buf))

@@ -2,7 +2,7 @@
 
 *A backtest study, December 2026. Not investment advice.*
 
-> **Settled spec:** [`comeback.spec.md`](comeback.spec.md) — **4 buy checks** (`QQQ −15%` in last 90d, stock `−60%` today, `≥ +10%` off 90d low, `vol5/vol50 ≥ 1.2`), **1-year cooldown after buy**, **18-month exit** (`53.0%` vs. `25.9%` QQQ held IRR, `+27.1 pts/yr` on 57 Nasdaq buys; `43.3%` vs. `18.5%` SPY, `+24.8 pts/yr` out of sample on 172 non-Nasdaq buys).
+> **Settled spec:** [`comeback.spec.md`](comeback.spec.md) — **S&P 500 (`SPY`) pool**, **4 buy checks** (`SPY −15%` in last 90d, stock `−60%` today, `≥ +10%` off 90d low, `vol5/vol50 ≥ 1.2`), **1-year cooldown after buy**, **18-month exit** — survivorship-free QuantConnect `SPY_ETF` (2010–26, 108 buys incl. all bankruptcies): **41.5% vs. 29.7% SPY (+11.8 pts/yr)**, 80% win / 60% beat; 2000–26 `US_TOP500_NON_NASDAQ` (332 buys): **21.0% vs. 9.9% SPY (+11.2 pts/yr)**.
 
 This README documents **Phase 1** (the initial 2-beatdown hypothesis from `research/comeback-conclusion.md`). Later phases that narrowed the rules down to `comeback.spec.md` live in:
 - **1-buy deep drawdowns & complete Nasdaq pool:** [`one_buy_test.py`](one_buy_test.py) (`out/one-buy-test.md`), [`qqq_pool_test.py`](qqq_pool_test.py) (`out/qqq-pool-test.md`).

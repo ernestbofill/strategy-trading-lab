@@ -2,7 +2,7 @@
 
 *A backtest study, December 2026. Not investment advice.*
 
-> **Settled spec:** [`comeback.spec.md`](comeback.spec.md) — **4 buy checks** (`QQQ −15%` in last 90d, stock `−60%` today, `≥ +10%` off 90d low, `vol5/vol50 ≥ 1.2`), **1-year cooldown after buy**, **18-month exit** (`53.0%` vs. `25.9%` QQQ held IRR, `+27.1 pts/yr` on 57 Nasdaq buys; `43.3%` vs. `18.5%` SPY, `+24.8 pts/yr` out of sample on 172 non-Nasdaq buys).
+> **Settled spec:** [`comeback.spec.md`](comeback.spec.md) — **S&P 500 (`SPY`) pool**, **4 buy checks** (`SPY −15%` in last 90d, stock `−60%` today, `≥ +10%` off 90d low, `vol5/vol50 ≥ 1.2`), **18-month cooldown after buy**, **30% single-sector open-lot cap (min 3 lots)**, **24-month exit** — survivorship-free QuantConnect `SPY_ETF` (2010–26, 93 buys incl. all bankruptcies): **38.2% vs. 25.6% SPY (+12.6 pts/yr)** held IRR, **20.0% vs. 17.4% SPY (+2.6 pts/yr after 20% tax)** rotating into `SPY`, peak 55 lots; 2008–09 `GFC_2008_COARSE` (zero Morningstar gap, 288 buys incl. all 2008 bank failures): **31.5% vs. 15.2% SPY (+16.3 pts/yr)** held IRR, **17.6% vs. 11.7% SPY (+5.9 pts/yr after 20% tax)** rotating into `SPY` (30% cap blocked 52 crowded signals averaging −1.8% / −21.2% med).
 
 This README documents **Phase 1** (the initial 2-beatdown hypothesis from `research/comeback-conclusion.md`). Later phases that narrowed the rules down to `comeback.spec.md` live in:
 - **1-buy deep drawdowns & complete Nasdaq pool:** [`one_buy_test.py`](one_buy_test.py) (`out/one-buy-test.md`), [`qqq_pool_test.py`](qqq_pool_test.py) (`out/qqq-pool-test.md`).
@@ -10,7 +10,7 @@ This README documents **Phase 1** (the initial 2-beatdown hypothesis from `resea
 - **Exit rules & Year-1 / 18m hybrids:** [`exits_test.py`](exits_test.py) (`out/exits-test.md`), [`hybrid_exits_test.py`](hybrid_exits_test.py) (`out/hybrid-exits-test.md`), [`hybrid_exits_18m_test.py`](hybrid_exits_18m_test.py) (`out/hybrid-exits-18m-test.md`).
 - **Repeat cooldown & open positions:** [`cooldown_test.py`](cooldown_test.py) (`out/cooldown-test.md`).
 - **2000–02 dot-com bear, survivorship audit & empirical beta:** [`dotcom_2000_test.py`](dotcom_2000_test.py) (`out/dotcom-2000-test.md`).
-- **Survivorship-bias-free QuantConnect Cloud study (1998–2026 AlgoSeek + Morningstar + `QQQ_ETF`):** [`qc_comeback_v2.py`](qc_comeback_v2.py) (`out/qc-survivorship-free.md`).
+- **Survivorship-bias-free QuantConnect Cloud study (1998–2026 AlgoSeek + `SPY_ETF` / `QQQ_ETF` / `QQQ_AND_SPY`):** [`qc_comeback_v2.py`](qc_comeback_v2.py) (`out/qc-survivorship-free.md`).
 
 ---
 

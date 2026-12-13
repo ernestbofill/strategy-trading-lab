@@ -1,8 +1,8 @@
 # Comeback spec (v2 — crash turnarounds)
 
-Buys large-cap Nasdaq stocks after a deep market-wide sell-off once they bounce off their recent low on heavier volume. No fixed budget: each signal is funded from outside money when it fires.
+Buys large-cap S&P 500 (`SPY`) stocks after a deep market-wide sell-off once they bounce off their recent low on heavier volume. No fixed budget: each signal is funded from outside money when it fires.
 
-Status: draft buy and sell rules settled (2026-12-12).
+Status: buy, sell, pool, and risk-cap rules settled and validated (2026-12-13 — S&P 500/`SPY` pool, **24-month** exit, **18-month** rebuy cooldown, **30%** single-sector open-lot cap; validated survivorship-free on QuantConnect `SPY_ETF` and `GFC_2008_COARSE`).
 
 ## Parameters
 
@@ -10,77 +10,99 @@ Values are defaults.
 Days are trading days unless noted.
 A signal is read on a day's adjusted close and its trade is made at the next trading day's adjusted open.
 
-- `reference_index`: `QQQ` The index used for the market-crash gate (`SPY` in out-of-sample tests on non-Nasdaq stocks)
+- `reference_index`: `SPY` The index used for the market-crash gate and benchmark (`QQQ` in earlier Nasdaq development tests)
 - `index_drawdown_pct`: `15%` How far below its 52-week high the reference index must have been to allow buys
 - `index_window_days`: `90` days How long after an index `index_drawdown_pct` close the market-crash gate stays open
 - `drawdown_pct`: `60%` How far below its 52-week high (252 days) today's close must be
 - `low_days`: `90` days The period of the recent low the turn is measured from
 - `above_low_pct`: `10%` How far above the `low_days` low today's close must be, at least
 - `volume_ratio`: `1.2` The 5-day average volume over the 50-day average, at least
-- `repeat_cooldown_days`: `252` days (1 year after the buy) Minimum trading days after a buy on a stock before it can buy again; close contender: **until sell** (no repeat while the 18m position is open)
-- `exit_months`: `18` months (548 calendar days) How long to hold each buy before selling at the next trading day's open (close contenders: `12` or `24` months)
-- `per_trade`: `200` The amount of each trade (results scale linearly with any fixed per-signal amount)
+- `repeat_cooldown_months`: `18` months (`548` calendar days / ~`378` trading days after the buy) Minimum wait after a buy on a stock before it can buy again (raised from 12m to lower simultaneous open lots in multi-year crashes)
+- `max_sector_pct`: `30%` (with a `3`-lot minimum allowance per sector) Maximum share of open lots in a single sector at buy time: skip a buy if its sector already holds `≥ max(3, floor(30% × (open_lots + 1)))` open lots (same-day candidates ranked by highest 50-day average dollar volume; existing open lots are never force-sold)
+- `exit_months`: `24` months (`730` calendar days) How long to hold each buy before selling at the next trading day's open (close contenders: `18` or `12` months)
+- `per_trade`: `200` Reference unit in backtests (results scale linearly; **size down** on a 500-stock pool to handle 60–180+ concurrent crisis lots — see *Budget & crash concurrency* below)
 
 ## Stocks
 
-**Candidate pool:** the complete **Nasdaq-100 (`QQQ`)** (~100 large-cap US tech and growth stocks, no personal stock-picking bias).
+**Candidate pool:** the complete **S&P 500 (`SPY`)** (~500 large-cap US stocks, no personal stock-picking bias).
 
-Because historical Nasdaq-100 constituent dates are not in the repo yet, tests use **all eligible S&P 500 members listed on the Nasdaq** (`62–151` stocks, refreshed each 1 January from `research/data/draft-6y-refresh12m.json`), matching `research/leaders.spec.md`.
+### Why S&P 500 (`SPY`) instead of Nasdaq-100 (`QQQ`)
 
-Why the complete pool instead of a 20-stock list:
-- **Captures the crash winners:** Deep crash turnarounds catch power-law rebounders (e.g., `SSP`, `AMD`, `VIAV`, `ISRG`, `WYNN` in 2008–09; `META`, `LUMN`, `ZION`, `NFLX`, `TSLA` in 2022–23; `MRNA` in 2025) alongside losers (`PENN`, `PYPL`, `ILMN`, `MTCH`, `ENPH`). Watching the complete pool prevents a bad 20-stock draw from missing the winners.
-- **Selective yet diversified:** On the complete Nasdaq pool, the 4 rules fire **57 buys in 20 years (~2.9/yr)**—zero buys in 11 of 20 years, concentrated in actual market crashes.
-- **Out of sample:** On the complete non-Nasdaq S&P 500 pool (`228–355` stocks, vs. `SPY`), the exact same 4 rules + 18-month exit fire **172 buys in 20 years** and earn **43.3% vs. 18.5% SPY (+24.8 pts/yr)** held IRR (**+98.7%** avg / **+89.0%** med trade; **88%** win, **74%** beat SPY) and **16.6% vs. 14.4% SPY** rotating proceeds into `SPY`.
+QuantConnect survivorship-bias-free runs (`out/qc-survivorship-free.md`) decisively favored `SPY` over `QQQ`:
+- **Official `SPY_ETF` (2010–26, 108 buys, zero survivorship bias):** **41.5% vs. 29.7% `SPY` (+11.8 pts/yr)** held IRR (**+106.9% avg / +89.3% med**, **80% win / 60% beat**), even with zero 2008 GFC boost and after absorbing every major S&P 500 collapse (`CHK` −97.3%, `FRC` −93.9%, `DISH` −61.1%, `SIVB` −54.8%, `SBNY` −49.7%).
+- **Official `QQQ_ETF` (2010–26, 31 buys, zero survivorship bias):** **20.3% vs. 24.4% `QQQ` (−4.1 pts/yr)**, only **29% beat `QQQ`** (+38.7% avg / +17.0% med). Unprofitable 2021-bubble IPOs and foreign ADRs inside `QQQ` dragged 2022–25 below mega-cap-dominated `QQQ`.
+- **S&P 500 quality screen confirmed (`QQQ_AND_SPY`, 2010–26, 17 buys):** Restricting `QQQ` to stocks also in `SPY` lifted median return from **+17.0% → +61.9%** and flipped 2020–26 from −3.5 → **+7.6 pts**, confirming that S&P 500 membership (GAAP profitability + US domicile) is the real quality filter — while full `SPY_ETF` delivers **6× the trade diversification** (108 vs. 17 buys) and a much steadier edge across sectors.
+- **27-year continuity (2000–26):** Broad non-Nasdaq US large caps (`US_TOP500_NON_NASDAQ` vs. `SPY`, 332 buys) earned **21.0% vs. 9.9% `SPY` (+11.2 pts/yr, +50.0% med)** including **+11.0 pts** in the 2000–02 dot-com bust, vs. `NASDAQ_TOP100`'s **4.4% vs. 0.0% `QQQ` (+4.4 pts, −10.1% med)** and **−4.7%** IRR in 2000–02.
 
-## Budget
+*Historical note:* Early Phase 2 rule-simplification and exit studies (`exits-test.md`, `simplify-test.md`, `cooldown-test.md`) were developed on Yahoo's Nasdaq S&P 500 pool (`62–151` stocks) and validated out of sample on Yahoo's non-Nasdaq S&P 500 pool (`228–355` stocks, 172 buys: **43.3% vs. 18.5% SPY, +24.8 pts/yr**).
 
-None. Each signal asks for `per_trade` from outside money; idle cash is not counted. Separate from `Trend + Bear` so the trend account is never compromised.
+## Regime profile
 
-Signal pace on the complete Nasdaq pool (2007–26, **57 buys total**):
-- **0 buys** in 11 calm years (2007, 2010, 2012–15, 2017–18, 2021, 2024, 2026).
-- **Crash years:** 2008 (19), 2009 (11), 2011 (2), 2016 (1), 2019 (2), 2020 (7), 2022 (10), 2023 (2), 2025 (3).
-- **Open positions (18m exit):** Avg **4.3** / Med **2** / Max **29** across all trading days (active 68% of days; Avg 6.4 / Med 3 on active days; crash peaks: `2008–10: 29`, `2020–21: 9`, `2022–24: 12`, `2025–26: 3`).
+**Comeback v2 is specifically a deep systemic liquidation harvester** (`2008–09`, `2020`, `2025`):
+- **True systemic panics drive almost all the excess return:** on `SPY_ETF`, **2020** produced 58 buys (100% win, +166.9% avg / +152.7% med, **+44.2 pts** vs. `SPY`) and **2025** produced 5 buys (80% win, +120.1% avg, **+49.1 pts**); on `US_TOP500_NON_NASDAQ`, **2008–09** produced 178 buys (87% win, **+23.5 pts**).
+- **In mild or choppy corrections (`2011`, `2018–19`, `2022–23`), expect it to roughly match or lag `SPY` until a true panic hits:** on `SPY_ETF`, `2011` was −10.0 pts (6 buys), `2018–19` was negative (5 buys incl. `CHK`), `2022` was +3.1 pts (24 buys, +5.7% med), and `2023` was −2.2 pts (6 buys incl. `SBNY` & `FRC`).
+
+## Budget & crash concurrency
+
+None in backtests: each signal asks for `per_trade` from outside money; idle cash is not counted. Separate from `Trend + Bear` so the trend account is never compromised.
+
+**Moving from ~100 stocks to 500 stocks multiplies crash concurrency:**
+- **Official `SPY_ETF` (2010–26, active 70% of days):** **0 buys** in 8 calm years (2013–17, 2021, 2024, 2026); with the 30% sector cap + 18m cooldown (`93` buys), **peak 55 simultaneous open lots** in Jun 2020 (`$11,000` at `$200`/lot; worst open MTM **−30.0%** on 15 lots in Mar 2020; uncapped was 62–63 lots / `$12,400–$12,600`).
+- **2008-scale GFC (`US_TOP500_NON_NASDAQ` & `GFC_2008_COARSE`):** `US_TOP500_NON_NASDAQ` (~385 stocks) hit **177 simultaneous open lots** in Aug 2009 (`$35,400` at `$200`/lot) with **−43.0% open unrealized MTM** on 104 lots in Nov 2008; the full 500-stock coarse GFC run (`GFC_2008_COARSE`, including every 2008 bank failure) peaked at **276 open lots** capped (**282–287** uncapped; `$55,200` on `2009-07-10`) with **−50% to −53% worst open MTM**.
+- **Practical sizing rule:** Size `per_trade` so ~200–280 concurrent crash buys (and a −50% unrealized drawdown while open) never exceed available outside funding (e.g., `$50`/lot ≈ `$10k–$14k` peak GFC bill vs. `$200`/lot ≈ `$40k–$55k`).
+- **Sector concentration risk:** Mitigated by the **30% single-sector open-lot cap** (min 3 lots; see *Sector cap* below) so a 2008-style Financials wipeout (which caused almost every total loss in `GFC_2008_COARSE`) or 2020-style Energy/Travel flood cannot dominate the open book.
 
 ## Test settings
 
 These are not rules of the strategy, only of the tests.
 
-- Three windows, matching `research/leaders.spec.md`, each using the **18-month exit** (or window end if earlier):
-  - One continuous 20-year run (2007–26 to 4 December 2026, pool refreshed each 1 January), evaluated both on **held IRR** and **20-year IRR rotating proceeds into `QQQ`**.
-  - Five 4-year periods (2007–10, 2011–14, 2015–18, 2019–22, 2023–26).
-  - Five 6-year periods with 2-year overlap (2005–10, 2009–14, 2013–18, 2017–22, 2021–26).
-- Costs: 0.1% fee and 0.1% spread (0.2% total) on each buy and each sell. No tax in baseline tests (20% Spanish tax on realized gains noted separately for exits).
-- Prices: Yahoo's closes and opens adjusted for splits and dividends, in dollars.
-- Compared with: `QQQ` (`SPY` out of sample) bought and sold with the exact same amount on the exact same trade days (*same days*).
+- **Primary survivorship-bias-free validation (`out/qc-survivorship-free.md`):** QuantConnect Cloud (`qc_comeback_v2.py`) on AlgoSeek delisted-inclusive US daily bars (adjusted OHLCV + `Delisting` events) and official `SPY` ETF constituents (`2010–26`), plus 2000–26 `US_TOP500_NON_NASDAQ` / `NASDAQ_TOP100` (and AlgoSeek coarse 2008 Financials check).
+- **Earlier local Yahoo development windows (`exits-test.md`, `dotcom-2000-test.md`, matching `research/leaders.spec.md`):**
+  - Continuous 20-year run (2007–26 to 4 December 2026, pool refreshed each 1 January), evaluated on both **held IRR** and **20-year IRR rotating proceeds into the benchmark**.
+  - Five 4-year periods (2007–10, 2011–14, 2015–18, 2019–22, 2023–26) and five 6-year overlapping periods (2005–10 … 2021–26).
+- Costs: 0.1% fee and 0.1% spread (0.2% total) on each buy and each sell. No tax in baseline held-IRR tests; 20% Spanish tax on realized gains evaluated in `Rotate → SPY` compounding tests.
+- Compared with: `SPY` (`QQQ` in Nasdaq tests) bought and sold with the exact same amount on the exact same trade days (*same days*).
 
 ## Strategy
 
 ### Buy
 
-No state machine beyond the 1-year repeat cooldown. A stock gives a buy signal on a close when all four conditions hold **today**:
+No state machine beyond the 18-month repeat cooldown and 30% single-sector open-lot cap. A stock in the S&P 500 (`SPY`) gives a buy signal on a close when all four conditions hold **today**:
 
-1. **Market crash:** `QQQ` closed at least `index_drawdown_pct` (**15%**) below its 52-week high at least once in the last `index_window_days` (**90**) trading days.
+1. **Market crash:** `SPY` closed at least `index_drawdown_pct` (**15%**) below its 52-week high at least once in the last `index_window_days` (**90**) trading days.
 2. **Deeply beaten down:** the stock's close is at least `drawdown_pct` (**60%**) below its 52-week high **today**.
 3. **Turning up:** the stock's close is at least `above_low_pct` (**10%**) above its `low_days` (**90**-day) low.
 4. **Heavier volume:** 5-day average volume is at least `volume_ratio` (**1.2×**) the 50-day average volume.
 
-The signal is bought at the next trading day's open, `per_trade`, as one trade.
+The signal is bought at the next trading day's open, `per_trade`, as one trade (subject to the cooldown and sector cap below).
 
-### One buy per crash
+### One buy per crash (18-month cooldown)
 
-After a buy, no new signal on that stock for `repeat_cooldown_days` (**252** trading days / 1 year **after the buy**), aligned with `research/leaders.spec.md`. Capping at **1 buy per stock per year** bounds single-stock bankruptcy exposure while still allowing a second entry if a crash stretches past 12 months.
+After a buy, no new signal on that stock for `repeat_cooldown_months` (**18 months** / `548` calendar days / ~`378` trading days **after the buy**). Raised from 12 months (`252` trading days) to lower simultaneous open lots during multi-year crashes while still allowing a second entry if a prolonged bust stretches past 18 months.
 
-Close contender (`cooldown-test.md`):
-- **Until sell (18m / while open):** blocks any repeat buy until the open 18-month lot sells (strictly 1 open lot per stock; open pos Avg **4.0** / Med **2** / Max **26** vs. **4.3 / 2 / 29** for 1y). Identical to 1y throughout 2011–26 and matches out of sample on non-Nasdaq S&P 500 (**43.0% vs. 18.0% SPY, +25.0** on 165 buys vs. **+24.8** on 172 buys), but blocks 4 overlapping 2009 winners on Nasdaq (`AMD`, `SLM`, `ZION`, `HBAN`), costing **−2.9 pts/yr** held IRR (**50.1% vs. 53.0%**; **+24.8 vs. +27.1** edge over `QQQ`).
+*Alternative for consideration:* **No overlapping trades per ticker** instead of a fixed cooldown — simply disallow buying a stock while an existing lot on that ticker is still open (strictly `≤ 1` open lot per ticker at any time; removes the separate cooldown parameter and aligns with the 24-month hold).
+
+### Sector cap (30% single-sector limit)
+
+At buy time (next trading day's open, after any scheduled sells or delistings free up slots), skip a buy if its sector already holds:
+
+```
+open_lots_in_sector >= max(3, floor(30% * (total_open_lots + 1)))
+```
+
+- The **3-lot minimum allowance** per sector prevents deadlocking the first 1–9 crash buys before the book builds up (`3 / 10 = 30%`).
+- When multiple signals fire on the same day, evaluate them in descending order of **50-day average dollar volume** (largest, most liquid S&P 500 names first).
+- **Existing open lots are never force-sold** if other sectors later expire; the cap applies strictly to new buys.
+- A buy skipped by the sector cap does **not** trigger the stock's 18-month cooldown (it remains eligible on a future fresh signal once a sector slot opens).
 
 ### Sell
 
-Sell the entire position at the next trading day's open once it has been held `exit_months` (**18 months** / 548 calendar days).
+Sell the entire position at the next trading day's open once it has been held `exit_months` (**24 months** / `730` calendar days).
 
-Close contenders (same simplicity, different speed vs. dollar-profit trade-off):
-- **12 months (365 days):** highest annualized edge (**66.3% vs. 28.3% QQQ, +38.0 pts/yr**; 68% beat QQQ) and fastest capital return; slightly less total profit per buy (+70.1% vs. +95.7%).
-- **18 months (default, 548 days):** best overall balance—**53.0% vs. 25.9% QQQ (+27.1 pts/yr)**, +95.7% average trade (+81.8% median), and the highest 20-year wealth on Nasdaq when rotating proceeds into `QQQ` (**21.2%**, $213k vs. $157k QQQ).
-- **24 months (730 days):** highest profit per trade (+126.0% avg) and #1 out of sample on non-Nasdaq S&P 500 when rotating proceeds into `SPY` (**16.8%**, $415k vs. $290k SPY, ahead of Hold forever even after 20% tax).
+Horizon comparison (survivorship-free `SPY_ETF` 2010–26, 108 buys, and `GFC_2008_COARSE`, 324 buys, pre-cap baseline with 12m cooldown):
+- **24 months (default, 730 days):** **#1 on Rotate → `SPY` after-20% tax compounding** in both `SPY_ETF` (**20.1% / $87,063** vs. **17.5% / $71,699**, **+2.6 pts/yr after tax**; +133.9% avg / +90.8% med; 37.0% vs. 25.8% held IRR) and `GFC_2008_COARSE` (**16.0% / $101,530** vs. **11.2% / $89,157**, **+4.8 pts/yr after tax**), as well as earlier Yahoo non-Nasdaq Rotate→`SPY` (#1 at 16.8% / $415k).
+- **18 months (close contender, 548 days):** **#1 on `SPY_ETF` held IRR** (**41.5% vs. 29.7% `SPY`, +11.8 pts/yr**, +106.9% avg / +89.3% med, 80% win / 60% beat), **19.1% ($80,871, +1.6 pts/yr after tax)** rotating into `SPY`.
+- **12 months (contender, 365 days):** fastest capital return; **41.2% vs. 31.6% `SPY` (+9.6 pts/yr)** held IRR and **19.7% ($84,500, +2.2 pts/yr after tax)** rotating into `SPY`.
 
 ### Tested and dropped
 
@@ -90,7 +112,7 @@ All in `research-comeback/out/`:
 - **Up day, ≤ 22% chase cap, and pullback-from-above bypass (`simple-variants.md`):** Unnecessary once `candidate_days` is removed; dropping them keeps the rule to four plain checks with no state machine.
 - **No volume rule (`simple-variants.md`):** Dropping `vol ≥ 1.2×` adds 12 Nasdaq buys (69 vs. 57) but cuts 18-month held IRR edge by **−8.4 pts/yr** (**45.1% vs. 26.4%, +18.7** vs. **+27.1** with volume; rotate→QQQ **20.6%** vs. **21.2%**), and trails at 12m (+24.2 vs. +38.0), 24m (+13.8 vs. +20.2), and out of sample on non-Nasdaq S&P 500 at all three horizons (18m: +23.6 vs. +24.8).
 - **Dropping the +10% bounce (`simplify-test.md`):** Buying immediately on the −60% drop costs **−5.6 pts/yr** at 2y on Nasdaq by catching falling knives.
-- **Dropping the QQQ −15% crash gate (`simplify-test.md`):** Costs another **−4.1 pts/yr** by letting in bull-market value traps.
+- **Dropping the index −15% crash gate (`simplify-test.md`):** Costs another **−4.1 pts/yr** by letting in bull-market value traps.
 - **v1 spec (`−30%`, cap 4) & 2-beatdown state machines (`Def A`, `Def B`):** `−30%` cap 4 trails QQQ over 3 years (−1.5 pts/yr); `Def B` (2 × −30% in same bear) is beaten across every horizon and out-of-sample market by the simpler −60% drop.
 - **6-month exit (`exits-test.md`):** Sells too early (+26.7% avg trade vs. +70%–+126% for 12–24m).
 - **≥ 6m & below high since buy, 0% to −25% (`exits-test.md`):** 0% triggers immediately at 6m; trailing stops (−10% to −25%) get chopped out at 6–9m during volatile crash recoveries and underperform 12–24m on every metric in both Nasdaq and non-Nasdaq pools.
@@ -100,7 +122,7 @@ All in `research-comeback/out/`:
 
 ## Results so far
 
-Complete Nasdaq S&P 500 pool (`62–151` stocks), outside-funded per signal, no tax, compared against `QQQ` bought and sold on the exact same days:
+*The primary survivorship-bias-free QuantConnect validation (`SPY_ETF`, `QQQ_ETF`, `QQQ_AND_SPY`, `US_TOP500_NON_NASDAQ`, `NASDAQ_TOP100`) is summarized under **Survivorship note & QuantConnect validation** below. The first three sub-tables record the earlier Phase 2 Yahoo development baseline (complete Nasdaq S&P 500 pool, `62–151` stocks, vs. `QQQ`, and non-Nasdaq S&P 500 out of sample vs. `SPY`, outside-funded per signal, no tax):*
 
 ### Exit comparison (continuous 20-year run, 2007–26, 57 buys; `out/exits-test.md`)
 
@@ -155,13 +177,16 @@ On the same 2007–26 Nasdaq pool, `Leaders` (`research/leaders.spec.md`, 84 buy
 
 `sp500-membership.csv` uses point-in-time S&P 500 membership, but Yahoo lacks price histories for delisted stocks (excluding recent IPOs/spinoffs with <15m warm-up): **41%** of Jan 2000 members (79 removed in 2000–03), **33%–35%** of 2007–08 members (53 removed in 2008–10, incl. `LEHMQ`, `BSC`, `WAMUQ`, `WB`, `MER`, `CFC`, `MTLQQ`), and **6%–9%** in 2020–22 (incl. `SIVB`, `FRC`).
 
-Running [`qc_comeback_v2.py`](qc_comeback_v2.py) inside QuantConnect Cloud on AlgoSeek's delisted-inclusive US daily dataset (1998–2026) across 5 pools exposed four decisive findings (18-month exit):
-- **Official `SPY` constituents (2010–26, `SPY_ETF`, 108 buys, zero survivorship bias / zero Morningstar dependency):** The cleanest and strongest pool — **41.5% vs. 29.7% `SPY` (+11.8 pts/yr)**, **+106.9% avg / +89.3% med** vs. +57.3% `SPY`, **80% win / 60% beat**, with **zero 2008 GFC boost** and absorbing **every major 2018–23 S&P 500 collapse** (`CHK` −97.3%, `FRC` −93.9%, `DISH` −61.1%, `SIVB` −54.8%, `SBNY` −49.7%). In 2020–26: **87.3% vs. 44.5% (+42.8 pts)** across 93 buys (`2020` +44.2, `2022` +3.1, `2025` +49.1). Peak open load: 63 lots ($12,600), worst open MTM: −27.0%, and **18m** was the #1 exit horizon (+11.8 pts).
-- **Official `QQQ` constituents (`QQQ_ETF`, 2010–26, 31 buys) vs. `QQQ ∩ SPY` overlap (`QQQ_AND_SPY`, 17 buys):** Raw `QQQ_ETF` **trailed `QQQ`** at 18m (**20.3% vs. 24.4%, −4.1 pts**, +38.7% avg / +17.0% med, only 29% beat). Requiring **S&P 500 membership (`QQQ_AND_SPY`)** removed non-S&P-500 2021-bubble IPOs & foreign ADRs, lifting median return **+17.0% → +61.9%**, average return **+38.7% → +67.8%** (vs. +57.9% `QQQ`), and flipping **2020–26** from **−3.5 → +7.6 pts** (beating `QQQ` in `2020`, `2022`, and `2025`). However, with only 17 trades in 17 years, a single `2011` loser (−58.3%) pulled 17-year XIRR to 24.5% vs. 29.2% (−4.7 pts) despite earning more total dollars (+$2,305 vs. +$1,969).
-- **Point-in-time `NASDAQ_TOP100` (2000–26, 195 buys):** **2007–26** beat `QQQ` (**49.2% vs. 29.1%, +20.1 pts** on 63 buys), carried almost entirely by **2008** (26 buys, 100% win, +28.7 pts). In **2000–02** (125 buys vs. 33 on Yahoo), IRR dropped from +6.0% to **−4.7%** (vs. −13.2% `QQQ`; 2001: −60.7% avg, **2% win**; peak **82 open lots / $16,400**, **−57.8% MTM**; 36m barely broke even at +0.8% IRR / −32.3% med). Full 27y: **4.4% vs. 0.0% `QQQ` (+4.4 pts)**.
-- **Broad non-Nasdaq (`US_TOP500_NON_NASDAQ` vs. `SPY`, 2000–26, 332 buys):** **40.7% vs. 18.1% `SPY` (+22.6 pts)** in 2007–26 (240 buys, 84% win / 69% beat), **10.1% vs. −0.9% (+11.0 pts)** in 2000–02, and **21.0% vs. 9.9% (+11.2 pts, +50.0% med)** across all 27 years. *(Caveat: Morningstar dropped fundamental rows for some pre-2010 delisted firms such as `BSC`, so a handful of 2008 financial wipeouts beyond `NCC` −79.8% may be missing from `US_TOP500_NON_NASDAQ`; the official `SPY_ETF` / `QQQ_ETF` / `QQQ_AND_SPY` runs have zero Morningstar gap.)*
+Running [`qc_comeback_v2.py`](qc_comeback_v2.py) inside QuantConnect Cloud on AlgoSeek's delisted-inclusive US daily dataset (1998–2026) across 8 runs exposed six decisive findings:
+- **Settled spec (`24m` exit, `18m` cooldown, `30%` sector cap) validated on BOTH `SPY_ETF` (Run 7) and `GFC_2008_COARSE` (Run 8):**
+  - **`SPY_ETF` (2010–26, 93 buys, 7 delistings, 94% direct Morningstar sector coverage):** **38.2% vs. 25.6% `SPY` (+12.6 pts/yr)** held IRR (up from +11.3 uncapped), **+132.9% avg / +88.5% med**, **21.5% pre-tax ($85,879) / 20.0% after 20% tax ($76,032)** vs. **17.4% ($62,155)** rotating into `SPY` (**+4.2 pre / +2.6 pts/yr after tax** — matching uncapped to the decimal while cutting peak open lots **62 → 55**).
+  - **`GFC_2008_COARSE` (2008–11, zero Morningstar filter, 298 buys / 288 in 2008–09 GFC):** The 30% sector cap blocked **52** crowded early-crash signals averaging **−1.8% / −21.2% med** (37% win, **−3.0 pts** vs. `SPY`), completely dodging `AIG` (−92.6%) and holding Financials strictly to `30%` max open share (`46` peak lots). That lifted median trade from **+49.2% → +61.8%**, held IRR edge from **+14.2 → +15.8 pts/yr** (**31.5% vs. 15.2%, +16.3 pts/yr** on 2008–09 GFC), and Rotate → `SPY` after-20% tax edge from **+4.7 → +5.6 pts/yr** (**+5.9 pts/yr** on 2008–09 GFC: **17.6% / $96,142** vs. **11.7% / $81,615**). `24m` finished #1 on after-tax Rotate → `SPY` in **both** `SPY_ETF` (+2.6) and `GFC_2008_COARSE` (+5.6).
+- **Official `SPY` constituents baseline (Run 4, 18m exit / 12m cd uncapped, 108 buys):** **41.5% vs. 29.7% `SPY` (+11.8 pts/yr)** held IRR, **+106.9% avg / +89.3% med**, **80% win / 60% beat**, absorbing every 2018–23 S&P 500 collapse (`CHK` −97.3%, `FRC` −93.9%, `DISH` −61.1%, `SIVB` −54.8%, `SBNY` −49.7%); Rotate → `SPY` **20.6% pre / 19.1% after-20% tax (+3.1 / +1.6 pts/yr)** at 18m vs. **+4.2 / +2.6 pts/yr** at 24m.
+- **2008–09 GFC pre-2010 Morningstar gap closed (`GFC_2008_COARSE`, Run 6 uncapped):** Confirmed Morningstar dropped fundamental rows for **11 of 14** iconic 2008 failures (`LEH`, `BSC`, `WM`, `WB`, `MER`, `CFC`, `GM`, `FNM`, `FRE`, `CIT`, `ABK`) even though every single one ranked organically in the Jan 1, 2008 top-500 by dollar volume. Even uncapped after absorbing every 2008 bankruptcy (`LEH` −99.5%, `WM` −98.9%, `NT` −97.3%, `CIT` −95.9%, `CC` −94.2%, `AIG` −94.1%, `GM` −93.3%, `FNM` −92.6%, `FRE` −90.9%, `ABK` −87.9%, `NCC` −79.8%, `SOV` −70.1%, `WB` −63.4%, `MBI` −63.1%, `MER` −57.9%), the 2008–09 18m edge took only a 23% haircut from Run 2's +23.5 pts down to **+18.2 pts/yr** (**32.3% vs. 14.1% `SPY`**).
+- **Official `QQQ` constituents (`QQQ_ETF`, 2010–26, 31 buys) vs. `QQQ ∩ SPY` overlap (`QQQ_AND_SPY`, 17 buys):** Raw `QQQ_ETF` **trailed `QQQ`** at 18m (**20.3% vs. 24.4%, −4.1 pts**, +38.7% avg / +17.0% med, only 29% beat). Requiring **S&P 500 membership (`QQQ_AND_SPY`)** lifted median return **+17.0% → +61.9%** and flipped **2020–26** from **−3.5 → +7.6 pts**, confirming S&P 500 membership is the real quality filter while full `SPY_ETF` provides 6× the trade count.
+- **Point-in-time `NASDAQ_TOP100` (2000–26, 195 buys) vs. `US_TOP500_NON_NASDAQ` (332 buys):** In 2000–02 dot-com, `NASDAQ_TOP100` dropped to **−4.7%** IRR (2001: 2% win; peak 82 lots / −57.8% MTM; full 27y +4.4 pts), while `US_TOP500_NON_NASDAQ` stayed positive in 2000–02 (**10.1% vs. −0.9%, +11.0 pts**) and across all 27 years (**21.0% vs. 9.9%, +11.2 pts, +50.0% med**).
 
 ## Still to test
 
-1. **Pool decision (`SPY_ETF` vs. `QQQ_AND_SPY`):** Official `SPY_ETF` (+11.8 pts/yr on 108 buys, 80% win, all bankruptcies included) outperformed raw `QQQ_ETF` (−4.1 pts/yr) and offered 6× the diversification of `QQQ_AND_SPY` (17 buys). Decide whether to switch Comeback v2's default watchlist from `QQQ` to **S&P 500 (`SPY`)** (with smaller per-trade sizing for a 500-stock pool) or `QQQ ∩ SPY` (~80 stocks), and optionally close the pre-2010 Morningstar gap via an AlgoSeek coarse dollar-volume 2008 check (`LEH`/`BSC`/`WM`/`WB`/`MER`/`GM`).
-2. **Combined `Leaders` + `Comeback` calendar:** Measure combined yearly cash demand and return when both run together.
+1. **No overlapping trades per ticker (instead of fixed 18m cooldown):** Compare strictly `≤ 1` open lot per ticker (while open across the 24m hold) against the 18-month cooldown — simpler rule (one fewer parameter) and guarantees zero same-stock double-ups.
+2. **Combined `Leaders` + `Comeback` calendar:** Measure combined yearly cash demand and return when `Leaders` (`QQQ`) and `Comeback v2` (`SPY`, 24m exit / 18m cooldown / 30% sector cap) run together.

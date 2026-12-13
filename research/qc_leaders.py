@@ -53,7 +53,7 @@ PER_TRADE = 200.0
 BUY_COST = 1.001 * 1.001   # 0.1% fee + 0.1% spread
 SELL_COST = 0.999 * 0.999
 TAX_RATE = 0.20
-MAX_LIST_ROWS = 25  # keeps the log far under QuantConnect's 100 KB cap
+MAX_LIST_ROWS = 15  # trades listed; the free tier caps a backtest's log at 10 KB
 # =========================================================
 
 VARIANTS = [(f"RS {th * 100:+.0f}%" + (" (spec)" if th == SPEC_TH else ""), th, "cooldown") for th in THRESHOLDS]
@@ -571,8 +571,8 @@ class LeadersSurvivorshipFree(QCAlgorithm):
             L.append(f"Lots up 50%+ at peak: {len(big)}; median peak {statistics.median(l.peak / l.buy_px - 1 for l in big) * 100:+.1f}%, "
                      f"median at sale {statistics.median(l.exit_px / l.buy_px - 1 for l in big) * 100:+.1f}%")
 
-        L += ["", f"--- 7. {SPEC}: every trade (first {MAX_LIST_ROWS * 4}) ---"]
-        for l in lots[:MAX_LIST_ROWS * 4]:
+        L += ["", f"--- 7. {SPEC}: first {MAX_LIST_ROWS} trades ---"]
+        for l in lots[:MAX_LIST_ROWS]:
             L.append(f"  {l.buy_date} -> {l.exit_date} {l.reason:8s} {l.ticker:6s} ret={(l.value() / PER_TRADE - 1) * 100:+7.1f}% "
                      f"{b}={(l.b_value() / PER_TRADE - 1) * 100:+6.1f}% peak={(l.peak / l.buy_px - 1) * 100:+7.1f}%")
         chunk = []

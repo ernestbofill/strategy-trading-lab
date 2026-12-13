@@ -123,15 +123,45 @@ Complete Nasdaq S&P 500 pool (`62–151` stocks), outside-funded per signal, no 
 
 *\*The two 4-year periods behind `QQQ` are `2011–14` (only 2 buys) and `2019–22` (19 buys, where 2022 crash entries are cut off mid-crash at Dec 2022 before their 2023–24 rebound; in `2021–26` those same entries earn 41.1% vs. 24.2% QQQ).*
 
+### Multi-year deflationary bear check (2000–02 dot-com bust; `out/dotcom-2000-test.md`)
+
+On point-in-time `sp500-membership.csv` (Yahoo survivors only — **41%** of Jan 2000 members are missing/delisted from Yahoo, plus 52 excluded for <15m warm-up), the exact same 4 buy rules + 18-month exit face a 2.5-year bear market:
+
+| Cohort (18m exit, survivors only) | Buys | Trade ret avg (med) | Win / Beat idx | Held IRR vs idx (edge) |
+|---|---:|---:|---:|---:|
+| 2000–02 Nasdaq (all Yahoo-tagged) | 33 | +11.1% (−19.9%) | 39% / 73% | 6.0% vs −13.2% (+19.2) |
+| — 2001 entries only (sold into 2002–03 trough) | 12 | **−46.1% (−41.2%)** | **0% / 58%** | **−33.4% vs −30.2% (−3.2)** |
+| — 2002 entries only (near bottom) | 10 | +88.0% (+82.9%) | 70% / 70% | 50.9% vs 24.4% (+26.5) |
+| 2000–02 Nasdaq tech cohort (excl. 5 non-tech NYSE→NQ switchers*) | 26 | +3.7% (−29.9%) | 35% / 69% | 2.0% vs −13.4% (+15.4) |
+| 2000–02 Non-Nasdaq S&P 500 (vs. `SPY`) | 24 | +24.8% (+6.8%) | 62% / 62% | 14.7% vs −0.1% (+14.7) |
+| Full 27-year Nasdaq (2000–26) | 91 | +67.4% (+51.4%) | 64% / 63% | 18.6% vs 5.5% (+13.1) |
+
+*\*Yahoo reports each stock's current exchange: 5 non-tech NYSE stocks in 2000 (`GT`, `MAT`, `CAR`, `XRX`, `XEL`) moved to Nasdaq later (similarly, `ORCL`/`CIEN` moved Nasdaq→NYSE later). On the 26-buy tech cohort, 2001 entries were 11 buys at −48.1% avg (0% win) and 2002 entries were 8 buys at +86.6% avg (75% win).*
+
+- **2001 confirms the fixed-18m risk:** 0 of 12 Nasdaq buys made money at 18 months; a 36-month exit turned 2000–02 Nasdaq positive on median (+32.4% avg / +12.1% med, 58% win) by holding past the Oct 2002 trough.
+- **With 10%–25% added delisted failures (−90% loss at 9m, same-day bench exit):** 2000–02 Nasdaq 18m held IRR drops from **+6.0%** to **+0.1% / −4.8% / −8.1%** (still ahead of `QQQ`'s −14.0% to −14.4%, but negative in absolute dollars).
+
+### Beta and crash drawdown (`out/dotcom-2000-test.md`)
+
+On the 2007–26 baseline (18m exit, capital-weighted daily WLS regression):
+- **Nasdaq (57 buys vs. `QQQ`):** realized daily **β = 1.38** (**1.57** in 2008–10, R² = 0.75; 48% vs. 23% annualized vol). Linearly, `β × QQQ` (`1.38 × +49.2% = +67.8%`) accounts for part of the **+95.7%** average trade return, leaving **+27.9%** residual (pre-survivorship haircut). Open lots hit **−41.1%** unrealized P/L in Nov 2008 (12 lots) and **−44.2%** in Mar 2020 (4 lots).
+- **Non-Nasdaq (172 buys vs. `SPY`):** realized daily **β = 1.67** (**1.68** in 2008–10, R² = 0.86; 44% vs. 22% vol). Worst open unrealized P/L: **−51.9%** in Nov 2008 (55 lots).
+
 ### Complementarity with `Leaders`
 
 On the same 2007–26 Nasdaq pool, `Leaders` (`research/leaders.spec.md`, 84 buys) and `Comeback` (57 buys) fire in opposite regimes: `Leaders` buys bull-market pullbacks (0 buys in 2008; 11 in 2010; 12 in 2021; 26 in 2025–26), while `Comeback` buys crash turnarounds (30 in 2008–09; 7 in 2020; 12 in 2022–23; 0 in 11 bull years).
 
-### Survivorship note
+### Survivorship note & QuantConnect validation (`out/qc-survivorship-free.md`)
 
-`draft-6y-refresh12m.json` uses point-in-time S&P 500 membership, but Yahoo lacks price histories for delisted bankruptcies (e.g., Enron, Lehman, WaMu, BBBY, SVB, First Republic). Stocks down 60% carry higher distress risk than −30% drops; however, at the 18-month exit (+95.7% vs. +49.2% QQQ on Nasdaq; +98.7% vs. +41.4% SPY outside Nasdaq), **24%** of bought Nasdaq stocks (and **29%** outside Nasdaq) would have to go completely to $0 to erase the edge over the index.
+`sp500-membership.csv` uses point-in-time S&P 500 membership, but Yahoo lacks price histories for delisted stocks (excluding recent IPOs/spinoffs with <15m warm-up): **41%** of Jan 2000 members (79 removed in 2000–03), **33%–35%** of 2007–08 members (53 removed in 2008–10, incl. `LEHMQ`, `BSC`, `WAMUQ`, `WB`, `MER`, `CFC`, `MTLQQ`), and **6%–9%** in 2020–22 (incl. `SIVB`, `FRC`).
+
+Running [`qc_comeback_v2.py`](qc_comeback_v2.py) inside QuantConnect Cloud on AlgoSeek's delisted-inclusive US daily dataset (1998–2026) across 5 pools exposed four decisive findings (18-month exit):
+- **Official `SPY` constituents (2010–26, `SPY_ETF`, 108 buys, zero survivorship bias / zero Morningstar dependency):** The cleanest and strongest pool — **41.5% vs. 29.7% `SPY` (+11.8 pts/yr)**, **+106.9% avg / +89.3% med** vs. +57.3% `SPY`, **80% win / 60% beat**, with **zero 2008 GFC boost** and absorbing **every major 2018–23 S&P 500 collapse** (`CHK` −97.3%, `FRC` −93.9%, `DISH` −61.1%, `SIVB` −54.8%, `SBNY` −49.7%). In 2020–26: **87.3% vs. 44.5% (+42.8 pts)** across 93 buys (`2020` +44.2, `2022` +3.1, `2025` +49.1). Peak open load: 63 lots ($12,600), worst open MTM: −27.0%, and **18m** was the #1 exit horizon (+11.8 pts).
+- **Official `QQQ` constituents (`QQQ_ETF`, 2010–26, 31 buys) vs. `QQQ ∩ SPY` overlap (`QQQ_AND_SPY`, 17 buys):** Raw `QQQ_ETF` **trailed `QQQ`** at 18m (**20.3% vs. 24.4%, −4.1 pts**, +38.7% avg / +17.0% med, only 29% beat). Requiring **S&P 500 membership (`QQQ_AND_SPY`)** removed non-S&P-500 2021-bubble IPOs & foreign ADRs, lifting median return **+17.0% → +61.9%**, average return **+38.7% → +67.8%** (vs. +57.9% `QQQ`), and flipping **2020–26** from **−3.5 → +7.6 pts** (beating `QQQ` in `2020`, `2022`, and `2025`). However, with only 17 trades in 17 years, a single `2011` loser (−58.3%) pulled 17-year XIRR to 24.5% vs. 29.2% (−4.7 pts) despite earning more total dollars (+$2,305 vs. +$1,969).
+- **Point-in-time `NASDAQ_TOP100` (2000–26, 195 buys):** **2007–26** beat `QQQ` (**49.2% vs. 29.1%, +20.1 pts** on 63 buys), carried almost entirely by **2008** (26 buys, 100% win, +28.7 pts). In **2000–02** (125 buys vs. 33 on Yahoo), IRR dropped from +6.0% to **−4.7%** (vs. −13.2% `QQQ`; 2001: −60.7% avg, **2% win**; peak **82 open lots / $16,400**, **−57.8% MTM**; 36m barely broke even at +0.8% IRR / −32.3% med). Full 27y: **4.4% vs. 0.0% `QQQ` (+4.4 pts)**.
+- **Broad non-Nasdaq (`US_TOP500_NON_NASDAQ` vs. `SPY`, 2000–26, 332 buys):** **40.7% vs. 18.1% `SPY` (+22.6 pts)** in 2007–26 (240 buys, 84% win / 69% beat), **10.1% vs. −0.9% (+11.0 pts)** in 2000–02, and **21.0% vs. 9.9% (+11.2 pts, +50.0% med)** across all 27 years. *(Caveat: Morningstar dropped fundamental rows for some pre-2010 delisted firms such as `BSC`, so a handful of 2008 financial wipeouts beyond `NCC` −79.8% may be missing from `US_TOP500_NON_NASDAQ`; the official `SPY_ETF` / `QQQ_ETF` / `QQQ_AND_SPY` runs have zero Morningstar gap.)*
 
 ## Still to test
 
-1. **Historical Nasdaq-100 membership:** Verify against true historical `QQQ` constituents (including delisted names) once available.
-2. **Combined `Leaders` + `Comeback` calendar:** Measure combined yearly cash demand and return when both run on the same `QQQ` pool.
+1. **Pool decision (`SPY_ETF` vs. `QQQ_AND_SPY`):** Official `SPY_ETF` (+11.8 pts/yr on 108 buys, 80% win, all bankruptcies included) outperformed raw `QQQ_ETF` (−4.1 pts/yr) and offered 6× the diversification of `QQQ_AND_SPY` (17 buys). Decide whether to switch Comeback v2's default watchlist from `QQQ` to **S&P 500 (`SPY`)** (with smaller per-trade sizing for a 500-stock pool) or `QQQ ∩ SPY` (~80 stocks), and optionally close the pre-2010 Morningstar gap via an AlgoSeek coarse dollar-volume 2008 check (`LEH`/`BSC`/`WM`/`WB`/`MER`/`GM`).
+2. **Combined `Leaders` + `Comeback` calendar:** Measure combined yearly cash demand and return when both run together.

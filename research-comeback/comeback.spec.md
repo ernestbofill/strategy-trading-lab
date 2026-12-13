@@ -80,6 +80,8 @@ The signal is bought at the next trading day's open, `per_trade`, as one trade (
 
 After a buy, no new signal on that stock for `repeat_cooldown_months` (**18 months** / `548` calendar days / ~`378` trading days **after the buy**). Raised from 12 months (`252` trading days) to lower simultaneous open lots during multi-year crashes while still allowing a second entry if a prolonged bust stretches past 18 months.
 
+*Alternative for consideration:* **No overlapping trades per ticker** instead of a fixed cooldown — simply disallow buying a stock while an existing lot on that ticker is still open (strictly `≤ 1` open lot per ticker at any time; removes the separate cooldown parameter and aligns with the 24-month hold).
+
 ### Sector cap (30% single-sector limit)
 
 At buy time (next trading day's open, after any scheduled sells or delistings free up slots), skip a buy if its sector already holds:
@@ -186,4 +188,5 @@ Running [`qc_comeback_v2.py`](qc_comeback_v2.py) inside QuantConnect Cloud on Al
 
 ## Still to test
 
-1. **Combined `Leaders` + `Comeback` calendar:** Measure combined yearly cash demand and return when `Leaders` (`QQQ`) and `Comeback v2` (`SPY`, 24m exit / 18m cooldown / 30% sector cap) run together.
+1. **No overlapping trades per ticker (instead of fixed 18m cooldown):** Compare strictly `≤ 1` open lot per ticker (while open across the 24m hold) against the 18-month cooldown — simpler rule (one fewer parameter) and guarantees zero same-stock double-ups.
+2. **Combined `Leaders` + `Comeback` calendar:** Measure combined yearly cash demand and return when `Leaders` (`QQQ`) and `Comeback v2` (`SPY`, 24m exit / 18m cooldown / 30% sector cap) run together.

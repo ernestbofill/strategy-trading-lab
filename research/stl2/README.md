@@ -21,7 +21,13 @@ The rules, defaults and costs are in `combined.py`'s docstring. In short: 5,000 
 
 8. **Every signal filled at 200 a trade, with an extra deposit for each shortfall (no cap).** From 2007: 190 buys, peak 129 lots ($25,800), and only **8,154 of extra deposits** (756 in 2008, 7,398 in 2009): Trend's crash sales paid for the rest. **14.0% IRR** (683k profit from 156.6k put in) against 13.1% for the plan and 13.0% for SPY with the same deposits; largest fall −43%. Extra deposits by start: 1,262 (2006), 13,984 (2008), 17,796 (2009), 1,171 (2020), none from any other start. From 2010–2019 starts it trails the 250 plan by 0.2–1.0 points, the smaller trade size.
 
+9. **300 a trade when the cash covers it, 200 with an extra deposit when it doesn't (no cap).** From 2007: 190 buys (70 of them at 200), **13,705 of extra deposits** (5,707 in 2008, 7,998 in 2009), peak $31,700 in Comeback, **14.1% IRR** (752k profit), largest fall −51%. Extra deposits by start: 9,157 (2006), 17,623 (2008), 19,497 (2009), 345 (2019), 2,772 (2020), none from 2010–18 or 2021–22. It beats 200 for every trade by 0.1–1.6 points a year, most from 2015–2020 starts, when every buy is 300.
+
 So the cap is a choice between return in a crash that hits early and the account's largest fall; the 70% default buys little protection. That choice is Ernest's.
+
+## On QuantConnect
+
+[`qc_stl2.py`](qc_stl2.py) runs the same rules on QuantConnect's survivorship-free data: paste it into a new Python project on QuantConnect Cloud as `main.py` and run a backtest; each variant's results are printed in the log at the end. It keeps its own books for every variant in one run and places no orders. A lot in a stock that is delisted is closed at the delisting price. Settings at the top: `POOL` (`US_TOP500_COARSE`, the 500 US stocks with the highest dollar volume drawn each quarter, from 2007; or `SPY_ETF`, SPY's holdings, from 2010), `DAX` (`CFD`: Oanda's DE30EUR with EURUSD; or `EWG` if the CFD data isn't available), and `VARIANTS`. Not yet run.
 
 ## Limits
 

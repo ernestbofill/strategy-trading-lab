@@ -18,7 +18,8 @@ One account in USD, the plan's defaults (Ernest, 2026-12-14):
     (min 3 lots), same-day signals by 50-day dollar volume; each lot sold at the next open after 730 days.
   - The cap (D20, D23): Comeback's invested amount / (all invested amounts + cash) at most `cap`%. A buy above it is cut
     to the room left; under $50 of room it is dropped (*capped*).
-  - Cash short for a Comeback buy (`--short`): `add` records an extra deposit for the shortfall (the plan's *Add funds*);
+  - Cash short for a Comeback buy (`--short`): `add` records an extra deposit for the shortfall (the plan's *Add funds*),
+    with `trade_short` (if set) as the trade size when the cash can't cover the full one;
     `sell` (default) sells the Trend sleeve furthest above its weight, from
     its trend share only (never QQQ), at that open, and borrows the rest; `borrow` lets cash go negative, repaid by the
     next deposits (Trend doesn't buy while cash is below the reserve); `skip` drops the buy.
@@ -275,6 +276,8 @@ class Account:
                 self.st['sector capped'] += 1
                 continue
             amount = self.a.trade
+            if self.a.short == 'add' and getattr(self.a, 'trade_short', None) and self.cash < amount:
+                amount = self.a.trade_short  # Cash can't cover the full trade: a smaller one, topped up by an extra deposit.
             if self.a.cap < 100:
                 total = self.trend_inv() + self.cb_inv() + self.cash
                 # Buying x moves x from cash to Comeback: the share after is (cb + x) / total, so the room is cap x total - cb.
@@ -495,6 +498,7 @@ def runs(mk, start):
         ('Cap 70%, skip when short', A(short='skip')),
         ('Trade 200, no cap, extra deposit when short', A(trade=200.0, cap=100.0, short='add')),
         ('Trade 200, cap 70%, extra deposit when short', A(trade=200.0, short='add')),
+        ('300 from cash, 200 with an extra deposit, no cap', A(trade=300.0, trade_short=200.0, cap=100.0, short='add')),
         ('Trend alone (Comeback off)', A(comeback=False)),
         ('Comeback alone (rest in cash)', A(trend=False, cap=100.0, short='borrow')),
         ('Trend all always in (no sales)', A(comeback=False, _held=True)),
@@ -535,7 +539,7 @@ def report(results, last):
                                 f"{r.get('max comeback share %', 0):.0f}% / {r.get('max comeback share of value %', 0):.0f}%",
                                 f"{pct(r['cb_irr'])} vs {pct(r['cb_spy_irr'])}" if 'cb_irr' in r else '',
                                 money(r['cb_profit']) if 'cb_profit' in r else ''] for r in rows if 'cb_irr' in r]), '']
-        sel = [rows[0], rows[7], rows[4], rows[9]]
+        sel = [rows[0], rows[7], rows[9], rows[10]]
         names = [r['run'] for r in sel]
         years = sorted(rows[0]['years'])
         lines += ['### Each year (time-weighted)', '',
@@ -567,7 +571,8 @@ def main():
         results.append((start, rows))
     sweep = []
     picks = ['Plan: cap 70%, sell Trend when short', 'No cap, skip when short (no borrowing)', 'Cap 30%',
-             'Trade 200, no cap, extra deposit when short', 'Trend alone (Comeback off)']
+             'Trade 200, no cap, extra deposit when short', '300 from cash, 200 with an extra deposit, no cap',
+             'Trend alone (Comeback off)']
     for y in range(a.sweep_from, a.sweep_to + 1):
         start = D(y, 1, 1)
         rs = dict(runs(mk, start))

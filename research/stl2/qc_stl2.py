@@ -25,6 +25,8 @@ Rules (stl2 docs/stl2-plan.md draft 7, docs/trend.spec.md, docs/comeback.spec.md
   - Trade size: TRADE from cash; when the cash can't cover it, TRADE_SHORT, the shortfall paid by an extra deposit
     (SHORT "add"). Other SHORT values: "sell" (sell Trend's SPY or DAX sleeve furthest above its weight, at the open, then
     borrow), "borrow", "skip".
+  - Two references: SPY alone and the three funds at their weights, both always in (every deposit bought that day, never
+    sold), with no reserve and the same costs. Before tax, like everything here.
   - Costs: funds 0.06% (SPY), 0.12% (DAX), 0.08% (QQQ) a trade and their TER; stocks $1 plus 0.1% a trade. No tax.
 """
 from AlgorithmImports import *
@@ -57,6 +59,9 @@ VARIANTS = [
     ("Plan: 250, cap 70%, sell Trend when short", dict(trade=250.0, cap=70.0, short="sell")),
     ("250, cap 30%, sell Trend when short", dict(trade=250.0, cap=30.0, short="sell")),
     ("Trend alone (Comeback off)", dict(comeback=False)),
+    ("SPY alone, always in", dict(comeback=False, reserve=0.0, sleeves=[("SPY", 1.0, 0.0, 0.06, 0.07)])),
+    ("The three funds always in (QQQ 25%, SPY 45%, DAX 30%)", dict(comeback=False, reserve=0.0,
+                                                                  sleeves=[(n, w, 0.0, c, t) for n, w, _, c, t in SLEEVES])),
 ]
 
 COMMON_ETFS = frozenset("SPY QQQ IWM DIA VTI VOO IVV MDY IJH IJR XLF XLE XLK XLI XLV XLY XLP XLU XLB XLRE XLC EEM EFA FXI EWZ "
@@ -118,13 +123,15 @@ class Stats:
 class Account:
     """One variant's books, in USD."""
 
-    def __init__(self, name, trade=250.0, trade_short=None, cap=70.0, short="sell", comeback=True, trend=True):
+    def __init__(self, name, trade=250.0, trade_short=None, cap=70.0, short="sell", comeback=True, trend=True,
+                 sleeves=None, reserve=RESERVE):
         self.name, self.trade, self.trade_short, self.cap, self.short = name, trade, trade_short, cap, short
-        self.comeback, self.trend = comeback, trend
+        self.comeback, self.trend, self.reserve = comeback, trend, reserve
+        self.sleeves = sleeves or SLEEVES
         self.cash, self.accrued = 0.0, 0.0
-        self.units = {n: 0.0 for n, *_ in SLEEVES}
-        self.inv = {n: 0.0 for n, *_ in SLEEVES}
-        self.down_sold = {n: False for n, *_ in SLEEVES}
+        self.units = {n: 0.0 for n, *_ in self.sleeves}
+        self.inv = {n: 0.0 for n, *_ in self.sleeves}
+        self.down_sold = {n: False for n, *_ in self.sleeves}
         self.lots, self.closed = [], []
         self.flows, self.trend_flows, self.cb_flows, self.cb_spy = [], [], [], []
         self.extra = defaultdict(float)
@@ -133,13 +140,13 @@ class Account:
         self.spy_units = 0.0  # the baseline: every deposit into SPY that day
 
     def w(self, n):
-        return next(x[1] for x in SLEEVES if x[0] == n)
+        return next(x[1] for x in self.sleeves if x[0] == n)
 
     def pct(self, n):
-        return next(x[2] for x in SLEEVES if x[0] == n)
+        return next(x[2] for x in self.sleeves if x[0] == n)
 
     def cost(self, n):
-        return next(x[3] for x in SLEEVES if x[0] == n)
+        return next(x[3] for x in self.sleeves if x[0] == n)
 
     def trend_inv(self):
         return sum(self.inv.values())
@@ -148,7 +155,7 @@ class Account:
         return sum(l["cost"] for l in self.lots)
 
     def capital(self):
-        return self.trend_inv() + self.cash - RESERVE
+        return self.trend_inv() + self.cash - self.reserve
 
     def deposit(self, d, amount, spy_px):
         if self.accrued:
@@ -399,7 +406,7 @@ class Stl2Combined(QCAlgorithm):
             days = (d - prev).days
             if a.cash > 0:
                 a.accrued += a.cash * ((1 + RATE / 100) ** (days / 365) - 1)
-            for n, *_, ter in SLEEVES:
+            for n, *_, ter in a.sleeves:
                 a.units[n] *= (1 - ter / 100) ** (days / 365)
         dep = INITIAL if prev is None else (MONTHLY if d.month != prev.month else 0.0)
         a.today_dep = a.deposit(d, dep, self.usd("SPY")) if dep else 0.0
@@ -487,7 +494,7 @@ class Stl2Combined(QCAlgorithm):
                 val = a.units[n] * self.usd(n)
                 if a.pct(n) > 0 and val > floor:
                     a.sell_fund(n, 1.0 if a.pct(n) >= 1 else (val - floor) / val, d, self.usd(n))
-        cap, avail = a.capital(), a.cash - RESERVE
+        cap, avail = a.capital(), a.cash - a.reserve
         if avail <= 0:
             return
         wants = {}

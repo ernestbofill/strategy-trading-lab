@@ -18,7 +18,8 @@ One account in USD, the plan's defaults (Ernest, 2026-12-14):
     (min 3 lots), same-day signals by 50-day dollar volume; each lot sold at the next open after 730 days.
   - The cap (D20, D23): Comeback's invested amount / (all invested amounts + cash) at most `cap`%. A buy above it is cut
     to the room left; under $50 of room it is dropped (*capped*).
-  - Cash short for a Comeback buy (`--short`): `sell` (default) sells the Trend sleeve furthest above its weight, from
+  - Cash short for a Comeback buy (`--short`): `add` records an extra deposit for the shortfall (the plan's *Add funds*);
+    `sell` (default) sells the Trend sleeve furthest above its weight, from
     its trend share only (never QQQ), at that open, and borrows the rest; `borrow` lets cash go negative, repaid by the
     next deposits (Trend doesn't buy while cash is below the reserve); `skip` drops the buy.
   - Costs a trade: the spec's eToro margins on the funds (SPY/CSPX.L 0.06%, the DAX/CG1.PA 0.12%, QQQ/EQQS.L 0.08%)
@@ -183,6 +184,7 @@ class Account:
         self.st = defaultdict(float)
         self.values = []  # (day, value, deposit)
         self.accrued = 0.0
+        self.extra = defaultdict(float)  # extra deposits by year (--short add)
 
     # money
     def weight(self, n):
@@ -289,6 +291,10 @@ class Account:
                     self.st['skipped: no cash'] += 1
                     continue
                 self.st['buys short of cash'] += 1
+                if self.a.short == 'add':
+                    self.deposit(d, short)
+                    self.st['extra deposits $'] += short
+                    self.extra[d.year] += short
                 if self.a.short == 'sell':
                     self.sell_for_cash(short, d)
             px = s.open[i]
@@ -487,6 +493,8 @@ def runs(mk, start):
         ('No cap, skip when short (no borrowing)', A(cap=100.0, short='skip')),
         ('Cap 70%, borrow when short', A(short='borrow')),
         ('Cap 70%, skip when short', A(short='skip')),
+        ('Trade 200, no cap, extra deposit when short', A(trade=200.0, cap=100.0, short='add')),
+        ('Trade 200, cap 70%, extra deposit when short', A(trade=200.0, short='add')),
         ('Trend alone (Comeback off)', A(comeback=False)),
         ('Comeback alone (rest in cash)', A(trend=False, cap=100.0, short='borrow')),
         ('Trend all always in (no sales)', A(comeback=False, _held=True)),
@@ -516,17 +524,18 @@ def report(results, last):
                   f"largest fall {pct(rows[0]['spy_dd'])}.", '',
                   '### Comeback in each run', '',
                   sd.md_table(['Run', 'Signals', 'Bought', 'Capped (dropped / cut)', 'Sector capped', 'Short of cash',
-                               'Sold from Trend for cash', 'Lowest cash', 'Peak lots', 'Peak in Comeback', 'Peak share (cost / value)',
+                               'Sold from Trend for cash', 'Extra deposits', 'Lowest cash', 'Peak lots', 'Peak in Comeback', 'Peak share (cost / value)',
                                'Comeback IRR vs SPY same days', 'Comeback profit'],
                               [[r['run'], int(r.get('signals', 0)), int(r.get('comeback buys', 0)),
                                 f"{int(r.get('capped (dropped)', 0))} / {int(r.get('capped (cut)', 0))}", int(r.get('sector capped', 0)),
                                 int(r.get('buys short of cash', 0)) + int(r.get('skipped: no cash', 0)),
-                                f"{money(r.get('sold for cash $', 0))} ({int(r.get('sales for cash', 0))})", money(r.get('min cash $', 0)),
+                                f"{money(r.get('sold for cash $', 0))} ({int(r.get('sales for cash', 0))})", money(r.get('extra deposits $', 0)),
+                                money(r.get('min cash $', 0)),
                                 int(r.get('max open lots', 0)), money(r.get('max comeback invested $', 0)),
                                 f"{r.get('max comeback share %', 0):.0f}% / {r.get('max comeback share of value %', 0):.0f}%",
                                 f"{pct(r['cb_irr'])} vs {pct(r['cb_spy_irr'])}" if 'cb_irr' in r else '',
                                 money(r['cb_profit']) if 'cb_profit' in r else ''] for r in rows if 'cb_irr' in r]), '']
-        sel = [rows[0], rows[1], rows[4], rows[7]]
+        sel = [rows[0], rows[7], rows[4], rows[9]]
         names = [r['run'] for r in sel]
         years = sorted(rows[0]['years'])
         lines += ['### Each year (time-weighted)', '',
@@ -557,7 +566,8 @@ def main():
         SLEEVES = base
         results.append((start, rows))
     sweep = []
-    picks = ['Plan: cap 70%, sell Trend when short', 'No cap, skip when short (no borrowing)', 'Cap 30%', 'Trend alone (Comeback off)']
+    picks = ['Plan: cap 70%, sell Trend when short', 'No cap, skip when short (no borrowing)', 'Cap 30%',
+             'Trade 200, no cap, extra deposit when short', 'Trend alone (Comeback off)']
     for y in range(a.sweep_from, a.sweep_to + 1):
         start = D(y, 1, 1)
         rs = dict(runs(mk, start))

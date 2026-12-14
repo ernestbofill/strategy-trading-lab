@@ -19,6 +19,8 @@ The rules, defaults and costs are in `combined.py`'s docstring. In short: 5,000 
 6. **Comeback's trades** (from 2007, 70% cap): 132 buys, 29.3% IRR against 14.7% for SPY on the same days. Its year is the crash: 70 buys in 2008–09, 35 in 2020, 11 in 2022, and none in 10 of 20 years. The 2022 lots were weak (median −16%, 36% won).
 7. **Trend alone trails SPY in a bull market** (10–11% against 13–14% from 2017–2020 starts) and keeps the largest fall near −20% to −25% against −34% to −55%. Holding the three funds without the trend rules made 12.8% from 2007 with a −53% fall.
 
+8. **Every signal filled at 200 a trade, with an extra deposit for each shortfall (no cap).** From 2007: 190 buys, peak 129 lots ($25,800), and only **8,154 of extra deposits** (756 in 2008, 7,398 in 2009): Trend's crash sales paid for the rest. **14.0% IRR** (683k profit from 156.6k put in) against 13.1% for the plan and 13.0% for SPY with the same deposits; largest fall −43%. Extra deposits by start: 1,262 (2006), 13,984 (2008), 17,796 (2009), 1,171 (2020), none from any other start. From 2010–2019 starts it trails the 250 plan by 0.2–1.0 points, the smaller trade size.
+
 So the cap is a choice between return in a crash that hits early and the account's largest fall; the 70% default buys little protection. That choice is Ernest's.
 
 ## Limits

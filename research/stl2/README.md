@@ -23,6 +23,8 @@ The rules, defaults and costs are in `combined.py`'s docstring. In short: 5,000 
 
 9. **300 a trade when the cash covers it, 200 with an extra deposit when it doesn't (no cap).** From 2007: 190 buys (70 of them at 200), **13,705 of extra deposits** (5,707 in 2008, 7,998 in 2009), peak $31,700 in Comeback, **14.1% IRR** (752k profit), largest fall −51%. Extra deposits by start: 9,157 (2006), 17,623 (2008), 19,497 (2009), 345 (2019), 2,772 (2020), none from 2010–18 or 2021–22. It beats 200 for every trade by 0.1–1.6 points a year, most from 2015–2020 starts, when every buy is 300.
 
+10. **1% of the account a trade (at least 100), an extra deposit when short, no cap** (Ernest, 2026-12-14): Comeback then holds 7% of the account on average instead of 1.6%. From 2007: **16.4% IRR against 12.8% for SPY with the same deposits**, largest fall −43%, **35,645 of extra deposits** (2,759 in 2009, 15,479 in 2023, 17,407 in 2025: in bull years Trend has invested the cash, and each buy is now 1% of a large account), peak $96,000 in Comeback (88% of the account in 2009). It beats SPY by 2–4 points a year from every start before 2020, and trails 300/200 from 2019–20 starts (the trades are at the 100 minimum). Yahoo only: needs the QuantConnect run.
+
 So the cap is a choice between return in a crash that hits early and the account's largest fall; the 70% default buys little protection. That choice is Ernest's.
 
 ## On QuantConnect

@@ -22,7 +22,8 @@ Rules (stl2 docs/stl2-plan.md draft 7, docs/trend.spec.md, docs/comeback.spec.md
   - Comeback v2: SPY 15% below its 252-day high in the last 90 days; the stock 60% below its 252-day high, 10% above its
     90-day low, 5-day volume 1.2x the 50-day; a fresh signal buys at the next open; one lot per stock; 30% sector cap
     (min 3 lots), same-day signals by 50-day dollar volume; each lot sold at the next open after 730 days.
-  - Trade size: TRADE from cash; when the cash can't cover it, TRADE_SHORT, the shortfall paid by an extra deposit
+  - Trade size: a fixed amount, or `trade_pct` of the account's value at the last close with `trade` as the minimum;
+    TRADE from cash; when the cash can't cover it, TRADE_SHORT, the shortfall paid by an extra deposit
     (SHORT "add"). Other SHORT values: "sell" (sell Trend's SPY or DAX sleeve furthest above its weight, at the open, then
     borrow), "borrow", "skip".
   - Two references: SPY alone and the three funds at their weights, both always in (every deposit bought that day, never
@@ -54,6 +55,7 @@ STOCK_FEE, STOCK_SPREAD = 1.0, 0.1
 
 # Each variant is one set of books: (name, settings). Settings not given take the defaults in Account.
 VARIANTS = [
+    ("1% of the account (min 100), extra deposit when short, no cap", dict(trade=100.0, trade_pct=1.0, cap=100.0, short="add")),
     ("300 from cash, 200 with an extra deposit, no cap", dict(trade=300.0, trade_short=200.0, cap=100.0, short="add")),
     ("200, extra deposit when short, no cap", dict(trade=200.0, cap=100.0, short="add")),
     ("Plan: 250, cap 70%, sell Trend when short", dict(trade=250.0, cap=70.0, short="sell")),
@@ -124,8 +126,9 @@ class Account:
     """One variant's books, in USD."""
 
     def __init__(self, name, trade=250.0, trade_short=None, cap=70.0, short="sell", comeback=True, trend=True,
-                 sleeves=None, reserve=RESERVE):
+                 sleeves=None, reserve=RESERVE, trade_pct=None):
         self.name, self.trade, self.trade_short, self.cap, self.short = name, trade, trade_short, cap, short
+        self.trade_pct = trade_pct  # a share of the account's value at the last close, at least `trade`
         self.comeback, self.trend, self.reserve = comeback, trend, reserve
         self.sleeves = sleeves or SLEEVES
         self.cash, self.accrued = 0.0, 0.0
@@ -436,6 +439,8 @@ class Stl2Combined(QCAlgorithm):
                 a.st["sector capped"] += 1
                 continue
             amount = a.trade
+            if a.trade_pct:
+                amount = max(a.trade, a.trade_pct / 100 * (a.values[-1][1] if a.values else 0.0))
             if a.short == "add" and a.trade_short and a.cash < amount:
                 amount = a.trade_short
             if a.cap < 100:
@@ -466,7 +471,6 @@ class Stl2Combined(QCAlgorithm):
             a.cb_spy.append((d, -amount))
             a.st["comeback buys"] += 1
             a.st["comeback bought $"] += amount
-            a.st["buys at " + str(int(amount))] += 1
         a.st["max open lots"] = max(a.st["max open lots"], len(a.lots))
         a.st["max comeback invested $"] = max(a.st["max comeback invested $"], a.cb_inv())
 
@@ -559,7 +563,7 @@ class Stl2Combined(QCAlgorithm):
                 cv = sum(l["units"] * self.last_close.get(l["sym"], 0.0) for l in a.lots)
                 spy_open = sum(l["spy"] for l in a.lots) * self.usd("SPY")
                 lines.append(f"Comeback: {a.st['signals']:.0f} signals, {a.st['comeback buys']:.0f} bought "
-                             f"({', '.join(f'{k} {x:.0f}' for k, x in a.st.items() if k.startswith('buys at '))}), "
+                             f"(average {a.st['comeback bought $'] / max(1, a.st['comeback buys']):,.0f}), "
                              f"{a.st['comeback delisted']:.0f} delisted, capped {a.st['capped (dropped)']:.0f} dropped / "
                              f"{a.st['capped (cut)']:.0f} cut, sector capped {a.st['sector capped']:.0f}, "
                              f"no cash {a.st['skipped: no cash']:.0f}, sold from Trend for cash {a.st['sold for cash $']:,.0f}, "

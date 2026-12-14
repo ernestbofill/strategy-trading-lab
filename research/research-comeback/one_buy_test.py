@@ -4,7 +4,7 @@ Evaluates exact 1-year, 2-year, and 3-year forward returns vs. putting the same 
 (QQQ / SPY / ^GDAXI) on the exact same days (no idle cash, no tax).
 
 Writes research-comeback/out/one-buy-test.md.
-Usage: python3 research-comeback/one_buy_test.py
+Usage: python3 research/research-comeback/one_buy_test.py
 """
 from __future__ import annotations
 

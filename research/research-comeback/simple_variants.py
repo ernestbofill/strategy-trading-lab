@@ -4,7 +4,7 @@ Evaluates on complete annual-refreshed Nasdaq S&P 500 (vs. QQQ) and non-Nasdaq S
 at -60% and -65%, over 1y / 2y / 3y annualized IRR and the 4y / 6y / 20y Leaders-spec windows.
 
 Writes research-comeback/out/simple-variants.md.
-Usage: python3 research-comeback/simple_variants.py
+Usage: python3 research/research-comeback/simple_variants.py
 """
 from __future__ import annotations
 

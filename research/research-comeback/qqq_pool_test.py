@@ -13,7 +13,7 @@ Windows (matching research/leaders.spec.md):
   5. Complementarity / overlap check with Leaders (research/leaders.spec.md) on the same 2007–2026 pool.
 
 Writes research-comeback/out/qqq-pool-test.md.
-Usage: python3 research-comeback/qqq_pool_test.py
+Usage: python3 research/research-comeback/qqq_pool_test.py
 """
 from __future__ import annotations
 

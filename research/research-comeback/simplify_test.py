@@ -12,7 +12,7 @@ Reports exact 1-year and 2-year annualized portfolio IRR vs. buying QQQ (or SPY 
 with the exact same amount on the exact same days (no idle cash, no tax).
 
 Writes research-comeback/out/simplify-test.md.
-Usage: python3 research-comeback/simplify_test.py
+Usage: python3 research/research-comeback/simplify_test.py
 """
 from __future__ import annotations
 

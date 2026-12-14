@@ -21,7 +21,7 @@ Evaluated on both:
   - Out-of-sample complete non-Nasdaq S&P 500 pool (172 buys, 2007–26, vs SPY)
 
 Writes research-comeback/out/hybrid-exits-test.md.
-Usage: python3 research-comeback/hybrid_exits_test.py
+Usage: python3 research/research-comeback/hybrid_exits_test.py
 """
 from __future__ import annotations
 

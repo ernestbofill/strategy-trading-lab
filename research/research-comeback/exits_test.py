@@ -13,7 +13,7 @@ Compared directly against QQQ (or SPY) bought and sold on the exact same days (m
 sale proceeds into QQQ (or SPY) to end of 2026 vs. Hold forever and QQQ bought on entry days.
 
 Writes research-comeback/out/exits-test.md.
-Usage: python3 research-comeback/exits_test.py
+Usage: python3 research/research-comeback/exits_test.py
 """
 from __future__ import annotations
 

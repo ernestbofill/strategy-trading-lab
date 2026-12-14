@@ -12,6 +12,7 @@ Strategy studies outside the app, one folder per study: its scripts, spec, verdi
 | Index trend with a *Bear markets* switch (Trend + Bear) | [trend-bear/](trend-bear/README.md) | [trend-bear.spec.md](trend-bear/trend-bear.spec.md); STL2's [trend.spec.md](trend-bear/trend.spec.md) | [trend-bear-conclusion.md](trend-bear/trend-bear-conclusion.md), [report](trend-bear/trend-bear-report.md) | Open: a guard for long bear markets (`ROADMAP.md`) |
 | Leaders | [leaders/](leaders/README.md) | [leaders.spec.md](leaders/leaders.spec.md) | The spec, *Results* | Research only (#327) |
 | One budget (dip, comeback, bear) and the leaders list | [combined/](combined/README.md) | Plan: [STL2.md](STL2.md) | [out/conclusions.md](out/conclusions.md) | Plan for STL2 |
+| STL2's money model: Trend and Comeback v2 on one budget, the 70% cap | [stl2/](stl2/README.md) | stl2's `docs/stl2-plan.md` | The README, *What it says* | Open: the cap's level (Ernest) |
 
 Outputs: the shared tools and the scripts of `combined/`, `leaders/`, `bear/bear_sell.py`, `comeback/nasdaq_draws.py` and `trend-bear/trend_*.py` write to `out/`. `comeback/` (v2) and `trend-bear/`'s first study (`study.py`, `periods.py`) keep their results in their folder.
 

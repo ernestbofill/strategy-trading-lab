@@ -1,0 +1,29 @@
+# STL2: Trend and Comeback on one budget
+
+Tests STL2's money model (stl2 repo, `docs/stl2-plan.md` draft 7, sections 3–5) from 2007: Trend and Comeback v2 sharing one cash pool, Trend as the bank, Comeback's 70% cap counted on invested amounts (D20, D23). It answers finding 16 of the plan review: the core money model was untested and the cap's cost unknown. December 2026. Not investment advice.
+
+```bash
+python research/stl2/fetch.py      # prices and sectors from Yahoo, cached in research/data/yahoo (about 15 minutes the first time)
+python research/stl2/combined.py   # results.md and results.csv here, in about a minute
+```
+
+The rules, defaults and costs are in `combined.py`'s docstring. In short: 5,000 to start, 600 a month, a 1,000 reserve, cash at 3%; Trend on SPY 45% and the DAX 30% (trend share 100%) and QQQ 25% (always in), in USD; Comeback v2 on the S&P 500 members of the day, 250 a trade, one lot per stock, the 30% sector cap, sold after 24 months. Before tax. Full tables: [results.md](results.md).
+
+## What it says
+
+1. **The money model works.** Trend sells SPY and the DAX early in a crash, and that cash pays Comeback's buys when its signals come (SPY 15% down). Under the 70% cap no buy was ever short of cash from any start year: the cap binds before the cash runs out, so the plan's three choices (sell Trend, add funds, borrow) never came up.
+2. **The plan beats Trend alone from every start (2006–2022), by 0.6 to 5.3 points a year,** and beat SPY with the same deposits from 2006–07 and 2016–20 starts. From 2007: **13.1% IRR, 675k from 148k put in**, against 12.3% for Trend alone and 12.7% for SPY.
+3. **The 70% cap costs almost nothing, because it hardly ever binds.** It binds only when a deep crash hits a young account: 2008–09 for starts in 2006–09 (it dropped 229 of 361 buys that passed the sector cap, from 2007) and 2020 for a 2019–20 start. From any other start Comeback's peak share was 9–46% and the cap changed nothing. Against no cap without borrowing, it cost 0.2–0.3 points a year from 2006–09 starts and gained 0.4 from 2020.
+4. **But 70% doesn't limit the risk much.** In 2008 Comeback reached 70% of a 2-year-old account and its lots fell about 50%: the plan's largest fall from 2007 was **−48%, against −25% for Trend alone and −55% for SPY**. In November 2008 the account held 10,500 against 18,200 put in. A **30% cap** kept the fall at −32%, for 0.4 points a year less from 2007 (12.7%) and 2.4 less from a 2019 start (13.8% against 16.2%).
+5. **Without a cap the account runs out of cash in 2008–09** with nothing left to sell: SPY and the DAX are already sold and QQQ is never sold for cash. Only *Add funds* or *Borrow* remain: borrowing went down to −14,400, which turned 13.1% into 14.7% as leverage.
+6. **Comeback's trades** (from 2007, 70% cap): 132 buys, 29.3% IRR against 14.7% for SPY on the same days. Its year is the crash: 70 buys in 2008–09, 35 in 2020, 11 in 2022, and none in 10 of 20 years. The 2022 lots were weak (median −16%, 36% won).
+7. **Trend alone trails SPY in a bull market** (10–11% against 13–14% from 2017–2020 starts) and keeps the largest fall near −20% to −25% against −34% to −55%. Holding the three funds without the trend rules made 12.8% from 2007 with a −53% fall.
+
+So the cap is a choice between return in a crash that hits early and the account's largest fall; the 70% default buys little protection. That choice is Ernest's.
+
+## Limits
+
+- **Survivorship:** Yahoo has no prices for 248 of the 905 members since 2006 (Lehman, Bear Stearns, Washington Mutual, SVB and the other delisted names), so Comeback's 2008–09 results are flattered and its falls understated. Its 2008 lots here have a median of +63%, close to the survivorship-free QuantConnect run with the sector cap (`research/comeback/out/qc-survivorship-free.md`, *GFC_2008_COARSE*: +61.8%), but the bankruptcies that run absorbed are missing here.
+- **The end date:** SPY entered the downtrend zone on 2026-11-20 and was sold, so every Trend run ends with most of SPY's share in cash.
+- **Simplified:** trades happen at the rule's price (no trading window, no price check, no approval delay); interest is posted monthly but not taxed; the DAX is held as the index times EUR/USD, with the ETF's TER and spread; a stock with no more prices on Yahoo is held at its last price until its 24 months are up; the pool is the membership of the signal day, not a list refreshed every 3 months; sectors are Yahoo's today.
+- A study in Python, not the app's engine.

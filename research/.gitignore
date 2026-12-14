@@ -1,1 +1,3 @@
-data/
+# Downloads (Yahoo, SEC) are caches, not committed. The list drafts in data/ are.
+data/*
+!data/draft*.json

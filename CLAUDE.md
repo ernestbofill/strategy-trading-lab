@@ -27,7 +27,7 @@ Read these before building a screen. Don't invent copy or behaviour that they al
 - `deploy/`: the Oracle server setup and deploy scripts.
 - `docs/`: the spec and product docs. Keep them in step with what was built.
 - `qa/`: the manual QA sessions an AI agent runs on production (`/qa-session <account email>`). Read [qa/README.md](qa/README.md) before running one. When a feature ships or goes, add or remove its row in `qa/STATE.md`'s coverage map in the same PR.
-- `research/`: strategy studies, one folder each (a replay script, its results and a README with the findings), among them `research-comeback/` (Comeback v2) and `research-bear/` (*Bear markets*' first trade, spread and later trades). Not the engine and not run by CI; price downloads stay out of git.
+- `research/`: strategy studies, one folder each (`comeback/`, `bear/`, `trend-bear/`, `leaders/`, `combined/`) with its scripts, spec, verdict and README; [research/README.md](research/README.md) lists them with their status. Shared tools, settings and data at the top. Not the engine and not run by CI; price downloads stay out of git.
 - `wireframes/`, `design-system/`: reference material. Don't edit them unless asked.
 
 ## AI tools

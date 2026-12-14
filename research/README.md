@@ -2,6 +2,11 @@
 
 Strategy tests outside the app: draw the stock lists, build the price dataset, run the strategies, with CSV and Markdown outputs in `out/`. The data scripts are Python 3, standard library only (`python3` on the Mac). The strategy tests run the app's own engine and backtest (.NET 10), so they can't drift from it.
 
+Two studies are separate subfolders, each with its own scripts, results and README:
+
+- [research-comeback/](research-comeback/README.md): Comeback v2, its spec (`comeback.spec.md`) and the tests behind it. Its own engine and price cache, not the app's backtest.
+- [research-bear/](research-bear/README.md): *Bear markets*' first trade, spread and later trades.
+
 | Tool | What | Outputs |
 | --- | --- | --- |
 | `leaders_draft.py` | Draws the leaders draft (`docs/backtest.md`, *The leaders draft*) at each period's start, and writes the price dataset | `out/leaders-draft.csv` (picks), `out/leaders-pools.csv` (every pool member), `out/leaders-draft.md`, and `data/draft.json` |
@@ -58,7 +63,7 @@ Dollars, not euros: the tool runs with no exchange rate.
 
 **Leaders review:** `python3 research/research-comeback/fetch_data.py` (once, caches prices), then `python3 research/leaders_review.py`: risk, beta, tax, buy thresholds and pools for `leaders.spec.md` (`out/leaders-review.md`). `qc_leaders.py` runs the same rules in QuantConnect Cloud on the official `QQQ`, `QQQ ∩ SPY` and `SPY` holdings with delisted stocks (paste into a QuantConnect project; how to run is at its top).
 
-**The comeback on random Nasdaq lists:** `python research/nasdaq_draws.py [--draws 5] [--size 20] [--per-trade 200]` draws random lists from each period's S&P 500 members listed on the Nasdaq, runs the comeback with every signal paid, and compares it with the list bought at the period's start and with QQQ (`out/comeback-nasdaq-draws.md`); `--edge 10` keeps only lists that end 10% above the period's average member, drawing again otherwise (`out/comeback-nasdaq-draws-edge10.md`). `--repeat` lets a stock buy again: a comeback ends with its trade, and a new 30% fall from the highest close since then, below the SMA 200, followed by a new turn, buys again (the backtest's `"repeat": true`; `out/comeback-nasdaq-draws[-edge10]-repeat.md`); `--cap 4` caps the comebacks a stock). `--market other` draws from the S&P 500 members not listed on the Nasdaq instead and compares with SPY (`out/comeback-sp500x-draws*.md`). This is Comeback v1, whose spec and verdict were removed on 2026-12-14 (in git history); Comeback v2 is in `research-comeback/`.
+**The comeback on random Nasdaq lists:** `python research/nasdaq_draws.py [--draws 5] [--size 20] [--per-trade 200]` draws random lists from each period's S&P 500 members listed on the Nasdaq, runs the comeback with every signal paid, and compares it with the list bought at the period's start and with QQQ (`out/comeback-nasdaq-draws.md`); `--edge 10` keeps only lists that end 10% above the period's average member, drawing again otherwise (`out/comeback-nasdaq-draws-edge10.md`). `--repeat` lets a stock buy again: a comeback ends with its trade, and a new 30% fall from the highest close since then, below the SMA 200, followed by a new turn, buys again (the backtest's `"repeat": true`; `out/comeback-nasdaq-draws[-edge10]-repeat.md`); `--cap 4` caps the comebacks a stock). `--market other` draws from the S&P 500 members not listed on the Nasdaq instead and compares with SPY (`out/comeback-sp500x-draws*.md`). This is Comeback v1, whose spec and verdict were removed on 2026-12-14 (in git history); Comeback v2 is in [research-comeback/](research-comeback/README.md).
 
 **The momentum seats:** `python research/momentum_seats.py [--base 6y-refresh12m] [--hold 12]` holds each draw's 10 momentum seats against SPY, the group seats, every member and 2,000 random sets of 10 from the same members (`out/momentum-seats-<base>.md`).
 

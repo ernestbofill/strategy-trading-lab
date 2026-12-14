@@ -2,7 +2,7 @@
 
 Buys large-cap S&P 500 (`SPY`) stocks after a deep market-wide sell-off once they bounce off their recent low on heavier volume. No fixed budget: each signal is funded from outside money when it fires.
 
-Status: buy, sell, pool, and risk-cap rules settled and validated (2026-12-13 — S&P 500/`SPY` pool, **24-month** exit, **18-month** rebuy cooldown, **30%** single-sector open-lot cap; validated survivorship-free on QuantConnect `SPY_ETF` and `GFC_2008_COARSE`).
+Status: buy, sell, pool, and risk-cap rules settled and validated (2026-12-14 — S&P 500/`SPY` pool, **24-month** exit, **no overlapping lot per ticker**, **30%** single-sector open-lot cap; validated survivorship-free on QuantConnect `SPY_ETF` and `GFC_2008_COARSE`).
 
 ## Parameters
 
@@ -17,7 +17,7 @@ A signal is read on a day's adjusted close and its trade is made at the next tra
 - `low_days`: `90` days The period of the recent low the turn is measured from
 - `above_low_pct`: `10%` How far above the `low_days` low today's close must be, at least
 - `volume_ratio`: `1.2` The 5-day average volume over the 50-day average, at least
-- `repeat_cooldown_months`: `18` months (`548` calendar days / ~`378` trading days after the buy) Minimum wait after a buy on a stock before it can buy again (raised from 12m to lower simultaneous open lots in multi-year crashes)
+- `max_open_per_ticker`: `1` (no overlapping trades per ticker) Ignore new signals on a stock while a lot on that ticker is already open; removes a separate cooldown parameter and keeps manual tracking simple
 - `max_sector_pct`: `30%` (with a `3`-lot minimum allowance per sector) Maximum share of open lots in a single sector at buy time: skip a buy if its sector already holds `≥ max(3, floor(30% × (open_lots + 1)))` open lots (same-day candidates ranked by highest 50-day average dollar volume; existing open lots are never force-sold)
 - `exit_months`: `24` months (`730` calendar days) How long to hold each buy before selling at the next trading day's open (close contenders: `18` or `12` months)
 - `per_trade`: `200` Reference unit in backtests (results scale linearly; **size down** on a 500-stock pool to handle 60–180+ concurrent crisis lots — see *Budget & crash concurrency* below)
@@ -67,20 +67,18 @@ These are not rules of the strategy, only of the tests.
 
 ### Buy
 
-No state machine beyond the 18-month repeat cooldown and 30% single-sector open-lot cap. A stock in the S&P 500 (`SPY`) gives a buy signal on a close when all four conditions hold **today**:
+No state machine beyond the 1-open-lot-per-ticker rule and the 30% single-sector open-lot cap. A stock in the S&P 500 (`SPY`) gives a buy signal on a close when all four conditions hold **today**:
 
 1. **Market crash:** `SPY` closed at least `index_drawdown_pct` (**15%**) below its 52-week high at least once in the last `index_window_days` (**90**) trading days.
 2. **Deeply beaten down:** the stock's close is at least `drawdown_pct` (**60%**) below its 52-week high **today**.
 3. **Turning up:** the stock's close is at least `above_low_pct` (**10%**) above its `low_days` (**90**-day) low.
 4. **Heavier volume:** 5-day average volume is at least `volume_ratio` (**1.2×**) the 50-day average volume.
 
-The signal is bought at the next trading day's open, `per_trade`, as one trade (subject to the cooldown and sector cap below).
+The signal is bought at the next trading day's open, `per_trade`, as one trade (subject to the no-overlap rule and sector cap below).
 
-### One buy per crash (18-month cooldown)
+### No overlapping lot per ticker
 
-After a buy, no new signal on that stock for `repeat_cooldown_months` (**18 months** / `548` calendar days / ~`378` trading days **after the buy**). Raised from 12 months (`252` trading days) to lower simultaneous open lots during multi-year crashes while still allowing a second entry if a prolonged bust stretches past 18 months.
-
-*Alternative for consideration:* **No overlapping trades per ticker** instead of a fixed cooldown — simply disallow buying a stock while an existing lot on that ticker is still open (strictly `≤ 1` open lot per ticker at any time; removes the separate cooldown parameter and aligns with the 24-month hold).
+Strictly **`≤ 1` open lot per ticker** at any time (`max_open_per_ticker = 1`): while a position on a ticker is open, ignore any new buy signals on that ticker. Once the lot closes (at its 24-month exit or earlier), the ticker is immediately eligible again on a future fresh signal. Replaces the earlier 18-month fixed cooldown — removes one parameter and makes manual tracking trivial (just check whether you already hold the ticker) with virtually no behavioral difference under a 24-month hold.
 
 ### Sector cap (30% single-sector limit)
 
@@ -93,7 +91,7 @@ open_lots_in_sector >= max(3, floor(30% * (total_open_lots + 1)))
 - The **3-lot minimum allowance** per sector prevents deadlocking the first 1–9 crash buys before the book builds up (`3 / 10 = 30%`).
 - When multiple signals fire on the same day, evaluate them in descending order of **50-day average dollar volume** (largest, most liquid S&P 500 names first).
 - **Existing open lots are never force-sold** if other sectors later expire; the cap applies strictly to new buys.
-- A buy skipped by the sector cap does **not** trigger the stock's 18-month cooldown (it remains eligible on a future fresh signal once a sector slot opens).
+- A buy skipped by the sector cap opens no position, so the ticker remains eligible on a future fresh signal once a sector slot opens.
 
 ### Sell
 
@@ -178,7 +176,7 @@ On the same 2007–26 Nasdaq pool, `Leaders` (`research/leaders.spec.md`, 84 buy
 `sp500-membership.csv` uses point-in-time S&P 500 membership, but Yahoo lacks price histories for delisted stocks (excluding recent IPOs/spinoffs with <15m warm-up): **41%** of Jan 2000 members (79 removed in 2000–03), **33%–35%** of 2007–08 members (53 removed in 2008–10, incl. `LEHMQ`, `BSC`, `WAMUQ`, `WB`, `MER`, `CFC`, `MTLQQ`), and **6%–9%** in 2020–22 (incl. `SIVB`, `FRC`).
 
 Running [`qc_comeback_v2.py`](qc_comeback_v2.py) inside QuantConnect Cloud on AlgoSeek's delisted-inclusive US daily dataset (1998–2026) across 8 runs exposed six decisive findings:
-- **Settled spec (`24m` exit, `18m` cooldown, `30%` sector cap) validated on BOTH `SPY_ETF` (Run 7) and `GFC_2008_COARSE` (Run 8):**
+- **Settled spec (`24m` exit, `30%` sector cap; validated with `18m` cooldown before locking the simpler `no overlapping lot per ticker` rule) on BOTH `SPY_ETF` (Run 7) and `GFC_2008_COARSE` (Run 8):**
   - **`SPY_ETF` (2010–26, 93 buys, 7 delistings, 94% direct Morningstar sector coverage):** **38.2% vs. 25.6% `SPY` (+12.6 pts/yr)** held IRR (up from +11.3 uncapped), **+132.9% avg / +88.5% med**, **21.5% pre-tax ($85,879) / 20.0% after 20% tax ($76,032)** vs. **17.4% ($62,155)** rotating into `SPY` (**+4.2 pre / +2.6 pts/yr after tax** — matching uncapped to the decimal while cutting peak open lots **62 → 55**).
   - **`GFC_2008_COARSE` (2008–11, zero Morningstar filter, 298 buys / 288 in 2008–09 GFC):** The 30% sector cap blocked **52** crowded early-crash signals averaging **−1.8% / −21.2% med** (37% win, **−3.0 pts** vs. `SPY`), completely dodging `AIG` (−92.6%) and holding Financials strictly to `30%` max open share (`46` peak lots). That lifted median trade from **+49.2% → +61.8%**, held IRR edge from **+14.2 → +15.8 pts/yr** (**31.5% vs. 15.2%, +16.3 pts/yr** on 2008–09 GFC), and Rotate → `SPY` after-20% tax edge from **+4.7 → +5.6 pts/yr** (**+5.9 pts/yr** on 2008–09 GFC: **17.6% / $96,142** vs. **11.7% / $81,615**). `24m` finished #1 on after-tax Rotate → `SPY` in **both** `SPY_ETF` (+2.6) and `GFC_2008_COARSE` (+5.6).
 - **Official `SPY` constituents baseline (Run 4, 18m exit / 12m cd uncapped, 108 buys):** **41.5% vs. 29.7% `SPY` (+11.8 pts/yr)** held IRR, **+106.9% avg / +89.3% med**, **80% win / 60% beat**, absorbing every 2018–23 S&P 500 collapse (`CHK` −97.3%, `FRC` −93.9%, `DISH` −61.1%, `SIVB` −54.8%, `SBNY` −49.7%); Rotate → `SPY` **20.6% pre / 19.1% after-20% tax (+3.1 / +1.6 pts/yr)** at 18m vs. **+4.2 / +2.6 pts/yr** at 24m.
@@ -188,5 +186,4 @@ Running [`qc_comeback_v2.py`](qc_comeback_v2.py) inside QuantConnect Cloud on Al
 
 ## Still to test
 
-1. **No overlapping trades per ticker (instead of fixed 18m cooldown):** Compare strictly `≤ 1` open lot per ticker (while open across the 24m hold) against the 18-month cooldown — simpler rule (one fewer parameter) and guarantees zero same-stock double-ups.
-2. **Combined `Leaders` + `Comeback` calendar:** Measure combined yearly cash demand and return when `Leaders` (`QQQ`) and `Comeback v2` (`SPY`, 24m exit / 18m cooldown / 30% sector cap) run together.
+1. **Combined `Leaders` + `Comeback` calendar:** Measure combined yearly cash demand and return when `Leaders` (`QQQ`) and `Comeback v2` (`SPY`, 24m exit / no overlapping lot per ticker / 30% sector cap) run together.

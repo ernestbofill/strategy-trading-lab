@@ -11,7 +11,7 @@ END_DATE = dt.date(2026, 12, 4)
 
 INDEX_DD_PCT, INDEX_WINDOW_DAYS = 15.0, 90
 STOCK_DD_PCT, LOW_DAYS, ABOVE_LOW_PCT, VOL_RATIO = 60.0, 90, 10.0, 1.2
-COOLDOWN_DAYS, PRIMARY_H, HORIZONS = 548, 730, (365, 548, 730, 1095)
+PRIMARY_H, HORIZONS = 730, (365, 548, 730, 1095)
 SECTOR_CAP_PCT, SECTOR_CAP_MIN = 0.30, 3
 PER_TRADE, BUY_COST, SELL_COST, TAX_RATE = 200.0, 1.001 * 1.001, 0.999 * 0.999, 0.20
 FIN_SECTOR, MAX_DL_ROWS = 103, 60
@@ -68,13 +68,13 @@ class RollingStats:
   return nb,dd
 
 class Lot:
- __slots__=("sym","ticker","fill_date","sig_dd","shares","b_shares","last_px","missed","delisted","sec","in_cap","in_uncap","in_noov","hz")
- def __init__(self,sym,ticker,fill_date,fill_open,sig_dd,b_open,sec,in_cap,in_uncap,in_noov):
+ __slots__=("sym","ticker","fill_date","sig_dd","shares","b_shares","last_px","missed","delisted","sec","in_cap","in_uncap","hz")
+ def __init__(self,sym,ticker,fill_date,fill_open,sig_dd,b_open,sec,in_cap,in_uncap):
   self.sym,self.ticker,self.fill_date,self.sig_dd=sym,ticker,fill_date,sig_dd
   self.shares=PER_TRADE/(BUY_COST*fill_open)
   self.b_shares=PER_TRADE/(BUY_COST*b_open)
   self.last_px,self.missed,self.delisted=fill_open,0,False
-  self.sec,self.in_cap,self.in_uncap,self.in_noov=sec,in_cap,in_uncap,in_noov
+  self.sec,self.in_cap,self.in_uncap=sec,in_cap,in_uncap
   self.hz={h:dict(ps=False,cl=False,ed=None,ev=None,bv=None,bp=None,sold=False,rsn="OPEN")for h in HORIZONS}
  def any_open(self):
   return any(not s["cl"]for s in self.hz.values())
@@ -118,11 +118,9 @@ class ComebackV2SurvivorshipFree(QCAlgorithm):
   self._last_gate_d=self._last_mkt_d=self.bench_last=None
   self._seeded_idx=False
   self.b_closes,self.idx_closes,self.dd15_age=deque(maxlen=252),deque(maxlen=252),10**9
-  self.pending_buys,self.last_fill,self.last_fill_u={},{},{}
-  self.all_lots,self.open_by_sym=[],defaultdict(list)
+  self.pending_buys,self.all_lots,self.open_by_sym={},[],defaultdict(list)
   self.max_open,self.worst_mtm,self.active_days,self.total_days=(0,None),(0.0,0,None),0,0
   self.max_open_u,self.worst_mtm_u=(0,None),(0.0,0,None)
-  self.max_open_n,self.worst_mtm_n=(0,None),(0.0,0,None)
   self.sec_peak,self.sec_max_sh=defaultdict(int),defaultdict(float)
 
  @staticmethod
@@ -322,38 +320,32 @@ class ComebackV2SurvivorshipFree(QCAlgorithm):
     for h,st in l.hz.items():
      if st["ps"]and not st["cl"]:l.close(h,today,po,bo,True,f"TIME_{h}D")
   if self.pending_buys:
-   open_sec,open_sec_n,open_syms_n=defaultdict(int),defaultdict(int),set()
-   open_tot=open_tot_n=0
+   open_sec,open_syms_c,open_syms_u=defaultdict(int),set(),set()
+   open_tot=0
    for s0,ls in self.open_by_sym.items():
     for l in ls:
      if not l.hz[PRIMARY_H]["cl"]:
-      if l.in_cap:open_tot+=1;open_sec[l.sec]+=1
-      if l.in_noov:open_tot_n+=1;open_sec_n[l.sec]+=1;open_syms_n.add(s0)
+      if l.in_cap:open_tot+=1;open_sec[l.sec]+=1;open_syms_c.add(s0)
+      if l.in_uncap:open_syms_u.add(s0)
    for s,(dd,tk,dv)in sorted(self.pending_buys.items(),key=lambda kv:(-kv[1][2],kv[1][1])):
     if s in dl_today:continue
     b=self._bar(slice,s)
     if b is None or b.open<=0:continue
-    lf_c,lf_u=self.last_fill.get(s),self.last_fill_u.get(s)
-    ok_c=lf_c is None or(today-lf_c).days>=COOLDOWN_DAYS
-    ok_u=lf_u is None or(today-lf_u).days>=COOLDOWN_DAYS
-    ok_n=s not in open_syms_n
-    if not ok_c and not ok_u and not ok_n:continue
+    ok_c,ok_u=s not in open_syms_c,s not in open_syms_u
+    if not ok_c and not ok_u:continue
     sc,src=self._sym_sec(s)
-    al_c=max(SECTOR_CAP_MIN,int(SECTOR_CAP_PCT*(open_tot+1)))if SECTOR_CAP_PCT>0 else 10**9
-    al_n=max(SECTOR_CAP_MIN,int(SECTOR_CAP_PCT*(open_tot_n+1)))if SECTOR_CAP_PCT>0 else 10**9
-    take_c=ok_c and(open_sec[sc]<al_c)
-    take_n=ok_n and(open_sec_n[sc]<al_n)
+    allowed=max(SECTOR_CAP_MIN,int(SECTOR_CAP_PCT*(open_tot+1)))if SECTOR_CAP_PCT>0 else 10**9
+    take_c=ok_c and(open_sec[sc]<allowed)
     take_u=ok_u
-    if not take_c and not take_u and not take_n:continue
+    if not take_c and not take_u:continue
     self.sec_src[src]+=1
-    lot=Lot(s,tk,today,float(b.open),dd,bo,sc,take_c,take_u,take_n)
+    lot=Lot(s,tk,today,float(b.open),dd,bo,sc,take_c,take_u)
     self.all_lots.append(lot);self.open_by_sym[s].append(lot)
-    if take_c:self.last_fill[s]=today;open_tot+=1;open_sec[sc]+=1
-    if take_n:open_tot_n+=1;open_sec_n[sc]+=1;open_syms_n.add(s)
-    if take_u:self.last_fill_u[s]=today
+    if take_c:open_tot+=1;open_sec[sc]+=1;open_syms_c.add(s)
+    if take_u:open_syms_u.add(s)
    self.pending_buys={}
   self._push_bars(slice,today)
-  oc,ou,on,sec_day=[],[],[],defaultdict(int)
+  oc,ou,sec_day=[],[],defaultdict(int)
   for s,ls in list(self.open_by_sym.items()):
    b=self._bar(slice,s)
    for l in ls:
@@ -370,7 +362,6 @@ class ComebackV2SurvivorshipFree(QCAlgorithm):
     if not l.hz[PRIMARY_H]["cl"]:
      if l.in_cap:oc.append(l);sec_day[l.sec]+=1
      if l.in_uncap:ou.append(l)
-     if l.in_noov:on.append(l)
   if today>=self.test_start:
    self.total_days+=1;no=len(oc)
    if no>0:self.active_days+=1
@@ -383,12 +374,11 @@ class ComebackV2SurvivorshipFree(QCAlgorithm):
     if no>=10:
      sh=cnt/no
      if sh>self.sec_max_sh[sc]:self.sec_max_sh[sc]=sh
-   for arr,mo_k,wm_k in((ou,"max_open_u","worst_mtm_u"),(on,"max_open_n","worst_mtm_n")):
-    na=len(arr)
-    if na>getattr(self,mo_k)[0]:setattr(self,mo_k,(na,today))
-    if na>=3:
-     m=sum(l.shares*l.last_px for l in arr)/(na*PER_TRADE)-1.0
-     if m<getattr(self,wm_k)[0]:setattr(self,wm_k,(m,na,today))
+   nu=len(ou)
+   if nu>self.max_open_u[0]:self.max_open_u=(nu,today)
+   if nu>=3:
+    mtmu=sum(l.shares*l.last_px for l in ou)/(nu*PER_TRADE)-1.0
+    if mtmu<self.worst_mtm_u[0]:self.worst_mtm_u=(mtmu,nu,today)
   if today<self.test_start:return
   gate=self.dd15_age<=INDEX_WINDOW_DAYS
   for s in self.pool_syms:
@@ -397,11 +387,10 @@ class ComebackV2SurvivorshipFree(QCAlgorithm):
    if rs is None:continue
    nb,dd=rs.eval()
    if not nb or not gate:continue
-   lf_c,lf_u=self.last_fill.get(s),self.last_fill_u.get(s)
-   ok_c=lf_c is None or(today-lf_c).days>=COOLDOWN_DAYS
-   ok_u=lf_u is None or(today-lf_u).days>=COOLDOWN_DAYS
-   ok_n=not any(l.in_noov and not l.hz[PRIMARY_H]["cl"]and not l.hz[PRIMARY_H]["ps"]for l in self.open_by_sym.get(s,()))
-   if not ok_c and not ok_u and not ok_n:continue
+   ls=self.open_by_sym.get(s,())
+   ok_c=not any(l.in_cap and not l.hz[PRIMARY_H]["cl"]and not l.hz[PRIMARY_H]["ps"]for l in ls)
+   ok_u=not any(l.in_uncap and not l.hz[PRIMARY_H]["cl"]and not l.hz[PRIMARY_H]["ps"]for l in ls)
+   if not ok_c and not ok_u:continue
    self.pending_buys[s]=(dd,s.value,rs.dv50())
 
  def _win(self,lbl,lots,h,z=False):
@@ -444,21 +433,16 @@ class ComebackV2SurvivorshipFree(QCAlgorithm):
     if not l.hz[h]["cl"]:l.close(h,ed,l.last_px,bend,False,"END")
   lots=[l for l in self.all_lots if l.in_cap]
   ulots=[l for l in self.all_lots if l.in_uncap]
-  nlots=[l for l in self.all_lots if l.in_noov]
   blots=[l for l in self.all_lots if l.in_uncap and not l.in_cap]
-  only_cd=[l for l in self.all_lots if l.in_cap and not l.in_noov]
-  only_no=[l for l in self.all_lots if l.in_noov and not l.in_cap]
   lgfc=[l for l in lots if l.fill_date.year in(2008,2009)]
   l07=[l for l in lots if l.fill_date.year>=2007]
   l00=[l for l in lots if 2000<=l.fill_date.year<=2002]
   lines=[
    "",f"================ COMEBACK V2 SURVIVORSHIP-FREE ({POOL} vs {self.bench_tk}) ================",
-   f"Config: exit={PLBL} ({PRIMARY_H}d) | cooldown={HLBL.get(COOLDOWN_DAYS,f'{COOLDOWN_DAYS}d')} ({COOLDOWN_DAYS}d) | sector_cap={int(SECTOR_CAP_PCT*100)}% (min {SECTOR_CAP_MIN} lots)",
+   f"Config: exit={PLBL} ({PRIMARY_H}d) | max_open_per_ticker=1 (no overlap) | sector_cap={int(SECTOR_CAP_PCT*100)}% (min {SECTOR_CAP_MIN} lots)",
    "Pool sizes by Jan 1: "+", ".join(f"{y}:{n}"for y,n in sorted(self.pool_sizes.items())),
-   f"Total buys: {len(lots)} (no-overlap: {len(nlots)}, uncapped: {len(ulots)}, cap-blocked: {len(blots)}) | {PLBL} active days: {self.active_days}/{self.total_days} ({self.active_days/max(1,self.total_days)*100:.0f}%)",
-   f"Peak {PLBL} open (18m cd + 30% cap): {self.max_open[0]} lots (${self.max_open[0]*PER_TRADE:,.0f} on {self.max_open[1]}) | Worst MTM: {self.worst_mtm[0]*100:.1f}% ({self.worst_mtm[1]} lots on {self.worst_mtm[2]})",
-   f"Peak {PLBL} open (no-overlap + 30% cap): {self.max_open_n[0]} lots (${self.max_open_n[0]*PER_TRADE:,.0f} on {self.max_open_n[1]}) | Worst MTM: {self.worst_mtm_n[0]*100:.1f}% ({self.worst_mtm_n[1]} lots on {self.worst_mtm_n[2]})",
-   f"Peak {PLBL} open (uncapped): {self.max_open_u[0]} lots (${self.max_open_u[0]*PER_TRADE:,.0f} on {self.max_open_u[1]}) | Worst MTM: {self.worst_mtm_u[0]*100:.1f}% ({self.worst_mtm_u[1]} lots on {self.worst_mtm_u[2]})",
+   f"Total buys: {len(lots)} (uncapped: {len(ulots)}, cap-blocked: {len(blots)}) | {PLBL} active days: {self.active_days}/{self.total_days} ({self.active_days/max(1,self.total_days)*100:.0f}%) | Peak {PLBL} open: {self.max_open[0]} lots (${self.max_open[0]*PER_TRADE:,.0f} on {self.max_open[1]}) | Worst open MTM: {self.worst_mtm[0]*100:.1f}% ({self.worst_mtm[1]} lots on {self.worst_mtm[2]})",
+   f"Uncapped (no sector cap) peak {PLBL} open: {self.max_open_u[0]} lots (${self.max_open_u[0]*PER_TRADE:,.0f} on {self.max_open_u[1]}) | Worst open MTM: {self.worst_mtm_u[0]*100:.1f}% ({self.worst_mtm_u[1]} lots on {self.worst_mtm_u[2]})",
    "",f"--- 1. Key Windows ({PLBL} exit + $0 floor for <=-70% delistings) ---",
    "| Window | Buys (delisted) | Trade avg / med | Bench avg | Win / Beat | Held IRR vs Bench (edge) |","|---|---|---|---|---|---|",
   ]
@@ -505,11 +489,11 @@ class ComebackV2SurvivorshipFree(QCAlgorithm):
    f"Sector lookup coverage: {self.sec_src['ms']} Morningstar, {self.sec_src['fb']} fallback, {self.sec_src['unk']} unknown",
    "| Variant | Buys (delisted) | Trade avg / med | Bench avg | Win / Beat | Held IRR vs Bench (edge) |","|---|---|---|---|---|---|",
    self._win(f"Capped ({int(SECTOR_CAP_PCT*100)}% cap)",lots,PRIMARY_H),
-   self._win("Uncapped (18m cd only)",ulots,PRIMARY_H),
+   self._win("Uncapped (no-overlap only)",ulots,PRIMARY_H),
    self._win("Blocked by 30% cap",blots,PRIMARY_H),
    "",f"| Rotate -> {self.bench_tk} Variant (@ {PLBL}) | Buys | Pre-tax IRR (end $) | After-20% tax IRR (end $) | {self.bench_tk} held (end $) | Edge pre / tax |","|---|---|---|---|---|---|",
    self._rot(f"Capped ({int(SECTOR_CAP_PCT*100)}% cap)",lots,PRIMARY_H,ed,bend),
-   self._rot("Uncapped (18m cd only)",ulots,PRIMARY_H,ed,bend),
+   self._rot("Uncapped (no-overlap only)",ulots,PRIMARY_H,ed,bend),
    "","| Sector | Buys (delist) | Blocked | Peak open (max % >=10) | Avg / Med ret | Win % |","|---|---:|---:|---:|---:|---:|",
   ]
   by_s,bl_s=defaultdict(list),defaultdict(int)
@@ -524,27 +508,6 @@ class ComebackV2SurvivorshipFree(QCAlgorithm):
     wp=f"{sum(r>0 for r in rs)/len(rs)*100:.0f}%"
    else:nd,rm,wp=0,"–","–"
    lines.append(f"| {SEC_NAMES.get(sc,str(sc))} | {len(sl)} ({nd}) | {bl_s[sc]} | {self.sec_peak[sc]} ({self.sec_max_sh[sc]*100:.0f}%) | {rm} | {wp} |")
-  lines+=[
-   "",f"--- 8. 18m Cooldown vs No-Overlap Per Ticker (Both {PLBL} Exit + {int(SECTOR_CAP_PCT*100)}% Cap) ---",
-   "| Rule | Buys (delisted) | Trade avg / med | Bench avg | Win / Beat | Held IRR vs Bench (edge) |","|---|---|---|---|---|---|",
-   self._win("18m cooldown + 30% cap",lots,PRIMARY_H),
-   self._win("No-overlap + 30% cap",nlots,PRIMARY_H),
-   self._win("Only in 18m cd (blocked by no-ov)",only_cd,PRIMARY_H),
-   self._win("Only in no-ov (freed cap slot)",only_no,PRIMARY_H),
-   "",f"| Rotate -> {self.bench_tk} (@ {PLBL}) | Buys | Pre-tax IRR (end $) | After-20% tax IRR (end $) | {self.bench_tk} held (end $) | Edge pre / tax |","|---|---|---|---|---|---|",
-   self._rot("18m cooldown + 30% cap",lots,PRIMARY_H,ed,bend),
-   self._rot("No-overlap + 30% cap",nlots,PRIMARY_H,ed,bend),
-  ]
-  if only_cd:
-   lines.append(f"Trades ONLY in 18m cooldown ({len(only_cd)}):")
-   for l in only_cd[:25]:
-    st=l.hz[PRIMARY_H]
-    lines.append(f"  {l.fill_date}->{st['ed']} {l.ticker:6s} [{SEC_NAMES.get(l.sec,'Unk'):4s}] {st['rsn']:9s} ret={(st['ev']/PER_TRADE-1)*100:+6.1f}% {self.bench_tk}={(st['bv']/PER_TRADE-1)*100:+6.1f}%")
-  if only_no:
-   lines.append(f"Trades ONLY in no-overlap ({len(only_no)}):")
-   for l in only_no[:25]:
-    st=l.hz[PRIMARY_H]
-    lines.append(f"  {l.fill_date}->{st['ed']} {l.ticker:6s} [{SEC_NAMES.get(l.sec,'Unk'):4s}] {st['rsn']:9s} ret={(st['ev']/PER_TRADE-1)*100:+6.1f}% {self.bench_tk}={(st['bv']/PER_TRADE-1)*100:+6.1f}%")
   buf,blen=[],0
   for ln in lines:
    if buf and blen+len(ln)+1>3500:self.log("\n".join(buf));buf,blen=[],0

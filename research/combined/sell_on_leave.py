@@ -22,7 +22,7 @@ Writes research/out/sell-on-leave[-<tp>-<sl> | -lower-highs-<short>-<long> | -af
 import bisect, csv, datetime as dt, json, statistics as st, sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # research/: stl_data and index_tests
+sys.path.append(str(Path(__file__).resolve().parents[1]))  # research/: stl_data, after this folder
 from stl_data import add_months, periods
 
 RESEARCH = Path(__file__).resolve().parents[1]

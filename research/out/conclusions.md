@@ -357,7 +357,7 @@ out for its prices).
 
 ## Selling what leaves the list, money-weighted (2026-12-06)
 
-`sell-on-leave-irr.md` (`research/sell_irr.py`): the seven exits again, by IRR. Only the stocks sold: their buys before they
+`sell-on-leave-irr.md` (`research/combined/sell_irr.py`): the seven exits again, by IRR. Only the stocks sold: their buys before they
 left the list and the sale, or their value at the period's end if held, pooled per strategy and exit. The freed money is
 left out, as if it went to other trades. *Break-even*: what the freed money must earn a year to the period's end to match
 holding in money.
@@ -409,7 +409,7 @@ What both depend on:
 
 ## The dip, the comeback and the bear on one budget (2026-12-06)
 
-`out/combined.md`, from `research/combined.py`. Ernest's scenario: 1,000 at the start plus 500 a month, one budget shared by
+`out/combined.md`, from `research/combined/combined.py`. Ernest's scenario: 1,000 at the start plus 500 a month, one budget shared by
 the dip (100 a trade, 3 a stock), the comeback (400, 1 a stock) and the bear (100, 5 a cycle, on SPY, the Nasdaq and the
 DAX); no strategy above 50% of the money put in so far; the decided sells (28 months off the list, the bear's old high);
 8-year periods, 4 years apart; idle money in SPY. Against every signal paid:
@@ -433,7 +433,7 @@ DAX); no strategy above 50% of the money put in so far; the decided sells (28 mo
 
 ### Less money: 1,500 plus 350 a month, the comeback up to 60%
 
-`out/combined-1500-350-comeback60.md` (`python research/combined.py --initial 1500 --monthly 350 --cap-comeback 60`).
+`out/combined-1500-350-comeback60.md` (`python research/combined/combined.py --initial 1500 --monthly 350 --cap-comeback 60`).
 34,750 put in a period instead of 48,500 (−28%).
 
 | | 1,000 + 500, all 50% | 1,500 + 350, comeback 60% |
@@ -455,7 +455,7 @@ DAX); no strategy above 50% of the money put in so far; the decided sells (28 mo
 
 ### The bear at 400 a trade (1,000 plus 500 a month)
 
-`out/combined-bear400.md` (`python research/combined.py --bear-trade 400`): 5 trades of 400 a cycle, 2,000 an index, at most
+`out/combined-bear400.md` (`python research/combined/combined.py --bear-trade 400`): 5 trades of 400 a cycle, 2,000 an index, at most
 6,000 on the three.
 
 | | Bear 100 a trade | Bear 400 a trade |
@@ -477,7 +477,7 @@ DAX); no strategy above 50% of the money put in so far; the decided sells (28 mo
 
 ### The index strategy as the cash allocation (1,000 plus 500, bear 400)
 
-`out/combined-bear400-index10-80.md` (`python research/combined.py --bear-trade 400 --index-max 80`). The free money sits in
+`out/combined-bear400-index10-80.md` (`python research/combined/combined.py --bear-trade 400 --index-max 80`). The free money sits in
 the index strategy, up to 80% of the money put in, split equally over SPY, the Nasdaq and the DAX and set back to equal
 each month; the rest is cash. Trades draw on it instantly at no cost. 10% of the money put in is kept for the bear: the dip
 and the comeback can't take the free money below it. Against the same run with the free money all in SPY
@@ -511,7 +511,7 @@ and the comeback can't take the free money below it. Against the same run with t
 
 ### The index on the Index trend rules, 20% kept for the bear (1,000 plus 500, bear 400)
 
-`out/combined-bear400-index20-80-trend.md` (`python research/combined.py --bear-trade 400 --index-max 80 --index-min 20
+`out/combined-bear400-index20-80-trend.md` (`python research/combined/combined.py --bear-trade 400 --index-max 80 --index-min 20
 --index-trend`): each of the three funds follows the Index trend rules (all in 3% above the SMA 200, all out 3% below; runs
 `combined-runs/trend-*`), its share kept as cash while out. Against the always-in index with 10% and 20% kept for the bear:
 
@@ -541,7 +541,7 @@ and the comeback can't take the free money below it. Against the same run with t
 
 ### 2,000 to start, cash at 3% a year (bear 400, 20% kept for the bear)
 
-`python research/combined.py --initial 2000 --bear-trade 400 --index-max 80 --index-min 20 [--index-trend] --cash-rate 3`:
+`python research/combined/combined.py --initial 2000 --bear-trade 400 --index-max 80 --index-min 20 [--index-trend] --cash-rate 3`:
 2,000 at the start and 500 a month (49,500 a period); the cash outside the index funds (a fund out of its trend, money
 above 80%) earns 3% a year.
 
@@ -564,7 +564,7 @@ above 80%) earns 3% a year.
 
 ### Index trend against the always-in index: the bad years
 
-`out/combined-years.md`, from `research/combined_years.py` on the 2,000-start runs with cash at 3%. The account's
+`out/combined-years.md`, from `research/combined/combined_years.py` on the 2,000-start runs with cash at 3%. The account's
 time-weighted return a year (deposits are not gain), its worst full year and its largest fall (month-start values):
 
 | Period | Worst full year: always in | Index trend | Largest fall: always in | Index trend | A year: always in | Index trend |
@@ -590,7 +590,7 @@ time-weighted return a year (deposits are not gain), its worst full year and its
 Ernest: Index trend trims the bad years too little to be worth it. The free money goes into SPY (always in), 10% of the money
 put in is kept for the bear, and when a bear signal finds too little money he puts new money in to pay it.
 
-`python research/combined.py --initial 2000 --bear-trade 400 --index-max 100 --index-min 10 --index-funds SPY
+`python research/combined/combined.py --initial 2000 --bear-trade 400 --index-max 100 --index-min 10 --index-funds SPY
 [--bear-topup]`: 2,000 to start and 500 a month, dip 100 × 3, comeback 400 × 1, bear 400 × 5 on SPY, the Nasdaq and the DAX,
 50% cap each, the decided sells.
 
@@ -617,8 +617,8 @@ put in is kept for the bear, and when a bear signal finds too little money he pu
 
 ### 3,000 to start, and 10% kept as cash for the bear (cash at 3%)
 
-`python research/combined.py --initial 3000 --bear-trade 400 --index-max 100 --index-min 10 --index-funds SPY --bear-topup
-[--cash-reserve 10 --cash-rate 3]`, bad years from `out/combined-years-cash-reserve.md` (`research/combined_years.py`). With
+`python research/combined/combined.py --initial 3000 --bear-trade 400 --index-max 100 --index-min 10 --index-funds SPY --bear-topup
+[--cash-reserve 10 --cash-rate 3]`, bad years from `out/combined-years-cash-reserve.md` (`research/combined/combined_years.py`). With
 `--cash-reserve 10`, 10% of the money put in is kept as cash at 3% a year instead of in SPY; the bear pays from it first, the
 dip and the comeback from SPY first. New money still pays any bear buy the budget can't.
 
@@ -665,7 +665,7 @@ the bear's sale at the old high; the shared budget is a ROADMAP idea.
 
 ### Bear at 500 a trade, the comeback up to 70%
 
-`python research/combined.py --initial 3000 --bear-trade 500 --cap-comeback 70 --index-max 100 --index-min 10 --index-funds SPY
+`python research/combined/combined.py --initial 3000 --bear-trade 500 --cap-comeback 70 --index-max 100 --index-min 10 --index-funds SPY
 --bear-topup`, bad years from `out/combined-years-bear500-comeback70.md`. As decided, except the bear buys 500 a trade (2,500
 a cycle) and the comeback may hold 70% of the money put in; the dip stays at 50%.
 
@@ -692,7 +692,7 @@ a cycle) and the comeback may hold 70% of the money put in; the dip stays at 50%
 
 ### The dip at most 40%
 
-`python research/combined.py --initial 3000 --bear-trade 500 --cap-comeback 70 --cap-dip 40 --index-max 100 --index-min 10
+`python research/combined/combined.py --initial 3000 --bear-trade 500 --cap-comeback 70 --cap-dip 40 --index-max 100 --index-min 10
 --index-funds SPY --bear-topup`, bad years from `out/combined-years-dip40.md`. As the run above (bear 500, comeback 70%), with
 the dip capped at 40% of the money put in (`--cap-dip`, new).
 
@@ -715,7 +715,7 @@ the dip capped at 40% of the money put in (`--cap-dip`, new).
 
 ### The comeback without a cap, new money when it finds too little
 
-`python research/combined.py --initial 3000 --bear-trade 400 --cap-comeback 0 --comeback-topup --index-max 100 --index-min 10
+`python research/combined/combined.py --initial 3000 --bear-trade 400 --cap-comeback 0 --comeback-topup --index-max 100 --index-min 10
 --index-funds SPY --bear-topup`, bad years from `out/combined-years-comeback-nocap.md`. As decided, but the comeback has no
 cap and, like the bear, a comeback buy the budget can't pay is paid with new money that day (`--comeback-topup`, new; it keeps
 the bear's 10% reserve whole). The dip keeps its 50% cap and no new money.
@@ -749,7 +749,7 @@ the bear's 10% reserve whole). The dip keeps its 50% cap and no new money.
 
 ### The STL2 plan's setting: bear first, waiting buys
 
-`python research/combined.py --initial 3000 --bear-trade 500 --cap-comeback 60 --index-max 100 --index-min 10 --index-funds
+`python research/combined/combined.py --initial 3000 --bear-trade 500 --cap-comeback 60 --index-max 100 --index-min 10 --index-funds
 SPY --bear-topup --priority [--wait 10]`, bad years from `out/combined-years-stl2.md`; the plan is `research/STL2.md`. Dip 50%,
 comeback 60%, bear 5 trades of 500 with new money when the pool is short. New options: `--priority` pays a day's buys
 the bear first, then the comeback, then the dip; `--wait 10` keeps a refused dip or comeback buy waiting up to 10 trading
@@ -775,7 +775,7 @@ days while the last close stays within 5% of its price (`--wait-band`), an appro
 
 ### The plan against the same deposits in the leaders list
 
-`python research/combined_leaders.py` (`out/combined-leaders.md`): the STL2 plan's setting (bear first, no waiting buys)
+`python research/combined/combined_leaders.py` (`out/combined-leaders.md`): the STL2 plan's setting (bear first, no waiting buys)
 against the same deposits, the new money for the bear included, put in the 45 leaders of the list in force: *held* (each
 deposit split equally, never sold) or *refreshed* (sold and bought again equally in each new list every 27 months). 0.2% a
 trade on the lists.
@@ -803,7 +803,7 @@ Profit, the 4 periods added, on 211,625 put in: plan 194,463, SPY 152,234, list 
 
 ### The leaders list refreshed, with the bear paid from the list
 
-`python research/leaders_bear.py` (`out/leaders-bear.md`): 3,000 + 500 a month into the 45 leaders, refreshed every 27
+`python research/combined/leaders_bear.py` (`out/leaders-bear.md`): 3,000 + 500 a month into the 45 leaders, refreshed every 27
 months; the bear (5 × 500 a cycle, 3 indexes) is paid by selling the list pro rata, and its sale at the old high goes back
 into the list. No new money. 0.2% a trade.
 
@@ -826,7 +826,7 @@ Profit, the 4 periods added, on 202,000 put in: list 184,949, **list + bear 185,
 
 ### The leaders list refreshed, with the bear paid by new money
 
-`python research/leaders_bear.py --new-money` (`out/leaders-bear-new-money.md`): as above, but each bear buy (5 × 500 a
+`python research/combined/leaders_bear.py --new-money` (`out/leaders-bear-new-money.md`): as above, but each bear buy (5 × 500 a
 cycle, 3 indexes) is paid with new money put in that day; its sale at the old high goes into the list. Against the same
 deposits, the new money included, all in the list or all in SPY.
 
@@ -849,7 +849,7 @@ list 236,704, SPY 174,173. The list alone on 3,000 + 500 (no new money) made 184
 
 ### The bear as a signal to add money to the list: SPY against the Nasdaq
 
-`python research/leaders_bear.py --signals` (`out/leaders-bear-signals.md`): the list refreshed, 3,000 + 500 a month; each
+`python research/combined/leaders_bear.py --signals` (`out/leaders-bear-signals.md`): the list refreshed, 3,000 + 500 a month; each
 bear buy of the index (up to 5 a cycle, as the Bear rules make them) is an extra 500 put in the list that day. Nothing is
 bought in the index. *IRR of the extra*: that money's own rate a year, from its deposits to the period's end.
 
@@ -875,7 +875,7 @@ bought in the index. *IRR of the extra*: that money's own rate a year, from its 
 
 ### The list as the account: when to sell a stock that left it, how often to draw it again
 
-`python research/list_sell.py --refresh 9,12,15,21,24,27` (`out/list-sell.md`, `list-sell.csv`; new drafts
+`python research/combined/list_sell.py --refresh 9,12,15,21,24,27` (`out/list-sell.md`, `list-sell.csv`; new drafts
 `data/draft-8y-refresh{9,12,21,24}m.json` from `research/leaders_draft.py`). 3,000 + 500 a month and 500 on each Nasdaq bear
 buy, bought equally in the 45 leaders of the list in force, never rebalanced. A stock off the list at a refresh is sold N
 months later unless a later refresh puts it back (*after N*), held to the end (*never*), or everything is sold and bought
@@ -910,7 +910,7 @@ Profit, the 4 periods added (on 202,000 + 12,500 of Nasdaq extra money):
 ### The chosen list setting on 6-year periods
 
 Chosen (Ernest, 2026-12-06): the list drawn every 12 months; a stock off it at two draws in a row (12 months) is sold; 500
-extra on each Nasdaq bear buy. `python research/list_sell.py --refresh 12 --after 12 --length 6 --step 4 --count 5`
+extra on each Nasdaq bear buy. `python research/combined/list_sell.py --refresh 12 --after 12 --length 6 --step 4 --count 5`
 (`out/list-sell-6y.md`; new draft `data/draft-6y-refresh12m.json`): 5 periods of 6 years, 2 years overlap (2005–10 to
 2021–26, the last to today). The Nasdaq buys are the 8-year bear runs' that fall in each period (none in 2005–07).
 
@@ -932,7 +932,7 @@ Profit, the 5 periods added: chosen 124,513, never 120,460, rebalance 124,513 (t
 - **The bad years are worse than SPY's** in 2008 (−40.9% against −34.3%) and 2022 in 2017–22 (−21.9% against −18.6%), about
   the same in 2021–26. The list holds 45 growth-tilted stocks; it falls harder in a broad crash.
 - **Fixed in `list_sell.py`:** a period's last year now counts in the worst year (the period's last day closes its last
-  month). `research/combined_years.py` still leaves the last year out, so the earlier worst-year tables miss 2022 in
+  month). `research/combined/combined_years.py` still leaves the last year out, so the earlier worst-year tables miss 2022 in
   2015–22 and 2010 in 6-year periods; the 8-year sell grid above is rerun (its profits are unchanged; its worst years now
   include 2022, down to −25.3%).
 
@@ -943,7 +943,7 @@ eToro's fees (etoro.com/trading/fees, read 2026-12-06): real stocks $1 or $2 a b
 between a EUR account and USD (20% to 80% less with Club tiers; free on recurring-investment deposits). The spread of large
 US stocks isn't published: 0.05% a side is assumed here.
 
-`python research/list_sell.py --refresh 12 --after 12 --length 6 --step 4 --count 5 --min-trade 150|200`
+`python research/combined/list_sell.py --refresh 12 --after 12 --length 6 --step 4 --count 5 --min-trade 150|200`
 (`out/list-sell-6y-min150-fee1.md`, `-min200-fee1.md`): the chosen setting on 6-year periods, with trades of at least 150 or
 200 (a 500 deposit makes 3 trades of 167 or 2 of 250), each to the next stock of the list in turn (alphabetical,
 continuing across draws) instead of split equally over 45; $1 and 0.05% a buy or sale. Money below the minimum waits for the
@@ -969,7 +969,7 @@ next deposit.
 
 ### Is it the sectors? The list without one group at a time
 
-`python research/list_sell.py --refresh 12 --after 12 --length 6 --step 4 --count 5 --min-trade 200 --exclude <group>`
+`python research/combined/list_sell.py --refresh 12 --after 12 --length 6 --step 4 --count 5 --min-trade 200 --exclude <group>`
 (`out/list-sell-6y-min200-fee1-no-*.md`; `--exclude-industry Semiconductor` also drops semiconductor stocks among the
 momentum seats). The chosen setting with eToro's costs; a group's stocks are left out of every draw, the rest of the list
 keeps its picks (so the list is shorter, not refilled). SPY on the same deposits: 10.9% a year on average.
@@ -1003,7 +1003,7 @@ keeps its picks (so the list is shorter, not refilled). SPY on the same deposits
 
 ### How solid is the edge? The chosen setting as one account, 2005 to today
 
-`python research/list_edge.py` (`out/list-edge.md`): the chosen setting (yearly draw, sold off two draws in a row, Nasdaq
+`python research/combined/list_edge.py` (`out/list-edge.md`): the chosen setting (yearly draw, sold off two draws in a row, Nasdaq
 signal, trades of 200 in turn at $1 + 0.05%) as one account from January 2005 to December 2026, against the same deposits in
 SPY.
 
@@ -1023,7 +1023,7 @@ SPY.
 
 ### With Spanish tax on the stocks sold
 
-`python research/list_edge.py`, its last section: the same account with each year's gains less losses on the stocks sold
+`python research/combined/list_edge.py`, its last section: the same account with each year's gains less losses on the stocks sold
 (losses carried 4 years) taxed at the Spanish savings rates (19% to 30%, 2025–2026 brackets for every year) and paid on
 1 July of the next year from outside money. SPY is never sold, so it pays only if sold at the end. Dividends, EUR/USD and the
 2-month wash-sale rule left out.
@@ -1041,8 +1041,8 @@ SPY.
 
 ### Without the momentum seats, and without the Nasdaq extra buys
 
-`python research/list_edge.py [--exclude Momentum] [--extra 0]` (`out/list-edge-no-momentum*.md`, `-no-bear.md`) and
-`python research/list_sell.py --length 6 --step 4 --count 5 --refresh 12 --after 12 --min-trade 200 [--exclude Momentum]
+`python research/combined/list_edge.py [--exclude Momentum] [--extra 0]` (`out/list-edge-no-momentum*.md`, `-no-bear.md`) and
+`python research/combined/list_sell.py --length 6 --step 4 --count 5 --refresh 12 --after 12 --min-trade 200 [--exclude Momentum]
 --extra 0` (`out/list-sell-6y-min200-fee1-no-*bear.md`). The chosen setting with eToro's costs; the momentum seats are the
 10 of 45 drawn on 12-month momentum from any sector; without them the list keeps its 35 group seats.
 
@@ -1072,7 +1072,7 @@ SPY.
 
 ### Are the momentum seats better than SPY or random picks?
 
-`python research/momentum_seats.py --base 6y-refresh12m --hold 12` and `--base 8y-refresh27m --hold 27`
+`python research/combined/momentum_seats.py --base 6y-refresh12m --hold 12` and `--base 8y-refresh27m --hold 27`
 (`out/momentum-seats-*.md`): each draw's 10 momentum seats held in equal parts until the next draw, against SPY, the 35 group
 seats, every drawable member in equal parts, and 2,000 random sets of 10 from the same members (not in a group seat, with a
 12-1 momentum, at most 3 per sector).
@@ -1091,7 +1091,7 @@ seats, every drawable member in equal parts, and 2,000 random sets of 10 from th
   the 9 groups chosen in 2026 (*Hindsight in the groups*).
 ### A trailing P/E list: the 10 cheapest leaders (2011–2026)
 
-`python research/pe_list.py` (`out/pe-list.md`): at each January draw from 2011, the 10 of the 45 leaders with the lowest
+`python research/combined/pe_list.py` (`out/pe-list.md`): at each January draw from 2011, the 10 of the 45 leaders with the lowest
 trailing P/E make the whole list; the 10 highest and all 45 for comparison. Trailing P/E: the close the day before the draw
 over the diluted EPS of the last 12 months filed with the SEC by then (XBRL company facts, free; no look-ahead). Forward P/E
 history isn't free (Koyfin and TIKR show it but don't allow export; Zacks and FactSet sell it). The chosen setting as one
@@ -1115,7 +1115,7 @@ account, with eToro's costs and the Nasdaq extra buys.
 
 ### Against QQQ (the Nasdaq-100)
 
-`python research/list_edge.py --bench QQQ [--exclude Momentum]` (`out/list-edge-vs-qqq.md`,
+`python research/combined/list_edge.py --bench QQQ [--exclude Momentum]` (`out/list-edge-vs-qqq.md`,
 `out/list-edge-no-momentum-vs-qqq.md`): the same one account, 2005 to today, against the same deposits in QQQ. *Deposits only*: `--extra 0` (`out/list-edge-no-bear-vs-qqq.md`,
 `out/list-edge-no-momentum-no-bear-vs-qqq.md`), 3,000 + 500 a month and nothing else, 134,500 put in.
 
@@ -1139,7 +1139,7 @@ account, with eToro's costs and the Nasdaq extra buys.
 
 ### Index trend with monthly deposits, against always in (QQQ and SPY)
 
-`python research/trend_deposits.py` (`out/trend-deposits.md`): 3,000 + 500 a month into one fund. *Always in*: each deposit
+`python research/trend-bear/trend_deposits.py` (`out/trend-deposits.md`): 3,000 + 500 a month into one fund. *Always in*: each deposit
 bought at the month's first open. *Trend*: the Index trend rules, deposits bought while in and kept as cash at 3% while
 out. $1 + 0.05% a trade; Spanish tax on sales and interest each year, everything sold and taxed at the end. A Python study of
 the rules, not the engine.
@@ -1162,9 +1162,9 @@ the rules, not the engine.
 
 ## Trend + Bear on QQQ and the DAX (`out/trend-bear.md`)
 
-The full evaluation, with further tests, is in `research/trend-bear-conclusion.md`.
+The full evaluation, with further tests, is in `research/trend-bear/trend-bear-conclusion.md`.
 
-`python research/trend_bear.py`, rules in `research/trend-bear.spec.md`: the trend rules (all in more than 3% above the SMA
+`python research/trend-bear/trend_bear.py`, rules in `research/trend-bear/trend-bear.spec.md`: the trend rules (all in more than 3% above the SMA
 200, at most 20% above; all out more than 3% below), and a bear state from a close 25% below the SMA 200 with two legs: the
 first buys 50% of the cash in 5 steps from the first 5% rebound off the low, every 10 trading days; a close 20% below the
 crash point starts a second leg, whose 5 steps buy all the cash. The bear ends when the close is back 3% above the SMA 200.
@@ -1180,13 +1180,13 @@ every July; the account is held at the end, so only the tax paid on the way coun
 On the DAX it works (+3.0 points a year, the worst year −17% against −44%) and holds up when each rule's value is moved;
 on QQQ it costs about 0.5 points a year for a worst year of −21% against −42%. The 126-day-high variant was dropped; the
 one-leg bear (the spec before 2026-12-08) is compared in the conclusion file. Details, the tests on SPY and the Nikkei, the
-parts and the robustness checks: `research/trend-bear-conclusion.md`.
+parts and the robustness checks: `research/trend-bear/trend-bear-conclusion.md`.
 
 ## The comeback on random Nasdaq lists, every signal paid (2026-12-08)
 
 Per 4-year period from 2007, 5 random lists of 20 stocks from the S&P 500 members listed on the Nasdaq. Every comeback signal
 is paid, 200 a buy, one buy a stock. Against: 200 of each stock on the list bought at the period's first close and held
-(`out/comeback-nasdaq-draws.md`, `research/nasdaq_draws.py`).
+(`out/comeback-nasdaq-draws.md`, `research/comeback/nasdaq_draws.py`).
 
 | Period | Buys (of 20) | Comeback: IRR | Bought at the start: IRR | Comeback ahead | Comeback: profit | At the start: profit |
 |---|---|---|---|---|---|---|
@@ -1225,7 +1225,7 @@ comeback buy's money put in QQQ that day instead.
 
 Each list is kept only if, bought at the start and held, it ends at least 10% above the period's average Nasdaq member
 (equal money in each); otherwise it is drawn again. 1 random list in 3 to 9 passes (`out/comeback-nasdaq-draws-edge10.md`,
-`python research/nasdaq_draws.py --edge 10`).
+`python research/comeback/nasdaq_draws.py --edge 10`).
 
 | Period | Comeback: IRR | The list at the start: IRR | QQQ at the start: IRR | QQQ, same days: IRR | Comeback ahead of QQQ, same days |
 |---|---|---|---|---|---|
@@ -1247,7 +1247,7 @@ Each list is kept only if, bought at the start and held, it ends at least 10% ab
 
 A comeback ends with its trade, and the stock stays watched. A new beatdown is a close 30% below the highest close since
 that trade, and below the SMA 200; the rules' next turn after it buys again, 200 each time, with no cap
-(`python research/nasdaq_draws.py --repeat [--edge 10]`, `out/comeback-nasdaq-draws-repeat.md` and `-edge10-repeat.md`).
+(`python research/comeback/nasdaq_draws.py --repeat [--edge 10]`, `out/comeback-nasdaq-draws-repeat.md` and `-edge10-repeat.md`).
 
 | Lists | Buys a period (20 stocks) | Comeback: IRR | QQQ, same days: IRR | Ahead of QQQ, same days | List at the start: IRR | QQQ at the start: IRR |
 |---|---|---|---|---|---|---|

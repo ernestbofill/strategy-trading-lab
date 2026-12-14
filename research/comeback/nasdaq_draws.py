@@ -14,7 +14,7 @@ Writes data/draft-nasdaq-<n>.json, out/comeback-nasdaq-<n>.* (the backtest runs)
 import argparse, csv, datetime as dt, json, os, random, statistics, subprocess, sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # research/: stl_data and index_tests
+sys.path.append(str(Path(__file__).resolve().parents[1]))  # research/: stl_data, after this folder
 
 from stl_data import md_table
 

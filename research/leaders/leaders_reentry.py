@@ -28,7 +28,7 @@ from collections import defaultdict
 from pathlib import Path
 
 RESEARCH = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(RESEARCH))  # research/: stl_data
+sys.path.append(str(RESEARCH))  # research/: stl_data, after this folder
 import leaders_study as ls  # noqa: E402
 import leaders_long_exits as lle  # noqa: E402
 from stl_data import md_table  # noqa: E402

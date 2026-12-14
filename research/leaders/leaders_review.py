@@ -28,7 +28,7 @@ from collections import defaultdict
 from pathlib import Path
 
 RESEARCH = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(RESEARCH))  # research/: stl_data
+sys.path.append(str(RESEARCH))  # research/: stl_data, after this folder
 import compare_leaders_comeback as clc  # noqa: E402
 from compare_leaders_comeback import (  # noqa: E402
     BUY_FACTOR, PER_TRADE, SELL_FACTOR, TAX_RATE, bench_index_on_or_after, bench_index_on_or_before,

@@ -20,7 +20,7 @@ Writes research/out/bear-sell[-<settings suffix>][-<indexes>][-sma<n>-<above>].m
 import argparse, bisect, csv, datetime as dt, json, sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # research/: stl_data and index_tests
+sys.path.append(str(Path(__file__).resolve().parents[1]))  # research/: stl_data and index_tests, after this folder
 
 from index_tests import INDEXES, EXCLUDED, slug
 from stl_data import periods, xirr

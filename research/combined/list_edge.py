@@ -19,7 +19,7 @@ import argparse, bisect, json, random, statistics, sys
 from pathlib import Path
 from types import SimpleNamespace
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # research/: stl_data and index_tests
+sys.path.append(str(Path(__file__).resolve().parents[1]))  # research/: stl_data, after this folder
 from combined import OUT, RESEARCH, last_close, prices, read_trades
 from combined_years import by_year, drawdown, reference, returns
 from list_sell import run

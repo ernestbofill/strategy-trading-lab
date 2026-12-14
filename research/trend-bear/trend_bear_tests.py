@@ -20,7 +20,7 @@ import bisect, datetime as dt, statistics, sys
 from pathlib import Path
 from types import SimpleNamespace
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # research/: stl_data and index_tests
+sys.path.append(str(Path(__file__).resolve().parents[1]))  # research/: stl_data, after this folder
 import trend_bear as tb
 from stl_data import OUT, chart, md_table
 

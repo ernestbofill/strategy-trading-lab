@@ -47,7 +47,7 @@ import argparse, bisect, csv, datetime as dt, json, random, sys
 from collections import defaultdict
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # research/: stl_data and index_tests
+sys.path.append(str(Path(__file__).resolve().parents[1]))  # research/: stl_data, after this folder
 
 from stl_data import add_months, periods, xirr
 

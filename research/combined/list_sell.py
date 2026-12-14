@@ -23,7 +23,7 @@ import argparse, bisect, csv, json, statistics, sys
 from pathlib import Path
 from collections import defaultdict
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # research/: stl_data and index_tests
+sys.path.append(str(Path(__file__).resolve().parents[1]))  # research/: stl_data, after this folder
 from combined import COST, OUT, RESEARCH, last_close, prices, read_trades, spy_only
 from combined_years import by_year, drawdown, reference, returns
 from stl_data import add_months, periods, spain_tax, xirr

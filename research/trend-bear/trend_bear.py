@@ -35,7 +35,7 @@ import argparse, bisect, datetime as dt, sys
 from pathlib import Path
 from collections import defaultdict
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # research/: stl_data and index_tests
+sys.path.append(str(Path(__file__).resolve().parents[1]))  # research/: stl_data, after this folder
 from stl_data import OUT, chart, md_table, write_csv, xirr
 
 D = dt.date

@@ -262,3 +262,9 @@ python3 periods.py data --eur
 ```
 
 `data/` is gitignored. Yahoo revises old prices now and then, so a later run may differ in the last decimal.
+
+## The Trend + Bear spec and its tests
+
+After this study (2026-12-08 on): the rules as a spec, tested with monthly deposits and tax. `trend_bear.py`, `trend_bear_tests.py` and `trend_deposits.py` write to the shared `research/out/` and download through `research/stl_data.py`.
+
+**Index trend with deposits:** `python research/trend-bear/trend_deposits.py [--cash-rate 3]` runs 3,000 + 500 a month in QQQ and SPY, always in against the Index trend rules (cash at the rate while out), with Spanish tax (`out/trend-deposits.md`). `python research/trend-bear/trend_bear.py` tests the Trend + Bear rules of [trend-bear.spec.md](trend-bear.spec.md) on QQQ and the DAX against always in, 5-year periods from 1999, cash at `--cash-rate` (3%), with and without a 20% tax paid each July (`out/trend-bear.md`, the trades in `trend-bear-trades.csv`). `python research/trend-bear/trend_bear_tests.py` tests its parts (trend only), SPY and the Nikkei, one account from 1999, and each rule's value one at a time (`out/trend-bear-tests.md`); the verdict is in [trend-bear-conclusion.md](trend-bear-conclusion.md), written up for a reader in [trend-bear-report.md](trend-bear-report.md). STL2's Trend (Trend only, its funds and weights, one trend share per fund) is in [trend.spec.md](trend.spec.md).

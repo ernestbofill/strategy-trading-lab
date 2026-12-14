@@ -216,3 +216,30 @@ def write_csv(path, rows_, fields):
 
 def md_table(head, body):
     return '\n'.join(['| ' + ' | '.join(head) + ' |', '|' + '---|' * len(head)] + ['| ' + ' | '.join(map(str, r)) + ' |' for r in body])
+
+
+# ---------- money ----------
+
+def xirr(flows):
+    """IRR a year of dated flows (negative = paid in), by bisection."""
+    t0 = min(d for d, _ in flows)
+
+    def npv(r):
+        return sum(v / (1 + r) ** ((d - t0).days / 365.25) for d, v in flows)
+
+    lo, hi = -0.99, 10.0
+    for _ in range(200):
+        mid = (lo + hi) / 2
+        lo, hi = (mid, hi) if npv(mid) > 0 else (lo, mid)
+    return (lo + hi) / 2
+
+
+def spain_tax(base):
+    """Spain's savings-income tax (state + region, common territory, 2025–2026): 19% to 6,000, 21% to 50,000, 23% to
+    200,000, 27% to 300,000, 30% above. Euros and dollars taken as equal."""
+    tax, low = 0.0, 0.0
+    for top, rate in ((6000, .19), (50000, .21), (200000, .23), (300000, .27), (float('inf'), .30)):
+        if base > low:
+            tax += (min(base, top) - low) * rate
+        low = top
+    return tax

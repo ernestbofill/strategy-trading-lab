@@ -1,1 +1,4 @@
-data/
+# Downloads (Yahoo, SEC) and generated drafts (draft.json, nasdaq_draws.py's) stay out. The list drafts
+# drawn by leaders_draft.py with --length or --step-months (draft-6y*, draft-8y*, draft-18m*) are committed.
+data/*
+!data/draft-[0-9]*.json

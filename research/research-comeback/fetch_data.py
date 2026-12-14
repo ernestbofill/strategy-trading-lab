@@ -1,9 +1,9 @@
-"""Download and cache Yahoo Finance daily prices and exchange metadata for research-comeback.
+"""Download and cache Yahoo Finance daily prices and exchange metadata for research/research-comeback.
 
-Caches raw Yahoo chart responses under research-comeback/data/yahoo/ and compact CSVs under
-research-comeback/data/prices/. Re-runs are instant for cached symbols.
+Caches raw Yahoo chart responses under research/research-comeback/data/yahoo/ and compact CSVs under
+research/research-comeback/data/prices/. Re-runs are instant for cached symbols.
 
-Usage: python3 research-comeback/fetch_data.py [--workers 6]
+Usage: python3 research/research-comeback/fetch_data.py [--workers 6]
 """
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ import urllib.request
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-REPO = HERE.parent
+REPO = HERE.parents[1]
 DATA_DIR = HERE / 'data'
 YAHOO_DIR = DATA_DIR / 'yahoo'
 PRICE_DIR = DATA_DIR / 'prices'

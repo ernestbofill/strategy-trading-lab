@@ -1,6 +1,6 @@
 """Run the full 2-beatdown Comeback research study and save tables/data to research-comeback/out/.
 
-Usage: python3 research-comeback/run_study.py
+Usage: python3 research/research-comeback/run_study.py
 """
 from __future__ import annotations
 
@@ -30,7 +30,7 @@ from comeback_engine import (
 from fetch_data import EURO_LARGE_CAPS, load_sp500_symbols
 
 HERE = Path(__file__).resolve().parent
-REPO = HERE.parent
+REPO = HERE.parents[1]
 DATA_DIR = HERE / 'data'
 OUT_DIR = HERE / 'out'
 SP500_DATA = REPO / 'backend/src/StrategyTradingLab.Api/Backtest/Data'

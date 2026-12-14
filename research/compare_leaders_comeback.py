@@ -1,9 +1,9 @@
-"""Head-to-head comparison of Leaders (research/leaders.spec.md) vs. Comeback v2 (research-comeback/comeback.spec.md).
+"""Head-to-head comparison of Leaders (research/leaders.spec.md) vs. Comeback v2 (research/research-comeback/comeback.spec.md).
 
 Runs both settled strategies (plus Comeback's until-sell contender and the Combined Leaders + Comeback book)
 through one shared simulation and evaluation engine on the exact same:
   - point-in-time annual S&P 500 pools (research/data/draft-6y-refresh12m.json, split into Nasdaq vs. Non-Nasdaq)
-  - adjusted daily price histories (research-comeback/data/prices/)
+  - adjusted daily price histories (research/research-comeback/data/prices/)
   - cost model ($200/trade, 0.1% fee + 0.1% spread on buy and on actual sells; 20% Spanish tax shown separately)
   - benchmark matching (QQQ / SPY bought at next-day open on each fill date, sold at next-day open on each exit date)
   - aligned trading-day repeat cooldown (252 trading days for both strategies)
@@ -25,7 +25,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent
-COMEBACK_DATA = REPO / 'research-comeback' / 'data'
+COMEBACK_DATA = HERE / 'research-comeback' / 'data'
 PRICE_DIR = COMEBACK_DATA / 'prices'
 META_PATH = COMEBACK_DATA / 'meta.json'
 DRAFT_PATH = HERE / 'data' / 'draft-6y-refresh12m.json'
@@ -1021,7 +1021,7 @@ def main() -> None:
     nq_by_yr, sp_by_yr, d6 = load_annual_pools()
     qqq = load_series('QQQ')
     spy = load_series('SPY')
-    assert qqq is not None and spy is not None, 'Missing QQQ/SPY prices in research-comeback/data/prices/'
+    assert qqq is not None and spy is not None, 'Missing QQQ/SPY prices in research/research-comeback/data/prices/'
 
     end_date = min(qqq.dates[-1], spy.dates[-1])
     start_20y = dt.date(2007, 1, 1)

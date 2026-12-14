@@ -1,6 +1,6 @@
 """Dot-com 2000–02 deflationary bear market test, survivorship audit, and beta/funding analysis for Comeback v2.
 
-Addresses three questions raised on Comeback v2 (research-comeback/comeback.spec.md):
+Addresses three questions raised on Comeback v2 (research/research-comeback/comeback.spec.md):
   1. Survivorship audit (2000–2026): counts exact S&P 500 members on each Jan 1 vs. valid Yahoo price
      histories (separating truly missing/delisted symbols from <15m warm-up exclusions, and filtering
      reused tickers via Wikipedia name matching + pre-2007 known collisions).
@@ -13,7 +13,7 @@ Addresses three questions raised on Comeback v2 (research-comeback/comeback.spec
      funding demand, and worst open mark-to-market drawdown on both 2007–26 and 2000–26.
 
 Writes research-comeback/out/dotcom-2000-test.md.
-Usage: python3 research-comeback/dotcom_2000_test.py
+Usage: python3 research/research-comeback/dotcom_2000_test.py
 """
 from __future__ import annotations
 
@@ -27,7 +27,7 @@ from collections import defaultdict
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-REPO = HERE.parent
+REPO = HERE.parents[1]
 sys.path.insert(0, str(REPO / 'research'))
 sys.path.insert(0, str(HERE))
 

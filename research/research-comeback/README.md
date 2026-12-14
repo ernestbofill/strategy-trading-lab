@@ -1,10 +1,10 @@
-# Comeback v2 research (`research-comeback/`)
+# Comeback v2 research (`research/research-comeback/`)
 
 *A backtest study, December 2026. Not investment advice.*
 
 > **Settled spec:** [`comeback.spec.md`](comeback.spec.md) — **S&P 500 (`SPY`) pool**, **4 buy checks** (`SPY −15%` in last 90d, stock `−60%` today, `≥ +10%` off 90d low, `vol5/vol50 ≥ 1.2`), **no overlapping lot per ticker (`≤ 1` open lot/stock)**, **30% single-sector open-lot cap (min 3 lots)**, **24-month exit** — survivorship-free QuantConnect `SPY_ETF` (2010–26, 93 buys incl. all bankruptcies, 18m cd validation): **38.2% vs. 25.6% SPY (+12.6 pts/yr)** held IRR, **20.0% vs. 17.4% SPY (+2.6 pts/yr after 20% tax)** rotating into `SPY`, peak 55 lots; 2008–09 `GFC_2008_COARSE` (zero Morningstar gap, 288 buys incl. all 2008 bank failures): **31.5% vs. 15.2% SPY (+16.3 pts/yr)** held IRR, **17.6% vs. 11.7% SPY (+5.9 pts/yr after 20% tax)** rotating into `SPY` (30% cap blocked 52 crowded signals averaging −1.8% / −21.2% med).
 
-This README documents **Phase 1** (the initial 2-beatdown hypothesis from `research/comeback-conclusion.md`). Later phases that narrowed the rules down to `comeback.spec.md` live in:
+This README documents **Phase 1** (the initial 2-beatdown hypothesis from the Comeback v1 study, removed 2026-12-14; in git history). Later phases that narrowed the rules down to `comeback.spec.md` live in:
 - **1-buy deep drawdowns & complete Nasdaq pool:** [`one_buy_test.py`](one_buy_test.py) (`out/one-buy-test.md`), [`qqq_pool_test.py`](qqq_pool_test.py) (`out/qqq-pool-test.md`).
 - **Parameter simplification:** [`simplify_test.py`](simplify_test.py) (`out/simplify-test.md`), [`simple_variants.py`](simple_variants.py) (`out/simple-variants.md`).
 - **Exit rules & Year-1 / 18m hybrids:** [`exits_test.py`](exits_test.py) (`out/exits-test.md`), [`hybrid_exits_test.py`](hybrid_exits_test.py) (`out/hybrid-exits-test.md`), [`hybrid_exits_18m_test.py`](hybrid_exits_18m_test.py) (`out/hybrid-exits-18m-test.md`).
@@ -16,7 +16,7 @@ This README documents **Phase 1** (the initial 2-beatdown hypothesis from `resea
 
 ## Phase 1: Requiring 2 beatdowns (skipping leg 1)
 
-Tests the hypothesis from `research/comeback-conclusion.md`: leg 1 of Comeback (−30% below 52-week high and below SMA 200) adds no edge over buying QQQ/SPY on the same days, while legs 2–4 drive the excess return. Should Comeback skip leg 1 and require 2 beatdowns—or is a simpler deeper drawdown or an index regime filter better?
+Tests the hypothesis from the Comeback v1 study: leg 1 of Comeback (−30% below 52-week high and below SMA 200) adds no edge over buying QQQ/SPY on the same days, while legs 2–4 drive the excess return. Should Comeback skip leg 1 and require 2 beatdowns—or is a simpler deeper drawdown or an index regime filter better?
 
 Phase 1 scripts: [`fetch_data.py`](fetch_data.py), [`comeback_engine.py`](comeback_engine.py), [`run_study.py`](run_study.py), [`regime_and_skew.py`](regime_and_skew.py), [`strong_signals.py`](strong_signals.py). Full tables: [`out/full-results.md`](out/full-results.md), [`out/regime-and-skew.md`](out/regime-and-skew.md), and [`out/strong-signals.md`](out/strong-signals.md).
 

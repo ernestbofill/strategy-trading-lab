@@ -6,7 +6,7 @@ idle-cash distortion. Also reports 20-year cash-demand pacing (per 20-stock list
 realistic 20-year stock-level survivorship stress tests.
 
 Writes research-comeback/out/strong-signals.md.
-Usage: python3 research-comeback/strong_signals.py
+Usage: python3 research/research-comeback/strong_signals.py
 """
 from __future__ import annotations
 

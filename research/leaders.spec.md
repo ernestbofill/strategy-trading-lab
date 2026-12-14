@@ -30,7 +30,7 @@ Because historical Nasdaq-100 constituent dates are not in the repo yet, tests s
 Earlier pool tests (Yahoo proxy), why a whole index rather than a short list:
 - **Curated 20-stock lists** (200 draws from the Nasdaq S&P 500 pool, 6-year periods, no sells, vs `QQQ` same days):
   - Whole pool (~90 stocks): 21.4 buys/period, **+18.1% IRR** (+6.3 pts vs `QQQ`, +4.0 pts vs pool at start).
-  - `+10%` picker bias (hindsight filter, as in `comeback-conclusion.md`): 5.8 buys/period, **+25.5% IRR** (+14.2 pts vs `QQQ`, 81% of lists ahead).
+  - `+10%` picker bias (hindsight filter, as in the Comeback v1 study): 5.8 buys/period, **+25.5% IRR** (+14.2 pts vs `QQQ`, 81% of lists ahead).
   - Random 20-stock list (0% bias): 4.7 buys/period, **+14.1% IRR** (+4.0 pts vs `QQQ`, only 53% ahead; +0.3 pts vs list at start).
   - `−10%` worse picker: 3.9 buys/period, **+4.1% IRR** (**−5.3 pts** vs `QQQ`, only 23% ahead; −6.5 pts vs list at start).
   Because the strategy relies on catching a few power-law winners, shrinking the list to 20 stocks hurts even a neutral picker (−4 points) and punishes a bad list severely.
@@ -46,7 +46,7 @@ None. Each signal asks for `per_trade`; the tests fund every one. Sale proceeds 
 These are not rules of the strategy, only of the tests.
 
 - Three windows, to check stability across regimes:
-  - Five 4-year periods (2007–10, 2011–14, 2015–18, 2019–22, 2023–26 to December 2026), matching `comeback.spec.md`.
+  - Five 4-year periods (2007–10, 2011–14, 2015–18, 2019–22, 2023–26 to December 2026), matching the Comeback v1 study.
   - Five 6-year periods with 2-year overlap (2005–10, 2009–14, 2013–18, 2017–22, 2021–26).
   - One continuous 20-year run (2007–2026), pool refreshed each 1 January.
 - Costs: 0.1% fee and 0.1% spread (0.2% total) on each buy and each sell. No tax in the rule tests.

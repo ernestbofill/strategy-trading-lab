@@ -14,7 +14,7 @@ Also inspects:
   - Both Nasdaq S&P 500 (vs QQQ) and out-of-sample Non-Nasdaq S&P 500 (vs SPY)
 
 Writes research-comeback/out/cooldown-test.md.
-Usage: python3 research-comeback/cooldown_test.py
+Usage: python3 research/research-comeback/cooldown_test.py
 """
 from __future__ import annotations
 

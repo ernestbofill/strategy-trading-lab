@@ -1,7 +1,7 @@
 """Clean regime analysis (excluding <60d year-end trades that distort annualized XIRR) and mean vs. median skew check.
 
 Writes research-comeback/out/regime-and-skew.md.
-Usage: python3 research-comeback/regime_and_skew.py
+Usage: python3 research/research-comeback/regime_and_skew.py
 """
 from __future__ import annotations
 

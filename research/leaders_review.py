@@ -1,7 +1,7 @@
 """Leaders review: risk, tax, robustness and pool checks raised in the December 2026 feedback.
 
 Usage:
-    python3 research-comeback/fetch_data.py   # once, to cache Yahoo prices (research-comeback/data/, not in git)
+    python3 research/research-comeback/fetch_data.py   # once, to cache Yahoo prices (research/research-comeback/data/, not in git)
     python3 research/leaders_review.py
 
 Reuses the settled Leaders engine and evaluation of research/compare_leaders_comeback.py (same pools, prices, costs,

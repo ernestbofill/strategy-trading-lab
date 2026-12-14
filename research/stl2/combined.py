@@ -186,6 +186,7 @@ class Account:
         self.values = []  # (day, value, deposit)
         self.accrued = 0.0
         self.extra = defaultdict(float)  # extra deposits by year (--short add)
+        self.share_year = defaultdict(float)  # Comeback's peak share (cost, D23) by year
 
     # money
     def weight(self, n):
@@ -277,7 +278,13 @@ class Account:
                 continue
             amount = self.a.trade
             if getattr(self.a, 'trade_pct', None):  # A share of the account's value at the last close, at least `trade`.
-                amount = max(self.a.trade, self.a.trade_pct / 100 * (self.values[-1][1] if self.values else 0.0))
+                base = self.a.trade_pct / 100 * (self.values[-1][1] if self.values else 0.0)
+                taper = getattr(self.a, 'taper', None)  # (share %, floor): scaled down linearly as Comeback's share
+                if taper:  # (cost, D23) nears `share`, to `floor` of the size at or above it
+                    tot = self.trend_inv() + self.cb_inv() + self.cash
+                    sh = 100 * self.cb_inv() / tot if tot > 0 else 0.0
+                    base *= max(taper[1], 1 - sh / taper[0])
+                amount = max(self.a.trade, base)
             if self.a.short == 'add' and getattr(self.a, 'trade_short', None) and self.cash < amount:
                 amount = self.a.trade_short  # Cash can't cover the full trade: a smaller one, topped up by an extra deposit.
             if self.a.cap < 100:
@@ -395,6 +402,7 @@ class Account:
             tot = self.trend_inv() + self.cb_inv() + self.cash
             if tot > 0:
                 self.st['max comeback share %'] = max(self.st['max comeback share %'], 100 * self.cb_inv() / tot)
+                self.share_year[d.year] = max(self.share_year[d.year], 100 * self.cb_inv() / tot)
                 cbv = sum(self.lot_value(l, d) for l in self.lots)
                 self.st['max comeback share of value %'] = max(self.st['max comeback share of value %'], 100 * cbv / v if v > 0 else 0)
             prev = d
@@ -501,7 +509,10 @@ def runs(mk, start):
         ('Trade 200, no cap, extra deposit when short', A(trade=200.0, cap=100.0, short='add')),
         ('Trade 200, cap 70%, extra deposit when short', A(trade=200.0, short='add')),
         ('300 from cash, 200 with an extra deposit, no cap', A(trade=300.0, trade_short=200.0, cap=100.0, short='add')),
-        ('1% of the account (min 100), extra deposit when short, no cap', A(trade=100.0, trade_pct=1.0, cap=100.0, short='add')),
+        ('1% of the account (min 100), extra deposit when short, no cap',
+             '3% of the account, to the min 100 as Comeback nears 70%, extra deposit when short', A(trade=100.0, trade_pct=1.0, cap=100.0, short='add')),
+        ('3% of the account, to the min 100 as Comeback nears 70%, extra deposit when short',
+         A(trade=100.0, trade_pct=3.0, taper=(70.0, 0.0), cap=100.0, short='add')),
         ('Trend alone (Comeback off)', A(comeback=False)),
         ('Comeback alone (rest in cash)', A(trend=False, cap=100.0, short='borrow')),
         ('Trend all always in (no sales)', A(comeback=False, _held=True)),
@@ -542,7 +553,7 @@ def report(results, last):
                                 f"{r.get('max comeback share %', 0):.0f}% / {r.get('max comeback share of value %', 0):.0f}%",
                                 f"{pct(r['cb_irr'])} vs {pct(r['cb_spy_irr'])}" if 'cb_irr' in r else '',
                                 money(r['cb_profit']) if 'cb_profit' in r else ''] for r in rows if 'cb_irr' in r]), '']
-        sel = [rows[0], rows[9], rows[10], rows[11]]
+        sel = [rows[0], rows[9], rows[10], rows[11], rows[12]]
         names = [r['run'] for r in sel]
         years = sorted(rows[0]['years'])
         lines += ['### Each year (time-weighted)', '',
@@ -575,6 +586,7 @@ def main():
     sweep = []
     picks = ['Plan: cap 70%, sell Trend when short', 'No cap, skip when short (no borrowing)', 'Cap 30%',
              '300 from cash, 200 with an extra deposit, no cap', '1% of the account (min 100), extra deposit when short, no cap',
+             '3% of the account, to the min 100 as Comeback nears 70%, extra deposit when short',
              'Trend alone (Comeback off)']
     for y in range(a.sweep_from, a.sweep_to + 1):
         start = D(y, 1, 1)

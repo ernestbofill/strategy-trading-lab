@@ -55,6 +55,10 @@ STOCK_FEE, STOCK_SPREAD = 1.0, 0.1
 
 # Each variant is one set of books: (name, settings). Settings not given take the defaults in Account.
 VARIANTS = [
+    ("3% of the account, down to the minimum 100 as Comeback nears 70%, extra deposit when short",
+     dict(trade=100.0, trade_pct=3.0, taper=(70.0, 0.0), cap=100.0, short="add")),
+    ("2% of the account, down to the minimum 100 as Comeback nears 70%, extra deposit when short",
+     dict(trade=100.0, trade_pct=2.0, taper=(70.0, 0.0), cap=100.0, short="add")),
     ("1% of the account (min 100), extra deposit when short, no cap", dict(trade=100.0, trade_pct=1.0, cap=100.0, short="add")),
     ("300 from cash, 200 with an extra deposit, no cap", dict(trade=300.0, trade_short=200.0, cap=100.0, short="add")),
     ("200, extra deposit when short, no cap", dict(trade=200.0, cap=100.0, short="add")),
@@ -126,9 +130,10 @@ class Account:
     """One variant's books, in USD."""
 
     def __init__(self, name, trade=250.0, trade_short=None, cap=70.0, short="sell", comeback=True, trend=True,
-                 sleeves=None, reserve=RESERVE, trade_pct=None):
+                 sleeves=None, reserve=RESERVE, trade_pct=None, taper=None):
         self.name, self.trade, self.trade_short, self.cap, self.short = name, trade, trade_short, cap, short
         self.trade_pct = trade_pct  # a share of the account's value at the last close, at least `trade`
+        self.taper = taper  # (share %, floor): the size scaled down linearly as Comeback's share (cost) nears share%
         self.comeback, self.trend, self.reserve = comeback, trend, reserve
         self.sleeves = sleeves or SLEEVES
         self.cash, self.accrued = 0.0, 0.0
@@ -138,6 +143,7 @@ class Account:
         self.lots, self.closed = [], []
         self.flows, self.trend_flows, self.cb_flows, self.cb_spy = [], [], [], []
         self.extra = defaultdict(float)
+        self.share_year = defaultdict(float)  # Comeback's peak share (cost) by year
         self.st = defaultdict(float)
         self.values = []  # (day, value, deposit)
         self.spy_units = 0.0  # the baseline: every deposit into SPY that day
@@ -440,7 +446,11 @@ class Stl2Combined(QCAlgorithm):
                 continue
             amount = a.trade
             if a.trade_pct:
-                amount = max(a.trade, a.trade_pct / 100 * (a.values[-1][1] if a.values else 0.0))
+                base = a.trade_pct / 100 * (a.values[-1][1] if a.values else 0.0)
+                if a.taper:
+                    tot = a.trend_inv() + a.cb_inv() + a.cash
+                    base *= max(a.taper[1], 1 - (100 * a.cb_inv() / tot if tot > 0 else 0.0) / a.taper[0])
+                amount = max(a.trade, base)
             if a.short == "add" and a.trade_short and a.cash < amount:
                 amount = a.trade_short
             if a.cap < 100:
@@ -526,6 +536,7 @@ class Stl2Combined(QCAlgorithm):
         tot = a.trend_inv() + a.cb_inv() + a.cash
         if tot > 0:
             a.st["max comeback share %"] = max(a.st["max comeback share %"], 100 * a.cb_inv() / tot)
+            a.share_year[d.year] = max(a.share_year[d.year], 100 * a.cb_inv() / tot)
 
     # ---------- the report ----------
     @staticmethod
@@ -572,6 +583,8 @@ class Stl2Combined(QCAlgorithm):
                              f"share {a.st['max comeback share %']:.0f}%; IRR {self.pc(xirr(a.cb_flows + [(d, cv)]))} against "
                              f"SPY same days {self.pc(xirr(a.cb_spy + [(d, spy_open)]))}; profit "
                              f"{cv + sum(f for _, f in a.cb_flows):,.0f}")
+                lines.append("Comeback's peak share by year: " + ", ".join(
+                    f"{y} {x:.0f}%" for y, x in sorted(a.share_year.items()) if x >= 1))
                 by_year = defaultdict(list)
                 for l in a.closed:
                     by_year[l["day"].year].append(l["proceeds"] / l["cost"] - 1)

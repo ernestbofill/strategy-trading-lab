@@ -1,5 +1,6 @@
 
 ## Todos from Claude to Ernest
+- [ ] Research caches on the Mac and the PC, after #331: move `research/research-comeback/data/` to `research/comeback/data/` (or run `python3 research/comeback/fetch_data.py` again), then delete the empty `research/research-comeback/` and `research/research-bear/` folders. Git moves only the committed files. (#331)
 - [x] *Leaders*: decide the pool and the role from the QuantConnect runs (`research/out/qc-leaders.md`). Recommended: `QQQ ∩ SPY` as the pool, and a small high-risk satellite next to an index holding (beta 1.4, +0.7 a year after tax). (#327) Ernest, 2026-12-13: pool `QQQ ∩ SPY`; research only, the edge is too small.
 - [x] *Leaders* in QuantConnect: paste `research/leaders/qc_leaders.py` into a QuantConnect Python project and run it three times, with `POOL` = `QQQ_ETF`, `QQQ_AND_SPY`, `SPY_ETF`. Send Claude the Logs of each run. Then decide whether *Leaders* stays a strategy (its after-tax edge is about zero at beta 1.3; `research/leaders/leaders.spec.md`, *Review*). (#327)
 - [ ] Backtest: once #299 is merged and deployed, decide whether to rerun the templates' tested figures under the new rule (only buys made count) on `/admin/backtest` and publish them; the live ones were measured under the old rule. Running strategies may also signal a step held back, skipped or missed on their next check. (#299)

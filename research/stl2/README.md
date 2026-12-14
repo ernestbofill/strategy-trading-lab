@@ -27,7 +27,22 @@ So the cap is a choice between return in a crash that hits early and the account
 
 ## On QuantConnect
 
-[`qc_stl2.py`](qc_stl2.py) runs the same rules on QuantConnect's survivorship-free data: paste it into a new Python project on QuantConnect Cloud as `main.py` and run a backtest; each variant's results are printed in the log at the end. It keeps its own books for every variant in one run and places no orders. A lot in a stock that is delisted is closed at the delisting price. Settings at the top: `POOL` (`US_TOP500_COARSE`, the 500 US stocks with the highest dollar volume drawn each quarter, from 2007; or `SPY_ETF`, SPY's holdings, from 2010), `DAX` (`CFD`: Oanda's DE30EUR with EURUSD; or `EWG` if the CFD data isn't available), and `VARIANTS`. Not yet run.
+[`qc_stl2.py`](qc_stl2.py) runs the same rules on QuantConnect's survivorship-free data: paste it into a new Python project on QuantConnect Cloud as `main.py` and run a backtest; each variant's results are printed in the log at the end. It keeps its own books for every variant in one run and places no orders. A lot in a stock that is delisted is closed at the delisting price. Settings at the top: `POOL` (`US_TOP500_COARSE`, the 500 US stocks with the highest dollar volume drawn each quarter, from 2007; or `SPY_ETF`, SPY's holdings, from 2010), `DAX` (`CFD`: Oanda's DE30EUR with EURUSD; or `EWG` if the CFD data isn't available), and `VARIANTS`.
+
+**First run** (Ernest, 2026-12-14: `US_TOP500_COARSE`, DAX from the CFD, 2007-01-01 to 2026-09-15, the end of QuantConnect's data):
+
+| Variant | Put in (extra) | IRR | SPY same deposits | Largest fall | 2008 | Comeback buys, peak lots | Comeback IRR vs SPY same days |
+|---|---|---|---|---|---|---|---|
+| 300 from cash, 200 with an extra deposit, no cap | 190,346 (43,746: 29,856 in 2008, 13,799 in 2009) | 14.7% | 14.2% | −67.2% | −51.5% | 482, 288 ($64,500) | 27.4% vs 16.1% |
+| 200, extra deposit when short, no cap | 184,005 (37,405) | 14.7% | 14.2% | −61.8% | −43.3% | 482, 288 ($57,600) | 30.1% vs 16.8% |
+| Plan: 250, cap 70% | 146,600 | 13.4% | 13.6% | −57.2% | −43.4% | 271 (816 capped), 84 | 15.8% vs 13.0% |
+| 250, cap 30% | 146,600 | 13.6% | 13.6% | −35.0% | −26.3% | 233 (992 capped), 84 | 17.3% vs 15.7% |
+| Trend alone | 146,600 | 13.3% | 13.6% | −25.1% | −11.3% | | |
+
+- **Survivorship-free, 2008–09 needs about 3 times the money of the Yahoo test:** 288 lots at once and 43,746 of extra deposits at 300/200 (Yahoo: 129 lots, 13,705). The 2008 lots averaged +51% (Yahoo +77%).
+- **The 70% cap fills the early-2008 signals and misses the 2009 ones:** its 2008 lots lost 9% on average, so the plan makes 0.1 points a year more than Trend alone, with a −57% fall against −25%. The 30% cap makes 0.3 points more, with −35%.
+- **Every signal filled makes 1.4 points a year more than Trend alone** (14.7% against 13.3%), but needs 37–44k of extra money in 2008–09, when the account held about 20k, and falls −62% to −67%.
+- The run closed no lot as delisted: the delisting events came in slices without SPY's bar and were skipped. Those lots were held at their last price and sold after 24 months, so the money is about right but late. Fixed in the script after the run.
 
 ## Limits
 

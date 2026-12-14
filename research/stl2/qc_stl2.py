@@ -212,6 +212,7 @@ class Stl2Combined(QCAlgorithm):
         self.pending = []  # (symbol, dv50) from yesterday's close
         self.accounts = [Account(n, **k) for n, k in VARIANTS]
         self.prev_day, self.seeded = None, False
+        self.delisted = {}  # symbol: price, from the delisting events since the last trading day
 
     # ---------- the pool ----------
     def _quarter(self):
@@ -339,6 +340,9 @@ class Stl2Combined(QCAlgorithm):
             self._seed()
         for n in ("DAX",):
             self._fund_bar(data, n)
+        for s, dl in data.delistings.items():
+            if dl.type == DelistingType.DELISTED:
+                self.delisted[s] = float(dl.price) if dl.price and dl.price > 0 else self.last_close.get(s, 0.0)
         if self.fx is not None and data.quote_bars.contains_key(self.fx):
             self.fx_rate = float(data.quote_bars[self.fx].close)
         if not data.bars.contains_key(self.spy):
@@ -350,12 +354,18 @@ class Stl2Combined(QCAlgorithm):
         self._fund_bar(data, "SPY")
         self._fund_bar(data, "QQQ")
         self._gate(float(spy.close))
-        for s, dl in data.delistings.items():
-            if dl.type == DelistingType.DELISTED:
-                px = float(dl.price) if dl.price and dl.price > 0 else self.last_close.get(s, 0.0)
-                for a in self.accounts:
-                    for l in [l for l in a.lots if l["sym"] == s]:
-                        self.sell_lot(a, l, d, px, delisted=True)
+        # A lot whose stock was delisted (the event, or the security flagged delisted) is closed at the delisting price
+        # or its last close. The events can come in a slice without SPY's bar, so they are kept until this point.
+        for s, px in self.delisted.items():
+            for a in self.accounts:
+                for l in [l for l in a.lots if l["sym"] == s]:
+                    self.sell_lot(a, l, d, px, delisted=True)
+        self.delisted = {}
+        for a in self.accounts:
+            for l in list(a.lots):
+                sec = self.securities[l["sym"]] if self.securities.contains_key(l["sym"]) else None
+                if sec is not None and getattr(sec, "is_delisted", False):
+                    self.sell_lot(a, l, d, self.last_close.get(l["sym"], 0.0), delisted=True)
         live = d >= START
         if live:
             for a in self.accounts:

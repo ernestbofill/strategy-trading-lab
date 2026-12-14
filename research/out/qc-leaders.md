@@ -1,6 +1,6 @@
 # Leaders in QuantConnect: official holdings, delisted stocks included
 
-Runs of [`research/qc_leaders.py`](../qc_leaders.py) in QuantConnect Cloud (LEAN `v2.5.0.0.18331`, AlgoSeek US equities with delistings, ETF-constituent universes from June 2009). Rules as in `research/leaders.spec.md`: $200 a buy, 0.2% cost each way, the index bought and sold on the same days. QuantConnect's data ends **2026-09-15**. Only summary tables leave QuantConnect (its terms, section 2.6).
+Runs of [`research/leaders/qc_leaders.py`](../leaders/qc_leaders.py) in QuantConnect Cloud (LEAN `v2.5.0.0.18331`, AlgoSeek US equities with delistings, ETF-constituent universes from June 2009). Rules as in `research/leaders.spec.md`: $200 a buy, 0.2% cost each way, the index bought and sold on the same days. QuantConnect's data ends **2026-09-15**. Only summary tables leave QuantConnect (its terms, section 2.6).
 
 Compared with the local Yahoo proxy (`leaders-review.md`: Nasdaq-listed S&P 500, 2007–26).
 

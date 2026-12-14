@@ -57,7 +57,7 @@ Dollars, not euros: the tool runs with no exchange rate.
 
 ## Data
 
-- `data/` holds the list drafts (`draft*.json`, committed) and the downloads, which are not: `data/yahoo/` caches Yahoo's answers (chart and search, one file per symbol), so only the first run downloads (about 1,400 requests, roughly 30 minutes); delete a file to fetch it again.
+- `data/` holds the list drafts (`draft-6y*`, `draft-8y*` and `draft-18m*.json` are committed; `draft.json` and `nasdaq_draws.py`'s are not) and the downloads, which are not either: `data/yahoo/` caches Yahoo's answers (chart and search, one file per symbol), so only the first run downloads (about 1,400 requests, roughly 30 minutes); delete a file to fetch it again.
 - `data/prices/SYMBOL.csv` is the dataset: every member drawable at a period's start, and SPY (`date,open,high,low,close,adj,volume`; `adj` is adjusted for splits and dividends, `open`, `high` and `low` by the same factor, `close` for splits only). The backtest reads `adj` as the close, as the app does.
 - **Membership:** read from `backend/src/StrategyTradingLab.Api/Backtest/Data/`. `industries.csv` gives the industry of a member Yahoo's search no longer lists (the symbols of the backend's `sectors.csv`).
 - **Periods:** 20 years in 4-year periods back from the last price (the app uses 16; 2007–10 adds the financial crisis). Prices from 2005.

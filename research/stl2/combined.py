@@ -169,11 +169,12 @@ class Market:
         return 'flat'
 
 
-def ladder_pct(share):
-    """Ernest's sizing (2026-12-15): the trade as a % of the account's invested amounts + cash, by Comeback's share (cost,
-    D23): 3.5% below 20%, 3% down to 1% from 20% to 60%, 1% to 75%, no buy at 75% or more."""
+def ladder_pct(share, start=3.5):
+    """Ernest's sizing: the trade as a % of the account's invested amounts + cash, by Comeback's share (cost, D23):
+    below 20%, `start` (2026-12-15: 3.5%), or from 2.5% rising to 3% at 20% (start=None, his revision the same day);
+    3% down to 1% from 20% to 60%; 1% to 75%; no buy at 75% or more."""
     if share < 20:
-        return 3.5
+        return 2.5 + 0.5 * share / 20 if start is None else start
     if share < 60:
         return 3.0 - 2.0 * (share - 20) / 40
     if share < 75:
@@ -291,7 +292,7 @@ class Account:
             amount = self.a.trade
             if getattr(self.a, 'ladder', False):
                 tot = self.trend_inv() + self.cb_inv() + self.cash
-                pct_ = ladder_pct(100 * self.cb_inv() / tot if tot > 0 else 0.0)
+                pct_ = ladder_pct(100 * self.cb_inv() / tot if tot > 0 else 0.0, getattr(self.a, 'ladder_start', 3.5))
                 if pct_ is None:
                     self.st['capped (dropped)'] += 1
                     continue
@@ -304,7 +305,7 @@ class Account:
                     sh = 100 * self.cb_inv() / tot if tot > 0 else 0.0
                     base *= max(taper[1], 1 - sh / taper[0])
                 amount = max(self.a.trade, base)
-            if self.a.short == 'add' and getattr(self.a, 'trade_short', None) and self.cash < amount:
+            if self.a.short == 'add' and getattr(self.a, 'trade_short', None) and self.cash < amount:  # noqa
                 amount = self.a.trade_short  # Cash can't cover the full trade: a smaller one, topped up by an extra deposit.
             if self.a.cap < 100:
                 total = self.trend_inv() + self.cb_inv() + self.cash
@@ -322,7 +323,10 @@ class Account:
                     self.st['skipped: no cash'] += 1
                     continue
                 self.st['buys short of cash'] += 1
-                if self.a.short == 'add':
+                if self.a.short == 'sell+add':  # Sell Trend first, an extra deposit for what is still short.
+                    self.sell_for_cash(short, d)
+                    short = amount - max(self.cash, 0.0)
+                if self.a.short in ('add', 'sell+add') and short > 0:
                     self.deposit(d, short)
                     self.st['extra deposits $'] += short
                     self.extra[d.year] += short
@@ -533,6 +537,10 @@ def runs(mk, start):
          A(trade=100.0, trade_pct=3.0, taper=(70.0, 0.0), cap=100.0, short='add')),
         ("Ernest's scaling (3.5% / 3-1% / 1% / none at 75%, min 150), extra deposit when short",
          A(trade=150.0, ladder=True, cap=100.0, short='add')),
+        ("Ernest's scaling v2 (2.5-3% / 3-1% / 1% / none at 75%, min 150), extra deposit when short",
+         A(trade=150.0, ladder=True, ladder_start=None, cap=100.0, short='add')),
+        ("Ernest's scaling v2, sell Trend then extra deposit when short",
+         A(trade=150.0, ladder=True, ladder_start=None, cap=100.0, short='sell+add')),
         ('Trend alone (Comeback off)', A(comeback=False)),
         ('Comeback alone (rest in cash)', A(trend=False, cap=100.0, short='borrow')),
         ('Trend all always in (no sales)', A(comeback=False, _held=True)),
@@ -573,7 +581,7 @@ def report(results, last):
                                 f"{r.get('max comeback share %', 0):.0f}% / {r.get('max comeback share of value %', 0):.0f}%",
                                 f"{pct(r['cb_irr'])} vs {pct(r['cb_spy_irr'])}" if 'cb_irr' in r else '',
                                 money(r['cb_profit']) if 'cb_profit' in r else ''] for r in rows if 'cb_irr' in r]), '']
-        sel = [rows[0], rows[9], rows[10], rows[11], rows[12], rows[13]]
+        sel = [rows[0], rows[11], rows[12], rows[13], rows[14], rows[15]]
         names = [r['run'] for r in sel]
         years = sorted(rows[0]['years'])
         lines += ['### Each year (time-weighted)', '',
@@ -608,6 +616,7 @@ def main():
              '300 from cash, 200 with an extra deposit, no cap', '1% of the account (min 100), extra deposit when short, no cap',
              '3% of the account, to the min 100 as Comeback nears 70%, extra deposit when short',
              "Ernest's scaling (3.5% / 3-1% / 1% / none at 75%, min 150), extra deposit when short",
+             "Ernest's scaling v2, sell Trend then extra deposit when short",
              'Trend alone (Comeback off)']
     for y in range(a.sweep_from, a.sweep_to + 1):
         start = D(y, 1, 1)

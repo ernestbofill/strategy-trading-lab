@@ -29,6 +29,8 @@ The rules, defaults and costs are in `combined.py`'s docstring. In short: 5,000 
 
 12. **Ernest's scaling** (2026-12-15): the trade is a % of the account's invested amounts + cash, by Comeback's share (cost): 3.5% below 20%, 3% down to 1% from 20% to 60%, 1% from 60% to 75%, no buy at 75% or more; at least 150; an extra deposit when short. From 2007: **16.9% against 12.7% for SPY**, largest fall −53% (SPY −55%); 126 buys, 242 signals skipped at 75% in 2008–09; Comeback's peak share 76% (2008–09), 71% (2020), 56% (2022–23), 16% (2025); **62,963 of extra deposits**, all in 2023 (24.5k) and 2025 (38.4k). From 2010: 17.3% against 13.5%, fall −28%, 40,000 extra. It beats SPY by 3–6 points a year from every start 2006–2022 (Yahoo; on QuantConnect, expect less).
 
+13. **Ernest's scaling v2** (2026-12-15): the same, but from 2.5% rising to 3% at a 20% share (the first crash buys are weaker). From 2007: 16.7% (v1 16.9%), fall −53%, 56,700 of extra deposits; 0.2–0.5 points below v1 from every start, with the same peaks. **Selling Trend first** (SPY or the DAX furthest above its weight, its trend share only), then an extra deposit for the rest: **no extra deposit was ever needed** from any start; from 2007 it sold 54,000 of Trend in 6 sales (2023 and 2025) and made 16.8%, 0.1–0.3 points above v2 with extra deposits.
+
 So the cap is a choice between return in a crash that hits early and the account's largest fall; the 70% default buys little protection. That choice is Ernest's.
 
 ## On QuantConnect

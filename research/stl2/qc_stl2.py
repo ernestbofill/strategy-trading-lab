@@ -22,6 +22,7 @@ Rules (stl2 docs/stl2-plan.md draft 7, docs/trend.spec.md, docs/comeback.spec.md
   - Comeback v2: SPY 15% below its 252-day high in the last 90 days; the stock 60% below its 252-day high, 10% above its
     90-day low, 5-day volume 1.2x the 50-day; a fresh signal buys at the next open; one lot per stock; 30% sector cap
     (min 3 lots), same-day signals by 50-day dollar volume; each lot sold at the next open after 730 days.
+  - SHORT "sell+add": sell Trend first (as "sell"), an extra deposit for what is still short.
   - Trade size: a fixed amount, or `trade_pct` of the account's value at the last close with `trade` as the minimum;
     TRADE from cash; when the cash can't cover it, TRADE_SHORT, the shortfall paid by an extra deposit
     (SHORT "add"). Other SHORT values: "sell" (sell Trend's SPY or DAX sleeve furthest above its weight, at the open, then
@@ -55,17 +56,13 @@ STOCK_FEE, STOCK_SPREAD = 1.0, 0.1
 
 # Each variant is one set of books: (name, settings). Settings not given take the defaults in Account.
 VARIANTS = [
+    ("Ernest's scaling v2 (2.5-3% / 3-1% / 1% / none at 75%, min 150), sell Trend then extra deposit when short",
+     dict(trade=150.0, ladder=True, ladder_start=None, cap=100.0, short="sell+add")),
+    ("Ernest's scaling v2, extra deposit when short",
+     dict(trade=150.0, ladder=True, ladder_start=None, cap=100.0, short="add")),
     ("Ernest's scaling (3.5% / 3-1% / 1% / none at 75%, min 150), extra deposit when short",
      dict(trade=150.0, ladder=True, cap=100.0, short="add")),
-    ("3% of the account, down to the minimum 100 as Comeback nears 70%, extra deposit when short",
-     dict(trade=100.0, trade_pct=3.0, taper=(70.0, 0.0), cap=100.0, short="add")),
-    ("2% of the account, down to the minimum 100 as Comeback nears 70%, extra deposit when short",
-     dict(trade=100.0, trade_pct=2.0, taper=(70.0, 0.0), cap=100.0, short="add")),
-    ("1% of the account (min 100), extra deposit when short, no cap", dict(trade=100.0, trade_pct=1.0, cap=100.0, short="add")),
-    ("300 from cash, 200 with an extra deposit, no cap", dict(trade=300.0, trade_short=200.0, cap=100.0, short="add")),
-    ("200, extra deposit when short, no cap", dict(trade=200.0, cap=100.0, short="add")),
     ("Plan: 250, cap 70%, sell Trend when short", dict(trade=250.0, cap=70.0, short="sell")),
-    ("250, cap 30%, sell Trend when short", dict(trade=250.0, cap=30.0, short="sell")),
     ("Trend alone (Comeback off)", dict(comeback=False)),
     ("SPY alone, always in", dict(comeback=False, reserve=0.0, sleeves=[("SPY", 1.0, 0.0, 0.06, 0.07)])),
     ("The three funds always in (QQQ 25%, SPY 45%, DAX 30%)", dict(comeback=False, reserve=0.0,
@@ -97,11 +94,12 @@ def xirr(flows):
     return (lo + hi) / 2
 
 
-def ladder_pct(share):
-    """Ernest's sizing (2026-12-15): the trade as a % of the account's invested amounts + cash, by Comeback's share (cost):
-    3.5% below 20%, 3% down to 1% from 20% to 60%, 1% to 75%, no buy at 75% or more."""
+def ladder_pct(share, start=3.5):
+    """Ernest's sizing: the trade as a % of the account's invested amounts + cash, by Comeback's share (cost, D23):
+    below 20%, `start` (2026-12-15: 3.5%), or from 2.5% rising to 3% at 20% (start=None, his revision the same day);
+    3% down to 1% from 20% to 60%; 1% to 75%; no buy at 75% or more."""
     if share < 20:
-        return 3.5
+        return 2.5 + 0.5 * share / 20 if start is None else start
     if share < 60:
         return 3.0 - 2.0 * (share - 20) / 40
     if share < 75:
@@ -144,10 +142,10 @@ class Account:
     """One variant's books, in USD."""
 
     def __init__(self, name, trade=250.0, trade_short=None, cap=70.0, short="sell", comeback=True, trend=True,
-                 sleeves=None, reserve=RESERVE, trade_pct=None, taper=None, ladder=False):
+                 sleeves=None, reserve=RESERVE, trade_pct=None, taper=None, ladder=False, ladder_start=3.5):
         self.name, self.trade, self.trade_short, self.cap, self.short = name, trade, trade_short, cap, short
         self.trade_pct = trade_pct  # a share of the account's value at the last close, at least `trade`
-        self.ladder = ladder  # Ernest's sizing (ladder_pct)
+        self.ladder, self.ladder_start = ladder, ladder_start  # Ernest's sizing (ladder_pct)
         self.taper = taper  # (share %, floor): the size scaled down linearly as Comeback's share (cost) nears share%
         self.comeback, self.trend, self.reserve = comeback, trend, reserve
         self.sleeves = sleeves or SLEEVES
@@ -462,7 +460,7 @@ class Stl2Combined(QCAlgorithm):
             amount = a.trade
             if a.ladder:
                 tot = a.trend_inv() + a.cb_inv() + a.cash
-                p_ = ladder_pct(100 * a.cb_inv() / tot if tot > 0 else 0.0)
+                p_ = ladder_pct(100 * a.cb_inv() / tot if tot > 0 else 0.0, a.ladder_start)
                 if p_ is None:
                     a.st["capped (dropped)"] += 1
                     continue
@@ -489,7 +487,10 @@ class Stl2Combined(QCAlgorithm):
                     a.st["skipped: no cash"] += 1
                     continue
                 a.st["buys short of cash"] += 1
-                if a.short == "add":
+                if a.short == "sell+add":  # Sell Trend first, an extra deposit for what is still short.
+                    self.sell_for_cash(a, short, d)
+                    short = amount - max(a.cash, 0.0)
+                if a.short in ("add", "sell+add") and short > 0:
                     a.today_dep += a.deposit(d, short, self.usd("SPY"))
                     a.st["extra deposits $"] += short
                     a.extra[d.year] += short

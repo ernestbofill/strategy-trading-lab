@@ -65,6 +65,18 @@ Comeback: 223 buys (average 2,898), 900 signals skipped at 75%, 20 delisted; 76,
 
 **Flat 2%** (Ernest, 2026-12-15): 2% of invested amounts + cash a trade (at least 150), no buy at a 70% share or more, an extra deposit when short (no Trend sale). Yahoo, from 2007: 16.3% against 12.7% for SPY, fall −51%, 41,400 of extra deposits (21.2k in 2023, 20.2k in 2025), peaks 72% / 72% / 61% (2008–09, 2020, 2022–23). From 2010: 16.7%, fall −25%. It trails the scaled trades with Trend sales by 0.4–1.3 points from every start, with falls 1–2 points smaller.
 
+**Fourth run** (Ernest, 2026-12-15, same data): a flat 2% of the account a trade (at least 150), no buy at a 70% share, an extra deposit when cash is short (Trend never sold):
+
+| Variant | IRR | Largest fall | 2008 | Extra deposits | Sold from Trend | Comeback buys | Comeback IRR (SPY same days) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Flat 2%, none at 70% | 16.2% | −61.5% | −47.4% | 62,759 (49,500 in 2025) | 0 | 171 | 22.9% (17.9%) |
+| Scaled trades, sell then add | 16.6% | −64.1% | −49.0% | 8,855 | 76,711 | 223 | 23.6% (18.2%) |
+| Trend alone | 13.3% | −25.1% | −11.3% | 0 | | | |
+| SPY alone | 13.4% | −55.2% | −36.9% | 0 | | | |
+| Three funds always in | 13.9% | −55.7% | −40.2% | 0 | | | |
+
+The flat 2% reaches the 70% limit in 2008–10, 2020 and 2022–24, and skips 1,080 signals there. Its 2025 deposit pays for 2025's signals while Trend held the cash in SPY and the DAX, because this variant never sells Trend.
+
 ## Limits
 
 - **Survivorship:** Yahoo has no prices for 248 of the 905 members since 2006 (Lehman, Bear Stearns, Washington Mutual, SVB and the other delisted names), so Comeback's 2008–09 results are flattered and its falls understated. Its 2008 lots here have a median of +63%, close to the survivorship-free QuantConnect run with the sector cap (`research/comeback/out/qc-survivorship-free.md`, *GFC_2008_COARSE*: +61.8%), but the bankruptcies that run absorbed are missing here.

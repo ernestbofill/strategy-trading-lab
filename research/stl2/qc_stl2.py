@@ -56,6 +56,8 @@ STOCK_FEE, STOCK_SPREAD = 1.0, 0.1
 
 # Each variant is one set of books: (name, settings). Settings not given take the defaults in Account.
 VARIANTS = [
+    ("Flat 2% (min 150), none at 70%, extra deposit when short",
+     dict(trade=150.0, flat=(2.0, 70.0), cap=100.0, short="add")),
     ("Scaled trades (2.5-3% / 3-1% / 1% / none at 75%, min 150), sell Trend then extra deposit when short",
      dict(trade=150.0, ladder=True, ladder_start=None, cap=100.0, short="sell+add")),
     ("Trend alone (Comeback off)", dict(comeback=False)),
@@ -137,10 +139,11 @@ class Account:
     """One variant's books, in USD."""
 
     def __init__(self, name, trade=250.0, trade_short=None, cap=70.0, short="sell", comeback=True, trend=True,
-                 sleeves=None, reserve=RESERVE, trade_pct=None, taper=None, ladder=False, ladder_start=3.5):
+                 sleeves=None, reserve=RESERVE, trade_pct=None, taper=None, ladder=False, ladder_start=3.5, flat=None):
         self.name, self.trade, self.trade_short, self.cap, self.short = name, trade, trade_short, cap, short
         self.trade_pct = trade_pct  # a share of the account's value at the last close, at least `trade`
         self.ladder, self.ladder_start = ladder, ladder_start  # Ernest's sizing (ladder_pct)
+        self.flat = flat  # (pct, limit): pct of invested amounts + cash a trade; no buy at limit% or more
         self.taper = taper  # (share %, floor): the size scaled down linearly as Comeback's share (cost) nears share%
         self.comeback, self.trend, self.reserve = comeback, trend, reserve
         self.sleeves = sleeves or SLEEVES
@@ -453,7 +456,13 @@ class Stl2Combined(QCAlgorithm):
                 a.st["sector capped"] += 1
                 continue
             amount = a.trade
-            if a.ladder:
+            if a.flat:
+                tot = a.trend_inv() + a.cb_inv() + a.cash
+                if tot > 0 and 100 * a.cb_inv() / tot >= a.flat[1]:
+                    a.st["capped (dropped)"] += 1
+                    continue
+                amount = max(a.trade, a.flat[0] / 100 * tot)
+            elif a.ladder:
                 tot = a.trend_inv() + a.cb_inv() + a.cash
                 p_ = ladder_pct(100 * a.cb_inv() / tot if tot > 0 else 0.0, a.ladder_start)
                 if p_ is None:

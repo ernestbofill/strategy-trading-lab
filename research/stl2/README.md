@@ -63,6 +63,8 @@ So the cap is a choice between return in a crash that hits early and the account
 
 Comeback: 223 buys (average 2,898), 900 signals skipped at 75%, 20 delisted; 76,711 sold from Trend for cash; peak 81 lots and 294,215 invested; 23.6% IRR against 18.2% for SPY on the same days; 399,919 of the 880,372 profit. Its share sat at the 75% limit in 2008–10, 2020 and 2022–24. Lots by buy year: 2008 −12%, 2009 +91%, 2020 +191%, 2022 +23%.
 
+**Flat 2%** (Ernest, 2026-12-15): 2% of invested amounts + cash a trade (at least 150), no buy at a 70% share or more, an extra deposit when short (no Trend sale). Yahoo, from 2007: 16.3% against 12.7% for SPY, fall −51%, 41,400 of extra deposits (21.2k in 2023, 20.2k in 2025), peaks 72% / 72% / 61% (2008–09, 2020, 2022–23). From 2010: 16.7%, fall −25%. It trails the scaled trades with Trend sales by 0.4–1.3 points from every start, with falls 1–2 points smaller.
+
 ## Limits
 
 - **Survivorship:** Yahoo has no prices for 248 of the 905 members since 2006 (Lehman, Bear Stearns, Washington Mutual, SVB and the other delisted names), so Comeback's 2008–09 results are flattered and its falls understated. Its 2008 lots here have a median of +63%, close to the survivorship-free QuantConnect run with the sector cap (`research/comeback/out/qc-survivorship-free.md`, *GFC_2008_COARSE*: +61.8%), but the bankruptcies that run absorbed are missing here.

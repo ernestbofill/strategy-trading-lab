@@ -290,7 +290,13 @@ class Account:
                 self.st['sector capped'] += 1
                 continue
             amount = self.a.trade
-            if getattr(self.a, 'ladder', False):
+            if getattr(self.a, 'flat', None):  # (pct, limit): pct of invested amounts + cash; no buy at limit% or more
+                tot = self.trend_inv() + self.cb_inv() + self.cash
+                if tot > 0 and 100 * self.cb_inv() / tot >= self.a.flat[1]:
+                    self.st['capped (dropped)'] += 1
+                    continue
+                amount = max(self.a.trade, self.a.flat[0] / 100 * tot)
+            elif getattr(self.a, 'ladder', False):
                 tot = self.trend_inv() + self.cb_inv() + self.cash
                 pct_ = ladder_pct(100 * self.cb_inv() / tot if tot > 0 else 0.0, getattr(self.a, 'ladder_start', 3.5))
                 if pct_ is None:
@@ -541,6 +547,7 @@ def runs(mk, start):
          A(trade=150.0, ladder=True, ladder_start=None, cap=100.0, short='add')),
         ("Ernest's scaling v2, sell Trend then extra deposit when short",
          A(trade=150.0, ladder=True, ladder_start=None, cap=100.0, short='sell+add')),
+        ('Flat 2% (min 150), none at 70%, extra deposit when short', A(trade=150.0, flat=(2.0, 70.0), cap=100.0, short='add')),
         ('Trend alone (Comeback off)', A(comeback=False)),
         ('Comeback alone (rest in cash)', A(trend=False, cap=100.0, short='borrow')),
         ('Trend all always in (no sales)', A(comeback=False, _held=True)),

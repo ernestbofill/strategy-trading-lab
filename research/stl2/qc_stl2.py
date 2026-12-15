@@ -56,13 +56,8 @@ STOCK_FEE, STOCK_SPREAD = 1.0, 0.1
 
 # Each variant is one set of books: (name, settings). Settings not given take the defaults in Account.
 VARIANTS = [
-    ("Ernest's scaling v2 (2.5-3% / 3-1% / 1% / none at 75%, min 150), sell Trend then extra deposit when short",
+    ("Scaled trades (2.5-3% / 3-1% / 1% / none at 75%, min 150), sell Trend then extra deposit when short",
      dict(trade=150.0, ladder=True, ladder_start=None, cap=100.0, short="sell+add")),
-    ("Ernest's scaling v2, extra deposit when short",
-     dict(trade=150.0, ladder=True, ladder_start=None, cap=100.0, short="add")),
-    ("Ernest's scaling (3.5% / 3-1% / 1% / none at 75%, min 150), extra deposit when short",
-     dict(trade=150.0, ladder=True, cap=100.0, short="add")),
-    ("Plan: 250, cap 70%, sell Trend when short", dict(trade=250.0, cap=70.0, short="sell")),
     ("Trend alone (Comeback off)", dict(comeback=False)),
     ("SPY alone, always in", dict(comeback=False, reserve=0.0, sleeves=[("SPY", 1.0, 0.0, 0.06, 0.07)])),
     ("The three funds always in (QQQ 25%, SPY 45%, DAX 30%)", dict(comeback=False, reserve=0.0,

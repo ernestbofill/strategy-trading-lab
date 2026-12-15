@@ -169,6 +169,18 @@ class Market:
         return 'flat'
 
 
+def ladder_pct(share):
+    """Ernest's sizing (2026-12-15): the trade as a % of the account's invested amounts + cash, by Comeback's share (cost,
+    D23): 3.5% below 20%, 3% down to 1% from 20% to 60%, 1% to 75%, no buy at 75% or more."""
+    if share < 20:
+        return 3.5
+    if share < 60:
+        return 3.0 - 2.0 * (share - 20) / 40
+    if share < 75:
+        return 1.0
+    return None
+
+
 # ---------- the account ----------
 
 class Account:
@@ -277,7 +289,14 @@ class Account:
                 self.st['sector capped'] += 1
                 continue
             amount = self.a.trade
-            if getattr(self.a, 'trade_pct', None):  # A share of the account's value at the last close, at least `trade`.
+            if getattr(self.a, 'ladder', False):
+                tot = self.trend_inv() + self.cb_inv() + self.cash
+                pct_ = ladder_pct(100 * self.cb_inv() / tot if tot > 0 else 0.0)
+                if pct_ is None:
+                    self.st['capped (dropped)'] += 1
+                    continue
+                amount = max(self.a.trade, pct_ / 100 * tot)
+            elif getattr(self.a, 'trade_pct', None):  # A share of the account's value at the last close, at least `trade`.
                 base = self.a.trade_pct / 100 * (self.values[-1][1] if self.values else 0.0)
                 taper = getattr(self.a, 'taper', None)  # (share %, floor): scaled down linearly as Comeback's share
                 if taper:  # (cost, D23) nears `share`, to `floor` of the size at or above it
@@ -512,6 +531,8 @@ def runs(mk, start):
         ('1% of the account (min 100), extra deposit when short, no cap', A(trade=100.0, trade_pct=1.0, cap=100.0, short='add')),
         ('3% of the account, to the min 100 as Comeback nears 70%, extra deposit when short',
          A(trade=100.0, trade_pct=3.0, taper=(70.0, 0.0), cap=100.0, short='add')),
+        ("Ernest's scaling (3.5% / 3-1% / 1% / none at 75%, min 150), extra deposit when short",
+         A(trade=150.0, ladder=True, cap=100.0, short='add')),
         ('Trend alone (Comeback off)', A(comeback=False)),
         ('Comeback alone (rest in cash)', A(trend=False, cap=100.0, short='borrow')),
         ('Trend all always in (no sales)', A(comeback=False, _held=True)),
@@ -552,7 +573,7 @@ def report(results, last):
                                 f"{r.get('max comeback share %', 0):.0f}% / {r.get('max comeback share of value %', 0):.0f}%",
                                 f"{pct(r['cb_irr'])} vs {pct(r['cb_spy_irr'])}" if 'cb_irr' in r else '',
                                 money(r['cb_profit']) if 'cb_profit' in r else ''] for r in rows if 'cb_irr' in r]), '']
-        sel = [rows[0], rows[9], rows[10], rows[11], rows[12]]
+        sel = [rows[0], rows[9], rows[10], rows[11], rows[12], rows[13]]
         names = [r['run'] for r in sel]
         years = sorted(rows[0]['years'])
         lines += ['### Each year (time-weighted)', '',
@@ -586,6 +607,7 @@ def main():
     picks = ['Plan: cap 70%, sell Trend when short', 'No cap, skip when short (no borrowing)', 'Cap 30%',
              '300 from cash, 200 with an extra deposit, no cap', '1% of the account (min 100), extra deposit when short, no cap',
              '3% of the account, to the min 100 as Comeback nears 70%, extra deposit when short',
+             "Ernest's scaling (3.5% / 3-1% / 1% / none at 75%, min 150), extra deposit when short",
              'Trend alone (Comeback off)']
     for y in range(a.sweep_from, a.sweep_to + 1):
         start = D(y, 1, 1)

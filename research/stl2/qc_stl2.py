@@ -55,6 +55,8 @@ STOCK_FEE, STOCK_SPREAD = 1.0, 0.1
 
 # Each variant is one set of books: (name, settings). Settings not given take the defaults in Account.
 VARIANTS = [
+    ("Ernest's scaling (3.5% / 3-1% / 1% / none at 75%, min 150), extra deposit when short",
+     dict(trade=150.0, ladder=True, cap=100.0, short="add")),
     ("3% of the account, down to the minimum 100 as Comeback nears 70%, extra deposit when short",
      dict(trade=100.0, trade_pct=3.0, taper=(70.0, 0.0), cap=100.0, short="add")),
     ("2% of the account, down to the minimum 100 as Comeback nears 70%, extra deposit when short",
@@ -95,6 +97,18 @@ def xirr(flows):
     return (lo + hi) / 2
 
 
+def ladder_pct(share):
+    """Ernest's sizing (2026-12-15): the trade as a % of the account's invested amounts + cash, by Comeback's share (cost):
+    3.5% below 20%, 3% down to 1% from 20% to 60%, 1% to 75%, no buy at 75% or more."""
+    if share < 20:
+        return 3.5
+    if share < 60:
+        return 3.0 - 2.0 * (share - 20) / 40
+    if share < 75:
+        return 1.0
+    return None
+
+
 class Stats:
     """A stock's last 252 closes and 50 volumes; eval() is True on a fresh Comeback signal (the 4 checks turn true)."""
     __slots__ = ("closes", "vols", "dvs", "prev")
@@ -130,9 +144,10 @@ class Account:
     """One variant's books, in USD."""
 
     def __init__(self, name, trade=250.0, trade_short=None, cap=70.0, short="sell", comeback=True, trend=True,
-                 sleeves=None, reserve=RESERVE, trade_pct=None, taper=None):
+                 sleeves=None, reserve=RESERVE, trade_pct=None, taper=None, ladder=False):
         self.name, self.trade, self.trade_short, self.cap, self.short = name, trade, trade_short, cap, short
         self.trade_pct = trade_pct  # a share of the account's value at the last close, at least `trade`
+        self.ladder = ladder  # Ernest's sizing (ladder_pct)
         self.taper = taper  # (share %, floor): the size scaled down linearly as Comeback's share (cost) nears share%
         self.comeback, self.trend, self.reserve = comeback, trend, reserve
         self.sleeves = sleeves or SLEEVES
@@ -445,7 +460,14 @@ class Stl2Combined(QCAlgorithm):
                 a.st["sector capped"] += 1
                 continue
             amount = a.trade
-            if a.trade_pct:
+            if a.ladder:
+                tot = a.trend_inv() + a.cb_inv() + a.cash
+                p_ = ladder_pct(100 * a.cb_inv() / tot if tot > 0 else 0.0)
+                if p_ is None:
+                    a.st["capped (dropped)"] += 1
+                    continue
+                amount = max(a.trade, p_ / 100 * tot)
+            elif a.trade_pct:
                 base = a.trade_pct / 100 * (a.values[-1][1] if a.values else 0.0)
                 if a.taper:
                     tot = a.trend_inv() + a.cb_inv() + a.cash

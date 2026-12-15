@@ -56,11 +56,12 @@ STOCK_FEE, STOCK_SPREAD = 1.0, 0.1
 
 # Each variant is one set of books: (name, settings). Settings not given take the defaults in Account.
 VARIANTS = [
-    ("Flat 2% (min 150), none at 70%, extra deposit when short",
-     dict(trade=150.0, flat=(2.0, 70.0), cap=100.0, short="add")),
+    ("Flat 2% (300-5,000), none at 70%, extra deposit when short",
+     dict(trade=300.0, flat=(2.0, 70.0, 5000.0), cap=100.0, short="add")),
+    ("Flat 2% (300-5,000), none at 70%, sell Trend then extra deposit when short",
+     dict(trade=300.0, flat=(2.0, 70.0, 5000.0), cap=100.0, short="sell+add")),
     ("Scaled trades (2.5-3% / 3-1% / 1% / none at 75%, min 150), sell Trend then extra deposit when short",
      dict(trade=150.0, ladder=True, ladder_start=None, cap=100.0, short="sell+add")),
-    ("Trend alone (Comeback off)", dict(comeback=False)),
     ("SPY alone, always in", dict(comeback=False, reserve=0.0, sleeves=[("SPY", 1.0, 0.0, 0.06, 0.07)])),
     ("The three funds always in (QQQ 25%, SPY 45%, DAX 30%)", dict(comeback=False, reserve=0.0,
                                                                   sleeves=[(n, w, 0.0, c, t) for n, w, _, c, t in SLEEVES])),
@@ -462,6 +463,8 @@ class Stl2Combined(QCAlgorithm):
                     a.st["capped (dropped)"] += 1
                     continue
                 amount = max(a.trade, a.flat[0] / 100 * tot)
+                if len(a.flat) > 2:
+                    amount = min(amount, a.flat[2])
             elif a.ladder:
                 tot = a.trend_inv() + a.cb_inv() + a.cash
                 p_ = ladder_pct(100 * a.cb_inv() / tot if tot > 0 else 0.0, a.ladder_start)

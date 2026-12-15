@@ -296,6 +296,7 @@ class Account:
                     self.st['capped (dropped)'] += 1
                     continue
                 amount = max(self.a.trade, self.a.flat[0] / 100 * tot)
+                if len(self.a.flat) > 2: amount = min(amount, self.a.flat[2])
             elif getattr(self.a, 'ladder', False):
                 tot = self.trend_inv() + self.cb_inv() + self.cash
                 pct_ = ladder_pct(100 * self.cb_inv() / tot if tot > 0 else 0.0, getattr(self.a, 'ladder_start', 3.5))
@@ -548,6 +549,8 @@ def runs(mk, start):
         ("Ernest's scaling v2, sell Trend then extra deposit when short",
          A(trade=150.0, ladder=True, ladder_start=None, cap=100.0, short='sell+add')),
         ('Flat 2% (min 150), none at 70%, extra deposit when short', A(trade=150.0, flat=(2.0, 70.0), cap=100.0, short='add')),
+        ('Flat 2% (300-5,000), none at 70%, extra deposit when short', A(trade=300.0, flat=(2.0, 70.0, 5000.0), cap=100.0, short='add')),
+        ('Flat 2% (300-5,000), none at 70%, sell Trend then extra deposit when short', A(trade=300.0, flat=(2.0, 70.0, 5000.0), cap=100.0, short='sell+add')),
         ('Trend alone (Comeback off)', A(comeback=False)),
         ('Comeback alone (rest in cash)', A(trend=False, cap=100.0, short='borrow')),
         ('Trend all always in (no sales)', A(comeback=False, _held=True)),
@@ -588,7 +591,7 @@ def report(results, last):
                                 f"{r.get('max comeback share %', 0):.0f}% / {r.get('max comeback share of value %', 0):.0f}%",
                                 f"{pct(r['cb_irr'])} vs {pct(r['cb_spy_irr'])}" if 'cb_irr' in r else '',
                                 money(r['cb_profit']) if 'cb_profit' in r else ''] for r in rows if 'cb_irr' in r]), '']
-        sel = [rows[0], rows[11], rows[12], rows[13], rows[14], rows[15]]
+        sel = [rows[0], rows[14], rows[16], rows[17], rows[18]]
         names = [r['run'] for r in sel]
         years = sorted(rows[0]['years'])
         lines += ['### Each year (time-weighted)', '',

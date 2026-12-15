@@ -79,6 +79,18 @@ The flat 2% reaches the 70% limit in 2008–10, 2020 and 2022–24, and skips 1,
 
 **Flat 2% at 300 to 5,000** (Ernest, 2026-12-15): 2% of invested amounts plus cash a trade, at least 300 and at most 5,000, no buy at a 70% share. On Yahoo from 2007: 16.0% a year (SPY 12.7%), largest fall −52%, 108 buys. With an extra deposit when short it needs 20k of new money; selling Trend first covers all of it (20k sold, no extra deposit). From 2010 to 2019 starts: 16.5% to 19.6%, against SPY 13.4% to 13.9%. Both versions are in `qc_stl2.py` for the survivorship-free check.
 
+**Fifth run** (Ernest, 2026-12-15, QuantConnect, same data): the flat 2% at 300 to 5,000, none at 70%.
+
+| Variant | IRR | Value | Put in | Largest fall | 2008 | Extra deposits | Sold from Trend | Comeback buys | Comeback IRR (SPY same days) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Flat 2% 300–5,000, sell Trend then add | 16.0% | 943,796 | 146,600 | −60.0% | −45.8% | 0 | 46,059 | 189 | 22.5% (17.9%) |
+| Flat 2% 300–5,000, add only | 16.0% | 1,045,475 | 204,681 | −60.0% | −45.8% | 58,081 | 0 | 193 | 22.7% (18.0%) |
+| Scaled trades, sell then add | 16.6% | 1,035,828 | 155,455 | −64.1% | −49.0% | 8,855 | 76,711 | 223 | 23.6% (18.2%) |
+| Three funds always in | 13.9% | 721,451 | 146,600 | −55.7% | −40.2% | 0 | | | |
+| SPY alone | 13.4% | 684,221 | 146,600 | −55.2% | −36.9% | 0 | | | |
+
+With Trend sold first, the flat 2% at 300–5,000 never needed new money, and ended 222k above the three funds always in on the same deposits.
+
 ## Limits
 
 - **Survivorship:** Yahoo has no prices for 248 of the 905 members since 2006 (Lehman, Bear Stearns, Washington Mutual, SVB and the other delisted names), so Comeback's 2008–09 results are flattered and its falls understated. Its 2008 lots here have a median of +63%, close to the survivorship-free QuantConnect run with the sector cap (`research/comeback/out/qc-survivorship-free.md`, *GFC_2008_COARSE*: +61.8%), but the bankruptcies that run absorbed are missing here.

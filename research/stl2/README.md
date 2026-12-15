@@ -1,0 +1,99 @@
+# STL2: Trend and Comeback on one budget
+
+Tests STL2's money model (stl2 repo, `docs/stl2-plan.md` draft 7, sections 3–5) from 2007: Trend and Comeback v2 sharing one cash pool, Trend as the bank, Comeback's 70% cap counted on invested amounts (D20, D23). It answers finding 16 of the plan review: the core money model was untested and the cap's cost unknown. December 2026. Not investment advice.
+
+```bash
+python research/stl2/fetch.py      # prices and sectors from Yahoo, cached in research/data/yahoo (about 15 minutes the first time)
+python research/stl2/combined.py   # results.md and results.csv here, in about a minute
+```
+
+The rules, defaults and costs are in `combined.py`'s docstring. In short: 5,000 to start, 600 a month, a 1,000 reserve, cash at 3%; Trend on SPY 45% and the DAX 30% (trend share 100%) and QQQ 25% (always in), in USD; Comeback v2 on the S&P 500 members of the day, 250 a trade, one lot per stock, the 30% sector cap, sold after 24 months. Before tax. Full tables: [results.md](results.md).
+
+## What it says
+
+1. **The money model works.** Trend sells SPY and the DAX early in a crash, and that cash pays Comeback's buys when its signals come (SPY 15% down). Under the 70% cap no buy was ever short of cash from any start year: the cap binds before the cash runs out, so the plan's three choices (sell Trend, add funds, borrow) never came up.
+2. **The plan beats Trend alone from every start (2006–2022), by 0.6 to 5.3 points a year,** and beat SPY with the same deposits from 2006–07 and 2016–20 starts. From 2007: **13.1% IRR, 675k from 148k put in**, against 12.3% for Trend alone and 12.7% for SPY.
+3. **The 70% cap costs almost nothing, because it hardly ever binds.** It binds only when a deep crash hits a young account: 2008–09 for starts in 2006–09 (it dropped 229 of 361 buys that passed the sector cap, from 2007) and 2020 for a 2019–20 start. From any other start Comeback's peak share was 9–46% and the cap changed nothing. Against no cap without borrowing, it cost 0.2–0.3 points a year from 2006–09 starts and gained 0.4 from 2020.
+4. **But 70% doesn't limit the risk much.** In 2008 Comeback reached 70% of a 2-year-old account and its lots fell about 50%: the plan's largest fall from 2007 was **−48%, against −25% for Trend alone and −55% for SPY**. In November 2008 the account held 10,500 against 18,200 put in. A **30% cap** kept the fall at −32%, for 0.4 points a year less from 2007 (12.7%) and 2.4 less from a 2019 start (13.8% against 16.2%).
+5. **Without a cap the account runs out of cash in 2008–09** with nothing left to sell: SPY and the DAX are already sold and QQQ is never sold for cash. Only *Add funds* or *Borrow* remain: borrowing went down to −14,400, which turned 13.1% into 14.7% as leverage.
+6. **Comeback's trades** (from 2007, 70% cap): 132 buys, 29.3% IRR against 14.7% for SPY on the same days. Its year is the crash: 70 buys in 2008–09, 35 in 2020, 11 in 2022, and none in 10 of 20 years. The 2022 lots were weak (median −16%, 36% won).
+7. **Trend alone trails SPY in a bull market** (10–11% against 13–14% from 2017–2020 starts) and keeps the largest fall near −20% to −25% against −34% to −55%. Holding the three funds without the trend rules made 12.8% from 2007 with a −53% fall.
+
+8. **Every signal filled at 200 a trade, with an extra deposit for each shortfall (no cap).** From 2007: 190 buys, peak 129 lots ($25,800), and only **8,154 of extra deposits** (756 in 2008, 7,398 in 2009): Trend's crash sales paid for the rest. **14.0% IRR** (683k profit from 156.6k put in) against 13.1% for the plan and 13.0% for SPY with the same deposits; largest fall −43%. Extra deposits by start: 1,262 (2006), 13,984 (2008), 17,796 (2009), 1,171 (2020), none from any other start. From 2010–2019 starts it trails the 250 plan by 0.2–1.0 points, the smaller trade size.
+
+9. **300 a trade when the cash covers it, 200 with an extra deposit when it doesn't (no cap).** From 2007: 190 buys (70 of them at 200), **13,705 of extra deposits** (5,707 in 2008, 7,998 in 2009), peak $31,700 in Comeback, **14.1% IRR** (752k profit), largest fall −51%. Extra deposits by start: 9,157 (2006), 17,623 (2008), 19,497 (2009), 345 (2019), 2,772 (2020), none from 2010–18 or 2021–22. It beats 200 for every trade by 0.1–1.6 points a year, most from 2015–2020 starts, when every buy is 300.
+
+10. **1% of the account a trade (at least 100), an extra deposit when short, no cap** (Ernest, 2026-12-14): Comeback then holds 7% of the account on average instead of 1.6%. From 2007: **16.4% IRR against 12.8% for SPY with the same deposits**, largest fall −43%, **35,645 of extra deposits** (2,759 in 2009, 15,479 in 2023, 17,407 in 2025: in bull years Trend has invested the cash, and each buy is now 1% of a large account), peak $96,000 in Comeback (88% of the account in 2009). It beats SPY by 2–4 points a year from every start before 2020, and trails 300/200 from 2019–20 starts (the trades are at the 100 minimum). Yahoo only: needs the QuantConnect run.
+
+11. **Comeback at 30–70% of the account in crashes** (Ernest's aim, 2026-12-14): the trade size is a share of the account, scaled down linearly to the 100 minimum as Comeback's share (cost, D23) nears 70%, with extra deposits when short. **3%** keeps its peak at 62% in 2020 and 48% in 2022–23 (19% in 2025, few signals); in 2008–09 it reaches 85% of a 2-year-old account. From 2007: **16.9% against 12.7% for SPY**, fall −47%, 68,500 of extra deposits (mostly 24k in 2023 and 43k in 2025, bull years when Trend has invested the cash). From 2010: 16.7% against 13.5%, fall −28%, 38,900 extra. 2% peaks at 54% and 43% (16.4% from 2007, 47,300 extra). Without the taper, 2% needs 355,000 of extra deposits from 2007 (113k in 2020). Yahoo only.
+
+12. **Ernest's scaling** (2026-12-15): the trade is a % of the account's invested amounts + cash, by Comeback's share (cost): 3.5% below 20%, 3% down to 1% from 20% to 60%, 1% from 60% to 75%, no buy at 75% or more; at least 150; an extra deposit when short. From 2007: **16.9% against 12.7% for SPY**, largest fall −53% (SPY −55%); 126 buys, 242 signals skipped at 75% in 2008–09; Comeback's peak share 76% (2008–09), 71% (2020), 56% (2022–23), 16% (2025); **62,963 of extra deposits**, all in 2023 (24.5k) and 2025 (38.4k). From 2010: 17.3% against 13.5%, fall −28%, 40,000 extra. It beats SPY by 3–6 points a year from every start 2006–2022 (Yahoo; on QuantConnect, expect less).
+
+13. **Ernest's scaling v2** (2026-12-15): the same, but from 2.5% rising to 3% at a 20% share (the first crash buys are weaker). From 2007: 16.7% (v1 16.9%), fall −53%, 56,700 of extra deposits; 0.2–0.5 points below v1 from every start, with the same peaks. **Selling Trend first** (SPY or the DAX furthest above its weight, its trend share only), then an extra deposit for the rest: **no extra deposit was ever needed** from any start; from 2007 it sold 54,000 of Trend in 6 sales (2023 and 2025) and made 16.8%, 0.1–0.3 points above v2 with extra deposits.
+
+So the cap is a choice between return in a crash that hits early and the account's largest fall; the 70% default buys little protection. That choice is Ernest's.
+
+## On QuantConnect
+
+[`qc_stl2.py`](qc_stl2.py) runs the same rules on QuantConnect's survivorship-free data: paste it into a new Python project on QuantConnect Cloud as `main.py` and run a backtest; each variant's results are printed in the log at the end. It keeps its own books for every variant in one run and places no orders. A lot in a stock that is delisted is closed at the delisting price. Settings at the top: `POOL` (`US_TOP500_COARSE`, the 500 US stocks with the highest dollar volume drawn each quarter, from 2007; or `SPY_ETF`, SPY's holdings, from 2010), `DAX` (`CFD`: Oanda's DE30EUR with EURUSD; or `EWG` if the CFD data isn't available), and `VARIANTS`.
+
+**First run** (Ernest, 2026-12-14: `US_TOP500_COARSE`, DAX from the CFD, 2007-01-01 to 2026-09-15, the end of QuantConnect's data):
+
+| Variant | Put in (extra) | IRR | SPY same deposits | Largest fall | 2008 | Comeback buys, peak lots | Comeback IRR vs SPY same days |
+|---|---|---|---|---|---|---|---|
+| 300 from cash, 200 with an extra deposit, no cap | 190,346 (43,746: 29,856 in 2008, 13,799 in 2009) | 14.7% | 14.2% | −67.2% | −51.5% | 482, 288 ($64,500) | 27.4% vs 16.1% |
+| 200, extra deposit when short, no cap | 184,005 (37,405) | 14.7% | 14.2% | −61.8% | −43.3% | 482, 288 ($57,600) | 30.1% vs 16.8% |
+| Plan: 250, cap 70% | 146,600 | 13.4% | 13.6% | −57.2% | −43.4% | 271 (816 capped), 84 | 15.8% vs 13.0% |
+| 250, cap 30% | 146,600 | 13.6% | 13.6% | −35.0% | −26.3% | 233 (992 capped), 84 | 17.3% vs 15.7% |
+| Trend alone | 146,600 | 13.3% | 13.6% | −25.1% | −11.3% | | |
+
+- **Survivorship-free, 2008–09 needs about 3 times the money of the Yahoo test:** 288 lots at once and 43,746 of extra deposits at 300/200 (Yahoo: 129 lots, 13,705). The 2008 lots averaged +51% (Yahoo +77%).
+- **The 70% cap fills the early-2008 signals and misses the 2009 ones:** its 2008 lots lost 9% on average, so the plan makes 0.1 points a year more than Trend alone, with a −57% fall against −25%. The 30% cap makes 0.3 points more, with −35%.
+- **Every signal filled makes 1.4 points a year more than Trend alone** (14.7% against 13.3%), but needs 37–44k of extra money in 2008–09, when the account held about 20k, and falls −62% to −67%.
+- The run closed no lot as delisted: the delisting events came in slices without SPY's bar and were skipped. Those lots were held at their last price and sold after 24 months, so the money is about right but late. Fixed in the script after the run.
+
+**Third run** (Ernest, 2026-12-15, to 2026-09-16; delistings closed at their price): the scaled trades (2.5% rising to 3% at a 20% share, 3% down to 1% from 20% to 60%, 1% to 75%, none above; at least 150; sell Trend's SPY or DAX first, then an extra deposit):
+
+| Variant | Put in (extra) | IRR | Largest fall | 2008 | 2022 |
+|---|---|---|---|---|---|
+| Scaled trades | 155,455 (8,855: 8,310 in 2022) | **16.6%** | −64.1% | −49.0% | −26.5% |
+| The three funds always in | 146,600 | 13.9% | −55.7% | −40.2% | −24.0% |
+| SPY alone | 146,600 | 13.4% | −55.2% | −36.9% | −18.2% |
+| Trend alone | 146,600 | 13.3% | −25.1% | −11.3% | −22.9% |
+
+Comeback: 223 buys (average 2,898), 900 signals skipped at 75%, 20 delisted; 76,711 sold from Trend for cash; peak 81 lots and 294,215 invested; 23.6% IRR against 18.2% for SPY on the same days; 399,919 of the 880,372 profit. Its share sat at the 75% limit in 2008–10, 2020 and 2022–24. Lots by buy year: 2008 −12%, 2009 +91%, 2020 +191%, 2022 +23%.
+
+**Flat 2%** (Ernest, 2026-12-15): 2% of invested amounts + cash a trade (at least 150), no buy at a 70% share or more, an extra deposit when short (no Trend sale). Yahoo, from 2007: 16.3% against 12.7% for SPY, fall −51%, 41,400 of extra deposits (21.2k in 2023, 20.2k in 2025), peaks 72% / 72% / 61% (2008–09, 2020, 2022–23). From 2010: 16.7%, fall −25%. It trails the scaled trades with Trend sales by 0.4–1.3 points from every start, with falls 1–2 points smaller.
+
+**Fourth run** (Ernest, 2026-12-15, same data): a flat 2% of the account a trade (at least 150), no buy at a 70% share, an extra deposit when cash is short (Trend never sold):
+
+| Variant | IRR | Largest fall | 2008 | Extra deposits | Sold from Trend | Comeback buys | Comeback IRR (SPY same days) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Flat 2%, none at 70% | 16.2% | −61.5% | −47.4% | 62,759 (49,500 in 2025) | 0 | 171 | 22.9% (17.9%) |
+| Scaled trades, sell then add | 16.6% | −64.1% | −49.0% | 8,855 | 76,711 | 223 | 23.6% (18.2%) |
+| Trend alone | 13.3% | −25.1% | −11.3% | 0 | | | |
+| SPY alone | 13.4% | −55.2% | −36.9% | 0 | | | |
+| Three funds always in | 13.9% | −55.7% | −40.2% | 0 | | | |
+
+The flat 2% reaches the 70% limit in 2008–10, 2020 and 2022–24, and skips 1,080 signals there. Its 2025 deposit pays for 2025's signals while Trend held the cash in SPY and the DAX, because this variant never sells Trend.
+
+**Flat 2% at 300 to 5,000** (Ernest, 2026-12-15): 2% of invested amounts plus cash a trade, at least 300 and at most 5,000, no buy at a 70% share. On Yahoo from 2007: 16.0% a year (SPY 12.7%), largest fall −52%, 108 buys. With an extra deposit when short it needs 20k of new money; selling Trend first covers all of it (20k sold, no extra deposit). From 2010 to 2019 starts: 16.5% to 19.6%, against SPY 13.4% to 13.9%. Both versions are in `qc_stl2.py` for the survivorship-free check.
+
+**Fifth run** (Ernest, 2026-12-15, QuantConnect, same data): the flat 2% at 300 to 5,000, none at 70%.
+
+| Variant | IRR | Value | Put in | Largest fall | 2008 | Extra deposits | Sold from Trend | Comeback buys | Comeback IRR (SPY same days) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Flat 2% 300–5,000, sell Trend then add | 16.0% | 943,796 | 146,600 | −60.0% | −45.8% | 0 | 46,059 | 189 | 22.5% (17.9%) |
+| Flat 2% 300–5,000, add only | 16.0% | 1,045,475 | 204,681 | −60.0% | −45.8% | 58,081 | 0 | 193 | 22.7% (18.0%) |
+| Scaled trades, sell then add | 16.6% | 1,035,828 | 155,455 | −64.1% | −49.0% | 8,855 | 76,711 | 223 | 23.6% (18.2%) |
+| Three funds always in | 13.9% | 721,451 | 146,600 | −55.7% | −40.2% | 0 | | | |
+| SPY alone | 13.4% | 684,221 | 146,600 | −55.2% | −36.9% | 0 | | | |
+
+With Trend sold first, the flat 2% at 300–5,000 never needed new money, and ended 222k above the three funds always in on the same deposits.
+
+## Limits
+
+- **Survivorship:** Yahoo has no prices for 248 of the 905 members since 2006 (Lehman, Bear Stearns, Washington Mutual, SVB and the other delisted names), so Comeback's 2008–09 results are flattered and its falls understated. Its 2008 lots here have a median of +63%, close to the survivorship-free QuantConnect run with the sector cap (`research/comeback/out/qc-survivorship-free.md`, *GFC_2008_COARSE*: +61.8%), but the bankruptcies that run absorbed are missing here.
+- **The end date:** SPY entered the downtrend zone on 2026-11-20 and was sold, so every Trend run ends with most of SPY's share in cash.
+- **Simplified:** trades happen at the rule's price (no trading window, no price check, no approval delay); interest is posted monthly but not taxed; the DAX is held as the index times EUR/USD, with the ETF's TER and spread; a stock with no more prices on Yahoo is held at its last price until its 24 months are up; the pool is the membership of the signal day, not a list refreshed every 3 months; sectors are Yahoo's today.
+- A study in Python, not the app's engine.

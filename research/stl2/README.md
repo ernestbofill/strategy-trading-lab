@@ -122,6 +122,23 @@ On Yahoo (in `rolling-cap.md`): from 2007, **15.9% against 16.0% with the 70% li
 
 *Fixed 2026-12-16:* `combined.py` counted extra deposits as gains in the time-weighted figures (largest fall, years), so the falls of the runs above with extra deposits were too small; IRR and value were right. `qc_stl2.py` was not affected.
 
+## After Spanish tax
+
+Ernest (2026-12-16): [`taxes.py`](taxes.py), tables in [taxes.md](taxes.md). Each year's realized gains (Trend sales on average cost, Comeback lots on cost) and interest, net of losses carried 4 years, taxed at Spain's savings scale (19% to 6,000, 21% to 50,000, 23% to 200,000, 27% to 300,000, 30% above; the 2025 scale for every year, USD as EUR), paid each July from cash (short: Trend sold, then an extra deposit). *Held*: the account kept at the end; *sold*: after the tax on every unrealized gain. SPY with the same deposits is never sold, so it is taxed only at the end. Dividends sit untaxed in the adjusted prices.
+
+On Yahoo, IRR held / sold:
+
+| Start | No cap, 2% (300–5,000) | No cap, 300–1,000 | 70% cap | Trend alone | SPY, same deposits |
+| --- | --- | --- | --- | --- | --- |
+| 2007 | 16.3% / 15.0% | 14.7% / 13.3% | 14.7% / 13.7% | 11.7% / 10.5% | 14.1% / 12.1% |
+| 2010 | 15.6% / 14.5% | 13.6% / 12.5% | 15.3% / 14.2% | 11.6% / 10.3% | 13.5% / 11.5% |
+| 2015 | 16.9% / 15.7% | 15.8% / 14.7% | 16.5% / 15.3% | 10.7% / 9.5% | 13.4% / 11.3% |
+| 2020 | 17.6% / 16.2% | 16.8% / 15.4% | 16.1% / 14.5% | 9.8% / 8.6% | 14.1% / 11.7% |
+
+- **Tax costs the plan 1.2–1.7 points a year held** (from 2007: 17.7% before tax, 16.3% held, 15.0% sold) **and still leaves it 2.4–4.5 points a year ahead of SPY sold.** Comeback's lots are taxed every 24 months, and Trend's sales in each downtrend realize gains; SPY's tax waits until the end.
+- Trend alone falls behind SPY after tax (10.5% against 12.1% sold, from 2007): its yearly sales realize gains that SPY defers.
+- `qc_stl2.py`'s `VARIANTS` hold the same runs with `tax=True` for the survivorship-free check.
+
 ## Why no QuantConnect signal set to replay locally
 
 A run that logs every uncapped signal, for replaying caps locally, was tried (2026-12-16) and dropped: QuantConnect's terms forbid exporting dataset information through logs or the Object Store (downloads are Institution tier only, and never raw prices), and a free account logs 10KB a backtest and 10KB a day, about 40 signals. So variants are replayed inside QuantConnect: `qc_stl2.py` keeps books for every variant in one run and, with `COMPACT` (default), logs one line per variant, so 13 variants fit in about 5KB.

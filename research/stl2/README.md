@@ -135,7 +135,7 @@ On Yahoo, IRR held / sold:
 | 2015 | 16.9% / 15.7% | 15.8% / 14.7% | 16.5% / 15.3% | 10.7% / 9.5% | 13.4% / 11.3% |
 | 2020 | 17.6% / 16.2% | 16.8% / 15.4% | 16.1% / 14.5% | 9.8% / 8.6% | 14.1% / 11.7% |
 
-- **Tax costs the plan 1.2–1.7 points a year held** (from 2007: 17.7% before tax, 16.3% held, 15.0% sold) **and still leaves it 2.4–4.5 points a year ahead of SPY sold.** Comeback's lots are taxed every 24 months, and Trend's sales in each downtrend realize gains; SPY's tax waits until the end.
+- **Tax costs the plan 1.2–1.7 points a year held** (from 2007: 17.7% before tax, 16.3% held, 15.0% sold) **and still leaves it 2.9–4.5 points a year ahead of SPY sold.** Comeback's lots are taxed every 24 months, and Trend's sales in each downtrend realize gains; SPY's tax waits until the end.
 - Trend alone falls behind SPY after tax (10.5% against 12.1% sold, from 2007): its yearly sales realize gains that SPY defers.
 - `qc_stl2.py`'s `VARIANTS` hold the same runs with `tax=True` for the survivorship-free check.
 

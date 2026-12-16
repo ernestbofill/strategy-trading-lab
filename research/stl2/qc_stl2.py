@@ -39,6 +39,7 @@ import math
 
 POOL = "US_TOP500_COARSE"  # or "SPY_ETF"
 DAX = "CFD"  # or "EWG"
+COMPACT = True  # one log line per variant: a free QuantConnect account logs at most 10KB a backtest and 10KB a day
 START = dt.date(2007, 1, 1)  # SPY_ETF: 2010
 END = dt.date(2026, 12, 11)
 
@@ -56,13 +57,14 @@ STOCK_FEE, STOCK_SPREAD = 1.0, 0.1
 
 # Each variant is one set of books: (name, settings). Settings not given take the defaults in Account.
 VARIANTS = [
-    ("Flat 2% (300-5,000), none at 70%, sell Trend then extra deposit when short",
+    ("Now: flat 2% (300-5,000), none at 70%, sell Trend then add",
      dict(trade=300.0, flat=(2.0, 70.0, 5000.0), cap=100.0, short="sell+add")),
 ] + [  # the rolling cap (Ernest, 2026-12-16): buys in the last 4/6/9 months at most 33/50/67% of the 70% limit
-    (f"Flat 2% (300-5,000), none at 70%, sell Trend then add; rolling cap {m} months, {p}% of the limit",
-     dict(trade=300.0, flat=(2.0, 70.0, 5000.0), cap=100.0, short="sell+add", roll=(days, p * 0.7)))
-    for m, days, p in [(6, 183, 50), (4, 122, 50), (9, 274, 50), (6, 183, 33), (6, 183, 67)]
+    (f"Rolling {m}m {p}%", dict(trade=300.0, flat=(2.0, 70.0, 5000.0), cap=100.0, short="sell+add", roll=(days, p * 0.7)))
+    for m, days in [(4, 122), (6, 183), (9, 274)] for p in (33, 50, 67)
 ] + [
+    ("Rolling 6m 50%, no 70% limit", dict(trade=300.0, flat=(2.0, 100.0, 5000.0), cap=100.0, short="sell+add", roll=(183, 35.0))),
+    ("Trend alone", dict(comeback=False)),
     ("SPY alone, always in", dict(comeback=False, reserve=0.0, sleeves=[("SPY", 1.0, 0.0, 0.06, 0.07)])),
 ]
 
@@ -523,6 +525,7 @@ class Stl2Combined(QCAlgorithm):
             a.st["comeback buys"] += 1
             a.st["comeback bought $"] += amount
             a.buys.append((d, amount))
+            a.st[f"buys {d.year}"] += 1
         a.st["max open lots"] = max(a.st["max open lots"], len(a.lots))
         a.st["max comeback invested $"] = max(a.st["max comeback invested $"], a.cb_inv())
 
@@ -597,7 +600,36 @@ class Stl2Combined(QCAlgorithm):
             last = years[y][1]
         return dd, yr
 
+    def compact(self, a):
+        """One line: IRR, value, put in (extra), sold from Trend, largest fall, 2008, buys (dropped at the limit / by the
+        rolling cap), Comeback IRR (SPY same days), and by buy year: buys, average lot return (sold, or open at the last close)."""
+        d = a.values[-1][0]
+        v = a.values[-1][1]
+        dd, yr = self.risk(a.values, 0)
+        out = (f"{a.name} | IRR {self.pc(xirr(a.flows + [(d, v)]))} | value {v:,.0f} | in {a.st['deposited $']:,.0f} "
+               f"(extra {a.st['extra deposits $']:,.0f}) | fall {dd:.1%} | 2008 {yr.get(2008, 0):.1%}")
+        if not a.comeback:
+            return out
+        cv = sum(l["units"] * self.last_close.get(l["sym"], 0.0) for l in a.lots)
+        spy_open = sum(l["spy"] for l in a.lots) * self.usd("SPY")
+        by = defaultdict(list)
+        for l in a.closed:
+            by[l["day"].year].append(l["proceeds"] / l["cost"] - 1)
+        for l in a.lots:
+            by[l["day"].year].append(l["units"] * self.last_close.get(l["sym"], 0.0) / l["cost"] - 1)
+        return (out + f" | sold Trend {a.st['sold for cash $']:,.0f} | buys {a.st['comeback buys']:.0f} (dropped "
+                f"{a.st['capped (dropped)']:.0f} / rolling {a.st['rolling capped (dropped)']:.0f}, delisted "
+                f"{a.st['comeback delisted']:.0f}) | CB {self.pc(xirr(a.cb_flows + [(d, cv)]))} "
+                f"(SPY {self.pc(xirr(a.cb_spy + [(d, spy_open)]))}) | by year " +
+                " ".join(f"{y}:{len(r)}/{sum(r) / len(r):+.0%}" for y, r in sorted(by.items())))
+
     def on_end_of_algorithm(self):
+        if COMPACT:
+            self.log(f"{POOL}, DAX {DAX}, {START} to {self.prev_day}")
+            for a in self.accounts:
+                if a.values:
+                    self.log(self.compact(a))
+            return
         for a in self.accounts:
             if not a.values:
                 continue

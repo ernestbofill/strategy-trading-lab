@@ -97,13 +97,11 @@ Ernest (2026-12-16): the 70% limit fills in the first weeks of a crash (early 20
 
 **On Yahoo, the rolling cap costs return from every start and buys a smaller fall only from 2006–08 starts.** From 2007: 16.0% now, 15.3% with 6 months at 50%, largest fall −52% → −41%. It does move buys from 2008 to 2009 (39/9 → 27/20), but it also cuts 2020 from 33 buys to 19: that crash was one wave, inside 4 months, and its lots made +198%. From 2010–2020 starts it trails by 1–3 points a year with the same fall. The window (4, 6 or 9 months) changes nothing after 2009; only the share does.
 
-Yahoo flatters 2008: its 2008 lots average +35%, QuantConnect's −12% (the bankruptcies are missing here). Moving money from 2008 to 2009 is worth more on QuantConnect, so the verdict needs the survivorship-free run: `qc_stl2.py`'s `VARIANTS` now hold the current rule and five rolling caps, one run.
+Yahoo flatters 2008: its 2008 lots average +35%, QuantConnect's −12% (the bankruptcies are missing here). Moving money from 2008 to 2009 is worth more on QuantConnect, so the verdict needs the survivorship-free run: `qc_stl2.py`'s `VARIANTS` now hold the current rule, the nine rolling caps and the 6 months / 50% without the 70% limit, one line each.
 
-## One signal set for local tests
+## Why no QuantConnect signal set to replay locally
 
-[`qc_signals.py`](qc_signals.py) logs every Comeback v2 signal from 2007 on QuantConnect, with no lot, sector, share or cash filter: per signal the days, ticker, sector, 50-day dollar volume, the lot's multiple of its buy price at 30, 91, 182, 365, 548 and 730 days, its lowest close and its delisting. Only derived values: QuantConnect's terms forbid exporting prices through logs. The log goes in `signals/qc-signals.log` (committed). [`replay.py`](replay.py) replays it with any cap, trade size, start or hold, with Trend from Yahoo, without another QuantConnect run.
-
-Checked on Yahoo's own signals (`replay.py --yahoo`, [replay-yahoo.md](replay-yahoo.md)) against `rolling_cap.py`: the same buys in every variant, IRR within 0.1 point. The largest fall is an estimate (lots interpolated between their marks): 3–5 points smaller than the real one, in the same order across variants.
+A run that logs every uncapped signal, for replaying caps locally, was tried (2026-12-16) and dropped: QuantConnect's terms forbid exporting dataset information through logs or the Object Store (downloads are Institution tier only, and never raw prices), and a free account logs 10KB a backtest and 10KB a day, about 40 signals. So variants are replayed inside QuantConnect: `qc_stl2.py` keeps books for every variant in one run and, with `COMPACT` (default), logs one line per variant, so 13 variants fit in about 5KB.
 
 ## Limits
 

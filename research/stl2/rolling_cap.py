@@ -27,6 +27,8 @@ def variants(start):
         for s in SHARES:
             out.append((f'{m} months, {s}% of the limit', A(roll=(days, s * LIMIT / 100))))
     out.append(('6 months, 50%, no 70% limit', A(flat=(2.0, 100.0, 5000.0), roll=(183, 35.0))))
+    out.append(('No cap, 2% (300-1,000)', A(flat=(2.0, 100.0, 1000.0))))  # Ernest 2026-12-16: no cap, alerts at 30/50/70%
+    out.append(('No cap, 2% (300-5,000)', A(flat=(2.0, 100.0, 5000.0))))
     out.append(('Trend alone', A(comeback=False)))
     return out
 
@@ -79,8 +81,8 @@ def main():
                                              f"{cb.pct(sum(r['lots'].get(y, [0])) / max(1, len(r['lots'].get(y, []))))}"
                                              for y in years] for r in rows if 'cb_irr' in r]), '']
     sweep = []
-    picks = ['Now: 70% limit, no rolling cap', '4 months, 50% of the limit', '6 months, 50% of the limit',
-             '6 months, 33% of the limit', '9 months, 50% of the limit', 'Trend alone']
+    picks = ['Now: 70% limit, no rolling cap', 'No cap, 2% (300-1,000)', 'No cap, 2% (300-5,000)',
+             '6 months, 50% of the limit', '6 months, 33% of the limit', 'Trend alone']
     for y in range(a.sweep_from, a.sweep_to + 1):
         vs = dict(variants(D(y, 1, 1)))
         rs = [cb.summarize(n, cb.Account(mk, vs[n]).run(), mk) for n in picks]

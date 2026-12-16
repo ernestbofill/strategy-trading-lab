@@ -56,14 +56,10 @@ SECTOR_PCT, SECTOR_MIN = 0.30, 3
 STOCK_FEE, STOCK_SPREAD = 1.0, 0.1
 
 # Each variant is one set of books: (name, settings). Settings not given take the defaults in Account.
-VARIANTS = [
-    ("Now: flat 2% (300-5,000), none at 70%, sell Trend then add",
-     dict(trade=300.0, flat=(2.0, 70.0, 5000.0), cap=100.0, short="sell+add")),
-] + [  # the rolling cap (Ernest, 2026-12-16): buys in the last 4/6/9 months at most 33/50/67% of the 70% limit
-    (f"Rolling {m}m {p}%", dict(trade=300.0, flat=(2.0, 70.0, 5000.0), cap=100.0, short="sell+add", roll=(days, p * 0.7)))
-    for m, days in [(4, 122), (6, 183), (9, 274)] for p in (33, 50, 67)
-] + [
-    ("Rolling 6m 50%, no 70% limit", dict(trade=300.0, flat=(2.0, 100.0, 5000.0), cap=100.0, short="sell+add", roll=(183, 35.0))),
+VARIANTS = [  # Ernest, 2026-12-16: no cap (alerts at 30/50/70% instead, and a pause), 2% a trade, sell Trend then add
+    ("No cap, 2% (300-1,000)", dict(trade=300.0, flat=(2.0, 100.0, 1000.0), cap=100.0, short="sell+add")),
+    ("No cap, 2% (300-5,000)", dict(trade=300.0, flat=(2.0, 100.0, 5000.0), cap=100.0, short="sell+add")),
+    ("Now: 2% (300-5,000), none at 70%", dict(trade=300.0, flat=(2.0, 70.0, 5000.0), cap=100.0, short="sell+add")),
     ("Trend alone", dict(comeback=False)),
     ("SPY alone, always in", dict(comeback=False, reserve=0.0, sleeves=[("SPY", 1.0, 0.0, 0.06, 0.07)])),
 ]
@@ -617,7 +613,10 @@ class Stl2Combined(QCAlgorithm):
             by[l["day"].year].append(l["proceeds"] / l["cost"] - 1)
         for l in a.lots:
             by[l["day"].year].append(l["units"] * self.last_close.get(l["sym"], 0.0) / l["cost"] - 1)
-        return (out + f" | sold Trend {a.st['sold for cash $']:,.0f} | buys {a.st['comeback buys']:.0f} (dropped "
+        return (out + " | extra by year " + " ".join(f"{y}:{x:,.0f}" for y, x in sorted(a.extra.items()) if x >= 1)
+                + " | peak share " + " ".join(f"{y}:{x:.0f}%" for y, x in sorted(a.share_year.items()) if x >= 30)
+                + f" | peak lots {a.st['max open lots']:.0f}, {a.st['max comeback invested $']:,.0f}"
+                + f" | sold Trend {a.st['sold for cash $']:,.0f} | buys {a.st['comeback buys']:.0f} (dropped "
                 f"{a.st['capped (dropped)']:.0f} / rolling {a.st['rolling capped (dropped)']:.0f}, delisted "
                 f"{a.st['comeback delisted']:.0f}) | CB {self.pc(xirr(a.cb_flows + [(d, cv)]))} "
                 f"(SPY {self.pc(xirr(a.cb_spy + [(d, spy_open)]))}) | by year " +

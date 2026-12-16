@@ -265,6 +265,7 @@ class Account:
         self.cash += amount
         self.flows.append((d, -amount))
         self.st['deposited $'] += amount
+        self.today_dep = getattr(self, 'today_dep', 0.0) + amount  # every deposit of the day, extra ones too
 
     def comeback_open(self, d, pending, sells):
         mk = self.mk
@@ -424,7 +425,7 @@ class Account:
         days = [d for d in mk.days if d >= a.start and (end is None or d <= end)]
         pending, prev = [], None
         for k, d in enumerate(days):
-            dep = 0.0
+            dep, self.today_dep = 0.0, 0.0
             if prev and self.cash > 0:
                 self.accrued += self.cash * ((1 + a.rate / 100) ** ((d - prev).days / 365) - 1)
             if prev:
@@ -443,7 +444,7 @@ class Account:
             pending = list(mk.signals.get(d, [])) if a.comeback else []
             self.st['signals'] += len(pending)
             v = self.value(d)
-            self.values.append((d, v, dep))
+            self.values.append((d, v, self.today_dep))  # extra deposits counted (they read as gains before 2026-12-16)
             self.st['min cash $'] = min(self.st['min cash $'], self.cash)
             tot = self.trend_inv() + self.cb_inv() + self.cash
             if tot > 0:

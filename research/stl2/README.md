@@ -116,6 +116,12 @@ Yahoo flatters 2008: its 2008 lots average +35%, QuantConnect's −12% (the bank
 - The results are not smooth in the window (4 months at 50% is worse than 6 or 9): which signals a cap lets through decides a lot, so read the neighbourhood, not one cell.
 - On Yahoo (above) the same cap looked costly, because Yahoo's 2008 lots lack the bankruptcies.
 
+**Decision** (Ernest, 2026-12-16): no cap, rolling or fixed. The user gets an alert when Comeback reaches 30%, 50% and 70% of the book value, and can pause Comeback's buy signals: pacing and risk are the user's call. Test for it: no cap, 2% a trade at 300 to 1,000, Trend sold first, then an extra deposit.
+
+On Yahoo (in `rolling-cap.md`): from 2007, **15.9% against 16.0% with the 70% limit** (300 to 5,000: 17.7%), largest fall −55% (−52%), 190 buys against 108, peak 129 lots and 82,240 invested, Comeback's share 91% in 2008 and 96% in 2009, and **63,526 of extra deposits** (20,597 in 2008, 42,930 in 2009): Trend had already sold SPY and the DAX, so only 399 came from Trend. From 2010: 14.5% against 16.5% (the 1,000 maximum limits the 2020 lots), no extra deposit, share at most 37%. The QuantConnect run (`qc_stl2.py`'s `VARIANTS`) holds both maxima, the 70% limit and Trend alone.
+
+*Fixed 2026-12-16:* `combined.py` counted extra deposits as gains in the time-weighted figures (largest fall, years), so the falls of the runs above with extra deposits were too small; IRR and value were right. `qc_stl2.py` was not affected.
+
 ## Why no QuantConnect signal set to replay locally
 
 A run that logs every uncapped signal, for replaying caps locally, was tried (2026-12-16) and dropped: QuantConnect's terms forbid exporting dataset information through logs or the Object Store (downloads are Institution tier only, and never raw prices), and a free account logs 10KB a backtest and 10KB a day, about 40 signals. So variants are replayed inside QuantConnect: `qc_stl2.py` keeps books for every variant in one run and, with `COMPACT` (default), logs one line per variant, so 13 variants fit in about 5KB.

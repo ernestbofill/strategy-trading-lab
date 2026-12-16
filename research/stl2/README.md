@@ -139,6 +139,21 @@ On Yahoo, IRR held / sold:
 - Trend alone falls behind SPY after tax (10.5% against 12.1% sold, from 2007): its yearly sales realize gains that SPY defers.
 - `qc_stl2.py`'s `VARIANTS` hold the same runs with `tax=True` for the survivorship-free check.
 
+**Seventh run** (Ernest, 2026-12-16, QuantConnect `US_TOP500_COARSE`, 2007-01-01 to 2026-09-17), after Spanish tax unless noted. IRR held / sold; SPY with the same deposits in brackets.
+
+| Variant | IRR held / sold (SPY) | Put in (extra) | Largest fall | 2008 | Peak share | Buys | Tax paid |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| No cap, 2% (300–5,000) | 15.7% / 14.2% (15.2% / 13.1%) | 877,691 (731,091: 341,694 in 2008, 384,999 in 2009) | −72.5% | −58.7% | 100% | 482 | 875,243 |
+| No cap, 2% (300–1,000) | 14.9% / 13.4% (14.7% / 12.7%) | 352,649 (206,049: 134,788 / 71,261) | −73.5% | −60.1% | 99% | 482 | 205,020 |
+| 70% cap, 2% (300–5,000) | 14.9% / 13.7% (13.7% / 11.7%) | 161,381 (14,781 in 2023) | −60.0% | −45.8% | 75% | 185 | 67,498 |
+| Trend alone | 12.8% / 11.4% (13.6% / 11.7%) | 146,600 | −25.2% | −11.3% | | | 22,734 |
+| No cap, 300–5,000, before tax | 17.2% (15.2%) | 877,691 | −72.5% | −58.7% | 100% | 482 | |
+
+- **Survivorship-free, no cap is a stress test the account can't pay for:** 2008–09 raise 287 buys (Yahoo: 128) and ask for 731,000 of extra deposits at 300–5,000, or 206,000 at 300–1,000, when the account held about 20,000. The 2% grows with each extra deposit (it is 2% of the book value), so the bill feeds on itself. Comeback reaches 99–100% of the book value and the account falls −73%.
+- **Those buys were good:** 205 lots in 2008 averaged +48% and 82 in 2009 +130% (the 70% cap's first 44 lots in 2008: −30%). Comeback's IRR 44.5% against 23.8% for SPY on the same days.
+- **Per dollar put in, the edge over SPY is small after tax:** no cap at 300–1,000 makes 13.4% sold against 12.7% for SPY with the same deposits, the 70% cap 13.7% against 11.7%. The cap's run beats SPY by more, with a −60% fall against −73%.
+- **So in a 2008, the alerts, *Pause buys* and *Ignore* do the cap's work.** Without them, the plan's choices when cash is short (sell Trend, add funds, borrow) run out within weeks.
+
 ## Why no QuantConnect signal set to replay locally
 
 A run that logs every uncapped signal, for replaying caps locally, was tried (2026-12-16) and dropped: QuantConnect's terms forbid exporting dataset information through logs or the Object Store (downloads are Institution tier only, and never raw prices), and a free account logs 10KB a backtest and 10KB a day, about 40 signals. So variants are replayed inside QuantConnect: `qc_stl2.py` keeps books for every variant in one run and, with `COMPACT` (default), logs one line per variant, so 13 variants fit in about 5KB.

@@ -56,15 +56,14 @@ STOCK_FEE, STOCK_SPREAD = 1.0, 0.1
 
 # Each variant is one set of books: (name, settings). Settings not given take the defaults in Account.
 VARIANTS = [
-    ("Flat 2% (300-5,000), none at 70%, extra deposit when short",
-     dict(trade=300.0, flat=(2.0, 70.0, 5000.0), cap=100.0, short="add")),
     ("Flat 2% (300-5,000), none at 70%, sell Trend then extra deposit when short",
      dict(trade=300.0, flat=(2.0, 70.0, 5000.0), cap=100.0, short="sell+add")),
-    ("Scaled trades (2.5-3% / 3-1% / 1% / none at 75%, min 150), sell Trend then extra deposit when short",
-     dict(trade=150.0, ladder=True, ladder_start=None, cap=100.0, short="sell+add")),
+] + [  # the rolling cap (Ernest, 2026-12-16): buys in the last 4/6/9 months at most 33/50/67% of the 70% limit
+    (f"Flat 2% (300-5,000), none at 70%, sell Trend then add; rolling cap {m} months, {p}% of the limit",
+     dict(trade=300.0, flat=(2.0, 70.0, 5000.0), cap=100.0, short="sell+add", roll=(days, p * 0.7)))
+    for m, days, p in [(6, 183, 50), (4, 122, 50), (9, 274, 50), (6, 183, 33), (6, 183, 67)]
+] + [
     ("SPY alone, always in", dict(comeback=False, reserve=0.0, sleeves=[("SPY", 1.0, 0.0, 0.06, 0.07)])),
-    ("The three funds always in (QQQ 25%, SPY 45%, DAX 30%)", dict(comeback=False, reserve=0.0,
-                                                                  sleeves=[(n, w, 0.0, c, t) for n, w, _, c, t in SLEEVES])),
 ]
 
 COMMON_ETFS = frozenset("SPY QQQ IWM DIA VTI VOO IVV MDY IJH IJR XLF XLE XLK XLI XLV XLY XLP XLU XLB XLRE XLC EEM EFA FXI EWZ "
@@ -140,11 +139,14 @@ class Account:
     """One variant's books, in USD."""
 
     def __init__(self, name, trade=250.0, trade_short=None, cap=70.0, short="sell", comeback=True, trend=True,
-                 sleeves=None, reserve=RESERVE, trade_pct=None, taper=None, ladder=False, ladder_start=3.5, flat=None):
+                 sleeves=None, reserve=RESERVE, trade_pct=None, taper=None, ladder=False, ladder_start=3.5, flat=None,
+                 roll=None):
         self.name, self.trade, self.trade_short, self.cap, self.short = name, trade, trade_short, cap, short
         self.trade_pct = trade_pct  # a share of the account's value at the last close, at least `trade`
         self.ladder, self.ladder_start = ladder, ladder_start  # Ernest's sizing (ladder_pct)
         self.flat = flat  # (pct, limit): pct of invested amounts + cash a trade; no buy at limit% or more
+        self.roll = roll  # (days, %): the rolling cap, Comeback's buys in the last `days` at most % of invested + cash
+        self.buys = []  # (day, cost) of every Comeback buy
         self.taper = taper  # (share %, floor): the size scaled down linearly as Comeback's share (cost) nears share%
         self.comeback, self.trend, self.reserve = comeback, trend, reserve
         self.sleeves = sleeves or SLEEVES
@@ -478,6 +480,15 @@ class Stl2Combined(QCAlgorithm):
                     tot = a.trend_inv() + a.cb_inv() + a.cash
                     base *= max(a.taper[1], 1 - (100 * a.cb_inv() / tot if tot > 0 else 0.0) / a.taper[0])
                 amount = max(a.trade, base)
+            if a.roll:  # a buy is cut to the rolling cap's room, dropped under `trade`
+                tot = a.trend_inv() + a.cb_inv() + a.cash
+                room = a.roll[1] / 100 * tot - sum(c for b_, c in a.buys if (d - b_).days < a.roll[0])
+                if room < a.trade:
+                    a.st["rolling capped (dropped)"] += 1
+                    continue
+                if room < amount:
+                    amount = room
+                    a.st["rolling capped (cut)"] += 1
             if a.short == "add" and a.trade_short and a.cash < amount:
                 amount = a.trade_short
             if a.cap < 100:
@@ -511,6 +522,7 @@ class Stl2Combined(QCAlgorithm):
             a.cb_spy.append((d, -amount))
             a.st["comeback buys"] += 1
             a.st["comeback bought $"] += amount
+            a.buys.append((d, amount))
         a.st["max open lots"] = max(a.st["max open lots"], len(a.lots))
         a.st["max comeback invested $"] = max(a.st["max comeback invested $"], a.cb_inv())
 
@@ -606,7 +618,8 @@ class Stl2Combined(QCAlgorithm):
                 lines.append(f"Comeback: {a.st['signals']:.0f} signals, {a.st['comeback buys']:.0f} bought "
                              f"(average {a.st['comeback bought $'] / max(1, a.st['comeback buys']):,.0f}), "
                              f"{a.st['comeback delisted']:.0f} delisted, capped {a.st['capped (dropped)']:.0f} dropped / "
-                             f"{a.st['capped (cut)']:.0f} cut, sector capped {a.st['sector capped']:.0f}, "
+                             f"{a.st['capped (cut)']:.0f} cut, rolling capped {a.st['rolling capped (dropped)']:.0f} dropped / "
+                             f"{a.st['rolling capped (cut)']:.0f} cut, sector capped {a.st['sector capped']:.0f}, "
                              f"no cash {a.st['skipped: no cash']:.0f}, sold from Trend for cash {a.st['sold for cash $']:,.0f}, "
                              f"lowest cash {a.st['min cash $']:,.0f}")
                 lines.append(f"Comeback: peak {a.st['max open lots']:.0f} lots, {a.st['max comeback invested $']:,.0f} invested, "

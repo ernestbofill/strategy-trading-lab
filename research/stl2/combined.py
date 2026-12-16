@@ -200,6 +200,7 @@ class Account:
         self.accrued = 0.0
         self.extra = defaultdict(float)  # extra deposits by year (--short add)
         self.share_year = defaultdict(float)  # Comeback's peak share (cost, D23) by year
+        self.buys = []  # (day, cost) of every Comeback buy, for the rolling cap
 
     # money
     def weight(self, n):
@@ -294,6 +295,7 @@ class Account:
                 tot = self.trend_inv() + self.cb_inv() + self.cash
                 if tot > 0 and 100 * self.cb_inv() / tot >= self.a.flat[1]:
                     self.st['capped (dropped)'] += 1
+                    self.st[f'capped {d.year}'] += 1
                     continue
                 amount = max(self.a.trade, self.a.flat[0] / 100 * tot)
                 if len(self.a.flat) > 2: amount = min(amount, self.a.flat[2])
@@ -312,6 +314,18 @@ class Account:
                     sh = 100 * self.cb_inv() / tot if tot > 0 else 0.0
                     base *= max(taper[1], 1 - sh / taper[0])
                 amount = max(self.a.trade, base)
+            roll = getattr(self.a, 'roll', None)  # (days, %): Comeback's buys in the last `days` at most % of invested
+            if roll:  # amounts + cash (the rolling cap, Ernest 2026-12-16); a buy is cut to the room, dropped under `trade`
+                tot = self.trend_inv() + self.cb_inv() + self.cash
+                recent = sum(c for b, c in self.buys if (d - b).days < roll[0])
+                room = roll[1] / 100 * tot - recent
+                if room < self.a.trade:
+                    self.st['rolling capped (dropped)'] += 1
+                    self.st[f'rolling capped {d.year}'] += 1
+                    continue
+                if room < amount:
+                    amount = room
+                    self.st['rolling capped (cut)'] += 1
             if self.a.short == 'add' and getattr(self.a, 'trade_short', None) and self.cash < amount:  # noqa
                 amount = self.a.trade_short  # Cash can't cover the full trade: a smaller one, topped up by an extra deposit.
             if self.a.cap < 100:
@@ -347,6 +361,8 @@ class Account:
             self.cb_flows.append((d, -amount))
             self.cb_spy.append((d, -amount))
             self.st['comeback buys'] += 1
+            self.st[f'buys {d.year}'] += 1
+            self.buys.append((d, amount))
             self.st['comeback bought $'] += amount
         self.st['max open lots'] = max(self.st['max open lots'], len(self.lots))
         self.st['max comeback invested $'] = max(self.st['max comeback invested $'], self.cb_inv())

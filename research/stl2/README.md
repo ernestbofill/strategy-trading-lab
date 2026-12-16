@@ -91,6 +91,20 @@ The flat 2% reaches the 70% limit in 2008–10, 2020 and 2022–24, and skips 1,
 
 With Trend sold first, the flat 2% at 300–5,000 never needed new money, and ended 222k above the three funds always in on the same deposits.
 
+## The rolling cap
+
+Ernest (2026-12-16): the 70% limit fills in the first weeks of a crash (early 2008) and leaves no room for a second wave (2009). Tested: besides the 70% limit, Comeback's buys in any trailing 4, 6 or 9 months at most 33%, 50% or 67% of the limit (23%, 35% or 47% of invested amounts + cash); a buy is cut to the room left, dropped under 300. Trade: the flat 2% at 300 to 5,000, Trend sold first when short. [`rolling_cap.py`](rolling_cap.py), tables in [rolling-cap.md](rolling-cap.md).
+
+**On Yahoo, the rolling cap costs return from every start and buys a smaller fall only from 2006–08 starts.** From 2007: 16.0% now, 15.3% with 6 months at 50%, largest fall −52% → −41%. It does move buys from 2008 to 2009 (39/9 → 27/20), but it also cuts 2020 from 33 buys to 19: that crash was one wave, inside 4 months, and its lots made +198%. From 2010–2020 starts it trails by 1–3 points a year with the same fall. The window (4, 6 or 9 months) changes nothing after 2009; only the share does.
+
+Yahoo flatters 2008: its 2008 lots average +35%, QuantConnect's −12% (the bankruptcies are missing here). Moving money from 2008 to 2009 is worth more on QuantConnect, so the verdict needs the survivorship-free run: `qc_stl2.py`'s `VARIANTS` now hold the current rule and five rolling caps, one run.
+
+## One signal set for local tests
+
+[`qc_signals.py`](qc_signals.py) logs every Comeback v2 signal from 2007 on QuantConnect, with no lot, sector, share or cash filter: per signal the days, ticker, sector, 50-day dollar volume, the lot's multiple of its buy price at 30, 91, 182, 365, 548 and 730 days, its lowest close and its delisting. Only derived values: QuantConnect's terms forbid exporting prices through logs. The log goes in `signals/qc-signals.log` (committed). [`replay.py`](replay.py) replays it with any cap, trade size, start or hold, with Trend from Yahoo, without another QuantConnect run.
+
+Checked on Yahoo's own signals (`replay.py --yahoo`, [replay-yahoo.md](replay-yahoo.md)) against `rolling_cap.py`: the same buys in every variant, IRR within 0.1 point. The largest fall is an estimate (lots interpolated between their marks): 3–5 points smaller than the real one, in the same order across variants.
+
 ## Limits
 
 - **Survivorship:** Yahoo has no prices for 248 of the 905 members since 2006 (Lehman, Bear Stearns, Washington Mutual, SVB and the other delisted names), so Comeback's 2008–09 results are flattered and its falls understated. Its 2008 lots here have a median of +63%, close to the survivorship-free QuantConnect run with the sector cap (`research/comeback/out/qc-survivorship-free.md`, *GFC_2008_COARSE*: +61.8%), but the bankruptcies that run absorbed are missing here.

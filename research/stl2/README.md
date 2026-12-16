@@ -99,6 +99,23 @@ Ernest (2026-12-16): the 70% limit fills in the first weeks of a crash (early 20
 
 Yahoo flatters 2008: its 2008 lots average +35%, QuantConnect's −12% (the bankruptcies are missing here). Moving money from 2008 to 2009 is worth more on QuantConnect, so the verdict needs the survivorship-free run: `qc_stl2.py`'s `VARIANTS` now hold the current rule, the nine rolling caps and the 6 months / 50% without the 70% limit, one line each.
 
+**Sixth run** (Ernest, 2026-12-16, QuantConnect, same data, before the compact log): the flat 2% at 300 to 5,000, none at 70%, Trend sold first, with and without a rolling cap. 1,754 signals in every variant.
+
+| Variant | IRR | Value | Largest fall | 2008 | Buys | Dropped at 70% / by rolling cap | Comeback IRR (SPY same days) | Lots 2008 / 2009 / 2020 (count, average) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Now: no rolling cap | 16.2% | 961,691 | −60.0% | −45.8% | 189 | 1,034 / 0 | 22.6% (17.9%) | 44 −30% / 15 +63% / 33 +193% |
+| 6 months, 50% | 16.1% | 957,321 | −53.7% | −39.1% | 174 | 167 / 914 | 24.6% (18.8%) | 37 −9% / 20 +77% / 23 +172% |
+| **6 months, 33%** | **16.1%** | 951,026 | **−44.0%** | **−29.9%** | 139 | 0 / 1,130 | 25.7% (18.7%) | 23 −32% / 25 +74% / 17 +174% |
+| 6 months, 67% | 15.8% | 917,012 | −57.3% | −43.1% | 188 | 659 / 387 | 22.4% (18.3%) | 44 −19% / 14 +74% / 32 +164% |
+| 4 months, 50% | 15.3% | 866,694 | −58.5% | −44.9% | 174 | 654 / 417 | 21.0% (18.3%) | 44 −19% / 13 +56% / 23 +172% |
+| 9 months, 50% | 15.7% | 913,532 | −44.7% | −29.1% | 161 | 3 / 1,181 | 24.2% (19.1%) | 31 −8% / 24 +70% / 21 +195% |
+| SPY alone | 13.5% | 691,977 | −55.2% | −36.9% | | | | |
+
+- **Survivorship-free, the rolling cap costs almost nothing and cuts the fall:** 6 months at 33% (23% of invested amounts + cash) makes 16.1% against 16.2%, with a largest fall of −44% against −60% (SPY −55%) and 2008 at −30% against −46%. It buys 23 lots in 2008 and 25 in 2009, against 44 and 15.
+- 6 months at 50% (Ernest's proposal) keeps the same return with a −54% fall. 9 months at 50% falls −45% for 0.5 points less.
+- The results are not smooth in the window (4 months at 50% is worse than 6 or 9): which signals a cap lets through decides a lot, so read the neighbourhood, not one cell.
+- On Yahoo (above) the same cap looked costly, because Yahoo's 2008 lots lack the bankruptcies.
+
 ## Why no QuantConnect signal set to replay locally
 
 A run that logs every uncapped signal, for replaying caps locally, was tried (2026-12-16) and dropped: QuantConnect's terms forbid exporting dataset information through logs or the Object Store (downloads are Institution tier only, and never raw prices), and a free account logs 10KB a backtest and 10KB a day, about 40 signals. So variants are replayed inside QuantConnect: `qc_stl2.py` keeps books for every variant in one run and, with `COMPACT` (default), logs one line per variant, so 13 variants fit in about 5KB.

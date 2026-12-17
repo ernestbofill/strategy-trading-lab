@@ -21,7 +21,7 @@ A signal is read on a day's adjusted close and its trade is made at the next tra
 - `max_sector_pct`: `30%` (with a `3`-lot minimum allowance per sector) Maximum share of open lots in a single sector at buy time: skip a buy if its sector already holds `≥ max(3, floor(30% × (open_lots + 1)))` open lots (same-day candidates ranked by highest 50-day average dollar volume; existing open lots are never force-sold)
 - `exit_months`: `24` months (`730` calendar days) How long to hold each buy before selling at the next trading day's open (close contenders: `18` or `12` months)
 - `per_trade`: `200` Reference unit in backtests (results scale linearly; **size down** on a 500-stock pool to handle 60–180+ concurrent crisis lots — see *Budget & crash concurrency* below)
-- `trade_pct`: `2%` STL2's trade size (Ernest, 2026-12-15): a share of the book value (invested amounts at cost + cash), replacing `per_trade` (STL `research/stl2/`, PRs 332–333)
+- `trade_pct`: `3%` STL2's trade size (Ernest, 2026-12-17, raised from 2%: most years have no or few buys, and the user lowers it manually as the account grows past comfort): a share of the book value (invested amounts at cost + cash), replacing `per_trade` (STL `research/stl2/`, PRs 332–335)
 - `min_trade`: `300` USD The smallest buy: a smaller `trade_pct` amount is raised to it
 - `max_trade`: `5,000` USD The largest buy: a larger `trade_pct` amount is cut to it
 - `share_alerts`: `30%`, `50%`, `70%` A notification when Comeback's share of the book value first reaches each level (Ernest, 2026-12-16; **no cap** on the share, and a *Pause buys* switch)

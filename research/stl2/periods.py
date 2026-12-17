@@ -6,7 +6,7 @@ with its deposits, so the early crash trades weigh little against later ones; fr
 Each period is a fresh account (combined.py's defaults: 5,000 on the first day, 600 a month, a 1,000 reserve, cash at
 3%) from 1 January, run 4 years (the last to the last price), with Trend on SPY 45% / the DAX 30% / QQQ 25%. At the end
 the account is valued as held: open Comeback lots at that close. Comeback has no cap and fills every signal that passes
-the sector cap: 2% of invested amounts + cash a trade, at least 300 and at most 1,000, with an extra deposit for what
+the sector cap: 3% of invested amounts + cash a trade (--pct to change), at least 300 and at most 1,000, with an extra deposit for what
 the cash can't cover (Ernest's ask), and as STL2's decided test (2026-12-16) with Trend sold first. Before tax, plus the
 main run after Spanish tax sold at the end (taxes.py). Yahoo prices from the committed dataset (research/yahoo-dataset):
 no prices for members delisted since, so 2008-09 is flattered (README, *Limits*).
@@ -16,17 +16,18 @@ import combined as cb
 import stl_data as sd
 import taxes
 
-LENGTH, STEP, COUNT = 4, 2, 9
+LENGTH, STEP, COUNT, PCT = 4, 2, 9, 3.0
 
 
-def variants(start):
+def variants(start, trade_pct=PCT):
+    p_str = f'{trade_pct:g}%'
     A = lambda **k: argparse.Namespace(**{**dict(start=start, initial=5000.0, monthly=600.0, reserve=1000.0, rate=3.0,
-                                                trade=300.0, flat=(2.0, float('inf'), 1000.0), cap=100.0, short='add',
+                                                trade=300.0, flat=(trade_pct, float('inf'), 1000.0), cap=100.0, short='add',
                                                 trend=True, comeback=True, tax=False), **k})
-    return [('2% (300-1,000), extra deposit when short', A()),
-            ('2% (300-1,000), Trend sold first, then an extra deposit', A(short='sell+add')),
+    return [(f'{p_str} (300-1,000), extra deposit when short', A()),
+            (f'{p_str} (300-1,000), Trend sold first, then an extra deposit', A(short='sell+add')),
             ('Trend alone', A(comeback=False)),
-            ('2% (300-1,000), extra deposit, after tax sold', A(tax=True))]
+            (f'{p_str} (300-1,000), extra deposit, after tax sold', A(tax=True))]
 
 
 def build_periods(last, length, step, count=None, start_year=None):
@@ -53,6 +54,7 @@ def main():
     ap.add_argument('--step', type=int, default=STEP)
     ap.add_argument('--count', type=int, default=None)
     ap.add_argument('--start-year', type=int, default=None)
+    ap.add_argument('--pct', type=float, default=PCT)
     ap.add_argument('--out', default='periods')
     a = ap.parse_args()
     spy_bars, _ = sd.chart('SPY')
@@ -63,7 +65,7 @@ def main():
     results, flat = [], []
     for p in ps:
         rows = []
-        for name, args in variants(p['start']):
+        for name, args in variants(p['start'], a.pct):
             acc = cb.Account(mk, args).run(end=p['end'])
             r = taxes.row(name, acc, mk)
             r['by_year'] = {y: (int(acc.st.get(f'buys {y}', 0)), acc.extra.get(y, 0.0)) for y in range(p['start'].year, p['end'].year + 1)}
@@ -73,14 +75,14 @@ def main():
             s_irr = r['spy_sold'] if args.tax else r['spy_irr']
             print(f"{p['label']} {name}: {r_irr:.1%} (SPY {s_irr:.1%}), extra {r.get('extra deposits $', 0):,.0f}", flush=True)
         results.append((p, rows))
-    (cb.HERE / f'{a.out}.md').write_text(report(results, last, a.length, a.step), encoding='utf-8')
+    (cb.HERE / f'{a.out}.md').write_text(report(results, last, a.length, a.step, a.pct), encoding='utf-8')
     keys = list(dict.fromkeys(k for r in flat for k in r))
     sd.write_csv(cb.HERE / f'{a.out}.csv', flat, keys)
 
 
-def report(results, last, length=LENGTH, step=STEP):
+def report(results, last, length=LENGTH, step=STEP, trade_pct=PCT):
     pct, money = cb.pct, cb.money
-    names = [n for n, _ in variants(results[0][0]['start'])]
+    names = [n for n, _ in variants(results[0][0]['start'], trade_pct)]
     main_, sell, trend, taxed = range(4)
     lines = [f'# STL2 in {length}-year periods every {step} years', '',
              f'Made by `research/stl2/periods.py` (Yahoo prices to {last}, the committed dataset). Each period is a fresh '

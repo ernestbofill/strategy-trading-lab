@@ -178,6 +178,26 @@ Ernest (2026-12-17): over 20 years the growing account dwarfs the early Comeback
 - **Selling Trend first changes nothing:** `short='add'` and `short='sell+add'` produced identical numbers across all 9 periods (`sold from Trend = 0`). Whenever Comeback triggers (SPY −15% in 90d), Trend has already sold SPY and the DAX into cash.
 - **Extra deposits cluster in 2008–09:** `$63,526` in 2007–10 and `$51,355` in 2009–12 (which starts with an empty book, so 2009 fills 115 buys instead of 46 when 2008 lots are still open). Both periods still carry Yahoo's GFC survivorship bias (see QuantConnect's seventh run above for the survivorship-free 2008–09 bill).
 
+### 5-year periods from 2011 every 2 years (3-year overlap)
+
+Ernest (2026-12-17): `python3 research/stl2/periods.py --length 5 --step 2 --start-year 2011 --out periods-5y` ([periods-5y.md](periods-5y.md)). Same rules, post-GFC starts only (`2011–15` to `2021–25`, plus partial `2023–27` to `2026-12-17`).
+
+| Period | Combined IRR (SPY) | Extra deposits | Largest fall (SPY) | Trend alone (SPY) | Combined after tax, sold (SPY sold) | Buys |
+| --- | --- | --- | --- | --- | --- | --- |
+| 2011–15 | 10.4% (12.2%) | 0 | −14.7% (−18.6%) | 9.8% (12.2%) | 8.6% (10.0%) | 4 |
+| 2013–17 | 12.7% (14.3%) | 0 | −11.3% (−13.0%) | 12.7% (14.3%) | 10.4% (11.8%) | 0 |
+| 2015–19 | 11.5% (13.5%) | 0 | −10.7% (−19.3%) | 11.3% (13.5%) | 9.4% (11.1%) | 3 |
+| 2017–21 | 28.8% (20.2%) | 0 | −24.0% (−33.7%) | 16.2% (20.2%) | 24.2% (16.8%) | 38 |
+| 2019–23 | 23.3% (13.5%) | 1,035 | −25.0% (−33.7%) | 10.9% (13.4%) | 19.4% (11.1%) | 52 |
+| 2021–25 | 15.9% (16.2%) | 0 | −17.8% (−24.5%) | 15.3% (16.2%) | 13.1% (13.4%) | 19 |
+| 2023–27 (to 12-17) | 15.2% (15.2%) | 0 | −13.2% (−18.8%) | 10.4% (15.2%) | 12.6% (12.5%) | 10 |
+| **Mean (all 7)** | **16.8% (15.0%)** | | **−25.0% worst** | **12.4% (15.0%)** | **14.0% (12.4%)** | |
+| **Mean (6 complete, 2011–25)** | **17.1% (15.0%)** | | **−25.0% worst** | **12.7% (15.0%)** | **14.2% (12.4%)** | |
+
+- **Ahead of SPY on average with smaller falls in every single period:** **+1.8 pts/yr** across all 7 (**+2.1 pts/yr** across the 6 complete 5-year periods) before tax, **+1.5 pts/yr** (**+1.8 pts/yr** complete) after Spanish tax sold; worst fall **−25.0% vs −33.7%**, worst 5-year period **10.4%** (**8.6%** after tax).
+- **The edge is crash-driven:** Trend alone trailed SPY in all 7 periods (**−2.7 pts/yr**). In quiet bull windows (`2011–15`, `2013–17`, `2015–19`, 0–4 buys) the combined plan trails SPY by 1.6–2.0 pts; in windows that catch 2020 (`2017–21`, `2019–23`) Comeback jumps +8.6 and +9.8 pts ahead of SPY; in `2021–25` and `2023–27` it closes Trend's gap to within 0.3 pts / ties SPY.
+- **Minimal extra cash:** 0 in 6 of 7 periods, and only 1,035 in `2019–23` (645 in 2020 + 389 in 2023; 645 if Trend is sold first, since Trend sells 389 in 2023). Under Spanish tax (`short='add'`), `2019–23` adds 3,707 more in July 2023 to pay tax on the 2022 Comeback realizations.
+
 ## Why no QuantConnect signal set to replay locally
 
 A run that logs every uncapped signal, for replaying caps locally, was tried (2026-12-16) and dropped: QuantConnect's terms forbid exporting dataset information through logs or the Object Store (downloads are Institution tier only, and never raw prices), and a free account logs 10KB a backtest and 10KB a day, about 40 signals. So variants are replayed inside QuantConnect: `qc_stl2.py` keeps books for every variant in one run and, with `COMPACT` (default), logs one line per variant, so 13 variants fit in about 5KB.

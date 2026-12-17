@@ -29,10 +29,35 @@ def variants(start):
             ('2% (300-1,000), extra deposit, after tax sold', A(tax=True))]
 
 
+def build_periods(last, length, step, count=None, start_year=None):
+    """Build `length`-year periods starting every `step` years: from `start_year` up to `last` (including a trailing
+    partial period of at least `length - 1` years), or `count` periods ending at `last` via `stl_data.periods`."""
+    if start_year is None:
+        return sd.periods(today=last, length=length, step=step, count=count)
+    out, y = [], start_year
+    while True:
+        start = sd.D(y, 1, 1)
+        end = sd.D(y + length - 1, 12, 31)
+        if start > last or (end > last and (last - start).days < (length - 1) * 365 - 30):
+            break
+        out.append(dict(label=f'{y}–{end.year % 100:02d}', start=start, end=min(end, last), partial=end > last))
+        y += step
+        if count and len(out) >= count:
+            break
+    return out
+
+
 def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--length', type=int, default=LENGTH)
+    ap.add_argument('--step', type=int, default=STEP)
+    ap.add_argument('--count', type=int, default=None)
+    ap.add_argument('--start-year', type=int, default=None)
+    ap.add_argument('--out', default='periods')
+    a = ap.parse_args()
     spy_bars, _ = sd.chart('SPY')
     last = spy_bars[-1]['date']
-    ps = sd.periods(today=last, length=LENGTH, step=STEP, count=COUNT)
+    ps = build_periods(last, a.length, a.step, a.count or (COUNT if a.start_year is None else None), a.start_year)
     mk = cb.Market(ps[0]['start'])
     print(f'{len(mk.stocks)} stocks with prices, {sum(len(v) for v in mk.signals.values())} signals, prices to {last}', flush=True)
     results, flat = [], []
@@ -48,16 +73,16 @@ def main():
             s_irr = r['spy_sold'] if args.tax else r['spy_irr']
             print(f"{p['label']} {name}: {r_irr:.1%} (SPY {s_irr:.1%}), extra {r.get('extra deposits $', 0):,.0f}", flush=True)
         results.append((p, rows))
-    (cb.HERE / 'periods.md').write_text(report(results, last), encoding='utf-8')
+    (cb.HERE / f'{a.out}.md').write_text(report(results, last, a.length, a.step), encoding='utf-8')
     keys = list(dict.fromkeys(k for r in flat for k in r))
-    sd.write_csv(cb.HERE / 'periods.csv', flat, keys)
+    sd.write_csv(cb.HERE / f'{a.out}.csv', flat, keys)
 
 
-def report(results, last):
+def report(results, last, length=LENGTH, step=STEP):
     pct, money = cb.pct, cb.money
     names = [n for n, _ in variants(results[0][0]['start'])]
     main_, sell, trend, taxed = range(4)
-    lines = ['# STL2 in 4-year periods every 2 years', '',
+    lines = [f'# STL2 in {length}-year periods every {step} years', '',
              f'Made by `research/stl2/periods.py` (Yahoo prices to {last}, the committed dataset). Each period is a fresh '
              'account from 1 January: 5,000, then 600 a month. The rules are in the script\'s docstring. In USD, before tax '
              'unless noted. *SPY* is every deposit of that run (extra ones too) bought into SPY that day.', '',

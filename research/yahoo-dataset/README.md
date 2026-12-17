@@ -1,0 +1,32 @@
+# Committed Yahoo dataset
+
+Daily prices and Yahoo sectors for every point-in-time S&P 500 member since 2006 plus the STL2 funds (`SPY`, `QQQ`, `^GDAXI`, `EURUSD=X`), from `2003-01-01` to `2026-12-17`. Committed so research scripts and new sessions run offline without re-downloading ~1,500 Yahoo requests.
+
+`research/stl_data.py`'s `chart()` and `search()` read this folder first (for `since >= 2003-01-01`).
+
+## How it is built and filtered
+
+Built by `python3 research/stl2/fetch.py --refresh` from `backend/src/StrategyTradingLab.Api/Backtest/Data/`:
+
+1. **Point-in-time membership (`sp500-membership.csv` + `symbol-map.csv`):** uses historical S&P 500 membership rather than today's constituents, so fallen angels that stayed listed or OTC on Yahoo (such as `FMCC`, `FNMA`, `MTG`, `DDS`, `MTW`, `UIS`) are included and renamed companies (`FB` → `META`, `ANTM` → `ELV`, `BK` → `BNY`, etc.) map to their current ticker.
+2. **Reused-ticker filtering (Wikipedia + overlap checks):**
+   - `symbol-map.csv` excludes known reused tickers (`S`, `BBBY`, `SHLD`, etc.).
+   - Any symbol whose Yahoo bars do not overlap its post-2006 S&P 500 membership span is excluded (`status=no_overlap`), catching later ETFs and IPOs that reused old tickers.
+   - Symbols without a `symbol-map.csv` row are checked against Wikipedia's company name (`wikipedia-current.csv` / `wikipedia-changes.csv` via `stl_data.names_match`), excluding overlapping collisions (`KG`, `SII`; `status=name_differs:...`).
+   - Known pre-Wikipedia overlapping collision (`CCU`: Clear Channel vs. Compañía Cervecerías Unidas) is excluded (`status=reused_pre_wiki:...`).
+   - Recently delisted tickers where Yahoo dropped history to fewer than 30 bars are excluded (`status=too_short`).
+
+**Remaining survivorship bias:** Yahoo keeps no history for ~247 delisted/bankrupt/acquired former members (Lehman, Bear Stearns, Washington Mutual, SVB, First Republic, etc.). Those stay in `symbols.csv` with `bars=0` and `status=no_prices` so `chart()` returns `[]` immediately without hitting the network. For survivorship-free verification, use QuantConnect (`research/stl2/qc_stl2.py`).
+
+## Files
+
+- `symbols.csv`: all 909 resolved symbols (`symbol,name,first,last,bars,sector,industry,status`): 622 `ok` (618 stocks + 4 funds), 247 `no_prices`, 29 `no_overlap`, 8 `too_short`, 2 `name_differs` (`KG`, `SII`), 1 `reused_pre_wiki` (`CCU`).
+- `prices/<SYMBOL>.csv.gz`: 622 gzipped CSVs (`date,open,close,adj,volume`, 6 significant digits, `mtime=0`, ~48 MB total). `adj` is split- and dividend-adjusted close; `open` is adjusted by the same factor (`adj / close`); `close` is split-adjusted close. Intraday `high` and `low` are omitted to save ~20 MB (no research script uses them); `stl_data.chart()` fills them as `max`/`min(open, adj)` for schema compatibility.
+
+## Refreshing
+
+Delete `research/data/yahoo/` (to pull newer bars from Yahoo) and run:
+
+```bash
+python3 research/stl2/fetch.py --refresh
+```

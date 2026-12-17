@@ -1,8 +1,10 @@
 """Download the prices and sectors the STL2 combined test needs: every S&P 500 member from 2006 on (point in time, the
-backend's membership), SPY, QQQ, the DAX and EUR/USD. Cached under research/data/yahoo, like the other studies.
+backend's membership), SPY, QQQ, the DAX and EUR/USD. Cached under research/data/yahoo, like the other studies, and
+written to the committed dataset research/yahoo-dataset (README there), which the studies read first.
 
-    python research/stl2/fetch.py
+    python research/stl2/fetch.py --refresh   # only to download again: the committed dataset already holds it all
 """
+import argparse
 import sys
 from pathlib import Path
 
@@ -11,11 +13,15 @@ import stl_data as sd  # noqa: E402
 
 FUNDS = ['SPY', 'QQQ', '^GDAXI', 'EURUSD=X']
 FROM = sd.D(2006, 1, 1)
+# Tickers whose Yahoo listing is valid despite Wikipedia's wording (BK->BNY is in symbol-map; AVB became VMRK in 2026).
+VOUCHED = {'BNY', 'VMRK'}
+# Reused tickers removed before Wikipedia's changes table whose Yahoo history belongs to another company (dotcom_2000_test.py).
+REUSED_NO_WIKI = {'CCU': 'reused_pre_wiki:Clear Channel vs Compania Cervecerias Unidas'}
 
 
-def members():
+def members(m=None):
     """{yahoo symbol: [(ticker, start, end)]} for every member at any time from FROM (end None = still in)."""
-    m = sd.Membership()
+    m = m or sd.Membership()
     out = {}
     for t, s, e in m.intervals:
         if e is not None and e <= FROM:
@@ -26,19 +32,62 @@ def members():
     return out
 
 
+def check_symbol(m, sym, spans, bars, yname):
+    """Returns None if `sym`'s Yahoo bars are a valid S&P 500 history over `spans`, else an exclusion reason string."""
+    if not bars:
+        return 'no_prices'
+    if sym in REUSED_NO_WIKI:
+        return REUSED_NO_WIKI[sym]
+    first, last = bars[0]['date'], bars[-1]['date']
+    overlaps = [sp for sp in spans if (sp[2] is None or first < sp[2]) and last >= max(sp[1], FROM)]
+    if not overlaps:
+        return 'no_overlap'
+    if sym not in VOUCHED:
+        for t, s, _ in overlaps:
+            d = max(s, FROM)
+            _, note = m.resolve(t, d)
+            wn = m.wikipedia_name(t, d)
+            if note is None and wn and yname and not sd.names_match(wn, yname):
+                return f'name_differs:{wn} != {yname}'
+    if len(bars) < 30:
+        return 'too_short'
+    return None
+
+
 def main():
-    mem = members()
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--refresh', action='store_true', help='ask Yahoo (through research/data/yahoo) instead of the committed '
+                    'dataset, then write the dataset again; delete research/data/yahoo first for prices to today')
+    a = ap.parse_args()
+    if not a.refresh and sd.dataset_index():
+        print(f'The committed dataset (research/yahoo-dataset) holds {len(sd.dataset_index())} symbols: nothing to download. '
+              'Use --refresh to download again.')
+        return
+    sd.USE_DATASET = False
+    m = sd.Membership()
+    mem = members(m)
     syms = FUNDS + sorted(mem)
-    missing = []
+    exclude, missing = {}, []
     for n, s in enumerate(syms, 1):
-        bars, _ = sd.chart(s)
-        if not bars:
-            missing.append(s)
-        elif s not in FUNDS:
-            sd.search(s)
-        if n % 50 == 0:
-            print(f'{n}/{len(syms)}, {len(missing)} without prices', flush=True)
-    print(f'Done: {len(syms)} symbols, {len(missing)} without prices on Yahoo (delisted): {" ".join(missing)}')
+        bars, yname = sd.chart(s)
+        if s in FUNDS:
+            if not bars:
+                exclude[s] = 'no_prices'
+                missing.append(s)
+        else:
+            reason = check_symbol(m, s, mem[s], bars, yname)
+            if reason:
+                exclude[s] = reason
+                if reason == 'no_prices':
+                    missing.append(s)
+            else:
+                sd.search(s)
+        if n % 100 == 0:
+            print(f'{n}/{len(syms)}, {len(missing)} without prices, {len(exclude) - len(missing)} filtered', flush=True)
+    kept = len(syms) - len(exclude)
+    print(f'Done: {kept}/{len(syms)} kept, {len(missing)} without prices on Yahoo, {len(exclude) - len(missing)} filtered')
+    sd.write_dataset(syms, set(syms) - set(FUNDS) - set(exclude), exclude=exclude)
+    print('Wrote research/yahoo-dataset.')
 
 
 if __name__ == '__main__':

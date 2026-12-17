@@ -12,7 +12,7 @@ Strategy studies outside the app, one folder per study: its scripts, spec, verdi
 | Index trend with a *Bear markets* switch (Trend + Bear) | [trend-bear/](trend-bear/README.md) | [trend-bear.spec.md](trend-bear/trend-bear.spec.md); STL2's [trend.spec.md](trend-bear/trend.spec.md) | [trend-bear-conclusion.md](trend-bear/trend-bear-conclusion.md), [report](trend-bear/trend-bear-report.md) | Open: a guard for long bear markets (`ROADMAP.md`) |
 | Leaders | [leaders/](leaders/README.md) | [leaders.spec.md](leaders/leaders.spec.md) | The spec, *Results* | Research only (#327) |
 | One budget (dip, comeback, bear) and the leaders list | [combined/](combined/README.md) | Plan: [STL2.md](STL2.md) | [out/conclusions.md](out/conclusions.md) | Plan for STL2 |
-| STL2's money model: Trend and Comeback v2 on one budget, the 70% cap | [stl2/](stl2/README.md) | stl2's `docs/stl2-plan.md` | The README, *What it says* | No cap: alerts at 30/50/70% and a pause (Ernest, 2026-12-16); QuantConnect run of the uncapped 2% (300-1,000) open |
+| STL2's money model: Trend and Comeback v2 on one budget, the 70% cap | [stl2/](stl2/README.md) | stl2's `docs/stl2-plan.md` | The README, *What it says* | No cap, 3% a trade (min 300), alerts at 30/50/70% and 25% in 6m, plus a pause switch (Ernest, 2026-12-16–17) |
 
 Outputs: the shared tools and the scripts of `combined/`, `leaders/`, `bear/bear_sell.py`, `comeback/nasdaq_draws.py` and `trend-bear/trend_*.py` write to `out/`. `comeback/` (v2) and `trend-bear/`'s first study (`study.py`, `periods.py`) keep their results in their folder.
 
@@ -58,8 +58,9 @@ Dollars, not euros: the tool runs with no exchange rate.
 
 ## Data
 
-- `data/` holds the list drafts (`draft-6y*`, `draft-8y*` and `draft-18m*.json` are committed; `draft.json` and `nasdaq_draws.py`'s are not) and the downloads, which are not either: `data/yahoo/` caches Yahoo's answers (chart and search, one file per symbol), so only the first run downloads (about 1,400 requests, roughly 30 minutes); delete a file to fetch it again.
-- `data/prices/SYMBOL.csv` is the dataset: every member drawable at a period's start, and SPY (`date,open,high,low,close,adj,volume`; `adj` is adjusted for splits and dividends, `open`, `high` and `low` by the same factor, `close` for splits only). The backtest reads `adj` as the close, as the app does.
+- `yahoo-dataset/` holds the committed Yahoo daily prices and sectors (`prices/<SYMBOL>.csv.gz` and `symbols.csv`) for every S&P 500 member since 2006 (point in time, filtered by membership overlap and Wikipedia name matching) plus `SPY`, `QQQ`, `^GDAXI` and `EURUSD=X`, from 2003-01-01 ([yahoo-dataset/README.md](yahoo-dataset/README.md)). `stl_data.py`'s `chart()` and `search()` read it first, so new sessions run without downloading from Yahoo. Refresh with `python3 research/stl2/fetch.py --refresh`.
+- `data/` holds the list drafts (`draft-6y*`, `draft-8y*` and `draft-18m*.json` are committed; `draft.json` and `nasdaq_draws.py`'s are not) and any extra downloads not in `yahoo-dataset/`, which are not committed: `data/yahoo/` caches raw Yahoo answers (chart and search, one file per symbol).
+- `data/prices/SYMBOL.csv` is the dataset written by `leaders_draft.py` for the .NET backtest: every member drawable at a period's start, and SPY (`date,open,high,low,close,adj,volume`; `adj` is adjusted for splits and dividends, `open`, `high` and `low` by the same factor, `close` for splits only). The backtest reads `adj` as the close, as the app does.
 - **Membership:** read from `backend/src/StrategyTradingLab.Api/Backtest/Data/`. `industries.csv` gives the industry of a member Yahoo's search no longer lists (the symbols of the backend's `sectors.csv`).
 - **Periods:** 20 years in 4-year periods back from the last price (the app uses 16; 2007–10 adds the financial crisis). Prices from 2005.
 

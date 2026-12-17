@@ -26,6 +26,7 @@ A signal is read on a day's adjusted close and its trade is made at the next tra
 - `max_trade`: `5,000` USD The largest buy: a larger `trade_pct` amount is cut to it
 - `share_alerts`: `30%`, `50%`, `70%` A notification when Comeback's share of the book value first reaches each level (Ernest, 2026-12-16; **no cap** on the share, and a *Pause buys* switch)
 - `share_colours`: `60%` (alert), `75%` (warning) Where the share shown on the strategy page and the dashboard turns colour
+- `spend_alert`: `25%` in `6` months A notification when Comeback's buys (at cost) in the last 6 months pass this share of the book value (Ernest, 2026-12-17)
 
 ## Stocks
 

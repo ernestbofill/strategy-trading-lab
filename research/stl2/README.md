@@ -91,6 +91,73 @@ The flat 2% reaches the 70% limit in 2008–10, 2020 and 2022–24, and skips 1,
 
 With Trend sold first, the flat 2% at 300–5,000 never needed new money, and ended 222k above the three funds always in on the same deposits.
 
+## The rolling cap
+
+Ernest (2026-12-16): the 70% limit fills in the first weeks of a crash (early 2008) and leaves no room for a second wave (2009). Tested: besides the 70% limit, Comeback's buys in any trailing 4, 6 or 9 months at most 33%, 50% or 67% of the limit (23%, 35% or 47% of invested amounts + cash); a buy is cut to the room left, dropped under 300. Trade: the flat 2% at 300 to 5,000, Trend sold first when short. [`rolling_cap.py`](rolling_cap.py), tables in [rolling-cap.md](rolling-cap.md).
+
+**On Yahoo, the rolling cap costs return from every start and buys a smaller fall only from 2006–08 starts.** From 2007: 16.0% now, 15.3% with 6 months at 50%, largest fall −52% → −41%. It does move buys from 2008 to 2009 (39/9 → 27/20), but it also cuts 2020 from 33 buys to 19: that crash was one wave, inside 4 months, and its lots made +198%. From 2010–2020 starts it trails by 1–3 points a year with the same fall. The window (4, 6 or 9 months) changes nothing after 2009; only the share does.
+
+Yahoo flatters 2008: its 2008 lots average +35%, QuantConnect's −12% (the bankruptcies are missing here). Moving money from 2008 to 2009 is worth more on QuantConnect, so the verdict needs the survivorship-free run: `qc_stl2.py`'s `VARIANTS` now hold the current rule, the nine rolling caps and the 6 months / 50% without the 70% limit, one line each.
+
+**Sixth run** (Ernest, 2026-12-16, QuantConnect, same data, before the compact log): the flat 2% at 300 to 5,000, none at 70%, Trend sold first, with and without a rolling cap. 1,754 signals in every variant.
+
+| Variant | IRR | Value | Largest fall | 2008 | Buys | Dropped at 70% / by rolling cap | Comeback IRR (SPY same days) | Lots 2008 / 2009 / 2020 (count, average) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Now: no rolling cap | 16.2% | 961,691 | −60.0% | −45.8% | 189 | 1,034 / 0 | 22.6% (17.9%) | 44 −30% / 15 +63% / 33 +193% |
+| 6 months, 50% | 16.1% | 957,321 | −53.7% | −39.1% | 174 | 167 / 914 | 24.6% (18.8%) | 37 −9% / 20 +77% / 23 +172% |
+| **6 months, 33%** | **16.1%** | 951,026 | **−44.0%** | **−29.9%** | 139 | 0 / 1,130 | 25.7% (18.7%) | 23 −32% / 25 +74% / 17 +174% |
+| 6 months, 67% | 15.8% | 917,012 | −57.3% | −43.1% | 188 | 659 / 387 | 22.4% (18.3%) | 44 −19% / 14 +74% / 32 +164% |
+| 4 months, 50% | 15.3% | 866,694 | −58.5% | −44.9% | 174 | 654 / 417 | 21.0% (18.3%) | 44 −19% / 13 +56% / 23 +172% |
+| 9 months, 50% | 15.7% | 913,532 | −44.7% | −29.1% | 161 | 3 / 1,181 | 24.2% (19.1%) | 31 −8% / 24 +70% / 21 +195% |
+| SPY alone | 13.5% | 691,977 | −55.2% | −36.9% | | | | |
+
+- **Survivorship-free, the rolling cap costs almost nothing and cuts the fall:** 6 months at 33% (23% of invested amounts + cash) makes 16.1% against 16.2%, with a largest fall of −44% against −60% (SPY −55%) and 2008 at −30% against −46%. It buys 23 lots in 2008 and 25 in 2009, against 44 and 15.
+- 6 months at 50% (Ernest's proposal) keeps the same return with a −54% fall. 9 months at 50% falls −45% for 0.5 points less.
+- The results are not smooth in the window (4 months at 50% is worse than 6 or 9): which signals a cap lets through decides a lot, so read the neighbourhood, not one cell.
+- On Yahoo (above) the same cap looked costly, because Yahoo's 2008 lots lack the bankruptcies.
+
+**Decision** (Ernest, 2026-12-16): no cap, rolling or fixed. The user gets an alert when Comeback reaches 30%, 50% and 70% of the book value, and can pause Comeback's buy signals: pacing and risk are the user's call. Test for it: no cap, 2% a trade at 300 to 1,000, Trend sold first, then an extra deposit.
+
+On Yahoo (in `rolling-cap.md`): from 2007, **15.9% against 16.0% with the 70% limit** (300 to 5,000: 17.7%), largest fall −55% (−52%), 190 buys against 108, peak 129 lots and 82,240 invested, Comeback's share 91% in 2008 and 96% in 2009, and **63,526 of extra deposits** (20,597 in 2008, 42,930 in 2009): Trend had already sold SPY and the DAX, so only 399 came from Trend. From 2010: 14.5% against 16.5% (the 1,000 maximum limits the 2020 lots), no extra deposit, share at most 37%. The QuantConnect run (`qc_stl2.py`'s `VARIANTS`) holds both maxima, the 70% limit and Trend alone.
+
+*Fixed 2026-12-16:* `combined.py` counted extra deposits as gains in the time-weighted figures (largest fall, years), so the falls of the runs above with extra deposits were too small; IRR and value were right. `qc_stl2.py` was not affected.
+
+## After Spanish tax
+
+Ernest (2026-12-16): [`taxes.py`](taxes.py), tables in [taxes.md](taxes.md). Each year's realized gains (Trend sales on average cost, Comeback lots on cost) and interest, net of losses carried 4 years, taxed at Spain's savings scale (19% to 6,000, 21% to 50,000, 23% to 200,000, 27% to 300,000, 30% above; the 2025 scale for every year, USD as EUR), paid each July from cash (short: Trend sold, then an extra deposit). *Held*: the account kept at the end; *sold*: after the tax on every unrealized gain. SPY with the same deposits is never sold, so it is taxed only at the end. Dividends sit untaxed in the adjusted prices.
+
+On Yahoo, IRR held / sold:
+
+| Start | No cap, 2% (300–5,000) | No cap, 300–1,000 | 70% cap | Trend alone | SPY, same deposits |
+| --- | --- | --- | --- | --- | --- |
+| 2007 | 16.3% / 15.0% | 14.7% / 13.3% | 14.7% / 13.7% | 11.7% / 10.5% | 14.1% / 12.1% |
+| 2010 | 15.6% / 14.5% | 13.6% / 12.5% | 15.3% / 14.2% | 11.6% / 10.3% | 13.5% / 11.5% |
+| 2015 | 16.9% / 15.7% | 15.8% / 14.7% | 16.5% / 15.3% | 10.7% / 9.5% | 13.4% / 11.3% |
+| 2020 | 17.6% / 16.2% | 16.8% / 15.4% | 16.1% / 14.5% | 9.8% / 8.6% | 14.1% / 11.7% |
+
+- **Tax costs the plan 1.2–1.7 points a year held** (from 2007: 17.7% before tax, 16.3% held, 15.0% sold) **and still leaves it 2.9–4.5 points a year ahead of SPY sold.** Comeback's lots are taxed every 24 months, and Trend's sales in each downtrend realize gains; SPY's tax waits until the end.
+- Trend alone falls behind SPY after tax (10.5% against 12.1% sold, from 2007): its yearly sales realize gains that SPY defers.
+- `qc_stl2.py`'s `VARIANTS` hold the same runs with `tax=True` for the survivorship-free check.
+
+**Seventh run** (Ernest, 2026-12-16, QuantConnect `US_TOP500_COARSE`, 2007-01-01 to 2026-09-17), after Spanish tax unless noted. IRR held / sold; SPY with the same deposits in brackets.
+
+| Variant | IRR held / sold (SPY) | Put in (extra) | Largest fall | 2008 | Peak share | Buys | Tax paid |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| No cap, 2% (300–5,000) | 15.7% / 14.2% (15.2% / 13.1%) | 877,691 (731,091: 341,694 in 2008, 384,999 in 2009) | −72.5% | −58.7% | 100% | 482 | 875,243 |
+| No cap, 2% (300–1,000) | 14.9% / 13.4% (14.7% / 12.7%) | 352,649 (206,049: 134,788 / 71,261) | −73.5% | −60.1% | 99% | 482 | 205,020 |
+| 70% cap, 2% (300–5,000) | 14.9% / 13.7% (13.7% / 11.7%) | 161,381 (14,781 in 2023) | −60.0% | −45.8% | 75% | 185 | 67,498 |
+| Trend alone | 12.8% / 11.4% (13.6% / 11.7%) | 146,600 | −25.2% | −11.3% | | | 22,734 |
+| No cap, 300–5,000, before tax | 17.2% (15.2%) | 877,691 | −72.5% | −58.7% | 100% | 482 | |
+
+- **Survivorship-free, no cap is a stress test the account can't pay for:** 2008–09 raise 287 buys (Yahoo: 128) and ask for 731,000 of extra deposits at 300–5,000, or 206,000 at 300–1,000, when the account held about 20,000. The 2% grows with each extra deposit (it is 2% of the book value), so the bill feeds on itself. Comeback reaches 99–100% of the book value and the account falls −73%.
+- **Those buys were good:** 205 lots in 2008 averaged +48% and 82 in 2009 +130% (the 70% cap's first 44 lots in 2008: −30%). Comeback's IRR 44.5% against 23.8% for SPY on the same days.
+- **Per dollar put in, the edge over SPY is small after tax:** no cap at 300–1,000 makes 13.4% sold against 12.7% for SPY with the same deposits, the 70% cap 13.7% against 11.7%. The cap's run beats SPY by more, with a −60% fall against −73%.
+- **So in a 2008, the alerts, *Pause buys* and *Ignore* do the cap's work.** Without them, the plan's choices when cash is short (sell Trend, add funds, borrow) run out within weeks.
+
+## Why no QuantConnect signal set to replay locally
+
+A run that logs every uncapped signal, for replaying caps locally, was tried (2026-12-16) and dropped: QuantConnect's terms forbid exporting dataset information through logs or the Object Store (downloads are Institution tier only, and never raw prices), and a free account logs 10KB a backtest and 10KB a day, about 40 signals. So variants are replayed inside QuantConnect: `qc_stl2.py` keeps books for every variant in one run and, with `COMPACT` (default), logs one line per variant, so 13 variants fit in about 5KB.
+
 ## Limits
 
 - **Survivorship:** Yahoo has no prices for 248 of the 905 members since 2006 (Lehman, Bear Stearns, Washington Mutual, SVB and the other delisted names), so Comeback's 2008–09 results are flattered and its falls understated. Its 2008 lots here have a median of +63%, close to the survivorship-free QuantConnect run with the sector cap (`research/comeback/out/qc-survivorship-free.md`, *GFC_2008_COARSE*: +61.8%), but the bankruptcies that run absorbed are missing here.

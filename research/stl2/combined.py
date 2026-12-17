@@ -52,6 +52,21 @@ STOCK_FEE, STOCK_SPREAD = 1.0, 0.1
 MIN_TREND, MIN_CB = 10.0, 50.0
 CB_DD, CB_LOW, CB_VOL, IDX_DD, IDX_DAYS, HOLD_DAYS = 60.0, 10.0, 1.2, 15.0, 90, 730
 SECTOR_PCT, SECTOR_MIN = 30, 3
+# Spain's savings-income scale (base del ahorro, Ley 7/2024, from 2025; applied to every year, in USD as if EUR):
+TAX_SCALE = [(6000, 19.0), (50000, 21.0), (200000, 23.0), (300000, 27.0), (None, 30.0)]
+TAX_MONTH, LOSS_YEARS = 7, 4  # a year's tax is paid on the first trading day of July the next year; losses carry 4 years
+
+
+def spanish_tax(base):
+    """Tax on a year's net savings income (gains + interest) by TAX_SCALE."""
+    tax, lo = 0.0, 0.0
+    for hi, rate in TAX_SCALE:
+        if base <= lo:
+            break
+        top = base if hi is None else min(base, hi)
+        tax += (top - lo) * rate / 100
+        lo = hi if hi is not None else base
+    return tax
 
 
 # ---------- data ----------
@@ -200,6 +215,11 @@ class Account:
         self.accrued = 0.0
         self.extra = defaultdict(float)  # extra deposits by year (--short add)
         self.share_year = defaultdict(float)  # Comeback's peak share (cost, D23) by year
+        self.buys = []  # (day, cost) of every Comeback buy, for the rolling cap
+        self.gains = defaultdict(float)  # realized gains + interest by year (taxable, Spain's savings income)
+        self.carry = []  # [year, loss left] to offset later gains, LOSS_YEARS years
+        self.taxed = set()  # years whose tax is paid
+        self.tax_year = defaultdict(float)
 
     # money
     def weight(self, n):
@@ -236,6 +256,7 @@ class Account:
             return 0.0
         px = self.mk.fund_px(n, d, field)
         proceeds = self.units[n] * share * px * (1 - self.cost(n) / 100)
+        self.gains[d.year] += proceeds - self.inv[n] * share  # average cost (Spain uses FIFO per fund: close enough)
         self.units[n] *= 1 - share
         self.inv[n] *= 1 - share
         self.cash += proceeds
@@ -260,10 +281,12 @@ class Account:
         if self.accrued:
             self.cash += self.accrued
             self.st['interest $'] += self.accrued
+            self.gains[d.year] += self.accrued
             self.accrued = 0.0
         self.cash += amount
         self.flows.append((d, -amount))
         self.st['deposited $'] += amount
+        self.today_dep = getattr(self, 'today_dep', 0.0) + amount  # every deposit of the day, extra ones too
 
     def comeback_open(self, d, pending, sells):
         mk = self.mk
@@ -271,6 +294,7 @@ class Account:
             s = mk.stocks[l['sym']]
             i = s.at(d)
             proceeds = l['units'] * s.open[i] * (1 - STOCK_SPREAD / 100) - STOCK_FEE
+            self.gains[d.year] += proceeds - l['cost']
             self.cash += proceeds
             self.cb_flows.append((d, proceeds))
             self.cb_spy.append((d, l['spy'] * self.spy_open(d)))
@@ -294,6 +318,7 @@ class Account:
                 tot = self.trend_inv() + self.cb_inv() + self.cash
                 if tot > 0 and 100 * self.cb_inv() / tot >= self.a.flat[1]:
                     self.st['capped (dropped)'] += 1
+                    self.st[f'capped {d.year}'] += 1
                     continue
                 amount = max(self.a.trade, self.a.flat[0] / 100 * tot)
                 if len(self.a.flat) > 2: amount = min(amount, self.a.flat[2])
@@ -312,6 +337,18 @@ class Account:
                     sh = 100 * self.cb_inv() / tot if tot > 0 else 0.0
                     base *= max(taper[1], 1 - sh / taper[0])
                 amount = max(self.a.trade, base)
+            roll = getattr(self.a, 'roll', None)  # (days, %): Comeback's buys in the last `days` at most % of invested
+            if roll:  # amounts + cash (the rolling cap, Ernest 2026-12-16); a buy is cut to the room, dropped under `trade`
+                tot = self.trend_inv() + self.cb_inv() + self.cash
+                recent = sum(c for b, c in self.buys if (d - b).days < roll[0])
+                room = roll[1] / 100 * tot - recent
+                if room < self.a.trade:
+                    self.st['rolling capped (dropped)'] += 1
+                    self.st[f'rolling capped {d.year}'] += 1
+                    continue
+                if room < amount:
+                    amount = room
+                    self.st['rolling capped (cut)'] += 1
             if self.a.short == 'add' and getattr(self.a, 'trade_short', None) and self.cash < amount:  # noqa
                 amount = self.a.trade_short  # Cash can't cover the full trade: a smaller one, topped up by an extra deposit.
             if self.a.cap < 100:
@@ -347,9 +384,57 @@ class Account:
             self.cb_flows.append((d, -amount))
             self.cb_spy.append((d, -amount))
             self.st['comeback buys'] += 1
+            self.st[f'buys {d.year}'] += 1
+            self.buys.append((d, amount))
             self.st['comeback bought $'] += amount
         self.st['max open lots'] = max(self.st['max open lots'], len(self.lots))
         self.st['max comeback invested $'] = max(self.st['max comeback invested $'], self.cb_inv())
+
+    def taxable(self, year, extra=0.0, keep=False):
+        """The year's tax base after the losses carried in (and the carry updated unless `keep`)."""
+        net = self.gains.get(year, 0.0) + extra
+        carry = [list(c) for c in self.carry if year - c[0] <= LOSS_YEARS and c[1] > 0]
+        if net < 0:
+            carry.append([year, -net])
+            net = 0.0
+        for c in carry:
+            if net <= 0:
+                break
+            use = min(c[1], net)
+            c[1] -= use
+            net -= use
+        if not keep:
+            self.carry = carry
+        return net
+
+    def pay_tax(self, year, d):
+        """Pays `year`'s tax from cash; short of cash, as a Comeback buy (Trend sold first, then an extra deposit)."""
+        self.taxed.add(year)
+        tax = spanish_tax(self.taxable(year))
+        if tax <= 0:
+            return
+        if self.cash < tax:
+            short = tax - max(self.cash, 0.0)
+            if self.a.short in ('sell', 'sell+add'):
+                self.sell_for_cash(short, d)
+                short = tax - max(self.cash, 0.0)
+            if self.a.short in ('add', 'sell+add') and short > 0:
+                self.deposit(d, short)
+                self.st['extra deposits $'] += short
+                self.extra[d.year] += short
+        self.cash -= tax
+        self.st['tax paid $'] += tax
+        self.tax_year[year] += tax
+
+    def exit_tax(self, d):
+        """The tax still due if everything were sold on d: last year's if unpaid, and this year's with every unrealized
+        gain (funds on average cost, lots on cost)."""
+        due = 0.0
+        for y in (d.year - 1,):
+            if y >= self.a.start.year and y not in self.taxed:
+                due += spanish_tax(self.taxable(y))
+        unreal = sum(self.fund_value(n, d) - self.inv[n] for n in self.units) + sum(self.lot_value(l, d) - l['cost'] for l in self.lots)
+        return due + spanish_tax(self.taxable(d.year, unreal, keep=True))
 
     def sell_for_cash(self, short, d):
         """Sell the Trend sleeve furthest above its weight (invested amounts), from its trend share, at this open."""
@@ -408,7 +493,7 @@ class Account:
         days = [d for d in mk.days if d >= a.start and (end is None or d <= end)]
         pending, prev = [], None
         for k, d in enumerate(days):
-            dep = 0.0
+            dep, self.today_dep = 0.0, 0.0
             if prev and self.cash > 0:
                 self.accrued += self.cash * ((1 + a.rate / 100) ** ((d - prev).days / 365) - 1)
             if prev:
@@ -419,6 +504,8 @@ class Account:
                 dep = a.monthly
             if dep:
                 self.deposit(d, dep)
+            if getattr(a, 'tax', False) and d.month >= TAX_MONTH and d.year - 1 not in self.taxed and d.year - 1 >= a.start.year:
+                self.pay_tax(d.year - 1, d)
             if a.comeback:
                 sells = [l for l in self.lots if prev and (prev - l['day']).days >= HOLD_DAYS]
                 self.comeback_open(d, pending, sells)
@@ -427,7 +514,7 @@ class Account:
             pending = list(mk.signals.get(d, [])) if a.comeback else []
             self.st['signals'] += len(pending)
             v = self.value(d)
-            self.values.append((d, v, dep))
+            self.values.append((d, v, self.today_dep))  # extra deposits counted (they read as gains before 2026-12-16)
             self.st['min cash $'] = min(self.st['min cash $'], self.cash)
             tot = self.trend_inv() + self.cb_inv() + self.cash
             if tot > 0:

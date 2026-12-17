@@ -39,6 +39,7 @@ import math
 
 POOL = "US_TOP500_COARSE"  # or "SPY_ETF"
 DAX = "CFD"  # or "EWG"
+COMPACT = True  # one log line per variant: a free QuantConnect account logs at most 10KB a backtest and 10KB a day
 START = dt.date(2007, 1, 1)  # SPY_ETF: 2010
 END = dt.date(2026, 12, 11)
 
@@ -53,18 +54,31 @@ MIN_TREND, MIN_CB = 10.0, 50.0
 IDX_DD, IDX_DAYS, CB_DD, LOW_DAYS, CB_LOW, VOL_RATIO, HOLD_DAYS = 15.0, 90, 60.0, 90, 10.0, 1.2, 730
 SECTOR_PCT, SECTOR_MIN = 0.30, 3
 STOCK_FEE, STOCK_SPREAD = 1.0, 0.1
+# Spain's savings-income scale (base del ahorro, Ley 7/2024, from 2025; every year, in USD as if EUR). A year's realized
+# gains (funds on average cost, lots on cost) and interest, net of losses carried 4 years, paid on the first trading day
+# of July the next year; short of cash, as a Comeback buy. `tax=True` on a variant (Ernest, 2026-12-16).
+TAX_SCALE = [(6000, 19.0), (50000, 21.0), (200000, 23.0), (300000, 27.0), (None, 30.0)]
+TAX_MONTH, LOSS_YEARS = 7, 4
+
+
+def spanish_tax(base):
+    tax, lo = 0.0, 0.0
+    for hi, rate in TAX_SCALE:
+        if base <= lo:
+            break
+        top = base if hi is None else min(base, hi)
+        tax += (top - lo) * rate / 100
+        lo = hi if hi is not None else base
+    return tax
 
 # Each variant is one set of books: (name, settings). Settings not given take the defaults in Account.
-VARIANTS = [
-    ("Flat 2% (300-5,000), none at 70%, extra deposit when short",
-     dict(trade=300.0, flat=(2.0, 70.0, 5000.0), cap=100.0, short="add")),
-    ("Flat 2% (300-5,000), none at 70%, sell Trend then extra deposit when short",
-     dict(trade=300.0, flat=(2.0, 70.0, 5000.0), cap=100.0, short="sell+add")),
-    ("Scaled trades (2.5-3% / 3-1% / 1% / none at 75%, min 150), sell Trend then extra deposit when short",
-     dict(trade=150.0, ladder=True, ladder_start=None, cap=100.0, short="sell+add")),
-    ("SPY alone, always in", dict(comeback=False, reserve=0.0, sleeves=[("SPY", 1.0, 0.0, 0.06, 0.07)])),
-    ("The three funds always in (QQQ 25%, SPY 45%, DAX 30%)", dict(comeback=False, reserve=0.0,
-                                                                  sleeves=[(n, w, 0.0, c, t) for n, w, _, c, t in SLEEVES])),
+VARIANTS = [  # Ernest, 2026-12-16: no cap (alerts at 30/50/70% instead, and a pause), 2% a trade, sell Trend then add;
+    # after Spanish tax (tax=True)
+    ("No cap, 2% (300-5,000), taxed", dict(trade=300.0, flat=(2.0, 100.0, 5000.0), cap=100.0, short="sell+add", tax=True)),
+    ("No cap, 2% (300-1,000), taxed", dict(trade=300.0, flat=(2.0, 100.0, 1000.0), cap=100.0, short="sell+add", tax=True)),
+    ("70% cap, 2% (300-5,000), taxed", dict(trade=300.0, flat=(2.0, 70.0, 5000.0), cap=100.0, short="sell+add", tax=True)),
+    ("Trend alone, taxed", dict(comeback=False, tax=True)),
+    ("No cap, 2% (300-5,000), before tax", dict(trade=300.0, flat=(2.0, 100.0, 5000.0), cap=100.0, short="sell+add")),
 ]
 
 COMMON_ETFS = frozenset("SPY QQQ IWM DIA VTI VOO IVV MDY IJH IJR XLF XLE XLK XLI XLV XLY XLP XLU XLB XLRE XLC EEM EFA FXI EWZ "
@@ -140,11 +154,16 @@ class Account:
     """One variant's books, in USD."""
 
     def __init__(self, name, trade=250.0, trade_short=None, cap=70.0, short="sell", comeback=True, trend=True,
-                 sleeves=None, reserve=RESERVE, trade_pct=None, taper=None, ladder=False, ladder_start=3.5, flat=None):
+                 sleeves=None, reserve=RESERVE, trade_pct=None, taper=None, ladder=False, ladder_start=3.5, flat=None,
+                 roll=None, tax=False):
         self.name, self.trade, self.trade_short, self.cap, self.short = name, trade, trade_short, cap, short
         self.trade_pct = trade_pct  # a share of the account's value at the last close, at least `trade`
         self.ladder, self.ladder_start = ladder, ladder_start  # Ernest's sizing (ladder_pct)
         self.flat = flat  # (pct, limit): pct of invested amounts + cash a trade; no buy at limit% or more
+        self.roll = roll  # (days, %): the rolling cap, Comeback's buys in the last `days` at most % of invested + cash
+        self.buys = []  # (day, cost) of every Comeback buy
+        self.tax = tax
+        self.gains, self.carry, self.taxed = defaultdict(float), [], set()  # realized gains + interest by year
         self.taper = taper  # (share %, floor): the size scaled down linearly as Comeback's share (cost) nears share%
         self.comeback, self.trend, self.reserve = comeback, trend, reserve
         self.sleeves = sleeves or SLEEVES
@@ -182,6 +201,7 @@ class Account:
         if self.accrued:
             self.cash += self.accrued
             self.st["interest $"] += self.accrued
+            self.gains[d.year] += self.accrued
             self.accrued = 0.0
         self.cash += amount
         self.flows.append((d, -amount))
@@ -200,6 +220,7 @@ class Account:
         if self.units[n] <= 0 or share <= 0:
             return 0.0
         proceeds = self.units[n] * share * px * (1 - self.cost(n) / 100)
+        self.gains[d.year] += proceeds - self.inv[n] * share
         self.units[n] *= 1 - share
         self.inv[n] *= 1 - share
         self.cash += proceeds
@@ -208,6 +229,22 @@ class Account:
         if why != "trend":
             self.st["sold for cash $"] += proceeds
         return proceeds
+
+    def taxable(self, year, extra=0.0, keep=False):
+        net = self.gains.get(year, 0.0) + extra
+        carry = [list(c) for c in self.carry if year - c[0] <= LOSS_YEARS and c[1] > 0]
+        if net < 0:
+            carry.append([year, -net])
+            net = 0.0
+        for c in carry:
+            if net <= 0:
+                break
+            use = min(c[1], net)
+            c[1] -= use
+            net -= use
+        if not keep:
+            self.carry = carry
+        return net
 
 
 class Stl2Combined(QCAlgorithm):
@@ -431,9 +468,25 @@ class Stl2Combined(QCAlgorithm):
                 a.units[n] *= (1 - ter / 100) ** (days / 365)
         dep = INITIAL if prev is None else (MONTHLY if d.month != prev.month else 0.0)
         a.today_dep = a.deposit(d, dep, self.usd("SPY")) if dep else 0.0
+        y = d.year - 1
+        if a.tax and d.month >= TAX_MONTH and y >= START.year and y not in a.taxed:
+            a.taxed.add(y)
+            tax = spanish_tax(a.taxable(y))
+            if tax > 0 and a.cash < tax:
+                short = tax - max(a.cash, 0.0)
+                if a.short in ("sell", "sell+add"):
+                    self.sell_for_cash(a, short, d)
+                    short = tax - max(a.cash, 0.0)
+                if a.short in ("add", "sell+add") and short > 0:
+                    a.today_dep += a.deposit(d, short, self.usd("SPY"))
+                    a.st["extra deposits $"] += short
+                    a.extra[d.year] += short
+            a.cash -= tax
+            a.st["tax paid $"] += tax
 
     def sell_lot(self, a, l, d, px, delisted=False):
         proceeds = max(0.0, l["units"] * px * (1 - STOCK_SPREAD / 100) - STOCK_FEE)
+        a.gains[d.year] += proceeds - l["cost"]
         a.cash += proceeds
         a.cb_flows.append((d, proceeds))
         a.cb_spy.append((d, l["spy"] * self.usd("SPY", "open")))
@@ -478,6 +531,15 @@ class Stl2Combined(QCAlgorithm):
                     tot = a.trend_inv() + a.cb_inv() + a.cash
                     base *= max(a.taper[1], 1 - (100 * a.cb_inv() / tot if tot > 0 else 0.0) / a.taper[0])
                 amount = max(a.trade, base)
+            if a.roll:  # a buy is cut to the rolling cap's room, dropped under `trade`
+                tot = a.trend_inv() + a.cb_inv() + a.cash
+                room = a.roll[1] / 100 * tot - sum(c for b_, c in a.buys if (d - b_).days < a.roll[0])
+                if room < a.trade:
+                    a.st["rolling capped (dropped)"] += 1
+                    continue
+                if room < amount:
+                    amount = room
+                    a.st["rolling capped (cut)"] += 1
             if a.short == "add" and a.trade_short and a.cash < amount:
                 amount = a.trade_short
             if a.cap < 100:
@@ -511,6 +573,8 @@ class Stl2Combined(QCAlgorithm):
             a.cb_spy.append((d, -amount))
             a.st["comeback buys"] += 1
             a.st["comeback bought $"] += amount
+            a.buys.append((d, amount))
+            a.st[f"buys {d.year}"] += 1
         a.st["max open lots"] = max(a.st["max open lots"], len(a.lots))
         a.st["max comeback invested $"] = max(a.st["max comeback invested $"], a.cb_inv())
 
@@ -585,7 +649,49 @@ class Stl2Combined(QCAlgorithm):
             last = years[y][1]
         return dd, yr
 
+    def compact(self, a):
+        """One line: IRR, value, put in (extra), sold from Trend, largest fall, 2008, buys (dropped at the limit / by the
+        rolling cap), Comeback IRR (SPY same days), and by buy year: buys, average lot return (sold, or open at the last close)."""
+        d = a.values[-1][0]
+        v = a.values[-1][1]
+        dd, yr = self.risk(a.values, 0)
+        sold = ""
+        if a.tax:  # the tax still due if everything were sold at the end
+            due = spanish_tax(a.taxable(d.year - 1)) if d.year - 1 not in a.taxed and d.year - 1 >= START.year else 0.0
+            unreal = (sum(a.units[n] * self.usd(n) - a.inv[n] for n in a.units)
+                      + sum(l["units"] * self.last_close.get(l["sym"], 0.0) - l["cost"] for l in a.lots))
+            due += spanish_tax(a.taxable(d.year, unreal, keep=True))
+            sold = f" | tax paid {a.st['tax paid $']:,.0f}, at the end {due:,.0f}, IRR sold {self.pc(xirr(a.flows + [(d, v - due)]))}"
+        spy_v = a.values[-1][3]
+        spy_sold = self.pc(xirr(a.flows + [(d, spy_v - spanish_tax(max(0.0, spy_v - a.st['deposited $'])))]))
+        out = (f"{a.name} | IRR {self.pc(xirr(a.flows + [(d, v)]))}{sold} | SPY same deposits {self.pc(xirr(a.flows + [(d, spy_v)]))}"
+               f" (sold {spy_sold}) | value {v:,.0f} | in {a.st['deposited $']:,.0f} "
+               f"(extra {a.st['extra deposits $']:,.0f}) | fall {dd:.1%} | 2008 {yr.get(2008, 0):.1%}")
+        if not a.comeback:
+            return out
+        cv = sum(l["units"] * self.last_close.get(l["sym"], 0.0) for l in a.lots)
+        spy_open = sum(l["spy"] for l in a.lots) * self.usd("SPY")
+        by = defaultdict(list)
+        for l in a.closed:
+            by[l["day"].year].append(l["proceeds"] / l["cost"] - 1)
+        for l in a.lots:
+            by[l["day"].year].append(l["units"] * self.last_close.get(l["sym"], 0.0) / l["cost"] - 1)
+        return (out + " | extra by year " + " ".join(f"{y}:{x:,.0f}" for y, x in sorted(a.extra.items()) if x >= 1)
+                + " | peak share " + " ".join(f"{y}:{x:.0f}%" for y, x in sorted(a.share_year.items()) if x >= 30)
+                + f" | peak lots {a.st['max open lots']:.0f}, {a.st['max comeback invested $']:,.0f}"
+                + f" | sold Trend {a.st['sold for cash $']:,.0f} | buys {a.st['comeback buys']:.0f} (dropped "
+                f"{a.st['capped (dropped)']:.0f} / rolling {a.st['rolling capped (dropped)']:.0f}, delisted "
+                f"{a.st['comeback delisted']:.0f}) | CB {self.pc(xirr(a.cb_flows + [(d, cv)]))} "
+                f"(SPY {self.pc(xirr(a.cb_spy + [(d, spy_open)]))}) | by year " +
+                " ".join(f"{y}:{len(r)}/{sum(r) / len(r):+.0%}" for y, r in sorted(by.items())))
+
     def on_end_of_algorithm(self):
+        if COMPACT:
+            self.log(f"{POOL}, DAX {DAX}, {START} to {self.prev_day}")
+            for a in self.accounts:
+                if a.values:
+                    self.log(self.compact(a))
+            return
         for a in self.accounts:
             if not a.values:
                 continue
@@ -606,7 +712,8 @@ class Stl2Combined(QCAlgorithm):
                 lines.append(f"Comeback: {a.st['signals']:.0f} signals, {a.st['comeback buys']:.0f} bought "
                              f"(average {a.st['comeback bought $'] / max(1, a.st['comeback buys']):,.0f}), "
                              f"{a.st['comeback delisted']:.0f} delisted, capped {a.st['capped (dropped)']:.0f} dropped / "
-                             f"{a.st['capped (cut)']:.0f} cut, sector capped {a.st['sector capped']:.0f}, "
+                             f"{a.st['capped (cut)']:.0f} cut, rolling capped {a.st['rolling capped (dropped)']:.0f} dropped / "
+                             f"{a.st['rolling capped (cut)']:.0f} cut, sector capped {a.st['sector capped']:.0f}, "
                              f"no cash {a.st['skipped: no cash']:.0f}, sold from Trend for cash {a.st['sold for cash $']:,.0f}, "
                              f"lowest cash {a.st['min cash $']:,.0f}")
                 lines.append(f"Comeback: peak {a.st['max open lots']:.0f} lots, {a.st['max comeback invested $']:,.0f} invested, "

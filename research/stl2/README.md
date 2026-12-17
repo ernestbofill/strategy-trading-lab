@@ -3,8 +3,9 @@
 Tests STL2's money model (stl2 repo, `docs/stl2-plan.md` draft 7, sections 3–5) from 2007: Trend and Comeback v2 sharing one cash pool, Trend as the bank, Comeback's 70% cap counted on invested amounts (D20, D23). It answers finding 16 of the plan review: the core money model was untested and the cap's cost unknown. December 2026. Not investment advice.
 
 ```bash
-python research/stl2/fetch.py      # prices and sectors from Yahoo, cached in research/data/yahoo (about 15 minutes the first time)
-python research/stl2/combined.py   # results.md and results.csv here, in about a minute
+python3 research/stl2/combined.py   # results.md and results.csv here, offline from research/yahoo-dataset
+python3 research/stl2/periods.py    # 4-year overlapping periods: periods.md and periods.csv
+python3 research/stl2/fetch.py --refresh  # only to re-download from Yahoo and update research/yahoo-dataset
 ```
 
 The rules, defaults and costs are in `combined.py`'s docstring. In short: 5,000 to start, 600 a month, a 1,000 reserve, cash at 3%; Trend on SPY 45% and the DAX 30% (trend share 100%) and QQQ 25% (always in), in USD; Comeback v2 on the S&P 500 members of the day, 250 a trade, one lot per stock, the 30% sector cap, sold after 24 months. Before tax. Full tables: [results.md](results.md).
@@ -154,13 +155,36 @@ On Yahoo, IRR held / sold:
 - **Per dollar put in, the edge over SPY is small after tax:** no cap at 300–1,000 makes 13.4% sold against 12.7% for SPY with the same deposits, the 70% cap 13.7% against 11.7%. The cap's run beats SPY by more, with a −60% fall against −73%.
 - **So in a 2008, the alerts, *Pause buys* and *Ignore* do the cap's work.** Without them, the plan's choices when cash is short (sell Trend, add funds, borrow) run out within weeks.
 
+## 4-year periods every 2 years
+
+Ernest (2026-12-17): over 20 years the growing account dwarfs the early Comeback trades. [`periods.py`](periods.py) runs 9 fresh 4-year accounts starting every 2 years from 2007–10 to 2023–26 (5,000 + 600/month, no cap, Comeback at 2% of book value with min 300 and max 1,000, extra deposit when cash is short), offline on the committed Yahoo dataset ([`../yahoo-dataset/`](../yahoo-dataset/README.md)). Full tables: [periods.md](periods.md).
+
+| Period | Combined IRR (SPY) | Extra deposits | Largest fall (SPY) | Trend alone (SPY) | Combined after tax, sold (SPY sold) | Buys |
+| --- | --- | --- | --- | --- | --- | --- |
+| 2007–10 | 45.3% (19.4%) | 63,526 | −55.1% (−55.2%) | 10.6% (4.8%) | 37.2% (15.7%) | 129 |
+| 2009–12 | 32.7% (18.6%) | 51,355 | −34.7% (−27.1%) | 10.7% (13.4%) | 26.5% (15.2%) | 120 |
+| 2011–14 | 15.2% (17.3%) | 0 | −14.7% (−18.6%) | 14.3% (17.3%) | 12.5% (14.2%) | 4 |
+| 2013–16 | 7.4% (11.3%) | 0 | −11.3% (−13.0%) | 7.4% (11.3%) | 6.1% (9.2%) | 0 |
+| 2015–18 | 7.3% (6.6%) | 0 | −10.7% (−19.3%) | 7.3% (6.6%) | 6.0% (5.4%) | 0 |
+| 2017–20 | 27.6% (16.8%) | 0 | −24.0% (−33.7%) | 13.8% (16.8%) | 22.8% (13.8%) | 38 |
+| 2019–22 | 21.9% (8.3%) | 645 | −25.0% (−33.7%) | 4.8% (8.2%) | 18.1% (6.8%) | 49 |
+| 2021–24 | 13.8% (15.4%) | 0 | −17.8% (−24.5%) | 13.2% (15.4%) | 11.4% (12.6%) | 14 |
+| 2023–26 (to 12-17) | 15.2% (15.2%) | 0 | −13.2% (−18.8%) | 10.4% (15.2%) | 12.6% (12.5%) | 10 |
+| **Mean (all 9)** | **20.7% (14.3%)** | | **−55.1% worst** | **10.3% (12.1%)** | **17.0% (11.7%)** | |
+| **Mean (2011–26, 7)** | **15.5% (13.0%)** | | **−25.0% worst** | **10.2% (13.0%)** | **12.8% (10.7%)** | |
+
+- **Fresh 4-year periods confirm the hypothesis:** weighing every start alike raises the combined plan's edge over SPY to **+6.4 pts/yr** before tax (**20.7% vs 14.3%**, ahead in 5 of 9) and **+5.3 pts/yr** after Spanish tax sold (**17.0% vs 11.7%**, ahead in 6 of 9), against **−1.8 pts/yr** for Trend alone (**10.3% vs 12.1%**). Every 4-year period finished positive (worst **7.3%** before tax, **6.0%** after tax sold).
+- **Even excluding the survivorship-flattered 2007–10 and 2009–12 periods**, the 7 post-GFC periods (2011–26, where Yahoo coverage is 76–97%) average **15.5% vs 13.0% SPY (+2.5 pts/yr)** before tax and **12.8% vs 10.7% (+2.1 pts/yr)** after tax sold, with a worst fall of **−25.0% vs −33.7%** for SPY and at most **645** in extra deposits (`2019–22`; 0 in the other 6 periods).
+- **Selling Trend first changes nothing:** `short='add'` and `short='sell+add'` produced identical numbers across all 9 periods (`sold from Trend = 0`). Whenever Comeback triggers (SPY −15% in 90d), Trend has already sold SPY and the DAX into cash.
+- **Extra deposits cluster in 2008–09:** `$63,526` in 2007–10 and `$51,355` in 2009–12 (which starts with an empty book so all 115 signals in 2009 are fresh buys). Both periods still carry Yahoo's GFC survivorship bias (see QuantConnect's seventh run above for the survivorship-free 2008–09 bill).
+
 ## Why no QuantConnect signal set to replay locally
 
 A run that logs every uncapped signal, for replaying caps locally, was tried (2026-12-16) and dropped: QuantConnect's terms forbid exporting dataset information through logs or the Object Store (downloads are Institution tier only, and never raw prices), and a free account logs 10KB a backtest and 10KB a day, about 40 signals. So variants are replayed inside QuantConnect: `qc_stl2.py` keeps books for every variant in one run and, with `COMPACT` (default), logs one line per variant, so 13 variants fit in about 5KB.
 
 ## Limits
 
-- **Survivorship:** Yahoo has no prices for 248 of the 905 members since 2006 (Lehman, Bear Stearns, Washington Mutual, SVB and the other delisted names), so Comeback's 2008–09 results are flattered and its falls understated. Its 2008 lots here have a median of +63%, close to the survivorship-free QuantConnect run with the sector cap (`research/comeback/out/qc-survivorship-free.md`, *GFC_2008_COARSE*: +61.8%), but the bankruptcies that run absorbed are missing here.
+- **Survivorship:** the committed Yahoo dataset (`research/yahoo-dataset/`) uses point-in-time S&P 500 membership (`sp500-membership.csv` + `symbol-map.csv`) and filters reused tickers via membership overlap and Wikipedia name checks (40 symbols filtered out, including `CCU`, `KG`, `SII` and later ETFs), keeping fallen angels that stayed listed/OTC (`FMCC`, `FNMA`, `MTG`, etc.). Yahoo still has no prices for 247 of the 905 members since 2006 (Lehman, Bear Stearns, Washington Mutual, SVB and the other delisted names), so Comeback's 2008–09 results are flattered and its falls understated. Its 2008 lots here have a median of +63%, close to the survivorship-free QuantConnect run with the sector cap (`research/comeback/out/qc-survivorship-free.md`, *GFC_2008_COARSE*: +61.8%), but the bankruptcies that run absorbed are missing here.
 - **The end date:** SPY entered the downtrend zone on 2026-11-20 and was sold, so every Trend run ends with most of SPY's share in cash.
 - **Simplified:** trades happen at the rule's price (no trading window, no price check, no approval delay); interest is posted monthly but not taxed; the DAX is held as the index times EUR/USD, with the ETF's TER and spread; a stock with no more prices on Yahoo is held at its last price until its 24 months are up; the pool is the membership of the signal day, not a list refreshed every 3 months; sectors are Yahoo's today.
 - A study in Python, not the app's engine.

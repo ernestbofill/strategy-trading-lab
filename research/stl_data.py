@@ -142,19 +142,102 @@ SINCE = D(2003, 1, 1)  # The 6-year periods' first warm-up (2005–10) starts 20
 
 
 def _starts_late(p1):
-    """A cached chart fetched from a later date than p1 while Yahoo has earlier prices (caches made before 2007–10 was added)."""
+    """A cached chart fetched from a later date than p1 while Yahoo has earlier prices (caches made before 2007–10 was added).
+    Ignores recently delisted symbols where Yahoo kept only a handful of trailing bars."""
     def late(body):
         try:
             r = body['chart']['result'][0]
-            first, listed = r['timestamp'][0], r['meta'].get('firstTradeDate')
+            ts = r['timestamp']
+            first, listed = ts[0], r['meta'].get('firstTradeDate')
         except (KeyError, TypeError, IndexError):
             return False
-        return first > p1 + 10 * 86400 and listed is not None and listed < first - 10 * 86400
+        return len(ts) > 5 and first > p1 + 10 * 86400 and listed is not None and listed < first - 10 * 86400
     return late
 
 
+# ---------- the committed Yahoo dataset (research/yahoo-dataset) ----------
+# The chart() answers of every S&P 500 member since 2006 and the STL2 funds, from SINCE, committed so a session needs no
+# download (Ernest, 2026-12-17). chart() and search() read it first; USE_DATASET = False (fetch.py --refresh) skips it.
+
+DATASET = ROOT / 'yahoo-dataset'
+DATASET_FIELDS = ['date', 'open', 'close', 'adj', 'volume']
+USE_DATASET = True
+_index = None
+
+
+def dataset_index():
+    """{symbol: row of symbols.csv} (symbol, name, first, last, bars, sector, industry, status); bars 0 = excluded or missing."""
+    global _index
+    if _index is None:
+        p = DATASET / 'symbols.csv'
+        _index = {}
+        if p.exists():
+            with open(p, newline='', encoding='utf-8') as f:
+                _index = {r['symbol']: r for r in csv.DictReader(f)}
+    return _index
+
+
+def _dataset_chart(symbol, since):
+    row = dataset_index().get(symbol) if USE_DATASET and since >= SINCE else None
+    if row is None:
+        return None
+    if not int(row['bars']):
+        return [], None
+    import gzip
+    with gzip.open(DATASET / 'prices' / f'{symbol}.csv.gz', 'rt', newline='', encoding='utf-8') as f:
+        bars = []
+        for r in csv.DictReader(f):
+            o, c, a = float(r['open']), float(r['close']), float(r['adj'])
+            bars.append(dict(date=D.fromisoformat(r['date']), open=o,
+                             high=float(r['high']) if 'high' in r else max(o, a),
+                             low=float(r['low']) if 'low' in r else min(o, a),
+                             close=c, adj=a, volume=int(r['volume'])))
+    return [b for b in bars if b['date'] >= since], row['name'] or None
+
+
+def write_dataset(symbols, searched, exclude=None):
+    """Writes research/yahoo-dataset from the download cache: prices/SYMBOL.csv.gz (DATASET_FIELDS, 6 significant digits,
+    gzip without a timestamp so an unchanged file stays unchanged) and symbols.csv; `searched` are the symbols whose
+    sector and industry come from Yahoo's search; `exclude` maps symbol -> reason for symbols left out of prices/."""
+    import gzip
+    global USE_DATASET, _index
+    exclude = exclude or {}
+    use, USE_DATASET = USE_DATASET, False
+    try:
+        prices_dir = DATASET / 'prices'
+        prices_dir.mkdir(parents=True, exist_ok=True)
+        index, kept = [], set()
+        for s in sorted(set(symbols)):
+            reason = exclude.get(s)
+            bars, name = ([], None) if reason else chart(s)
+            sector, industry = search(s) if (not reason and bars and s in searched) else (None, None)
+            status = reason or ('ok' if bars else 'no_prices')
+            index.append(dict(symbol=s, name=name or '', first=bars[0]['date'] if bars else '', last=bars[-1]['date'] if bars else '',
+                              bars=len(bars), sector=sector or '', industry=industry or '', status=status))
+            if not bars:
+                continue
+            kept.add(s)
+            lines = [','.join(DATASET_FIELDS)] + [','.join([b['date'].isoformat()] + [f'{b[k]:.6g}' for k in DATASET_FIELDS[1:4]]
+                                                           + [str(int(b['volume']))]) for b in bars]
+            data = gzip.compress(('\n'.join(lines) + '\n').encode(), 9, mtime=0)
+            p = prices_dir / f'{s}.csv.gz'
+            if not p.exists() or p.read_bytes() != data:
+                p.write_bytes(data)
+        for old in prices_dir.glob('*.csv.gz'):
+            if old.name[:-7] not in kept:
+                old.unlink()
+        write_csv(DATASET / 'symbols.csv', index, ['symbol', 'name', 'first', 'last', 'bars', 'sector', 'industry', 'status'])
+        return index
+    finally:
+        USE_DATASET, _index = use, None
+
+
 def chart(symbol, since=SINCE):
-    """Daily bars: list of dicts date, open, high, low, close (split-adjusted), adj (split- and dividend-adjusted close), volume; and the name."""
+    """Daily bars: list of dicts date, open, high, low, close (split-adjusted), adj (split- and dividend-adjusted close), volume; and the name.
+    From the committed dataset when it holds the symbol, else from Yahoo (cached)."""
+    hit = _dataset_chart(symbol, since)
+    if hit is not None:
+        return hit
     p1 = int(dt.datetime(since.year, since.month, since.day, tzinfo=dt.timezone.utc).timestamp())
     url = f'https://query1.finance.yahoo.com/v8/finance/chart/{symbol}?period1={p1}&period2=9999999999&interval=1d&events=div%2Csplits'
     j = _get(url, CACHE / 'yahoo/chart' / f'{symbol}.json', _starts_late(p1))
@@ -178,7 +261,11 @@ def chart(symbol, since=SINCE):
 
 
 def search(symbol):
-    """(sector, industry) from Yahoo's search, for the exact symbol; (None, None) without one."""
+    """(sector, industry) from Yahoo's search, for the exact symbol; (None, None) without one. From the dataset when it
+    holds the symbol."""
+    row = dataset_index().get(symbol) if USE_DATASET else None
+    if row is not None:
+        return row['sector'] or None, row['industry'] or None
     url = f'https://query1.finance.yahoo.com/v1/finance/search?q={symbol}&quotesCount=10&newsCount=0&listsCount=0'
     j = _get(url, CACHE / 'yahoo/search' / f'{symbol}.json')
     for q in j.get('quotes', []):

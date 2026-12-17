@@ -21,7 +21,7 @@ LENGTH, STEP, COUNT = 4, 2, 9
 
 def variants(start):
     A = lambda **k: argparse.Namespace(**{**dict(start=start, initial=5000.0, monthly=600.0, reserve=1000.0, rate=3.0,
-                                                trade=300.0, flat=(2.0, 101.0, 1000.0), cap=100.0, short='add',
+                                                trade=300.0, flat=(2.0, float('inf'), 1000.0), cap=100.0, short='add',
                                                 trend=True, comeback=True, tax=False), **k})
     return [('2% (300-1,000), extra deposit when short', A()),
             ('2% (300-1,000), Trend sold first, then an extra deposit', A(short='sell+add')),
@@ -73,18 +73,13 @@ def report(results, last):
                            f"{pct(rows[taxed]['irr_sold'])} ({pct(rows[taxed]['spy_sold'])})"] for p, rows in results]), '',
              'Runs: 1 = ' + names[main_] + '; 2 = ' + names[sell] + '.', '']
     summ = []
-    for k in (main_, sell, trend):
-        ex = [rows[k]['irr'] - rows[k]['spy_irr'] for _, rows in results]
-        summ.append([names[k], pct(statistics.mean(rows[k]['irr'] for _, rows in results)),
-                     pct(statistics.median(rows[k]['irr'] for _, rows in results)),
+    for k, rk, sk in ((main_, 'irr', 'spy_irr'), (sell, 'irr', 'spy_irr'), (trend, 'irr', 'spy_irr'), (taxed, 'irr_sold', 'spy_sold')):
+        irrs = [rows[k][rk] for _, rows in results]
+        ex = [rows[k][rk] - rows[k][sk] for _, rows in results]
+        summ.append([names[k], pct(statistics.mean(irrs)), pct(statistics.median(irrs)),
                      f"{'+' if statistics.mean(ex) >= 0 else ''}{statistics.mean(ex) * 100:.1f} pts",
-                     f"{sum(e > 0 for e in ex)} of {len(ex)}", pct(min(rows[k]['irr'] for _, rows in results)),
+                     f"{sum(e > 0 for e in ex)} of {len(ex)}", pct(min(irrs)),
                      pct(min(rows[k]['max_dd'] for _, rows in results))])
-    ex = [rows[taxed]['irr_sold'] - rows[taxed]['spy_sold'] for _, rows in results]
-    summ.append([names[taxed], pct(statistics.mean(rows[taxed]['irr_sold'] for _, rows in results)),
-                 pct(statistics.median(rows[taxed]['irr_sold'] for _, rows in results)),
-                 f"{'+' if statistics.mean(ex) >= 0 else ''}{statistics.mean(ex) * 100:.1f} pts", f"{sum(e > 0 for e in ex)} of {len(ex)}",
-                 pct(min(rows[taxed]['irr_sold'] for _, rows in results)), pct(min(rows[taxed]['max_dd'] for _, rows in results))])
     lines += ['## Over the periods', '', 'Each period weighs the same.', '',
               sd.md_table(['Run', 'Mean IRR', 'Median IRR', 'Mean vs SPY (same deposits)', 'Periods ahead of SPY', 'Worst period',
                            'Worst fall'], summ), '']

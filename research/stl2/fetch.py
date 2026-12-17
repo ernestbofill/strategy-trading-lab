@@ -19,9 +19,9 @@ VOUCHED = {'BNY', 'VMRK'}
 REUSED_NO_WIKI = {'CCU': 'reused_pre_wiki:Clear Channel vs Compania Cervecerias Unidas'}
 
 
-def members():
+def members(m=None):
     """{yahoo symbol: [(ticker, start, end)]} for every member at any time from FROM (end None = still in)."""
-    m = sd.Membership()
+    m = m or sd.Membership()
     out = {}
     for t, s, e in m.intervals:
         if e is not None and e <= FROM:
@@ -39,7 +39,7 @@ def check_symbol(m, sym, spans, bars, yname):
     if sym in REUSED_NO_WIKI:
         return REUSED_NO_WIKI[sym]
     first, last = bars[0]['date'], bars[-1]['date']
-    overlaps = [sp for sp in spans if first <= (sp[2] or sd.D.max) and last >= max(sp[1], FROM)]
+    overlaps = [sp for sp in spans if (sp[2] is None or first < sp[2]) and last >= max(sp[1], FROM)]
     if not overlaps:
         return 'no_overlap'
     if sym not in VOUCHED:
@@ -65,13 +65,14 @@ def main():
         return
     sd.USE_DATASET = False
     m = sd.Membership()
-    mem = members()
+    mem = members(m)
     syms = FUNDS + sorted(mem)
     exclude, missing = {}, []
     for n, s in enumerate(syms, 1):
         bars, yname = sd.chart(s)
         if s in FUNDS:
             if not bars:
+                exclude[s] = 'no_prices'
                 missing.append(s)
         else:
             reason = check_symbol(m, s, mem[s], bars, yname)

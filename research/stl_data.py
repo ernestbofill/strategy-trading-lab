@@ -3,7 +3,7 @@
 Mirrors the backend's rules (backend/src/StrategyTradingLab.Api/Backtest): Sp500Membership.cs for symbols and names,
 BacktestData.cs for eligibility and traded value, BacktestPeriods.cs for the periods. A study, not the engine.
 """
-import csv, datetime as dt, json, os, re, sys, time, unicodedata, urllib.error, urllib.request
+import csv, datetime as dt, gzip, json, os, re, sys, time, unicodedata, urllib.error, urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -183,7 +183,6 @@ def _dataset_chart(symbol, since):
         return None
     if not int(row['bars']):
         return [], None
-    import gzip
     with gzip.open(DATASET / 'prices' / f'{symbol}.csv.gz', 'rt', newline='', encoding='utf-8') as f:
         bars = []
         for r in csv.DictReader(f):
@@ -199,7 +198,6 @@ def write_dataset(symbols, searched, exclude=None):
     """Writes research/yahoo-dataset from the download cache: prices/SYMBOL.csv.gz (DATASET_FIELDS, 6 significant digits,
     gzip without a timestamp so an unchanged file stays unchanged) and symbols.csv; `searched` are the symbols whose
     sector and industry come from Yahoo's search; `exclude` maps symbol -> reason for symbols left out of prices/."""
-    import gzip
     global USE_DATASET, _index
     exclude = exclude or {}
     use, USE_DATASET = USE_DATASET, False
@@ -234,7 +232,7 @@ def write_dataset(symbols, searched, exclude=None):
 
 def chart(symbol, since=SINCE):
     """Daily bars: list of dicts date, open, high, low, close (split-adjusted), adj (split- and dividend-adjusted close), volume; and the name.
-    From the committed dataset when it holds the symbol, else from Yahoo (cached)."""
+    From the committed dataset when it holds the symbol (where intraday high/low are approximated as max/min of open and adj), else from Yahoo (cached)."""
     hit = _dataset_chart(symbol, since)
     if hit is not None:
         return hit
@@ -253,8 +251,11 @@ def chart(symbol, since=SINCE):
         c, a = q['close'][i], adj[i]
         if not c or not a:
             continue
+        d = dt.datetime.fromtimestamp(t + off, dt.timezone.utc).date()
+        if d < since:
+            continue
         f = a / c
-        bars.append(dict(date=dt.datetime.fromtimestamp(t + off, dt.timezone.utc).date(), open=(q['open'][i] or c) * f,
+        bars.append(dict(date=d, open=(q['open'][i] or c) * f,
                          high=(q['high'][i] or c) * f, low=(q['low'][i] or c) * f, close=c, adj=a,
                          volume=q['volume'][i] or 0))
     return bars, name

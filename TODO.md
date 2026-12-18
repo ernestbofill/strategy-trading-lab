@@ -1,5 +1,6 @@
 
 ## Todos from Claude to Ernest
+- [ ] *Leaders v2* in QuantConnect: paste `research/leaders/qc_leaders_v2.py` into a QuantConnect Python project (`POOL = "QQQ_AND_SPY"`, ~5 KB log) and run one backtest to verify `Leaves QQQ ∩ SPY` and the capped weakest-RS replacement candidate with delisted stocks (`research/out/leaders-v2.md`). Send the Logs tab back. (#336)
 - [ ] Uncapped Comeback after tax in QuantConnect: run `research/stl2/qc_stl2.py` as `main.py` (no cap at 300-5,000 and 300-1,000, the 70% cap and Trend alone, after Spanish tax, plus no cap before tax; one line each) and send Claude the log. (#333)
 - [x] Rolling Comeback cap in QuantConnect (done 2026-12-16, sixth run in `research/stl2/README.md`; the compact run with all nine caps is optional): run `research/stl2/qc_stl2.py` as `main.py` (the rolling caps are in `VARIANTS`, one log line each, about 5KB: run it when your 10KB daily log quota has room) and send Claude the log. (#333)
 - [ ] Research caches on the Mac and the PC, after #331: move `research/research-comeback/data/` to `research/comeback/data/` (or run `python3 research/comeback/fetch_data.py` again), then delete the empty `research/research-comeback/` and `research/research-bear/` folders. Git moves only the committed files. (#331)

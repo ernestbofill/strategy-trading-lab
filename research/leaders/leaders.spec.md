@@ -137,10 +137,22 @@ Checks raised by outside feedback, in `research/leaders/leaders_review.py` (`res
 
 Decided (Ernest, 2026-12-13): pool `QQQ ∩ SPY`; `Leaders` stays research only, the after-tax edge being too small for its risk.
 
+## Leaders v2 test: tax- & risk-fix (2026-12-18)
+
+Follow-up study in `research/leaders/leaders_v2.py` (`research/out/leaders-v2.md`, committed offline Yahoo dataset through 2026-12-17, Spanish 4-year FIFO tax-loss carryforward). Status remains **research only** pending QuantConnect verification (`research/leaders/qc_leaders_v2.py`).
+
+- **Hard entry stops (−15% / −20%) fail.** They trigger on 56–63% of buys, stopping out 10 of the top 15 eventual multi-baggers (`MU`, `AMZN`, `AAPL`, `AMD`, `NFLX`, `STX`, `WDC`, `BKNG`). Spanish 4-year tax-loss offsets recover only +0.1 to +0.2 pts/yr (most losses expire unused when paired with slow winner exits), while whipsaws cut compounding by 2.5–3.5 pts/yr (`Stop −15%/−20% + RS < −50%`: +0.0 to +0.2 pts/yr after tax, −47% to −51% in 2022).
+- **`QQQ >= SMA 200` alone does not fix 2022** (−46.8% vs −41.8% on v1): the 2022 drawdown came from 2020–21 entries made while `QQQ > SMA 200`, while pausing in 2022 blocked Energy entries that cushioned the drop. Hard lot caps without replacement create start-date path dependence; sector caps barely change 2022 (−48% to −55%).
+- **`2y + Close < SMA 200`** cuts 2022 to −19.5% to −27.1% (beating `QQQ` −32.9%), but trails `QQQ` after tax (−0.1 to −0.5 pts/yr).
+- **What fixes tax drag (no entry stop):** holding until leaving the index (`Leaves S&P 500`) lifts 2007–26 after-tax edge from +0.3 to **+3.2 pts/yr** (+2.5 ex-`NVDA`; +2.2 to +3.1 in 2010–26; positive in all 9 start years 2007–17 and across `+50%` to `+80%` thresholds), drops interim tax from $1,595 to $103, and lowers beta from 1.34 to **1.19**. Trade-offs: avg 28 / peak 74 open lots (19 / 43 at 1 lot/stock) and 2022 at −40% to −43%.
+- **Compact candidate for QuantConnect:** `Leaves index + QQQ >= SMA 200 + max 10 (or 12) lots with weakest-RS (< 0) replacement`. Here `QQQ >= SMA 200` prevents bear-market buys (e.g. `ENPH` Oct 2022) from evicting secular winners (`NVDA`), giving +3.5 pts/yr (2007–26, +2.4 ex-`NVDA`) and +1.9 to +2.5 pts/yr (2010–26) with ≤10 open lots and 2022 at −31% to −36%, at the cost of higher interim tax ($10.5k) and beta (1.29–1.38).
+- **Out of sample (`Non-Nasdaq S&P 500` vs `SPY`):** every v2 variant trails `SPY` after tax (−0.4 to −2.5 pts/yr).
+- **Next check:** run `research/leaders/qc_leaders_v2.py` on official `QQQ ∩ SPY` in QuantConnect Cloud (delisted stocks + true `Leaves QQQ ∩ SPY` exits).
+
 ## Still to test
 
 Not pursued while `Leaders` is research only (2026-12-13).
 
-1. **Official holdings in QuantConnect (`research/leaders/qc_leaders.py`):** the rules on `QQQ`, `QQQ ∩ SPY` and `SPY` holdings with delisted stocks, 2010–26 (Ernest runs them). Then selling when a stock leaves the Nasdaq-100.
+1. **Leaders v2 in QuantConnect (`research/leaders/qc_leaders_v2.py`):** official `QQQ ∩ SPY` holdings with delisted stocks and true `Leaves QQQ ∩ SPY` exits (Ernest runs it).
 2. **Overlap with `comeback`:** whether `leaders` buys at different times and on different stocks than `comeback` (bull pullbacks vs crash turnarounds).
 3. **Formal conclusion report:** `research/leaders/leaders-conclusion.md` once the remaining checks are done.

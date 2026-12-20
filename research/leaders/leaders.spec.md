@@ -149,15 +149,14 @@ Follow-up study in `research/leaders/leaders_v2.py` (`research/out/leaders-v2.md
 - **Capped weakest-RS replacement (`max 10, repl < 0`) dropped:** ablation showed `repl < 0` degrades trade quality (median +7%, 57% win, $7.4k–$10.5k interim tax) and sits on a fragile parameter peak. Portfolio lot caps belong to money management, separate from the buy/sell rules.
 - **Full S&P 500 vs `SPY` (ignoring `QQQ`):** hard entry stops and `2y + < SMA 200` still fail (−0.1 to −1.1 pts/yr). `Leaves S&P 500` (+4.5 pts/yr in 2007–26, +2.0 in 2010–26, 5/5 6y periods) beats `SPY` after tax mainly by tilting into the Nasdaq-100 winners inside the S&P 500 (`MU`, `NVDA`, `AMZN`, `AVGO`, `NFLX`); on 2010–26 it still trails plain `QQQ` (−2.4 pts/yr) because non-Nasdaq entries dilute the winners.
 - **Out of sample (`Non-Nasdaq S&P 500` vs `SPY`):** every v2 variant trails `SPY` after tax (−0.4 to −2.5 pts/yr).
-- **Next check:** run `research/leaders/qc_leaders_v2.py` on official `QQQ ∩ SPY` in QuantConnect Cloud (`REF_INDEX = "SPY"`, `SPY >= SMA 200`, delisted stocks + true `Leaves QQQ ∩ SPY` exits).
+- **Official `QQQ ∩ SPY` vs `SPY` in QuantConnect (2026-12-20, backtest `cfe66a007840eca522a810de5fbc5af0`, delisted stocks included, `research/out/qc-leaders-v2.md`):**
+  - **`Buy: SPY >= SMA 200 + Leave QQQ ∩ SPY`:** 59 buys (2 delisted, 11 sold), 5.0y avg hold, **85% win / 61% beat `SPY`**, **+156% median trade**, **+22.4% vs +13.0% `SPY` after tax (+9.4 pts/yr, +7.2 ex-`NVDA`; ~+4.9 pts/yr over `QQQ`)**, **$88,564 vs $34,218 `SPY` (2.59×)**, **$218** interim tax, beta **1.31**, alpha **+7.8%/yr**, max DD **−49.7%** (2022 −42.8%, vs v1's −56.0%), avg 17.6 / max 48 open lots. Flat across `+60%` (+9.2), `+70%` (+9.4), `+80%` (+8.6).
+  - **`Buy: SPY >= SMA 200 + 1/stock + Leave QQQ ∩ SPY`:** 36 buys, **+21.5% (+8.5 pts/yr, +6.4 ex-`NVDA`)**, **$65,229 vs $25,201 (2.59×)**, 81% win, +121% median, max DD −48.2% (2022 −42.4%), **avg 12.1 / max 26 open lots**. Dominates `Leave OR 2y < buy` (+8.1 pts/yr, +6.0 ex-`NVDA`, avg 14.9 / max 39) on every metric.
+  - **`Buy: SPY >= SMA 200 + Naive 12m` (252d):** 59 buys (0 delisted), 0.9y hold, **+38.8%/yr held IRR (+23.1 pts/yr over `SPY`)**, **+19.6%/yr alpha**, **80% win / 58% beat**, +29% median, top stock `MU` only 19%, best 2022 (**−40.3%**), **avg 3.2 / max 13 open lots**; rotated into `SPY` after tax is +1.5 pts/yr due to cash sitting in `SPY` 90% of the time (suited for shared-budget cash reuse like STL2, not standalone rotation).
 
 ## Still to test
 
-Not pursued while `Leaders` is research only (2026-12-13).
+Pending Ernest's decision on whether to reopen Leaders as a candidate (`Leave QQQ ∩ SPY` compounder vs `Naive 12m` STL2 satellite):
 
-1. **Leaders v2 pure buy/sell rules in QuantConnect (`research/leaders/qc_leaders_v2.py`, `POOL = "QQQ_AND_SPY"`, `REF_INDEX = "SPY"`):** official `QQQ ∩ SPY` holdings with delisted stocks and `SPY >= SMA 200`, testing:
-   - `Leaves QQQ ∩ SPY` (annual check: dropped from `QQQ` or `SPY`)
-   - `Leaves QQQ ∩ SPY OR 2y + underwater (< buy)`
-   - `Naive 12 months` (252 trading days, for quick cash reuse)
-2. **Overlap with `comeback`:** whether `leaders` buys at different times and on different stocks than `comeback` (bull pullbacks vs crash turnarounds).
-3. **Formal conclusion report:** `research/leaders/leaders-conclusion.md` once the remaining checks are done.
+1. **Money model / STL2 integration:** test `Naive 12m` (and `1/stock + Leave QQQ ∩ SPY`) inside a shared budget with Trend + Comeback v2, plus overlap with `comeback` (bull pullbacks vs crash turnarounds).
+2. **Formal conclusion report:** `research/leaders/leaders-conclusion.md` once the remaining checks are done.

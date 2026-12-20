@@ -1,14 +1,12 @@
-"""QuantConnect Cloud survivorship-bias-free Leaders v2 study (official QQQ ∩ SPY holdings, 2010–2026).
+"""QuantConnect Cloud survivorship-bias-free Leaders v2 buy/sell rules study (official QQQ ∩ SPY, 2010–2026).
 
-Follow-up to `research/leaders/qc_leaders.py` and `research/out/leaders-v2.md`.
-Tests asymmetric tax-aware exits, market-regime pause (`QQQ >= SMA 200`), open-lot caps,
-weakest-laggard replacement (`RS 12m < 0`), and true `Leaves QQQ ∩ SPY` exits on the official
-ETF-constituent holdings with delisted stocks included.
+Tests pure uncapped buy and sell rules (money-management / portfolio lot caps separated out) on the
+official `QQQ ∩ SPY` ETF-constituent holdings with delisted stocks and real annual Nasdaq-100 removals.
 
 How to run (QuantConnect web IDE, free tier):
   1. Create a Python project and paste this whole file into `main.py`.
   2. Default `POOL = "QQQ_AND_SPY"` (also accepts `"QQQ_ETF"` or `"SPY_ETF"`).
-  3. Click Backtest. Copy the Logs tab (~5 KB, fits in free-tier 10 KB cap) back into the chat.
+  3. Click Backtest. Copy the Logs tab (~4 KB, fits in free-tier 10 KB cap) back into the chat.
 
 Tax models reported:
   - `4yCF` (Spanish IRPF ahorro): calendar-year 20% tax with FIFO 4-year loss carryforward,
@@ -31,11 +29,10 @@ POOL = "QQQ_AND_SPY"  # "QQQ_AND_SPY" (recommended), "QQQ_ETF", or "SPY_ETF"
 END_DATE = dt.date(2026, 12, 17)  # LEAN clamps to latest cloud data
 TEST_START = dt.date(2010, 1, 1)
 
-TH = 0.70
 PULLBACK_MIN = 0.15
 PULLBACK_MAX = 0.25
 REPEAT_DAYS = 252  # trading days
-MIN_HOLD_DAYS = 504  # ~2 trading years for 2y + < SMA 200
+MIN_HOLD_DAYS = 504  # ~2 trading years
 
 PER_TRADE = 200.0
 BUY_COST = 1.001 * 1.001   # 0.1% fee + 0.1% spread
@@ -139,16 +136,14 @@ class Lot:
 
 
 class Variant:
-    def __init__(self, name, stop_pct=None, winner_exit="rs", sell_rs=-0.25,
-                 qqq_sma200=False, max_open=None, replace_rs=None, rebuy="cooldown"):
+    def __init__(self, name, th=0.70, qqq_sma200=False, max_per_stock=None,
+                 winner_exit="leave", sell_rs=-0.25):
         self.name = name
-        self.stop_pct = stop_pct
-        self.winner_exit = winner_exit
-        self.sell_rs = sell_rs
+        self.th = th
         self.qqq_sma200 = qqq_sma200
-        self.max_open = max_open
-        self.replace_rs = replace_rs
-        self.rebuy = rebuy
+        self.max_per_stock = max_per_stock  # None = unlimited (252d cooldown), 1 = after_sell, 2 = max 2 open/stock
+        self.winner_exit = winner_exit      # "rs" | "leave" | "leave_or_uw2y" | "leave_or_rs50" | "hold"
+        self.sell_rs = sell_rs
         self.lots = []
         self.open_by_sym = defaultdict(list)
         self.last_buy_day = {}
@@ -159,16 +154,16 @@ class Variant:
 
 
 VARIANTS = [
-    dict(name="v1: RS < -25% (spec)", winner_exit="rs", sell_rs=-0.25),
-    dict(name="RS < -50% (no stop)", winner_exit="rs", sell_rs=-0.50),
-    dict(name="S-15% + RS<-50% + QQQ>=200 + max10", stop_pct=0.15, winner_exit="rs", sell_rs=-0.50, qqq_sma200=True, max_open=10),
-    dict(name="S-20% + RS<-50% + QQQ>=200 + max10", stop_pct=0.20, winner_exit="rs", sell_rs=-0.50, qqq_sma200=True, max_open=10),
-    dict(name="S-20% + Leave/2ySMA + QQQ>=200 + max10", stop_pct=0.20, winner_exit="leave_or_sma200_after", qqq_sma200=True, max_open=10),
-    dict(name="Leave QQQnSPY (no stop)", winner_exit="leave"),
-    dict(name="Leave QQQnSPY + 1/stock", winner_exit="leave", rebuy="after_sell"),
-    dict(name="Leave + QQQ>=200 + max10 (repl<0)", winner_exit="leave", qqq_sma200=True, max_open=10, replace_rs=0.0),
-    dict(name="Leave + QQQ>=200 + max12 (repl<0)", winner_exit="leave", qqq_sma200=True, max_open=12, replace_rs=0.0),
-    dict(name="Hold forever", winner_exit="hold"),
+    dict(name="v1: RS>=70%, sell RS<-25%", th=0.70, winner_exit="rs", sell_rs=-0.25),
+    dict(name="Sell: RS<-50%", th=0.70, winner_exit="rs", sell_rs=-0.50),
+    dict(name="Sell: Leave QQQnSPY", th=0.70, winner_exit="leave"),
+    dict(name="Buy: QQQ>=200 + Leave", th=0.70, qqq_sma200=True, winner_exit="leave"),
+    dict(name="Buy: RS>=60% + QQQ>=200 + Leave", th=0.60, qqq_sma200=True, winner_exit="leave"),
+    dict(name="Buy: RS>=80% + QQQ>=200 + Leave", th=0.80, qqq_sma200=True, winner_exit="leave"),
+    dict(name="Buy: QQQ>=200 + 2/stk + Leave", th=0.70, qqq_sma200=True, max_per_stock=2, winner_exit="leave"),
+    dict(name="Buy: QQQ>=200 + 1/stk + Leave", th=0.70, qqq_sma200=True, max_per_stock=1, winner_exit="leave"),
+    dict(name="Buy: QQQ>=200 + Leave OR 2y<buy", th=0.70, qqq_sma200=True, winner_exit="leave_or_uw2y"),
+    dict(name="Hold forever (upper bound)", th=0.70, winner_exit="hold"),
 ]
 
 
@@ -367,7 +362,6 @@ class LeadersV2SurvivorshipFree(QCAlgorithm):
                 bar = self._bar(slice, sym)
                 cl = self.closes.get(sym)
                 rs = None
-                sv200 = cl.sma200() if cl is not None else None
                 if bar is not None and cl is not None and idx_ret is not None:
                     r = cl.ret252()
                     rs = (r - idx_ret) if r is not None else None
@@ -401,24 +395,25 @@ class LeadersV2SurvivorshipFree(QCAlgorithm):
                             continue
 
                     c_px = float(bar.close) if (bar is not None and bar.close > 0) else None
-                    if c_px is None:
+                    if c_px is None or v.winner_exit == "hold":
                         continue
                     held = self.day_n - lot.buy_day_n
+                    left_idx = (pool_ready and today.year > lot.buy_date.year and sym not in self.pool)
                     reason = None
-                    if v.stop_pct is not None and c_px <= lot.buy_px * (1.0 - v.stop_pct):
-                        reason = "STOP"
-                    if reason is None and v.winner_exit != "hold":
-                        left_idx = (pool_ready and today.year > lot.buy_date.year and sym not in self.pool)
-                        below_sma = (sv200 is not None and c_px < sv200)
-                        if v.winner_exit == "rs" and rs is not None and rs < v.sell_rs:
-                            reason = "RS"
-                        elif v.winner_exit == "leave" and left_idx:
+                    if v.winner_exit == "rs" and rs is not None and rs < v.sell_rs:
+                        reason = "RS"
+                    elif v.winner_exit == "leave" and left_idx:
+                        reason = "LEAVE"
+                    elif v.winner_exit == "leave_or_uw2y":
+                        if left_idx:
                             reason = "LEAVE"
-                        elif v.winner_exit == "leave_or_sma200_after":
-                            if left_idx:
-                                reason = "LEAVE"
-                            elif held >= MIN_HOLD_DAYS and below_sma:
-                                reason = "SMA200"
+                        elif held >= MIN_HOLD_DAYS and c_px < lot.buy_px:
+                            reason = "UW2Y"
+                    elif v.winner_exit == "leave_or_rs50":
+                        if left_idx:
+                            reason = "LEAVE"
+                        elif rs is not None and rs < -0.50:
+                            reason = "RS"
                     if reason is not None:
                         lot.pending = reason
             if in_test and base > 0:
@@ -432,7 +427,6 @@ class LeadersV2SurvivorshipFree(QCAlgorithm):
         if not in_test or idx_ret is None or not pool_ready:
             return
         regime_ok_global = (idx_sma is not None and b_close >= idx_sma)
-        raw_cands = []
         for sym in self.pool:
             if self._bar(slice, sym) is None:
                 continue
@@ -443,44 +437,19 @@ class LeadersV2SurvivorshipFree(QCAlgorithm):
             if g is None or dd is None or not (PULLBACK_MIN <= dd <= PULLBACK_MAX):
                 continue
             rs = g - idx_ret
-            if g < TH or rs < TH:
-                continue
-            raw_cands.append((sym, rs))
-        if not raw_cands:
-            return
-        raw_cands.sort(key=lambda x: (-x[1], x[0].value))
-
-        for v in self.variants:
-            if v.qqq_sma200 and not regime_ok_global:
-                continue
-            active = [l for ls in v.open_by_sym.values() for l in ls if l.is_open and l.pending is None]
-            cur_open = len(active)
-            for sym, rs in raw_cands:
+            for v in self.variants:
+                if g < v.th or rs < v.th:
+                    continue
+                if v.qqq_sma200 and not regime_ok_global:
+                    continue
                 last = v.last_buy_day.get(sym)
                 if last is not None and self.day_n - last < REPEAT_DAYS:
                     continue
-                if v.rebuy == "after_sell" and any(l.is_open and l.pending is None for l in v.open_by_sym.get(sym, [])):
-                    continue
-                if v.max_open is not None and cur_open >= v.max_open:
-                    if v.replace_rs is not None:
-                        scored = []
-                        for l in active:
-                            cl = self.closes.get(l.sym)
-                            lg = cl.ret252() if cl is not None else None
-                            lrs = (lg - idx_ret) if lg is not None else 0.0
-                            scored.append((lrs, l))
-                        scored.sort(key=lambda x: x[0])
-                        if scored and scored[0][0] < v.replace_rs:
-                            victim = scored[0][1]
-                            victim.pending = "REPL"
-                            active.remove(victim)
-                            cur_open -= 1
-                        else:
-                            continue
-                    else:
+                if v.max_per_stock is not None:
+                    n_sym = sum(1 for l in v.open_by_sym.get(sym, []) if l.is_open and l.pending is None)
+                    if n_sym >= v.max_per_stock:
                         continue
                 v.pending_buys[sym] = sym.value
-                cur_open += 1
 
     # ---------- report ----------
 
@@ -535,7 +504,7 @@ class LeadersV2SurvivorshipFree(QCAlgorithm):
             if l.sold:
                 sold_by_yr[l.exit_date.year].append(l)
         yrs = sorted(sold_by_yr.keys())
-        rot_sh = rot_cb = 0.0
+        rot_sh = rot_cb = tax_paid = 0.0
         carry = []
         extra = []
         for yr in (range(min(yrs), end_date.year + 1) if yrs else []):
@@ -560,6 +529,7 @@ class LeadersV2SurvivorshipFree(QCAlgorithm):
                 carry = [c for c in carry if c[1] > 1e-9]
                 if taxable > 0:
                     due = taxable * TAX_RATE
+                    tax_paid += due
                     sd, spx = self._bench_close_on_or_before(min(dt.date(yr, 12, 31), end_date))
                     rv = rot_sh * spx
                     if rv >= due and rot_sh > 0:
@@ -588,6 +558,7 @@ class LeadersV2SurvivorshipFree(QCAlgorithm):
             cfl=xirr(buy_flows + extra + [(end_date, vb_l)]),
             end_l=vb_l,
             end_bl=vbl,
+            tax_paid=tax_paid,
         )
 
     @staticmethod
@@ -637,42 +608,47 @@ class LeadersV2SurvivorshipFree(QCAlgorithm):
         b = self.bench_ticker
         L = [
             "",
-            f"=== LEADERS V2 ({POOL} vs {b}), {TEST_START} to {end_date} ===",
+            f"=== LEADERS V2 BUY/SELL RULES ({POOL} vs {b}), {TEST_START} to {end_date} ===",
             "Pool size: " + ", ".join(f"{y}:{n}" for y, n in sorted(self.pool_sizes.items())),
             "",
             "--- 1. Performance & Tax (4yCF vs NoOff) ---",
-            "| Variant | Buys (del/S/L/R) | Hold | Held XIRR (edge) | 4yCF U (edge) | 4yCF S (edge) | NoOff S | exNVDA 4yCF S | End $ vs bench |",
-            "|---|---|---|---|---|---|---|---|---|",
+            "| Variant | Buys (del/sold) | Hold | Med ret | Win/Beat | Held (edge) | 4yCF U (edge) | 4yCF S (edge) | exNVDA S | Int.Tax |",
+            "|---|---|---|---|---|---|---|---|---|---|",
         ]
         for v in self.variants:
             lots = v.lots
             if not lots:
-                L.append(f"| {v.name} | 0 | – | – | – | – | – | – | – |")
+                L.append(f"| {v.name} | 0 | – | – | – | – | – | – | – | – |")
                 continue
             rc = Counter(l.reason for l in lots)
+            n_sold = sum(1 for l in lots if l.sold)
+            rets = [l.value() / PER_TRADE - 1.0 for l in lots]
+            brets = [l.b_value() / PER_TRADE - 1.0 for l in lots]
             sx = xirr([(l.buy_date, -PER_TRADE) for l in lots] + [(l.exit_date, l.value()) for l in lots])
             bx = xirr([(l.buy_date, -PER_TRADE) for l in lots] + [(l.exit_date, l.b_value()) for l in lots])
             hold = statistics.mean((l.exit_date - l.buy_date).days / 365.25 for l in lots)
             tx = self._taxes(lots, end_date, b_end)
             nx = self._taxes([l for l in lots if l.ticker != "NVDA"], end_date, b_end)
             L.append(
-                f"| {v.name} | {len(lots)} ({rc['DELISTED']}/{rc['STOP']}/{rc['LEAVE']}/{rc['REPL']}) | {hold:.1f}y | "
+                f"| {v.name} | {len(lots)} ({rc['DELISTED']}/{n_sold}) | {hold:.1f}y | {statistics.median(rets) * 100:+.0f}% | "
+                f"{sum(r > 0 for r in rets) / len(rets) * 100:.0f}%/{sum(r > q for r, q in zip(rets, brets)) / len(rets) * 100:.0f}% | "
                 f"{self._p(sx)} ({self._pts(sx, bx)}) | {self._p(tx['cfh'])} ({self._pts(tx['cfh'], tx['bh'])}) | "
-                f"{self._p(tx['cfl'])} ({self._pts(tx['cfl'], tx['bl'])}) | {self._pts(tx['al'], tx['bl'])} | "
-                f"{self._pts(nx['cfl'], nx['bl']) if nx else '–'} | ${tx['end_l']:,.0f} vs ${tx['end_bl']:,.0f} |"
+                f"{self._p(tx['cfl'])} ({self._pts(tx['cfl'], tx['bl'])}) | "
+                f"{self._pts(nx['cfl'], nx['bl']) if nx else '–'} | ${tx['tax_paid']:,.0f} |"
             )
 
         L += [
             "",
-            "--- 2. Risk & Book Size ---",
-            "| Variant | Beta | Alpha/yr | Max DD | 2022 | Worst yr | Open avg / max | Top stock share |",
-            "|---|---|---|---|---|---|---|---|",
+            "--- 2. Risk, Wealth & Book Size ---",
+            f"| Variant | End $ vs {b} | Beta | Alpha/yr | Max DD | 2022 | Worst yr | Open avg / max | Top stock |",
+            "|---|---|---|---|---|---|---|---|---|",
         ]
         for v in self.variants:
             rk = self._risk(v.daily)
             if rk is None:
-                L.append(f"| {v.name} | – | – | – | – | – | – | – |")
+                L.append(f"| {v.name} | – | – | – | – | – | – | – | – |")
                 continue
+            tx = self._taxes(v.lots, end_date, b_end)
             prof = defaultdict(float)
             for l in v.lots:
                 prof[l.ticker] += l.value() - PER_TRADE
@@ -681,8 +657,8 @@ class LeadersV2SurvivorshipFree(QCAlgorithm):
             top_s = f"{top[0]} {top[1] / tot * 100:.0f}%" if tot > 0 else "–"
             oavg = statistics.mean(v.open_counts) if v.open_counts else 0.0
             L.append(
-                f"| {v.name} | {rk['beta']:.2f} | {rk['alpha'] * 100:+.1f}% | {rk['mdd'] * 100:+.1f}% | "
-                f"{self._p(rk['y2022'])} | {rk['worst'][0] * 100:+.1f}% ({rk['worst'][1]}) | "
+                f"| {v.name} | ${tx['end_l']:,.0f} vs ${tx['end_bl']:,.0f} | {rk['beta']:.2f} | {rk['alpha'] * 100:+.1f}% | "
+                f"{rk['mdd'] * 100:+.1f}% | {self._p(rk['y2022'])} | {rk['worst'][0] * 100:+.1f}% ({rk['worst'][1]}) | "
                 f"{oavg:.1f} / {v.max_open_rec[0]} | {top_s} |"
             )
 

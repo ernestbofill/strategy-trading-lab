@@ -4,6 +4,7 @@ Tests STL2's money model (stl2 repo, `docs/stl2-plan.md` draft 7, sections 3–5
 
 ```bash
 python3 research/stl2/combined.py   # results.md and results.csv here, offline from research/yahoo-dataset
+python3 research/stl2/golden.py     # STL2's golden figures for Trend: golden/ (prices, trades, summary)
 python3 research/stl2/periods.py    # 4-year overlapping periods: periods.md and periods.csv
 python3 research/stl2/fetch.py --refresh  # only to re-download from Yahoo and update research/yahoo-dataset
 ```
@@ -208,3 +209,7 @@ A run that logs every uncapped signal, for replaying caps locally, was tried (20
 - **The end date:** SPY entered the downtrend zone on 2026-11-20 and was sold, so every Trend run ends with most of SPY's share in cash.
 - **Simplified:** trades happen at the rule's price (no trading window, no price check, no approval delay); interest is posted monthly but not taxed; the DAX is held as the index times EUR/USD, with the ETF's TER and spread; a stock with no more prices on Yahoo is held at its last price until its 24 months are up; the pool is the membership of the signal day, not a list refreshed every 3 months; sectors are Yahoo's today.
 - A study in Python, not the app's engine.
+
+## Golden figures for STL2's engine
+
+`golden.py` (2026-12-20) runs `combined.py`'s Trend alone with STL2's app settings: a reserve of 6% of the book value, a $100 minimum trade, no trading costs or TER (the app records eToro's fills), from 2018-01-02 to 2024-12-31. It writes `golden/`: each series' closes (SPY and QQQ adjusted, ^GDAXI, EUR/USD), all 218 trades and the end figures (54,800 put in, 88,685 at the end, IRR 12.5%). STL2 copies `golden/` into its tests, and its engine must give the same trades to the cent. Rerun it, and refresh STL2's copy, when Trend's rules or the app's defaults change.

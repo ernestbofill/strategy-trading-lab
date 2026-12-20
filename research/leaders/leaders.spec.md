@@ -10,21 +10,21 @@ Values are defaults.
 Days are trading days.
 A signal is read on a day's adjusted close and its trade is made at the next trading day's adjusted open.
 
-- `reference_index`: `QQQ` The index used for relative strength (`SPY` in out-of-sample tests on non-Nasdaq stocks)
+- `reference_index`: `SPY` The index used for relative strength and the market uptrend filter (changed from `QQQ` on 2026-12-20; earlier v1 tests in `leaders-review.md` and `qc-leaders.md` used `QQQ`)
 - `gain_days`: 252 days (12 months) The period for the stock's and index's return
 - `min_gain_pct`: 70% The stock's 12-month return, at least (keeps bear-market defensive stocks out when the index is negative)
 - `min_rs_pct`: 70% How far ahead of the reference index's 12-month return the stock must be (`stock_12m − index_12m >= 70%`)
 - `high_days`: 252 days The period of the 52-week high of closes
 - `pullback_min_pct`: 15% How far below the 52-week high the close must be, at least
 - `pullback_max_pct`: 25% How far below the 52-week high the close may be, at most (safety rail against gap-downs into broken trends; `>= 25%` drops off sharply)
-- `index_sma_days`: 200 days Reference index SMA floor for new buys (`QQQ >= SMA 200`; added 2026-12-20)
+- `index_sma_days`: 200 days Reference index SMA floor for new buys (`SPY >= SMA 200`; added 2026-12-20)
 - `sell_rs_pct`: -25% Relative strength floor that triggers a sell (`stock_12m − index_12m < -25%`)
 - `repeat_cooldown_days`: 252 days (1 year) Minimum trading days after a buy on a stock before it can buy again
 - `per_trade`: 200 The amount of each trade
 
 ## Stocks
 
-**Candidate pool:** **`QQQ ∩ SPY`**, the Nasdaq-100 stocks that are also in the S&P 500 (65–87 stocks, refreshed each January; no personal stock-picking bias). The reference index stays `QQQ`. Best of the three official pools in QuantConnect (`research/out/qc-leaders.md`): +6.5 points a year held over `QQQ` vs +3.7 on all `QQQ` holdings and +0.6 on `SPY` holdings vs `SPY`; median trade +28.8% vs +5.7%; +4.2 without `NVDA` vs +1.9.
+**Candidate pool:** **`QQQ ∩ SPY`**, the Nasdaq-100 stocks that are also in the S&P 500 (65–87 stocks, refreshed each January; no personal stock-picking bias). The reference index is `SPY` (changed from `QQQ` on 2026-12-20). Best of the three official pools in QuantConnect (`research/out/qc-leaders.md`, run with `QQQ` as reference): +6.5 points a year held over `QQQ` vs +3.7 on all `QQQ` holdings and +0.6 on `SPY` holdings vs `SPY`; median trade +28.8% vs +5.7%; +4.2 without `NVDA` vs +1.9.
 
 Because historical Nasdaq-100 constituent dates are not in the repo yet, tests so far use **all eligible S&P 500 members listed on the Nasdaq** (62–142 stocks a period) as a proxy. It is close to `QQQ ∩ SPY` (plus Nasdaq-listed banks, which the Nasdaq-100 leaves out). It is free of index-membership bias (point-in-time S&P 500), not of survivorship bias: Yahoo has no prices for 33–35% of the 2007–08 members (delistings, bankruptcies). It also differs from the real `QQQ`, which has no profitability rule and holds non-S&P 500 growth stocks and foreign ADRs. `research/leaders/qc_leaders.py` runs the rules on the official `QQQ`, `QQQ ∩ SPY` and `SPY` holdings in QuantConnect, with delisted stocks (`research/out/qc-leaders.md`; all three runs done).
 
@@ -64,7 +64,7 @@ A stock gives a buy signal on a close that meets all three rules:
 1. **Strong leader:** 12-month return is at least `min_gain_pct` **and** at least `min_rs_pct` above the reference index's 12-month return:
    `stock_12m >= 70% + max(0, index_12m)`
 2. **Pullback:** the close is between `pullback_min_pct` and `pullback_max_pct` below its `high_days` high (`15%–25%` below the 52-week high).
-3. **Market uptrend (added 2026-12-20):** the reference index close is at or above its `index_sma_days` simple moving average (`QQQ >= SMA 200`). Previously dropped as redundant under the short-hold `RS < −25%` sell rule; paired with `Leaves index` it removes bear-market entries (such as 2022 `ENPH`) and lifts after-tax edge (+0.3 pts/yr) and median trade return (+108% → +130%).
+3. **Market uptrend (added 2026-12-20):** the reference index close is at or above its `index_sma_days` simple moving average (`SPY >= SMA 200`). Previously dropped as redundant under the short-hold `RS < −25%` sell rule; paired with `Leaves index` it removes bear-market entries and lifts after-tax edge and median trade return.
 
 The signal is bought at the next trading day's open, `per_trade`, as one trade.
 
@@ -149,13 +149,13 @@ Follow-up study in `research/leaders/leaders_v2.py` (`research/out/leaders-v2.md
 - **Capped weakest-RS replacement (`max 10, repl < 0`) dropped:** ablation showed `repl < 0` degrades trade quality (median +7%, 57% win, $7.4k–$10.5k interim tax) and sits on a fragile parameter peak. Portfolio lot caps belong to money management, separate from the buy/sell rules.
 - **Full S&P 500 vs `SPY` (ignoring `QQQ`):** hard entry stops and `2y + < SMA 200` still fail (−0.1 to −1.1 pts/yr). `Leaves S&P 500` (+4.5 pts/yr in 2007–26, +2.0 in 2010–26, 5/5 6y periods) beats `SPY` after tax mainly by tilting into the Nasdaq-100 winners inside the S&P 500 (`MU`, `NVDA`, `AMZN`, `AVGO`, `NFLX`); on 2010–26 it still trails plain `QQQ` (−2.4 pts/yr) because non-Nasdaq entries dilute the winners.
 - **Out of sample (`Non-Nasdaq S&P 500` vs `SPY`):** every v2 variant trails `SPY` after tax (−0.4 to −2.5 pts/yr).
-- **Next check:** run `research/leaders/qc_leaders_v2.py` on official `QQQ ∩ SPY` in QuantConnect Cloud (`QQQ >= SMA 200`, delisted stocks + true `Leaves QQQ ∩ SPY` exits).
+- **Next check:** run `research/leaders/qc_leaders_v2.py` on official `QQQ ∩ SPY` in QuantConnect Cloud (`REF_INDEX = "SPY"`, `SPY >= SMA 200`, delisted stocks + true `Leaves QQQ ∩ SPY` exits).
 
 ## Still to test
 
 Not pursued while `Leaders` is research only (2026-12-13).
 
-1. **Leaders v2 pure buy/sell rules in QuantConnect (`research/leaders/qc_leaders_v2.py`, `POOL = "QQQ_AND_SPY"`):** official `QQQ ∩ SPY` holdings with delisted stocks and `QQQ >= SMA 200`, testing:
+1. **Leaders v2 pure buy/sell rules in QuantConnect (`research/leaders/qc_leaders_v2.py`, `POOL = "QQQ_AND_SPY"`, `REF_INDEX = "SPY"`):** official `QQQ ∩ SPY` holdings with delisted stocks and `SPY >= SMA 200`, testing:
    - `Leaves QQQ ∩ SPY` (annual check: dropped from `QQQ` or `SPY`)
    - `Leaves QQQ ∩ SPY OR 2y + underwater (< buy)`
 2. **Overlap with `comeback`:** whether `leaders` buys at different times and on different stocks than `comeback` (bull pullbacks vs crash turnarounds).

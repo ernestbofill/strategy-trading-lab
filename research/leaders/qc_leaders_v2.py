@@ -25,6 +25,7 @@ from AlgorithmImports import *  # noqa: F401, F403  (QuantConnect LEAN runtime)
 
 # ===================== CONFIGURATION =====================
 POOL = "QQQ_AND_SPY"  # "QQQ_AND_SPY" (recommended), "QQQ_ETF", or "SPY_ETF"
+REF_INDEX = "SPY"     # Reference index for RS, SMA 200, and benchmark ("SPY" per spec; or "QQQ")
 
 END_DATE = dt.date(2026, 12, 17)  # LEAN clamps to latest cloud data
 TEST_START = dt.date(2010, 1, 1)
@@ -136,11 +137,11 @@ class Lot:
 
 
 class Variant:
-    def __init__(self, name, th=0.70, qqq_sma200=False, max_per_stock=None,
+    def __init__(self, name, th=0.70, idx_sma200=False, max_per_stock=None,
                  winner_exit="leave", sell_rs=-0.25):
         self.name = name
         self.th = th
-        self.qqq_sma200 = qqq_sma200
+        self.idx_sma200 = idx_sma200
         self.max_per_stock = max_per_stock  # None = unlimited (252d cooldown), 1 = after_sell, 2 = max 2 open/stock
         self.winner_exit = winner_exit      # "rs" | "leave" | "leave_or_uw2y" | "leave_or_rs50" | "hold"
         self.sell_rs = sell_rs
@@ -157,12 +158,12 @@ VARIANTS = [
     dict(name="v1: RS>=70%, sell RS<-25%", th=0.70, winner_exit="rs", sell_rs=-0.25),
     dict(name="Sell: RS<-50%", th=0.70, winner_exit="rs", sell_rs=-0.50),
     dict(name="Sell: Leave QQQnSPY", th=0.70, winner_exit="leave"),
-    dict(name="Buy: QQQ>=200 + Leave", th=0.70, qqq_sma200=True, winner_exit="leave"),
-    dict(name="Buy: RS>=60% + QQQ>=200 + Leave", th=0.60, qqq_sma200=True, winner_exit="leave"),
-    dict(name="Buy: RS>=80% + QQQ>=200 + Leave", th=0.80, qqq_sma200=True, winner_exit="leave"),
-    dict(name="Buy: QQQ>=200 + 2/stk + Leave", th=0.70, qqq_sma200=True, max_per_stock=2, winner_exit="leave"),
-    dict(name="Buy: QQQ>=200 + 1/stk + Leave", th=0.70, qqq_sma200=True, max_per_stock=1, winner_exit="leave"),
-    dict(name="Buy: QQQ>=200 + Leave OR 2y<buy", th=0.70, qqq_sma200=True, winner_exit="leave_or_uw2y"),
+    dict(name="Buy: idx>=200 + Leave", th=0.70, idx_sma200=True, winner_exit="leave"),
+    dict(name="Buy: RS>=60% + idx>=200 + Leave", th=0.60, idx_sma200=True, winner_exit="leave"),
+    dict(name="Buy: RS>=80% + idx>=200 + Leave", th=0.80, idx_sma200=True, winner_exit="leave"),
+    dict(name="Buy: idx>=200 + 2/stk + Leave", th=0.70, idx_sma200=True, max_per_stock=2, winner_exit="leave"),
+    dict(name="Buy: idx>=200 + 1/stk + Leave", th=0.70, idx_sma200=True, max_per_stock=1, winner_exit="leave"),
+    dict(name="Buy: idx>=200 + Leave OR 2y<buy", th=0.70, idx_sma200=True, winner_exit="leave_or_uw2y"),
     dict(name="Hold forever (upper bound)", th=0.70, winner_exit="hold"),
 ]
 
@@ -170,7 +171,7 @@ VARIANTS = [
 class LeadersV2SurvivorshipFree(QCAlgorithm):
 
     def initialize(self):
-        self.bench_ticker = "SPY" if POOL == "SPY_ETF" else "QQQ"
+        self.bench_ticker = REF_INDEX
         self.set_start_date(2009, 1, 2)
         self.set_end_date(END_DATE.year, END_DATE.month, END_DATE.day)
         self.set_cash(100000)
@@ -440,7 +441,7 @@ class LeadersV2SurvivorshipFree(QCAlgorithm):
             for v in self.variants:
                 if g < v.th or rs < v.th:
                     continue
-                if v.qqq_sma200 and not regime_ok_global:
+                if v.idx_sma200 and not regime_ok_global:
                     continue
                 last = v.last_buy_day.get(sym)
                 if last is not None and self.day_n - last < REPEAT_DAYS:

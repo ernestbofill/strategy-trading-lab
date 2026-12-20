@@ -3,8 +3,9 @@
 Tests STL2's money model (stl2 repo, `docs/stl2-plan.md` draft 7, sections 3–5) from 2007: Trend and Comeback v2 sharing one cash pool, Trend as the bank, Comeback's 70% cap counted on invested amounts (D20, D23). It answers finding 16 of the plan review: the core money model was untested and the cap's cost unknown. December 2026. Not investment advice.
 
 ```bash
-python3 research/stl2/combined.py   # results.md and results.csv here, offline from research/yahoo-dataset
-python3 research/stl2/periods.py    # 4-year overlapping periods: periods.md and periods.csv
+python3 research/stl2/combined.py       # results.md and results.csv here, offline from research/yahoo-dataset
+python3 research/stl2/periods.py        # 4-year overlapping periods: periods.md and periods.csv
+python3 research/stl2/trend_leaders.py  # Trend + Leaders v2 (+ Comeback v2): trend-leaders.md
 python3 research/stl2/fetch.py --refresh  # only to re-download from Yahoo and update research/yahoo-dataset
 ```
 
@@ -197,6 +198,14 @@ Ernest (2026-12-17): `python3 research/stl2/periods.py --length 5 --step 2 --sta
 - **Decision** (Ernest, 2026-12-17): **`3%` is now the default `trade_pct`** (raised from `2%`, updated in [`research/comeback/comeback.spec.md`](../comeback/comeback.spec.md) and `docs/decisions.md`), because most years have no or few buys and each signal needs meaningful size; in reality the user lowers it manually once the account grows past comfort.
 - **Ahead of SPY on average with smaller falls in every single period:** **+2.8 pts/yr** across all 7 (**+2.9 pts/yr** across the 6 complete 5-year periods) before tax, **+2.4 pts/yr** (**+2.5 pts/yr** complete) after Spanish tax sold; worst fall **−26.7% vs −33.7%**, worst 5-year period **10.5%** (**8.7%** after tax).
 - **The edge is crash-driven:** Trend alone trailed SPY in all 7 periods (**−2.7 pts/yr**). At 3%, Comeback adds +11.2 and +11.5 pts over SPY in the COVID periods (`2017–21`, `2019–23`), ties SPY in `2021–25`, and beats SPY by +1.9 pts in `2023–27` with 0 extra deposit. Extra cash at 3% is only needed in the two COVID periods (`10,345` in `2017–21`, `4,952` in `2019–23`; 0 in the other 5).
+
+## Trend + Leaders v2
+
+[`trend_leaders.py`](trend_leaders.py) tests STL2's Trend (`SPY 45% / DAX 30% / QQQ 25%`) paired with Leaders v2 (`SPY >= SMA 200`, `RS >= 70%`, `15–25%` pullback, Nasdaq-listed S&P 500 proxy for `QQQ ∩ SPY`) after Spanish progressive tax ([trend-leaders.md](trend-leaders.md)); [`qc_trend_leaders.py`](qc_trend_leaders.py) runs the same variants survivorship-free on official `QQQ ∩ SPY` in QuantConnect Cloud.
+
+- **`1/stock + Leave` beats `Naive 12m` decisively inside STL2's shared budget.** From 2010 (`3%`, 300–5,000, `sell+add`, after Spanish tax sold): `Trend + Leaders (1/stk + Leave)` makes **15.0% (+3.4 pts/yr over SPY, +4.5 over Trend alone, +2.1 ex-`NVDA`)** with **$0 extra deposits** and only **$5,810** interim tax (less than half of Trend alone's $14,656, because tax-deferred Leaders lots reduce Trend's taxable churn), at **−37.6%** max DD (2022 −31.8%). Capping Leaders at 50% of cost keeps **14.8% (+3.2)** while cutting Trend sales from $120k to $47k. At 300–1,000 it makes **13.7% (+2.1)** with **−32.1%** max DD (smaller than SPY's −33.7%).
+- **`Naive 12m` adds modest lift after Trend churn and annual tax:** from 2010 at `3%` (300–5,000, `sell+add`), **11.8% (+0.2 vs SPY, +1.3 over Trend alone)** with −27.1% max DD and $0 extra deposits, because selling Trend ($259k) to fund annual Leaders buys triggers tax on both sides (Yahoo's 188-stock Nasdaq proxy also has 110 buys vs QuantConnect's 59 on `QQQ ∩ SPY`, so the QuantConnect check will show whether the tighter pool lifts `Naive 12m` further).
+- **Complementarity with Comeback v2:** across the 7 fresh 5-year periods (`2011–27`, 3% 300–1,000, after tax sold), Leaders lifts every quiet bull period where Comeback is idle (`2013–17`, `2015–19`, `2021–25`, `2023–27`); `Trend + Comeback + Leaders (1/stk + Leave)` averages **17.0% (+4.4 pts/yr over SPY)** vs 15.2% for `Trend + Comeback`, 13.1% for `Trend + Leaders`, and 10.2% for `Trend alone`, with worst DD **−28.7%** (SPY −33.7%).
 
 ## Why no QuantConnect signal set to replay locally
 

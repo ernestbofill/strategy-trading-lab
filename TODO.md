@@ -1,5 +1,6 @@
 
 ## Todos from Claude to Ernest
+- [ ] *STL2 Trend + Leaders v2* in QuantConnect: paste `research/stl2/qc_trend_leaders.py` into a QuantConnect Python project (`QQQ ∩ SPY` + Trend `SPY/DAX/QQQ` after Spanish tax, ~3 KB log) and run one backtest to verify `Naive 12m`, `1/stk + Leave`, `cap 50%`, and `Leave 252d` survivorship-free. Send the Logs tab back. (#336)
 - [x] *Leaders v2* in QuantConnect (done 2026-12-20, backtest `cfe66a007840eca522a810de5fbc5af0`, `research/out/qc-leaders-v2.md`): `Buy: SPY>=200 + Leave QQQ ∩ SPY` delivers +22.4% vs +13.0% `SPY` after tax (+9.4 pts/yr, +7.2 ex-`NVDA`, $218 interim tax, 2022 −42.8%); `Naive 12m` delivers +38.8%/yr held IRR (+23.1 pts, +19.6% alpha, avg 3.2 open lots, 2022 −40.3%). (#336)
 - [ ] Uncapped Comeback after tax in QuantConnect: run `research/stl2/qc_stl2.py` as `main.py` (no cap at 300-5,000 and 300-1,000, the 70% cap and Trend alone, after Spanish tax, plus no cap before tax; one line each) and send Claude the log. (#333)
 - [x] Rolling Comeback cap in QuantConnect (done 2026-12-16, sixth run in `research/stl2/README.md`; the compact run with all nine caps is optional): run `research/stl2/qc_stl2.py` as `main.py` (the rolling caps are in `VARIANTS`, one log line each, about 5KB: run it when your 10KB daily log quota has room) and send Claude the log. (#333)

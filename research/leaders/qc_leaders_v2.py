@@ -143,7 +143,7 @@ class Variant:
         self.th = th
         self.idx_sma200 = idx_sma200
         self.max_per_stock = max_per_stock  # None = unlimited (252d cooldown), 1 = after_sell, 2 = max 2 open/stock
-        self.winner_exit = winner_exit      # "rs" | "leave" | "leave_or_uw2y" | "leave_or_rs50" | "hold"
+        self.winner_exit = winner_exit      # "rs" | "leave" | "leave_or_uw2y" | "naive_12m" | "leave_or_rs50" | "hold"
         self.sell_rs = sell_rs
         self.lots = []
         self.open_by_sym = defaultdict(list)
@@ -164,6 +164,7 @@ VARIANTS = [
     dict(name="Buy: idx>=200 + 2/stk + Leave", th=0.70, idx_sma200=True, max_per_stock=2, winner_exit="leave"),
     dict(name="Buy: idx>=200 + 1/stk + Leave", th=0.70, idx_sma200=True, max_per_stock=1, winner_exit="leave"),
     dict(name="Buy: idx>=200 + Leave OR 2y<buy", th=0.70, idx_sma200=True, winner_exit="leave_or_uw2y"),
+    dict(name="Buy: idx>=200 + Naive 12m", th=0.70, idx_sma200=True, winner_exit="naive_12m"),
     dict(name="Hold forever (upper bound)", th=0.70, winner_exit="hold"),
 ]
 
@@ -410,6 +411,9 @@ class LeadersV2SurvivorshipFree(QCAlgorithm):
                             reason = "LEAVE"
                         elif held >= MIN_HOLD_DAYS and c_px < lot.buy_px:
                             reason = "UW2Y"
+                    elif v.winner_exit == "naive_12m":
+                        if held >= 252:
+                            reason = "12M"
                     elif v.winner_exit == "leave_or_rs50":
                         if left_idx:
                             reason = "LEAVE"

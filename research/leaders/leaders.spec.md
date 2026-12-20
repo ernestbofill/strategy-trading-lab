@@ -158,5 +158,6 @@ Not pursued while `Leaders` is research only (2026-12-13).
 1. **Leaders v2 pure buy/sell rules in QuantConnect (`research/leaders/qc_leaders_v2.py`, `POOL = "QQQ_AND_SPY"`, `REF_INDEX = "SPY"`):** official `QQQ ∩ SPY` holdings with delisted stocks and `SPY >= SMA 200`, testing:
    - `Leaves QQQ ∩ SPY` (annual check: dropped from `QQQ` or `SPY`)
    - `Leaves QQQ ∩ SPY OR 2y + underwater (< buy)`
+   - `Naive 12 months` (252 trading days, for quick cash reuse)
 2. **Overlap with `comeback`:** whether `leaders` buys at different times and on different stocks than `comeback` (bull pullbacks vs crash turnarounds).
 3. **Formal conclusion report:** `research/leaders/leaders-conclusion.md` once the remaining checks are done.

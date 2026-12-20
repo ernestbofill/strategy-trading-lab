@@ -17,6 +17,7 @@ A signal is read on a day's adjusted close and its trade is made at the next tra
 - `high_days`: 252 days The period of the 52-week high of closes
 - `pullback_min_pct`: 15% How far below the 52-week high the close must be, at least
 - `pullback_max_pct`: 25% How far below the 52-week high the close may be, at most (safety rail against gap-downs into broken trends; `>= 25%` drops off sharply)
+- `index_sma_days`: 200 days Reference index SMA floor for new buys (`QQQ >= SMA 200`; added 2026-12-20)
 - `sell_rs_pct`: -25% Relative strength floor that triggers a sell (`stock_12m − index_12m < -25%`)
 - `repeat_cooldown_days`: 252 days (1 year) Minimum trading days after a buy on a stock before it can buy again
 - `per_trade`: 200 The amount of each trade
@@ -58,23 +59,23 @@ These are not rules of the strategy, only of the tests.
 
 ### Buy
 
-A stock gives a buy signal on a close that meets both rules:
+A stock gives a buy signal on a close that meets all three rules:
 
 1. **Strong leader:** 12-month return is at least `min_gain_pct` **and** at least `min_rs_pct` above the reference index's 12-month return:
    `stock_12m >= 70% + max(0, index_12m)`
 2. **Pullback:** the close is between `pullback_min_pct` and `pullback_max_pct` below its `high_days` high (`15%–25%` below the 52-week high).
+3. **Market uptrend (added 2026-12-20):** the reference index close is at or above its `index_sma_days` simple moving average (`QQQ >= SMA 200`). Previously dropped as redundant under the short-hold `RS < −25%` sell rule; paired with `Leaves index` it removes bear-market entries (such as 2022 `ENPH`) and lifts after-tax edge (+0.3 pts/yr) and median trade return (+108% → +130%).
 
 The signal is bought at the next trading day's open, `per_trade`, as one trade.
 
 Tested and dropped (`research/out/leaders-study.md`, `research/out/leaders-exits-rs.md`):
 - **Raw gain without relative strength (`+60%`, `5–15%` dip):** flooded 2021 after the 2020 crash and trailed `QQQ` on 6-year periods (−0.9 points a year, 1 of 5 ahead). Relative strength cuts the 2021 flood in half and lifts 6-year edge to +6.4 points a year.
 - **Stock SMA floor (`close > SMA 120`, `SMA 50`, `SMA 200`) and up-day filter:** redundant or slightly negative; a stock up ≥70% over 12 months within 15–25% of its 52-week high is almost always above its SMA 120 already.
-- **Reference index bull filter (`QQQ > SMA 200`):** redundant and slightly negative; in bear markets few stocks meet the +70% gain floor anyway.
 - **No pullback (`>= 0%`) or deeper pullback (`>= 25%`, `>= 30%`):** buying near highs loses half the edge (+2.1 vs +6.4 points on 6-year periods); waiting past 25%–30% buys broken trends (−5.7 points on 4-year periods, −7.9 on 6-year periods).
 
 ### Repeats
 
-- After a buy, the stock stays watched and can buy again once `repeat_cooldown_days` (252 trading days) have passed and both buy rules hold again (whether the earlier lot is still open or already sold).
+- After a buy, the stock stays watched and can buy again once `repeat_cooldown_days` (252 trading days) have passed and all three buy rules hold again (whether the earlier lot is still open or already sold).
 - Tested with `RS 12m < −25%` (2007–2026):
   - **Rebuy after 1 year (overlapping allowed):** 84 buys (9 overlapping), +28.8%/yr vs +15.5% `QQQ`, +$9,672 profit, 6.1 avg open positions (max 17 stocks), +6.2 pts on 6y periods (4/5). The 9 overlapping lots add +$2,102 on $1,800 put in (`NVDA` ×3, `AMZN`, `BKNG`, `AMD`, `FANG` vs `PLTR`, `VIAV`) and keep equal-weight buy-year IRR at +21.9%.
   - **Rebuy only after sell (`>= 1y`):** 75 buys, +28.1%/yr vs +15.0% `QQQ`, +$7,569 profit, 5.0 avg open positions (max 17 stocks), +5.2 pts on 6y periods (4/5), +3.1 pts OOS, buy-year IRR drops to +11.8%.
@@ -144,16 +145,18 @@ Follow-up study in `research/leaders/leaders_v2.py` (`research/out/leaders-v2.md
 - **Hard entry stops (−15% / −20%) fail.** They trigger on 56–63% of buys, stopping out 10 of the top 15 eventual multi-baggers (`MU`, `AMZN`, `AAPL`, `AMD`, `NFLX`, `STX`, `WDC`, `BKNG`). Spanish 4-year tax-loss offsets recover only +0.1 to +0.2 pts/yr (most losses expire unused when paired with slow winner exits), while whipsaws cut compounding by 2.5–3.5 pts/yr (`Stop −15%/−20% + RS < −50%`: +0.0 to +0.2 pts/yr after tax, −47% to −51% in 2022).
 - **`QQQ >= SMA 200` alone does not fix 2022** (−46.8% vs −41.8% on v1): the 2022 drawdown came from 2020–21 entries made while `QQQ > SMA 200`, while pausing in 2022 blocked Energy entries that cushioned the drop. Hard lot caps without replacement create start-date path dependence; sector caps barely change 2022 (−48% to −55%).
 - **`2y + Close < SMA 200`** cuts 2022 to −19.5% to −27.1% (beating `QQQ` −32.9%), but trails `QQQ` after tax (−0.1 to −0.5 pts/yr).
-- **What fixes tax drag (no entry stop):** holding until leaving the index (`Leaves S&P 500`) lifts 2007–26 after-tax edge from +0.3 to **+3.2 pts/yr** (+2.5 ex-`NVDA`; +2.2 to +3.1 in 2010–26; positive in all 9 start years 2007–17 and across `+50%` to `+80%` thresholds), drops interim tax from $1,595 to $103, and lowers beta from 1.34 to **1.19**. Trade-offs: avg 28 / peak 74 open lots (19 / 43 at 1 lot/stock) and 2022 at −40% to −43%.
-- **Compact candidate for QuantConnect:** `Leaves index + QQQ >= SMA 200 + max 10 (or 12) lots with weakest-RS (< 0) replacement`. Here `QQQ >= SMA 200` prevents bear-market buys (e.g. `ENPH` Oct 2022) from evicting secular winners (`NVDA`), giving +3.5 pts/yr (2007–26, +2.4 ex-`NVDA`) and +1.9 to +2.5 pts/yr (2010–26) with ≤10 open lots and 2022 at −31% to −36%, at the cost of higher interim tax ($10.5k) and beta (1.29–1.38).
-- **Full S&P 500 vs `SPY` (ignoring `QQQ`):** hard entry stops and `2y + < SMA 200` still fail (−0.1 to −1.1 pts/yr). `Leaves S&P 500` (+4.5 pts/yr in 2007–26, +2.0 in 2010–26, 5/5 6y periods) and `Leave + SPY >= SMA 200 + max 12 + sec<=4 (repl<0)` (+2.8 / +2.9 pts/yr, 2022 −24.0%) beat `SPY` after tax, but mostly by tilting into the Nasdaq-100 winners inside the S&P 500 (`MU`, `NVDA`, `AMZN`, `AVGO`, `NFLX`); on 2010–26 both still trail simply holding `QQQ` (−1.5 to −2.4 pts/yr) because non-Nasdaq S&P 500 entries dilute the winners.
+- **What fixes tax drag (pure uncapped sell rules, no entry stop):** on the Nasdaq ex-Financials proxy (closest to `QQQ ∩ SPY`), holding until leaving the index (`Leaves S&P 500` locally; `Leaves QQQ ∩ SPY` in QuantConnect) lifts after-tax edge to **+3.1 pts/yr** (2010–26, +2.1 ex-`NVDA`) and **+3.9 pts/yr** (2007–26, +3.2 ex-`NVDA`), with 81–82% win rate, 54% beat-`QQQ` rate, +108–109% median trade, $29–$32 interim tax, and beta 1.21 (down from 1.39). Adding **`QQQ >= SMA 200`** lifts this further to **+3.4 / +4.2 pts/yr** (+2.3 / +3.5 ex-`NVDA`) and +130–137% median trade. The runner-up **`Leaves OR 2y + underwater (< buy)`** keeps $0 interim tax and shortens avg hold from 6.0y to 3.9y (+1.3 / +2.5 pts/yr, +0.2 / +1.8 ex-`NVDA`).
+- **Capped weakest-RS replacement (`max 10, repl < 0`) dropped:** ablation showed `repl < 0` degrades trade quality (median +7%, 57% win, $7.4k–$10.5k interim tax) and sits on a fragile parameter peak. Portfolio lot caps belong to money management, separate from the buy/sell rules.
+- **Full S&P 500 vs `SPY` (ignoring `QQQ`):** hard entry stops and `2y + < SMA 200` still fail (−0.1 to −1.1 pts/yr). `Leaves S&P 500` (+4.5 pts/yr in 2007–26, +2.0 in 2010–26, 5/5 6y periods) beats `SPY` after tax mainly by tilting into the Nasdaq-100 winners inside the S&P 500 (`MU`, `NVDA`, `AMZN`, `AVGO`, `NFLX`); on 2010–26 it still trails plain `QQQ` (−2.4 pts/yr) because non-Nasdaq entries dilute the winners.
 - **Out of sample (`Non-Nasdaq S&P 500` vs `SPY`):** every v2 variant trails `SPY` after tax (−0.4 to −2.5 pts/yr).
-- **Next check:** run `research/leaders/qc_leaders_v2.py` on official `QQQ ∩ SPY` in QuantConnect Cloud (delisted stocks + true `Leaves QQQ ∩ SPY` exits).
+- **Next check:** run `research/leaders/qc_leaders_v2.py` on official `QQQ ∩ SPY` in QuantConnect Cloud (`QQQ >= SMA 200`, delisted stocks + true `Leaves QQQ ∩ SPY` exits).
 
 ## Still to test
 
 Not pursued while `Leaders` is research only (2026-12-13).
 
-1. **Leaders v2 in QuantConnect (`research/leaders/qc_leaders_v2.py`):** official `QQQ ∩ SPY` holdings with delisted stocks and true `Leaves QQQ ∩ SPY` exits (Ernest runs it).
+1. **Leaders v2 pure buy/sell rules in QuantConnect (`research/leaders/qc_leaders_v2.py`, `POOL = "QQQ_AND_SPY"`):** official `QQQ ∩ SPY` holdings with delisted stocks and `QQQ >= SMA 200`, testing:
+   - `Leaves QQQ ∩ SPY` (annual check: dropped from `QQQ` or `SPY`)
+   - `Leaves QQQ ∩ SPY OR 2y + underwater (< buy)`
 2. **Overlap with `comeback`:** whether `leaders` buys at different times and on different stocks than `comeback` (bull pullbacks vs crash turnarounds).
 3. **Formal conclusion report:** `research/leaders/leaders-conclusion.md` once the remaining checks are done.

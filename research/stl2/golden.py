@@ -5,6 +5,7 @@
 `combined.py`'s Trend (its Account, trend_close and Market), with the app's settings in place of the study's (STL2 spec, draft 14):
   - the reserve is 6% of the book value (Trend's invested amounts at cost + cash), not a fixed 1,000;
   - a buy under $100 waits (the fund's minimum trade), not $10;
+  - a partial downtrend sale is sized at cost (to the always-in part of the target), not on value;
   - no trading costs and no TER: the app records eToro's fills, so its engine sizes trades on prices alone;
   - 5,000 on the first trading day, 600 on the first trading day of each later month; cash earns 3% a year by calendar day, posted on
     the first trading day of each month; no tax; trades at the close; the DAX fund in USD (^GDAXI × EUR/USD).
@@ -61,10 +62,12 @@ class AppAccount(cb.Account):
                 self.down_sold[n] = False
             elif not self.down_sold[n]:
                 self.down_sold[n] = True
+                # Sold down to the always-in part at cost, as the weights are (D23); combined.py sizes it on value. The two
+                # agree at trend shares of 0% and 100%, the only ones tested.
                 floor = (1 - self.pct(n)) * self.weight(n) * max(cap, 0)
-                val = self.fund_value(n, d)
-                if val > floor and self.pct(n) > 0:
-                    self.sell_fund(n, 1.0 if self.pct(n) >= 1 else (val - floor) / val, d)
+                inv = self.inv[n]
+                if inv > floor and self.pct(n) > 0:
+                    self.sell_fund(n, 1.0 if self.pct(n) >= 1 else (inv - floor) / inv, d)
         cap = self.capital()
         avail = self.cash - self.reserve()
         if avail <= 0:

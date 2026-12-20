@@ -289,6 +289,44 @@ def md_table(headers: list[str], rows: list[list[str]]) -> str:
 
 # ---------- chronological simulation engine ----------
 
+_SIG_CACHE: dict[tuple[str, float, float], dict[int, list[tuple[str, float, float, float, str, str]]]] = {}
+_SIG_BUILT_SYMS: dict[tuple[str, float, float], set[str]] = defaultdict(set)
+
+
+def _get_day_signals(bench: Series, syms: set[str], dd_lo: float, dd_hi: float):
+    """Pre-index all stock-days with g >= 0.40, rs >= 0.40, dd_lo <= dd <= dd_hi onto bench date indices."""
+    key = (bench.symbol, dd_lo, dd_hi)
+    by_bi = _SIG_CACHE.setdefault(key, defaultdict(list))
+    built = _SIG_BUILT_SYMS[key]
+    todo = syms - built
+    if todo:
+        b_idx = bench.date_idx
+        b_ret = bench.ret252
+        for sym in sorted(todo):
+            sd = load_series(sym)
+            built.add(sym)
+            if sd is None:
+                continue
+            dates, ret252, dd252, dv50 = sd.dates, sd.ret252, sd.dd252, sd.dv50
+            sec, ind = sd.sector, sd.industry
+            for si in range(252, len(dates)):
+                g = ret252[si]
+                dd = dd252[si]
+                if g is None or dd is None or g < 0.40 or not (dd_lo <= dd <= dd_hi):
+                    continue
+                bi = b_idx.get(dates[si])
+                if bi is None:
+                    continue
+                br = b_ret[bi]
+                if br is None:
+                    continue
+                rs = g - br
+                if rs < 0.40:
+                    continue
+                by_bi[bi].append((sym, g, rs, dv50[si] or 0.0, sec, ind))
+    return by_bi
+
+
 def simulate(annual_pools: dict[int, list[str]], bench: Series, start: dt.date, end: dt.date, cfg: Config):
     """Day-by-day portfolio simulation matching qc_leaders.py order of operations."""
     ex_set = set(cfg.exclude)
@@ -309,6 +347,8 @@ def simulate(annual_pools: dict[int, list[str]], bench: Series, start: dt.date, 
     b_i1 = bisect.bisect_right(bench.dates, end) - 1
     if b_i0 < 252 or b_i1 <= b_i0:
         return [], [], dict(max_open=(0, None), open_avg=0.0, blocked_regime=0, blocked_cap=0, blocked_sector=0)
+
+    day_sigs = _get_day_signals(bench, set(series_map.keys()), cfg.dd_lo, cfg.dd_hi)
 
     lots: list[Lot] = []
     open_by_sym: dict[str, list[Lot]] = defaultdict(list)
@@ -375,6 +415,7 @@ def simulate(annual_pools: dict[int, list[str]], bench: Series, start: dt.date, 
         cur_pool = pool_sets.get(today.year, set())
         is_last_day = (bi == b_i1)
 
+        empty_syms = []
         for sym, sym_lots in open_by_sym.items():
             sd = series_map[sym]
             si = sd.date_idx.get(today)
@@ -383,6 +424,7 @@ def simulate(annual_pools: dict[int, list[str]], bench: Series, start: dt.date, 
             c_px = sd.closes[si] if si is not None else None
             sv200 = sd.sma200[si] if si is not None else None
 
+            still_tracked = []
             for lot in sym_lots:
                 exited_today = lot.exited and lot.exit_date == today
                 if lot.exited and not exited_today:
@@ -401,6 +443,7 @@ def simulate(annual_pools: dict[int, list[str]], bench: Series, start: dt.date, 
                 if exited_today:
                     continue
 
+                still_tracked.append(lot)
                 n_open += 1
                 if c_px is not None and c_px > 0:
                     lot.last_px = c_px
@@ -445,6 +488,13 @@ def simulate(annual_pools: dict[int, list[str]], bench: Series, start: dt.date, 
                 if reason is not None:
                     lot.pending_reason = reason
 
+            if still_tracked:
+                open_by_sym[sym] = still_tracked
+            else:
+                empty_syms.append(sym)
+        for sym in empty_syms:
+            del open_by_sym[sym]
+
         if base > 0:
             daily.append((today, pnl / base, b_pnl / b_base if b_base > 0 else 0.0, b_day_ret))
         open_counts.append(n_open)
@@ -454,22 +504,15 @@ def simulate(annual_pools: dict[int, list[str]], bench: Series, start: dt.date, 
         if is_last_day or idx_ret is None:
             continue
 
-        # 3. Evaluate buy signals on today's close
+        # 3. Evaluate buy signals on today's close (using pre-indexed candidate signals)
+        raw_today = day_sigs.get(bi)
+        if not raw_today:
+            continue
         regime_ok = (not cfg.qqq_sma200) or (idx_sma is not None and b_close >= idx_sma)
 
         candidates = []
-        for sym in cur_pool:
-            sd = series_map.get(sym)
-            if sd is None:
-                continue
-            si = sd.date_idx.get(today)
-            if si is None or si < 252:
-                continue
-            g, dd = sd.ret252[si], sd.dd252[si]
-            if g is None or dd is None:
-                continue
-            rs = g - idx_ret
-            if g < cfg.th or rs < cfg.th or not (cfg.dd_lo <= dd <= cfg.dd_hi):
+        for sym, g, rs, dv, sec, ind in raw_today:
+            if sym not in cur_pool or g < cfg.th or rs < cfg.th:
                 continue
             last = last_buy_day.get(sym)
             if last is not None and (day_n - last) < cfg.repeat_days:
@@ -481,7 +524,7 @@ def simulate(annual_pools: dict[int, list[str]], bench: Series, start: dt.date, 
             if not regime_ok:
                 blocked_regime += 1
                 continue
-            candidates.append((sym, rs, sd.dv50[si] or 0.0, sd.sector, sd.industry))
+            candidates.append((sym, rs, dv, sec, ind))
 
         if not candidates:
             continue
@@ -799,7 +842,7 @@ def summary_row(ev: dict) -> list[str]:
 
 
 def main() -> None:
-    nq, nq_xf, non_nq, _ = load_pools()
+    nq, nq_xf, non_nq, all_sp = load_pools()
     qqq = load_series('QQQ')
     spy = load_series('SPY')
     assert qqq is not None and spy is not None
@@ -1022,6 +1065,106 @@ def main() -> None:
         'Every variant trails `SPY` after tax with negative alpha outside Nasdaq, confirming Leaders is strictly a `QQQ ∩ SPY` strategy.',
         '',
         md_table(SUMMARY_HEAD, oos_rows),
+        '',
+    ]
+
+    # ---------- 6. Full S&P 500 vs SPY (ignoring QQQ) ----------
+    sp_cfgs = [
+        Config('v1 baseline: RS < -25%', winner_exit='rs', sell_rs=-0.25),
+        Config('Slow only: RS < -50%', winner_exit='rs', sell_rs=-0.50),
+        Config('Slow only: Leaves S&P 500', winner_exit='leave'),
+        Config('Slow only: Leave + 1/stock', winner_exit='leave', rebuy='after_sell'),
+        Config('Slow only: 2y + < SMA 200', winner_exit='sma200_after', min_hold_days=504),
+        Config('Slow only: Hold forever', winner_exit='hold'),
+        Config('Stop -15% + RS < -50%', stop_pct=0.15, winner_exit='rs', sell_rs=-0.50),
+        Config('Stop -20% + RS < -50%', stop_pct=0.20, winner_exit='rs', sell_rs=-0.50),
+        Config('Stop -15% + Leaves S&P 500', stop_pct=0.15, winner_exit='leave'),
+        Config('Stop -20% + Leave OR 2y+<SMA200', stop_pct=0.20, winner_exit='leave_or_sma200_after', min_hold_days=504),
+        Config('RelStop -25% + Leaves S&P 500', stop_rel=0.25, winner_exit='leave'),
+        Config('v1 + SPY >= SMA 200', winner_exit='rs', sell_rs=-0.25, qqq_sma200=True),
+        Config('S-15% + RS<-50% + SPY>=200 + max 10', stop_pct=0.15, winner_exit='rs', sell_rs=-0.50, qqq_sma200=True, max_open=10),
+        Config('S-20% + RS<-50% + SPY>=200 + max 10', stop_pct=0.20, winner_exit='rs', sell_rs=-0.50, qqq_sma200=True, max_open=10),
+        Config('S-20% + Leave/2ySMA200 + SPY>=200 + max 10', stop_pct=0.20, winner_exit='leave_or_sma200_after', min_hold_days=504, qqq_sma200=True, max_open=10),
+        Config('Leave + SPY>=200 + max 12 (repl<0)', winner_exit='leave', qqq_sma200=True, max_open=12, replace_rs=0.0),
+        Config('Leave + SPY>=200 + max 12 + sec<=4 (repl<0)', winner_exit='leave', qqq_sma200=True, max_open=12, max_sector=4, replace_rs=0.0),
+        Config('Leave + SPY>=200 + max 15 (repl<0)', winner_exit='leave', qqq_sma200=True, max_open=15, replace_rs=0.0),
+    ]
+    sp_rob_cfgs = [
+        Config('v1: RS < -25%', winner_exit='rs', sell_rs=-0.25),
+        Config('RS < -50% (no stop)', winner_exit='rs', sell_rs=-0.50),
+        Config('S-15% + RS<-50% + SPY>=200 + max 10', stop_pct=0.15, winner_exit='rs', sell_rs=-0.50, qqq_sma200=True, max_open=10),
+        Config('S-20% + Leave/2ySMA200 + SPY>=200 + max 10', stop_pct=0.20, winner_exit='leave_or_sma200_after', min_hold_days=504, qqq_sma200=True, max_open=10),
+        Config('Leave S&P 500 (no stop)', winner_exit='leave'),
+        Config('Leave + 1/stock', winner_exit='leave', rebuy='after_sell'),
+        Config('Leave + SPY>=200 + max 12 (repl<0)', winner_exit='leave', qqq_sma200=True, max_open=12, replace_rs=0.0),
+        Config('Leave + SPY>=200 + max 12 + sec<=4 (repl<0)', winner_exit='leave', qqq_sma200=True, max_open=12, max_sector=4, replace_rs=0.0),
+        Config('Leave + SPY>=200 + max 15 (repl<0)', winner_exit='leave', qqq_sma200=True, max_open=15, replace_rs=0.0),
+    ]
+    sp_sy_rows = []
+    for c in sp_rob_cfgs:
+        vals = []
+        for y in starts:
+            ev = evaluate(all_sp, spy, dt.date(y, 1, 1), end, c)
+            t = ev['tx']
+            vals.append((t['b_cf_liq'] - t['b_liq']) * 100 if (t['b_cf_liq'] and t['b_liq']) else None)
+        med = statistics.median(v for v in vals if v is not None)
+        mn = min(v for v in vals if v is not None)
+        sp_sy_rows.append([c.name] + [f'{v:+.1f}' if v is not None else '–' for v in vals] + [f'{med:+.1f}', f'{mn:+.1f}'])
+
+    sp_p6_rows = []
+    for c in sp_rob_cfgs:
+        vals = []
+        for _, s, e in periods_6y:
+            ev = evaluate(all_sp, spy, s, e, c)
+            t = ev.get('tx')
+            vals.append((t['b_cf_liq'] - t['b_liq']) * 100 if (t and t['b_cf_liq'] and t['b_liq']) else None)
+        avg = statistics.mean(v for v in vals if v is not None)
+        pos = sum(1 for v in vals if v is not None and v > 0)
+        sp_p6_rows.append([c.name] + [f'{v:+.1f}' if v is not None else '–' for v in vals] + [f'{avg:+.1f}', f'{pos}/{len(vals)}'])
+
+    sp_th_rows = []
+    for c in sp_rob_cfgs:
+        row = [c.name]
+        for th in (0.50, 0.60, 0.70, 0.80):
+            c2 = Config(**{**c.__dict__, 'th': th})
+            ev = evaluate(all_sp, spy, START_QC, end, c2)
+            t, rk = ev['tx'], ev['rk']
+            e = (t['b_cf_liq'] - t['b_liq']) * 100
+            y22 = rk['y2022'][0] * 100 if rk and rk['y2022'][0] is not None else 0.0
+            row.append(f'{e:+.1f} ({y22:+.0f}%)')
+        sp_th_rows.append(row)
+
+    out += [
+        '## 6. Full S&P 500 vs SPY (ignoring QQQ)',
+        '',
+        'Uses the entire downloaded point-in-time S&P 500 pool (`294–486` stocks/yr) benchmarked against `SPY`, '
+        'with `SPY >= SMA 200` as the regime gate and sale proceeds rotating into `SPY`. '
+        'Hard entry stops and `2y + < SMA 200` still fail (−0.1 to −1.1 pts/yr after tax). '
+        '`Leaves S&P 500` (+4.5 pts/yr in 2007–2026, +2.0 in 2010–2026; 5/5 6y periods) and '
+        '`Leave + SPY>=200 + max 12 + sec<=4 (repl<0)` (+2.8 / +2.9 pts/yr; 2022 −24.0%) beat `SPY` after tax — '
+        'but almost entirely by tilting into the Nasdaq-100 winners inside the S&P 500 (`MU`, `NVDA`, `AMZN`, `AVGO`, `NFLX`): '
+        'on 2010–2026 both still trail simply holding `QQQ` on the same buy dates (+14.2% to +14.8% vs +16.4% to +16.6% `QQQ`, −1.5 to −2.4 pts/yr), '
+        'because non-Nasdaq S&P 500 entries dilute the winners. 2007–08 also carries Yahoo survivorship bias (33% of 2007–08 members missing).',
+        '',
+        '### Full S&P 500 vs SPY (2007–2026)',
+        '',
+        md_table(SUMMARY_HEAD, [summary_row(evaluate(all_sp, spy, START_20Y, end, c)) for c in sp_cfgs]),
+        '',
+        '### Full S&P 500 vs SPY (2010–2026)',
+        '',
+        md_table(SUMMARY_HEAD, [summary_row(evaluate(all_sp, spy, START_QC, end, c)) for c in sp_cfgs]),
+        '',
+        '### Start-year stability: Full S&P 500 vs SPY (4yCF sold edge, pts/yr)',
+        '',
+        md_table(['Variant'] + [str(y) for y in starts] + ['Med', 'Min'], sp_sy_rows),
+        '',
+        '### Five 6-year overlapping periods: Full S&P 500 vs SPY (4yCF sold edge, pts/yr)',
+        '',
+        md_table(['Variant'] + [p[0] for p in periods_6y] + ['Avg', 'Ahead'], sp_p6_rows),
+        '',
+        '### Buy threshold sensitivity: Full S&P 500 vs SPY 2010–2026 (4yCF sold edge & 2022)',
+        '',
+        md_table(['Variant', 'RS +50%', 'RS +60%', 'RS +70%', 'RS +80%'], sp_th_rows),
         '',
     ]
 

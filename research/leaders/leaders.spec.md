@@ -153,10 +153,13 @@ Follow-up study in `research/leaders/leaders_v2.py` (`research/out/leaders-v2.md
   - **`Buy: SPY >= SMA 200 + Leave QQQ ∩ SPY`:** 59 buys (2 delisted, 11 sold), 5.0y avg hold, **85% win / 61% beat `SPY`**, **+156% median trade**, **+22.4% vs +13.0% `SPY` after tax (+9.4 pts/yr, +7.2 ex-`NVDA`; ~+4.9 pts/yr over `QQQ`)**, **$88,564 vs $34,218 `SPY` (2.59×)**, **$218** interim tax, beta **1.31**, alpha **+7.8%/yr**, max DD **−49.7%** (2022 −42.8%, vs v1's −56.0%), avg 17.6 / max 48 open lots. Flat across `+60%` (+9.2), `+70%` (+9.4), `+80%` (+8.6).
   - **`Buy: SPY >= SMA 200 + 1/stock + Leave QQQ ∩ SPY`:** 36 buys, **+21.5% (+8.5 pts/yr, +6.4 ex-`NVDA`)**, **$65,229 vs $25,201 (2.59×)**, 81% win, +121% median, max DD −48.2% (2022 −42.4%), **avg 12.1 / max 26 open lots**. Dominates `Leave OR 2y < buy` (+8.1 pts/yr, +6.0 ex-`NVDA`, avg 14.9 / max 39) on every metric.
   - **`Buy: SPY >= SMA 200 + Naive 12m` (252d):** 59 buys (0 delisted), 0.9y hold, **+38.8%/yr held IRR (+23.1 pts/yr over `SPY`)**, **+19.6%/yr alpha**, **80% win / 58% beat**, +29% median, top stock `MU` only 19%, best 2022 (**−40.3%**), **avg 3.2 / max 13 open lots**; rotated into `SPY` after tax is +1.5 pts/yr due to cash sitting in `SPY` 90% of the time (suited for shared-budget cash reuse like STL2, not standalone rotation).
+- **Inside STL2's shared budget with Trend (`SPY 45% / DAX 30% / QQQ 25%`, Spanish progressive tax, QuantConnect `469026177b9aa35cee36d55573fec8ea`, `research/stl2/qc-trend-leaders.md`):**
+  - **`Trend + 1/stock + Leave (3% 300–5k, sell+add)`:** **17.1% sold (+4.4 pts/yr over `SPY`'s 12.7%, +5.4 over Trend alone's 11.7%; +2.4 ex-`NVDA`)**, **$656,846 vs $417,514 `SPY`**, **$0 extra deposits**, **$12,272** interim tax (below Trend alone's $14,563), peak cost share 41%, max DD −35.6%. At `300–1k`: **15.2% (+2.5 vs `SPY`)**, **−31.4% max DD** (below `SPY`'s −33.7%).
+  - **`Trend + Naive 12m (300–5k, sell+add)`:** **13.3% (+0.6 vs `SPY`, −26.8% DD)** at 3% and **13.5% (+0.9 vs `SPY`, −27.9% DD)** at 5%, **$0 extra deposits**, 0 delisted.
 
 ## Still to test
 
-Pending Ernest's decision on whether to reopen Leaders as a candidate (`Leave QQQ ∩ SPY` compounder vs `Naive 12m` STL2 satellite):
+Pending Ernest's decision on whether to reopen Leaders as an STL2 strategy (`1/stock + Leave QQQ ∩ SPY` vs `Naive 12m`):
 
-1. **Money model / STL2 integration:** test `Naive 12m` (and `1/stock + Leave QQQ ∩ SPY`) inside a shared budget with Trend + Comeback v2, plus overlap with `comeback` (bull pullbacks vs crash turnarounds).
+1. **Full 3-strategy STL2 check in QuantConnect:** `Trend + Comeback v2 + Leaders v2` together survivorship-free (offline 5-year periods in `research/stl2/trend-leaders.md` average 17.0% sold, +4.4 vs `SPY`, worst DD −28.7%).
 2. **Formal conclusion report:** `research/leaders/leaders-conclusion.md` once the remaining checks are done.

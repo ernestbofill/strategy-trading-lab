@@ -11,6 +11,12 @@
     the first trading day of each month; no tax; trades at the close; the DAX fund in USD (^GDAXI × EUR/USD).
 From 2018-01-02 to 2024-12-31 on the committed Yahoo dataset (`research/yahoo-dataset/`): 2018's and 2022's downtrends, 2020's crash.
 The fixtures hold each series' closes from 2016-11-01 (for the SMA 200), every trade, and the end figures.
+
+`results.json`: the results the app shows (STL2 spec, section 7), for Trend and each fund, on its own trades (idle cash left out):
+  - profit = value at the end + sales − buys; put = the buys; IRR on the trades with the value at the end;
+  - SPY same days: each buy's amount into SPY that day; a sale sells the same share of the SPY units the fund's buys bought;
+  - the same fund: each buy's amount into the same fund that day, never sold;
+  - largest fall and worst year, time-weighted: daily values with the fund's own buys and sales taken out (combined.py's `risk`).
 """
 import csv, json, sys
 from pathlib import Path
@@ -88,6 +94,55 @@ class AppAccount(cb.Account):
                 self.buy_fund(n, w * f, d)
 
 
+def results(acc, mk, end):
+    """Section 7's results for Trend (every fund) and each fund, from the trades alone."""
+    days = [d for d in mk.days if START <= d <= end]
+    spy = lambda d: mk.spy.close[mk.spy.at(d)]  # noqa: E731
+
+    def one(names):
+        trades = [t for t in acc.trades if t[1] in names]
+        by_day = {}
+        for d, n, side, amount, units, px in trades:
+            by_day.setdefault(d, []).append((n, side, amount, units))
+        units = {n: 0.0 for n in names}
+        spy_units, same_units = dict(units), dict(units)
+        flows, spy_flows, same_flows, values = [], [], [], []
+        put = 0.0
+        for d in days:
+            if d < trades[0][0]:
+                continue
+            net = 0.0
+            for n, side, amount, u in by_day.get(d, []):
+                if side == 'buy':
+                    units[n] += u
+                    spy_units[n] += amount / spy(d)
+                    same_units[n] += u
+                    flows.append((d, -amount)); spy_flows.append((d, -amount)); same_flows.append((d, -amount))
+                    put += amount
+                    net += amount
+                else:
+                    share = u / units[n]
+                    units[n] -= u
+                    sold = spy_units[n] * share
+                    spy_units[n] -= sold
+                    flows.append((d, amount)); spy_flows.append((d, sold * spy(d)))
+                    net -= amount
+            values.append((d, sum(units[n] * mk.fund_px(n, d) for n in names), net))
+        value = sum(units[n] * mk.fund_px(n, end) for n in names)
+        spy_value = sum(spy_units.values()) * spy(end)
+        same_value = sum(same_units[n] * mk.fund_px(n, end) for n in names)
+        fall, worst, worst_return, _ = cb.risk(values)
+        return dict(first=trades[0][0].isoformat(), put=round(put, 2), value=round(value, 2), profit=round(value + sum(a for _, a in flows), 2),
+                    irr=round(cb.irr(flows, value, end), 6),
+                    spy_value=round(spy_value, 2), spy_profit=round(spy_value + sum(a for _, a in spy_flows), 2),
+                    spy_irr=round(cb.irr(spy_flows, spy_value, end), 6),
+                    same_value=round(same_value, 2), same_irr=round(cb.irr(same_flows, same_value, end), 6),
+                    largest_fall=round(fall, 6), worst_year=worst, worst_year_return=round(worst_return, 6))
+
+    names = list(acc.units)
+    return dict(end=end.isoformat(), trend=one(names), funds={n: one([n]) for n in names})
+
+
 def main():
     mk = cb.Market(START, with_stocks=False)
     args = cb.argparse.Namespace(start=START, initial=5000.0, monthly=600.0, reserve=None, rate=3.0, trade=0.0, cap=100.0,
@@ -115,6 +170,7 @@ def main():
                    trades=len(acc.trades), units={n: round(u, 6) for n, u in acc.units.items()},
                    invested={n: round(v, 2) for n, v in acc.inv.items()})
     (OUT / 'summary.json').write_text(json.dumps(summary, indent=2) + '\n')
+    (OUT / 'results.json').write_text(json.dumps(results(acc, mk, end), indent=2) + '\n')
     print(json.dumps(summary, indent=2))
 
 

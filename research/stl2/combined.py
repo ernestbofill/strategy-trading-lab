@@ -131,7 +131,8 @@ class Market:
             if h[i] and s.close[i] <= h[i] * (1 - IDX_DD / 100):
                 last = i
             self.gate[d] = i - last <= IDX_DAYS
-        self.stocks, self.signals, self.sector, self.membership = {}, defaultdict(list), {}, {}
+        # signals: the closes where a stock's checks turn true; matches: every close where they hold (STL2's rule since 2026-12-22).
+        self.stocks, self.signals, self.matches, self.sector, self.membership = {}, defaultdict(list), defaultdict(list), {}, {}
         if with_stocks:
             self._stocks()
 
@@ -154,8 +155,10 @@ class Market:
                     prev = False
                     continue
                 sig = c[i] <= h[i] * (1 - CB_DD / 100) and c[i] >= lo[i] * (1 + CB_LOW / 100) and v5[i] / v50[i] >= CB_VOL
-                if sig and not prev and d >= self.start and self.gate.get(d) and self.member(y, d):
-                    self.signals[d].append((y, dv50[i] or 0.0))
+                if sig and d >= self.start and self.gate.get(d) and self.member(y, d):
+                    self.matches[d].append((y, dv50[i] or 0.0))
+                    if not prev:
+                        self.signals[d].append((y, dv50[i] or 0.0))
                 prev = sig
 
     def member(self, y, d):

@@ -7,8 +7,9 @@ STL2's engine tests.
 sections 4 and 5):
   - the book value is all invested amounts at cost (Trend's and Comeback's) + cash; the reserve is 6% of it; Trend's capital is its own
     invested amounts + cash - the reserve;
-  - a signal is a stock whose four checks turn true on a close while SPY's gate is open, with no open lot; it buys at the next open,
-    same-day signals by 50-day dollar volume, unless its sector is at the cap (30% of the open lots, at least 3);
+  - a stock with no open lot has a signal on every close where its four checks hold (Ernest, 2026-12-22; before, only on the close they
+    turned true); it buys at the next open, same-day signals by 50-day dollar volume, unless its sector is at the cap (30% of the open
+    lots, at least 3): then it is tried again after the next close where they still hold;
   - a buy is 3% of the book value, at least 300 and at most 5,000; $1 of it is eToro's fee, which isn't part of the lot's cost, and a sale pays
     another $1; no spread;
   - short of cash, one Trend fund is sold for it at that open: the one furthest above its weight, or with none above, the one with the
@@ -128,11 +129,10 @@ class ComebackAccount(g.AppAccount):
             self.alert(d)
             held = {l['sym'] for l in self.lots}
             pending = []
-            for sym, volume in mk.signals.get(d, []):
-                sig = dict(day=d, sym=sym, volume=volume, outcome='held' if sym in held else 'after the end')
-                self.signals.append(sig)
+            for sym, volume in mk.matches.get(d, []):
                 if sym not in held:
-                    pending.append(sig)
+                    pending.append(dict(day=d, sym=sym, volume=volume, outcome='after the end'))
+            self.signals += pending
             self.st['min cash $'] = min(self.st['min cash $'], self.cash)
             self.st['max open lots'] = max(self.st['max open lots'], len(self.lots))
             prev = d

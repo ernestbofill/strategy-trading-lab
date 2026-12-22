@@ -215,4 +215,18 @@ A run that logs every uncapped signal, for replaying caps locally, was tried (20
 
 `golden.py` (2026-12-20) runs `combined.py`'s Trend alone with STL2's app settings: a reserve of 6% of the book value, a $100 minimum trade, no trading costs or TER (the app records eToro's fills), from 2018-01-02 to 2024-12-31. It writes `golden/`: each series' closes (SPY and QQQ adjusted, ^GDAXI, EUR/USD), all 218 trades and the end figures (54,800 put in, 88,685 at the end, IRR 12.5%). STL2 copies `golden/` into its tests, and its engine must give the same trades to the cent. Rerun it, and refresh STL2's copy, when Trend's rules or the app's defaults change.
 
-`golden_comeback.py` (2026-12-22) puts Comeback on the same account, with the app's rules: the book value counts Trend's and Comeback's invested amounts, a buy is 3% of it (300 to 5,000) with eToro's $1 fee in it, one Trend fund is sold for a buy short of cash and the rest is borrowed, and a lot is sold after 24 calendar months. It writes `golden/comeback/`: the 64 signalling stocks' closes and volumes, all 221 signals with what happened to each, the 52 buys and 49 sales, Trend's trades beside them, the days the share and spending alerts fire, and the end figures. It is the app's rules on frozen prices, not a forecast: with every signal bought, Comeback reached 108% of the book value in 2020, with 6,016 USD borrowed. Rerun it, and refresh STL2's copy, when Comeback's rules or the app's defaults change.
+`golden_comeback.py` (2026-12-22) puts Comeback on the same account, with the app's rules: the book value counts Trend's and Comeback's invested amounts, a buy is 3% of it (300 to 5,000) with eToro's $1 fee in it, one Trend fund is sold for a buy short of cash and the rest is borrowed, and a lot is sold after 24 calendar months. It writes `golden/comeback/`: the 64 signalling stocks' closes and volumes, all 181 signals with what happened to each (a stock without a lot, on each close where its checks hold), the 52 buys and 49 sales, Trend's trades beside them, the days the share and spending alerts fire, and the end figures. It is the app's rules on frozen prices, not a forecast: with every signal bought, Comeback reached 108% of the book value in 2020, with 5,942 USD borrowed. Rerun it, and refresh STL2's copy, when Comeback's rules or the app's defaults change.
+
+**A signal on every close the checks hold** (Ernest, 2026-12-22), in place of only the close they turn true: with Comeback turned on mid-crash, stocks that already meet the rules can be bought. Same account, both rules, prices to 2026-12-17:
+
+| Start | End | Buys (both) | IRR, on the turn | IRR, while they hold |
+| --- | --- | --- | --- | --- |
+| 2006-01 | 2026-12 | 190 | 20.4% | 20.4% |
+| 2008-01 | 2014-12 | 133 | 30.4% | 30.0% |
+| 2009-01 | 2026-12 | 177 | 22.2% | 22.4% |
+| 2014-01 | 2020-12 | 38 | 23.8% | 23.9% |
+| 2018-01 (golden) | 2024-12 | 52 | 25.5% | 26.0% |
+| 2020-01 | 2026-12 | 51 | 22.3% | 23.7% |
+| 2020-04-15 | 2026-12 | 37 | 19.0% | 19.2% |
+
+The sector cap decides how many are bought, so the number stays the same and some stocks change. Bought at the next open and held 24 months, the first close of a signal returned 140% on average, the 2nd and 3rd 142%, the 4th to 7th 153% and the 8th to 14th 178% (before costs; no prices for members delisted since, so all are flattered).

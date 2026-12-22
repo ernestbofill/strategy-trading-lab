@@ -14,18 +14,25 @@ Built by `python3 research/stl2/fetch.py --refresh` from `backend/src/StrategyTr
    - Any symbol whose Yahoo bars do not overlap its post-2006 S&P 500 membership span is excluded (`status=no_overlap`), catching later ETFs and IPOs that reused old tickers.
    - Symbols without a `symbol-map.csv` row are checked against Wikipedia's company name (`wikipedia-current.csv` / `wikipedia-changes.csv` via `stl_data.names_match`), excluding overlapping collisions (`KG`, `SII`; `status=name_differs:...`).
    - Known pre-Wikipedia overlapping collision (`CCU`: Clear Channel vs. Compañía Cervecerías Unidas) is excluded (`status=reused_pre_wiki:...`).
+   - `SITC` (Developers Diversified until 2009) is excluded: its `adj` jumps 236% on 2009-03-10 while the close rises 32% (`status=bad_adjusted:...`).
    - Recently delisted tickers where Yahoo dropped history to fewer than 30 bars are excluded (`status=too_short`).
 
-**Remaining survivorship bias:** Yahoo keeps no history for ~247 delisted/bankrupt/acquired former members (Lehman, Bear Stearns, Washington Mutual, SVB, First Republic, etc.). Those stay in `symbols.csv` with `bars=0` and `status=no_prices` so `chart()` returns `[]` immediately without hitting the network. For survivorship-free verification, use QuantConnect (`research/stl2/qc_stl2.py`).
+**Remaining survivorship bias:** Yahoo keeps no history for about 250 delisted/bankrupt/acquired former members (Lehman, Bear Stearns, Washington Mutual, SVB, First Republic, etc.). Those stay in `symbols.csv` with `bars=0` and `status=no_prices` so `chart()` returns `[]` immediately without hitting the network. For survivorship-free verification, use QuantConnect (`research/stl2/qc_stl2.py`).
 
 ## Files
 
-- `symbols.csv`: all 909 resolved symbols (`symbol,name,first,last,bars,sector,industry,status`): 622 `ok` (618 stocks + 4 funds), 247 `no_prices`, 29 `no_overlap`, 8 `too_short`, 2 `name_differs` (`KG`, `SII`), 1 `reused_pre_wiki` (`CCU`).
-- `prices/<SYMBOL>.csv.gz`: 622 gzipped CSVs (`date,open,close,adj,volume`, 6 significant digits, `mtime=0`, ~48 MB total). `adj` is split- and dividend-adjusted close; `open` is adjusted by the same factor (`adj / close`); `close` is split-adjusted close. Intraday `high` and `low` are omitted to save ~20 MB (no research script uses them); `stl_data.chart()` fills them as `max`/`min(open, adj)` for schema compatibility.
+- `symbols.csv`: 958 symbols, 30 of them old tickers the map no longer resolves (`symbol,name,first,last,bars,sector,industry,status`): 635 `ok` (631 stocks + 4 funds), 275 `no_prices`, 37 `no_overlap`, 7 `too_short`, 2 `name_differs` (`KG`, `SII`), 1 `reused_pre_wiki` (`CCU`), 1 `bad_adjusted` (`SITC`).
+- `prices/<SYMBOL>.csv.gz`: 635 gzipped CSVs (`date,open,close,adj,volume`, 6 significant digits, `mtime=0`, ~48 MB total). `adj` is split- and dividend-adjusted close; `open` is adjusted by the same factor (`adj / close`); `close` is split-adjusted close. Intraday `high` and `low` are omitted to save ~20 MB (no research script uses them); `stl_data.chart()` fills them as `max`/`min(open, adj)` for schema compatibility.
 
 ## Refreshing
 
-Delete `research/data/yahoo/` (to pull newer bars from Yahoo) and run:
+After the membership or the symbol map changed, download the symbols the dataset lacks or holds without prices, up to its last day (the ones with prices stay as they are):
+
+```bash
+python3 research/stl2/fetch.py --missing
+```
+
+For newer prices, delete `research/data/yahoo/` (to pull newer bars from Yahoo) and run:
 
 ```bash
 python3 research/stl2/fetch.py --refresh

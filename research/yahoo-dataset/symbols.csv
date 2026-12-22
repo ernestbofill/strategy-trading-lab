@@ -1,11 +1,13 @@
 symbol,name,first,last,bars,sector,industry,status
 A,"Agilent Technologies, Inc.",2003-01-02,2026-12-17,6029,Healthcare,Diagnostics & Research,ok
+AA,Alcoa Corporation,2003-01-02,2026-12-17,6029,Basic Materials,Aluminum,ok
 AABA,,,,0,,,no_prices
 AAL,American Airlines Group Inc.,2005-09-27,2026-12-17,5340,Industrials,Airlines,ok
 AAP,"Advance Auto Parts, Inc.",2003-01-02,2026-12-17,6029,Consumer Cyclical,Auto Parts,ok
 AAPL,Apple Inc.,2003-01-02,2026-12-17,6029,Technology,Consumer Electronics,ok
 ABBV,AbbVie Inc.,2013-01-02,2026-12-17,3512,Healthcare,Drug Manufacturers—General,ok
 ABI,,,,0,,,no_overlap
+ABK,,,,0,,,no_prices
 ABKFQ,,,,0,,,no_prices
 ABMD,,,,0,,,no_prices
 ABNB,"Airbnb, Inc.",2020-12-10,2026-12-17,1512,Consumer Cyclical,Travel Services,ok
@@ -15,6 +17,7 @@ ACAS,,,,0,,,no_prices
 ACGL,Arch Capital Group Ltd.,2003-01-02,2026-12-17,6029,Financial Services,Insurance—Diversified,ok
 ACN,Accenture plc,2003-01-02,2026-12-17,6029,Technology,Information Technology Services,ok
 ACS,,,,0,,,no_prices
+ACT,,,,0,,,no_overlap
 ACV,,,,0,,,no_overlap
 ADBE,Adobe Inc.,2003-01-02,2026-12-17,6029,Technology,Software—Application,ok
 ADCT,,,,0,,,no_overlap
@@ -25,10 +28,12 @@ ADSK,"Autodesk, Inc.",2003-01-02,2026-12-17,6029,Technology,Software—Applicati
 ADT,,,,0,,,no_overlap
 AEE,Ameren Corporation,2003-01-02,2026-12-17,6029,Utilities,Utilities—Regulated Electric,ok
 AEP,"American Electric Power Company, Inc.",2003-01-02,2026-12-17,6029,Utilities,Utilities—Regulated Electric,ok
-AES,,,,0,,,too_short
+AES,,,,0,,,no_overlap
 AET,,,,0,,,no_prices
 AFL,Aflac Incorporated,2003-01-02,2026-12-17,6029,Financial Services,Insurance—Life,ok
+AGL,,,,0,,,no_overlap
 AGN,,,,0,,,no_prices
+AHC,,,,0,,,no_prices
 AIG,"American International Group, Inc.",2003-01-02,2026-12-17,6029,Financial Services,Insurance—Diversified,ok
 AIV,Apartment Investment and Management Company,2003-01-02,2026-12-17,6029,Real Estate,REIT—Residential,ok
 AIZ,"Assurant, Inc.",2004-02-05,2026-12-17,5754,Financial Services,Insurance—Property & Casualty,ok
@@ -58,6 +63,7 @@ ANDV,,,,0,,,no_prices
 ANDW,,,,0,,,no_prices
 ANET,"Arista Networks, Inc.",2014-06-06,2026-12-17,3153,Technology,Computer Hardware,ok
 ANF,Abercrombie & Fitch Co.,2003-01-02,2026-12-17,6029,Consumer Cyclical,Apparel Retail,ok
+ANR,,,,0,,,no_prices
 ANRZQ,,,,0,,,no_prices
 AON,Aon plc,2003-01-02,2026-12-17,6029,Financial Services,Insurance Brokers,ok
 AOS,A. O. Smith Corporation,2003-01-02,2026-12-17,6029,Industrials,Specialty Industrial Machinery,ok
@@ -72,6 +78,7 @@ APTV,Aptiv PLC,2011-11-17,2026-12-17,3792,Consumer Cyclical,Auto Parts,ok
 ARE,"Alexandria Real Estate Equities, Inc.",2003-01-02,2026-12-17,6029,Real Estate,REIT—Healthcare Facilities,ok
 ARES,Ares Management Corporation,2014-05-02,2026-12-17,3177,Financial Services,Asset Management,ok
 ARG,,,,0,,,no_prices
+ASD,,,,0,,,no_overlap
 ASH,Ashland Inc.,2003-01-02,2026-12-17,6029,Basic Materials,Specialty Chemicals,ok
 ASN,,,,0,,,no_prices
 ASO,,,,0,,,no_overlap
@@ -102,6 +109,7 @@ BC,Brunswick Corporation,2003-01-02,2026-12-17,6029,Consumer Cyclical,Recreation
 BCR,,,,0,,,no_prices
 BDK,,,,0,,,no_prices
 BDX,"Becton, Dickinson and Company",2003-01-02,2026-12-17,6029,Healthcare,Medical Instruments & Supplies,ok
+BE,Bloom Energy Corporation,2018-07-25,2026-12-17,2112,Industrials,Electrical Equipment & Parts,ok
 BEN,Franklin Templeton Inc.,2003-01-02,2026-12-17,6029,Financial Services,Asset Management,ok
 BF-B,Brown-Forman Corporation,2003-01-02,2026-12-17,6029,Consumer Defensive,Beverages—Wineries & Distilleries,ok
 BFH,"Bread Financial Holdings, Inc.",2003-01-02,2026-12-17,6029,Financial Services,Credit Services,ok
@@ -114,6 +122,7 @@ BJS,,,,0,,,no_prices
 BKNG,Booking Holdings Inc.,2003-01-02,2026-12-17,6029,Consumer Cyclical,Travel Services,ok
 BKR,Baker Hughes Company,2003-01-02,2026-12-17,6029,Energy,Oil & Gas Equipment & Services,ok
 BLDR,"Builders FirstSource, Inc.",2005-06-28,2026-12-17,5403,Industrials,Building Products & Equipment,ok
+BLI,,,,0,,,no_prices
 BLK,"BlackRock, Inc.",2003-01-02,2026-12-17,6029,Financial Services,Asset Management,ok
 BLS,,,,0,,,no_prices
 BMC,,,,0,,,no_prices
@@ -130,6 +139,7 @@ BRL,,,,0,,,no_prices
 BRO,"Brown & Brown, Inc.",2003-01-02,2026-12-17,6029,Financial Services,Insurance Brokers,ok
 BSC,,,,0,,,no_prices
 BSX,Boston Scientific Corporation,2003-01-02,2026-12-17,6029,Healthcare,Medical Devices,ok
+BTU,,,,0,,,no_overlap
 BTUUQ,,,,0,,,no_prices
 BUD,,,,0,,,no_overlap
 BWA,BorgWarner Inc.,2003-01-02,2026-12-17,6029,Consumer Cyclical,Auto Parts,ok
@@ -150,6 +160,7 @@ CBH,,,,0,,,no_prices
 CBOE,"Cboe Global Markets, Inc.",2010-06-15,2026-12-17,4154,Financial Services,Financial Data & Stock Exchanges,ok
 CBRE,"CBRE Group, Inc.",2004-06-10,2026-12-17,5667,Real Estate,Real Estate Services,ok
 CBSS,,,,0,,,no_prices
+CC,,,,0,,,no_overlap
 CCE,,,,0,,,no_prices
 CCEP,Coca-Cola Europacific Partners PLC,2003-01-02,2026-12-17,6029,Consumer Defensive,Beverages—Non-Alcoholic,ok
 CCI,Crown Castle Inc.,2003-01-02,2026-12-17,6029,Real Estate,REIT—Specialty,ok
@@ -176,6 +187,7 @@ CI,The Cigna Group,2003-01-02,2026-12-17,6029,Healthcare,Healthcare Plans,ok
 CIEN,Ciena Corporation,2003-01-02,2026-12-17,6029,Technology,Communication Equipment,ok
 CIN,,,,0,,,no_prices
 CINF,Cincinnati Financial Corporation,2003-01-02,2026-12-17,6029,Financial Services,Insurance—Property & Casualty,ok
+CIT,,,,0,,,no_prices
 CITGQ,,,,0,,,no_prices
 CL,Colgate-Palmolive Company,2003-01-02,2026-12-17,6029,Consumer Defensive,Household & Personal Products,ok
 CLF,Cleveland-Cliffs Inc.,2003-01-02,2026-12-17,6029,Basic Materials,Steel,ok
@@ -229,13 +241,16 @@ CVG,,,,0,,,no_prices
 CVH,,,,0,,,no_prices
 CVNA,Carvana Co.,2017-04-28,2026-12-17,2424,Consumer Cyclical,Auto & Truck Dealerships,ok
 CVS,CVS Health Corporation,2003-01-02,2026-12-17,6029,Healthcare,Healthcare Plans,ok
+CVSA,Covista Inc.,2003-01-02,2026-12-17,6029,Consumer Defensive,Education & Training Services,ok
 CVX,Chevron Corporation,2003-01-02,2026-12-17,6029,Energy,Oil & Gas Integrated,ok
 CXO,,,,0,,,no_prices
+CZN,,,,0,,,no_prices
 CZR,"Caesars Entertainment, Inc.",2014-09-22,2026-12-17,3079,Consumer Cyclical,Resorts & Casinos,ok
 D,"Dominion Energy, Inc.",2003-01-02,2026-12-17,6029,Utilities,Utilities—Regulated Electric,ok
 DAL,"Delta Air Lines, Inc.",2007-05-03,2026-12-17,4939,Industrials,Airlines,ok
 DASH,"DoorDash, Inc.",2020-12-09,2026-12-17,1513,Consumer Cyclical,Internet Retail,ok
 DAY,,,,0,,,no_prices
+DCN,,,,0,,,no_prices
 DCNAQ,,,,0,,,no_prices
 DD,"DuPont de Nemours, Inc.",2003-01-02,2026-12-17,6029,Basic Materials,Specialty Chemicals,ok
 DDOG,"Datadog, Inc.",2019-09-19,2026-12-17,1822,Technology,Software—Application,ok
@@ -283,6 +298,7 @@ EDS,,,,0,,,no_prices
 EFX,Equifax Inc.,2003-01-02,2026-12-17,6029,Industrials,Consulting Services,ok
 EG,"Everest Group, Ltd.",2003-01-02,2026-12-17,6029,Financial Services,Insurance—Reinsurance,ok
 EIX,Edison International,2003-01-02,2026-12-17,6029,Utilities,Utilities—Regulated Electric,ok
+EK,,,,0,,,no_prices
 EKDKQ,,,,0,,,no_prices
 EL,The Estée Lauder Companies Inc.,2003-01-02,2026-12-17,6029,Consumer Defensive,Household & Personal Products,ok
 ELV,"Elevance Health, Inc.",2003-01-02,2026-12-17,6029,Healthcare,Healthcare Plans,ok
@@ -299,6 +315,7 @@ EQIX,"Equinix, Inc.",2003-01-02,2026-12-17,6029,Real Estate,REIT—Specialty,ok
 EQR,,,,0,,,too_short
 EQT,EQT Corporation,2003-01-02,2026-12-17,6029,Energy,Oil & Gas E&P,ok
 ERIE,Erie Indemnity Company,2003-01-02,2026-12-17,6029,Financial Services,Insurance Brokers,ok
+ERTS,,,,0,,,no_prices
 ES,Eversource Energy,2003-01-02,2026-12-17,6029,Utilities,Utilities—Regulated Electric,ok
 ESRX,,,,0,,,no_prices
 ESS,"Essex Property Trust, Inc.",2003-01-02,2026-12-17,6029,Real Estate,REIT—Residential,ok
@@ -346,6 +363,7 @@ FLS,Flowserve Corporation,2003-01-02,2026-12-17,6029,Industrials,Specialty Indus
 FMC,FMC Corporation,2003-01-02,2026-12-17,6029,Basic Materials,Agricultural Inputs,ok
 FMCC,Federal Home Loan Mortgage Corporation,2003-01-02,2026-12-17,6029,Financial Services,Mortgage Finance,ok
 FNMA,Federal National Mortgage Association,2003-01-02,2026-12-17,6029,Financial Services,Mortgage Finance,ok
+FO,,,,0,,,no_prices
 FOSL,"Fossil Group, Inc.",2003-01-02,2026-12-17,6029,Consumer Cyclical,Footwear & Accessories,ok
 FOX,Fox Corporation,2019-03-13,2026-12-17,1954,Communication Services,Entertainment,ok
 FOXA,Fox Corporation,2019-03-12,2026-12-17,1955,Communication Services,Entertainment,ok
@@ -360,6 +378,7 @@ FTNT,"Fortinet, Inc.",2009-11-18,2026-12-17,4296,Technology,Software—Infrastru
 FTR,,,,0,,,no_prices
 FTV,Fortive Corporation,2016-07-05,2026-12-17,2630,Technology,Scientific & Technical Instruments,ok
 GAP,"The Gap, Inc.",2003-01-02,2026-12-17,6029,Consumer Cyclical,Apparel Retail,ok
+GCI,,,,0,,,no_prices
 GD,General Dynamics Corporation,2003-01-02,2026-12-17,6029,Industrials,Aerospace & Defense,ok
 GDDY,GoDaddy Inc.,2015-03-31,2026-12-17,2948,Technology,Software—Infrastructure,ok
 GDT,,,,0,,,no_overlap
@@ -426,6 +445,7 @@ HUBB,Hubbell Incorporated,2003-01-02,2026-12-17,6029,Industrials,Electrical Equi
 HUM,Humana Inc.,2003-01-02,2026-12-17,6029,Healthcare,Healthcare Plans,ok
 HWM,Howmet Aerospace Inc.,2016-11-01,2026-12-17,2546,Industrials,Aerospace & Defense,ok
 IAC,,,,0,,,no_prices
+IACI,,,,0,,,no_prices
 IBKR,"Interactive Brokers Group, Inc.",2007-05-04,2026-12-17,4938,Financial Services,Capital Markets,ok
 IBM,International Business Machines Corporation,2003-01-02,2026-12-17,6029,Technology,Information Technology Services,ok
 ICE,"Intercontinental Exchange, Inc.",2005-11-16,2026-12-17,5304,Financial Services,Financial Data & Stock Exchanges,ok
@@ -442,6 +462,7 @@ IP,International Paper Company,2003-01-02,2026-12-17,6029,Consumer Cyclical,Pack
 IPG,,,,0,,,no_prices
 IPGP,IPG Photonics Corporation,2006-12-13,2026-12-17,5034,Technology,Semiconductor Equipment & Materials,ok
 IQV,IQVIA Holdings Inc.,2013-05-09,2026-12-17,3424,Healthcare,Diagnostics & Research,ok
+IR,Ingersoll Rand Inc.,2017-05-12,2026-12-17,2414,Industrials,Specialty Industrial Machinery,ok
 IRM,Iron Mountain Incorporated,2003-01-02,2026-12-17,6029,Real Estate,REIT—Specialty,ok
 ISRG,"Intuitive Surgical, Inc.",2003-01-02,2026-12-17,6029,Healthcare,Medical Instruments & Supplies,ok
 IT,"Gartner, Inc.",2003-01-02,2026-12-17,6029,Technology,Information Technology Services,ok
@@ -461,6 +482,7 @@ JNPR,,,,0,,,no_prices
 JNS,,,,0,,,no_prices
 JNY,,,,0,,,no_prices
 JOY,,,,0,,,no_prices
+JOYG,,,,0,,,no_prices
 JP,,,,0,,,no_prices
 JPM,JPMorgan Chase & Co.,2003-01-02,2026-12-17,6029,Financial Services,Banks—Diversified,ok
 JWN,,,,0,,,no_prices
@@ -491,6 +513,7 @@ KVUE,,,,0,,,too_short
 L,Loews Corporation,2003-01-02,2026-12-17,6029,Financial Services,Insurance—Property & Casualty,ok
 LDOS,"Leidos Holdings, Inc.",2006-10-17,2026-12-17,5074,Technology,Information Technology Services,ok
 LEG,,,,0,,,no_overlap
+LEH,,,,0,,,no_prices
 LEHMQ,,,,0,,,no_prices
 LEN,Lennar Corporation,2003-01-02,2026-12-17,6029,Consumer Cyclical,Residential Construction,ok
 LH,Labcorp Holdings Inc.,2003-01-02,2026-12-17,6029,Healthcare,Diagnostics & Research,ok
@@ -498,6 +521,7 @@ LHX,"L3Harris Technologies, Inc.",2003-01-02,2026-12-17,6029,Industrials,Aerospa
 LII,Lennox International Inc.,2003-01-02,2026-12-17,6029,Industrials,Building Products & Equipment,ok
 LIN,Linde plc,2003-01-02,2026-12-17,6029,Basic Materials,Specialty Chemicals,ok
 LITE,Lumentum Holdings Inc.,2015-07-23,2026-12-17,2869,Technology,Communication Equipment,ok
+LIZ,,,,0,,,no_prices
 LKQ,LKQ Corporation,2003-10-06,2026-12-17,5838,Consumer Cyclical,Auto Parts,ok
 LLL,,,,0,,,no_prices
 LLTC,,,,0,,,no_prices
@@ -528,6 +552,7 @@ MAC,The Macerich Company,2003-01-02,2026-12-17,6029,Real Estate,REIT—Retail,ok
 MAR,"Marriott International, Inc.",2003-01-02,2026-12-17,6029,Consumer Cyclical,Lodging,ok
 MAS,Masco Corporation,2003-01-02,2026-12-17,6029,Industrials,Building Products & Equipment,ok
 MAT,"Mattel, Inc.",2003-01-02,2026-12-17,6029,Consumer Cyclical,Leisure,ok
+MBC,"MasterBrand, Inc.",2022-12-09,2026-12-17,1009,Consumer Cyclical,"Furnishings, Fixtures & Appliances",ok
 MBI,MBIA Inc.,2003-01-02,2026-12-17,6029,Financial Services,Insurance—Specialty,ok
 MCD,McDonald's Corporation,2003-01-02,2026-12-17,6029,Consumer Cyclical,Restaurants,ok
 MCHP,Microchip Technology Incorporated,2003-01-02,2026-12-17,6029,Technology,Semiconductors,ok
@@ -617,6 +642,7 @@ NVLS,,,,0,,,no_prices
 NVR,"NVR, Inc.",2003-01-02,2026-12-17,6029,Consumer Cyclical,Residential Construction,ok
 NWL,Newell Brands Inc.,2003-01-02,2026-12-17,6029,Consumer Defensive,Household & Personal Products,ok
 NWS,News Corporation,2013-06-19,2026-12-17,3396,Communication Services,Entertainment,ok
+NWS-A,,,,0,,,no_prices
 NWSA,News Corporation,2013-06-19,2026-12-17,3396,Communication Services,Entertainment,ok
 NXPI,NXP Semiconductors N.V.,2010-08-06,2026-12-17,4117,Technology,Semiconductors,ok
 NYT,The New York Times Company,2003-01-02,2026-12-17,6029,Communication Services,Publishing,ok
@@ -627,6 +653,7 @@ ODP,,,,0,,,no_prices
 OGN,,,,0,,,no_overlap
 OI,"O-I Glass, Inc.",2003-01-02,2026-12-17,6029,Consumer Cyclical,Packaging & Containers,ok
 OKE,"ONEOK, Inc.",2003-01-02,2026-12-17,6029,Energy,Oil & Gas Midstream,ok
+OKTA,"Okta, Inc.",2017-04-07,2026-12-17,2438,Technology,Software—Infrastructure,ok
 OMC,Omnicom Group Inc.,2003-01-02,2026-12-17,6029,Communication Services,Advertising Agencies,ok
 OMX,,,,0,,,no_prices
 ON,ON Semiconductor Corporation,2003-01-02,2026-12-17,6029,Technology,Semiconductors,ok
@@ -634,6 +661,7 @@ ORCL,Oracle Corporation,2003-01-02,2026-12-17,6029,Technology,Software—Infrast
 ORLY,"O'Reilly Automotive, Inc.",2003-01-02,2026-12-17,6029,Consumer Cyclical,Auto Parts,ok
 OTIS,Otis Worldwide Corporation,2020-03-19,2026-12-17,1697,Industrials,Specialty Industrial Machinery,ok
 OXY,Occidental Petroleum Corporation,2003-01-02,2026-12-17,6029,Energy,Oil & Gas E&P,ok
+P,"Everpure, Inc.",2015-10-06,2026-12-17,2817,Technology,Computer Hardware,ok
 PANW,"Palo Alto Networks, Inc.",2012-07-20,2026-12-17,3624,Technology,Software—Infrastructure,ok
 PAYC,"Paycom Software, Inc.",2014-04-15,2026-12-17,3189,Technology,Software—Application,ok
 PAYX,"Paychex, Inc.",2003-01-02,2026-12-17,6029,Technology,Software—Application,ok
@@ -700,6 +728,7 @@ RHI,Robert Half Inc.,2003-01-02,2026-12-17,6029,Industrials,Staffing & Employmen
 RHT,,,,0,,,no_prices
 RIG,Transocean Ltd.,2003-01-02,2026-12-17,6029,Energy,Oil & Gas Drilling,ok
 RJF,"Raymond James Financial, Inc.",2003-01-02,2026-12-17,6029,Financial Services,Asset Management,ok
+RKT,"Rocket Companies, Inc.",2020-08-06,2026-12-17,1600,Financial Services,Mortgage Finance,ok
 RL,Ralph Lauren Corporation,2003-01-02,2026-12-17,6029,Consumer Cyclical,Apparel Manufacturing,ok
 RMD,ResMed Inc.,2003-01-02,2026-12-17,6029,Healthcare,Medical Instruments & Supplies,ok
 ROH,,,,0,,,no_prices
@@ -710,12 +739,14 @@ ROST,"Ross Stores, Inc.",2003-01-02,2026-12-17,6029,Consumer Cyclical,Apparel Re
 RRC,Range Resources Corporation,2003-01-02,2026-12-17,6029,Energy,Oil & Gas E&P,ok
 RRD,,,,0,,,no_prices
 RSG,"Republic Services, Inc.",2003-01-02,2026-12-17,6029,Industrials,Waste Management,ok
+RSH,,,,0,,,no_prices
 RSHCQ,,,,0,,,no_prices
 RTN,,,,0,,,no_prices
 RTX,RTX Corporation,2003-01-02,2026-12-17,6029,Industrials,Aerospace & Defense,ok
 RVTY,"Revvity, Inc.",2003-01-02,2026-12-17,6029,Healthcare,Diagnostics & Research,ok
 RX,,,,0,,,no_prices
 SAF,,,,0,,,no_prices
+SAFC,,,,0,,,no_prices
 SANM,Sanmina Corporation,2003-01-02,2026-12-17,6029,Technology,Electronic Components,ok
 SATS,,,,0,,,no_overlap
 SBAC,SBA Communications Corporation,2003-01-02,2026-12-17,6029,Real Estate,REIT—Specialty,ok
@@ -733,13 +764,17 @@ SHW,The Sherwin-Williams Company,2003-01-02,2026-12-17,6029,Basic Materials,Spec
 SIAL,,,,0,,,no_prices
 SIG,Signet Jewelers Limited,2003-01-02,2026-12-17,6029,Consumer Cyclical,Luxury Goods,ok
 SII,,,,0,,,name_differs:Smith International != Sprott Inc.
+SITC,,,,0,,,"bad_adjusted:adj +236% on 2009-03-10, close +32%"
 SIVB,,,,0,,,no_prices
 SJM,The J. M. Smucker Company,2003-01-02,2026-12-17,6029,Consumer Defensive,Packaged Foods,ok
+SKYD,Skydance Corporation,2005-12-05,2026-12-17,5292,Communication Services,Entertainment,ok
 SLB,SLB N.V.,2003-01-02,2026-12-17,6029,Energy,Oil & Gas Equipment & Services,ok
+SLE,,,,0,,,no_overlap
 SLG,SL Green Realty Corp.,2003-01-02,2026-12-17,6029,Real Estate,REIT—Office,ok
 SLM,SLM Corporation,2003-01-02,2026-12-17,6029,Financial Services,Credit Services,ok
 SLR,,,,0,,,no_prices
 SMCI,"Super Micro Computer, Inc.",2007-03-29,2026-12-17,4963,Technology,Computer Hardware,ok
+SN,"SharkNinja, Inc.",2023-07-31,2026-12-17,851,Consumer Cyclical,"Furnishings, Fixtures & Appliances",ok
 SNA,Snap-on Incorporated,2003-01-02,2026-12-17,6029,Industrials,Tools & Accessories,ok
 SNDK,Sandisk Corporation,2025-02-13,2026-12-17,464,Technology,Computer Hardware,ok
 SNI,,,,0,,,no_prices
@@ -763,6 +798,7 @@ STT,State Street Corporation,2003-01-02,2026-12-17,6029,Financial Services,Asset
 STX,Seagate Technology Holdings plc,2003-01-02,2026-12-17,6029,Technology,Computer Hardware,ok
 STZ,"Constellation Brands, Inc.",2003-01-02,2026-12-17,6029,Consumer Defensive,Beverages—Brewers,ok
 SUNEQ,,,,0,,,no_prices
+SUNW,,,,0,,,no_prices
 SVU,,,,0,,,no_prices
 SW,Smurfit Westrock Plc,2008-06-17,2026-12-17,4656,Consumer Cyclical,Packaging & Containers,ok
 SWK,"Stanley Black & Decker, Inc.",2003-01-02,2026-12-17,6029,Industrials,Tools & Accessories,ok
@@ -784,6 +820,8 @@ TEL,TE Connectivity plc,2007-06-14,2026-12-17,4910,Technology,Electronic Compone
 TER,"Teradyne, Inc.",2003-01-02,2026-12-17,6029,Technology,Semiconductor Equipment & Materials,ok
 TEX,Terex Corporation,2003-01-02,2026-12-17,6029,Industrials,Farm & Heavy Construction Machinery,ok
 TFC,Truist Financial Corporation,2003-01-02,2026-12-17,6029,Financial Services,Banks—Regional,ok
+TFCF,,,,0,,,no_prices
+TFCFA,,,,0,,,no_prices
 TFX,Teleflex Incorporated,2003-01-02,2026-12-17,6029,Healthcare,Medical Instruments & Supplies,ok
 TGNA,,,,0,,,no_prices
 TGT,Target Corporation,2003-01-02,2026-12-17,6029,Consumer Defensive,Discount Stores,ok
@@ -809,11 +847,13 @@ TSCO,Tractor Supply Company,2003-01-02,2026-12-17,6029,Consumer Cyclical,Special
 TSG,,,,0,,,no_prices
 TSLA,"Tesla, Inc.",2010-06-29,2026-12-17,4144,Consumer Cyclical,Auto Manufacturers,ok
 TSN,"Tyson Foods, Inc.",2003-01-02,2026-12-17,6029,Consumer Defensive,Farm Products,ok
+TSO,,,,0,,,no_prices
 TSS,,,,0,,,no_prices
 TT,Trane Technologies plc,2003-01-02,2026-12-17,6029,Industrials,Building Products & Equipment,ok
 TTD,"The Trade Desk, Inc.",2016-09-21,2026-12-17,2575,Communication Services,Advertising Agencies,ok
 TTWO,"Take-Two Interactive Software, Inc.",2003-01-02,2026-12-17,6029,Communication Services,Electronic Gaming & Multimedia,ok
 TWC,,,,0,,,no_prices
+TWLO,Twilio Inc.,2016-06-23,2026-12-17,2637,Technology,Software—Infrastructure,ok
 TWTR,,,,0,,,no_prices
 TWX,,,,0,,,no_prices
 TXN,Texas Instruments Incorporated,2003-01-02,2026-12-17,6029,Technology,Semiconductors,ok
@@ -839,8 +879,10 @@ UST,,,,0,,,no_overlap
 UVN,,,,0,,,no_prices
 V,Visa Inc.,2008-03-19,2026-12-17,4718,Financial Services,Credit Services,ok
 VAR,,,,0,,,no_prices
+VC,,,,0,,,no_overlap
 VEEV,Veeva Systems Inc.,2013-10-16,2026-12-17,3313,Healthcare,Health Information Services,ok
 VFC,V.F. Corporation,2003-01-02,2026-12-17,6029,Consumer Cyclical,Apparel Manufacturing,ok
+VIA-B,,,,0,,,no_prices
 VIAB,,,,0,,,no_prices
 VIAC,,,,0,,,no_prices
 VIAV,Viavi Solutions Inc.,2003-01-02,2026-12-17,6029,Technology,Communication Equipment,ok
@@ -859,8 +901,11 @@ VST,Vistra Corp.,2016-10-05,2026-12-17,2565,Utilities,Utilities—Independent Po
 VSTNQ,,,,0,,,no_prices
 VTR,"Ventas, Inc.",2003-01-02,2026-12-17,6029,Real Estate,REIT—Healthcare Facilities,ok
 VTRS,Viatris Inc.,2003-01-02,2026-12-17,6029,Healthcare,Drug Manufacturers—Specialty & Generic,ok
+VYLR,Vylor Inc.,2026-10-01,2026-12-17,55,Financial Services,Shell Companies,ok
+VYX,NCR Voyix Corporation,2003-01-02,2026-12-17,6029,Technology,Information Technology Services,ok
 VZ,Verizon Communications Inc.,2003-01-02,2026-12-17,6029,Communication Services,Telecom Services,ok
 WAB,Westinghouse Air Brake Technologies Corporation,2003-01-02,2026-12-17,6029,Industrials,Railroads,ok
+WAG,,,,0,,,no_prices
 WAMUQ,,,,0,,,no_prices
 WAT,Waters Corporation,2003-01-02,2026-12-17,6029,Healthcare,Diagnostics & Research,ok
 WB,,,,0,,,no_overlap
@@ -874,12 +919,15 @@ WELL,Welltower Inc.,2003-01-02,2026-12-17,6029,Real Estate,REIT—Healthcare Fac
 WEN,The Wendy's Company,2003-01-02,2026-12-17,6029,Consumer Cyclical,Restaurants,ok
 WFC,Wells Fargo & Company,2003-01-02,2026-12-17,6029,Financial Services,Banks—Diversified,ok
 WFM,,,,0,,,no_prices
+WFMI,,,,0,,,no_prices
+WFR,,,,0,,,no_prices
 WFT,,,,0,,,no_prices
 WHR,Whirlpool Corporation,2003-01-02,2026-12-17,6029,Consumer Cyclical,"Furnishings, Fixtures & Appliances",ok
 WIN,,,,0,,,no_prices
 WM,"Waste Management, Inc.",2003-01-02,2026-12-17,6029,Industrials,Waste Management,ok
 WMB,"The Williams Companies, Inc.",2003-01-02,2026-12-17,6029,Energy,Oil & Gas Midstream,ok
 WMT,Walmart Inc.,2003-01-02,2026-12-17,6029,Consumer Defensive,Discount Stores,ok
+WPI,,,,0,,,no_prices
 WPX,,,,0,,,no_prices
 WRB,W. R. Berkley Corporation,2003-01-02,2026-12-17,6029,Financial Services,Insurance—Property & Casualty,ok
 WRK,,,,0,,,no_prices
@@ -902,6 +950,7 @@ XRX,Xerox Holdings Corporation,2003-01-02,2026-12-17,6029,Industrials,Business E
 XTO,,,,0,,,no_prices
 XYL,Xylem Inc.,2011-10-13,2026-12-17,3817,Industrials,Specialty Industrial Machinery,ok
 XYZ,"Block, Inc.",2015-11-19,2026-12-17,2785,Technology,Software—Infrastructure,ok
+YHOO,,,,0,,,no_prices
 YUM,"Yum! Brands, Inc.",2003-01-02,2026-12-17,6029,Consumer Cyclical,Restaurants,ok
 ZBH,"Zimmer Biomet Holdings, Inc.",2003-01-02,2026-12-17,6029,Healthcare,Medical Devices,ok
 ZBRA,Zebra Technologies Corporation,2003-01-02,2026-12-17,6029,Technology,Communication Equipment,ok

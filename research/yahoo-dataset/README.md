@@ -20,12 +20,18 @@ Built by `python3 research/stl2/fetch.py --refresh` from `backend/src/StrategyTr
 
 ## Files
 
-- `symbols.csv`: all 909 resolved symbols (`symbol,name,first,last,bars,sector,industry,status`): 622 `ok` (618 stocks + 4 funds), 247 `no_prices`, 29 `no_overlap`, 8 `too_short`, 2 `name_differs` (`KG`, `SII`), 1 `reused_pre_wiki` (`CCU`).
-- `prices/<SYMBOL>.csv.gz`: 622 gzipped CSVs (`date,open,close,adj,volume`, 6 significant digits, `mtime=0`, ~48 MB total). `adj` is split- and dividend-adjusted close; `open` is adjusted by the same factor (`adj / close`); `close` is split-adjusted close. Intraday `high` and `low` are omitted to save ~20 MB (no research script uses them); `stl_data.chart()` fills them as `max`/`min(open, adj)` for schema compatibility.
+- `symbols.csv`: all 958 resolved symbols (`symbol,name,first,last,bars,sector,industry,status`): 636 `ok` (632 stocks + 4 funds), 275 `no_prices`, 36 `no_overlap`, 8 `too_short`, 2 `name_differs` (`KG`, `SII`), 1 `reused_pre_wiki` (`CCU`).
+- `prices/<SYMBOL>.csv.gz`: 636 gzipped CSVs (`date,open,close,adj,volume`, 6 significant digits, `mtime=0`, ~48 MB total). `adj` is split- and dividend-adjusted close; `open` is adjusted by the same factor (`adj / close`); `close` is split-adjusted close. Intraday `high` and `low` are omitted to save ~20 MB (no research script uses them); `stl_data.chart()` fills them as `max`/`min(open, adj)` for schema compatibility.
 
 ## Refreshing
 
-Delete `research/data/yahoo/` (to pull newer bars from Yahoo) and run:
+After the membership or the symbol map changed, add only the symbols the dataset lacks, up to its last day (the others stay as they are):
+
+```bash
+python3 research/stl2/fetch.py --missing
+```
+
+For newer prices, delete `research/data/yahoo/` (to pull newer bars from Yahoo) and run:
 
 ```bash
 python3 research/stl2/fetch.py --refresh

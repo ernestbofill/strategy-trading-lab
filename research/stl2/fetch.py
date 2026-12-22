@@ -2,7 +2,8 @@
 backend's membership), SPY, QQQ, the DAX and EUR/USD. Cached under research/data/yahoo, like the other studies, and
 written to the committed dataset research/yahoo-dataset (README there), which the studies read first.
 
-    python research/stl2/fetch.py --refresh   # only to download again: the committed dataset already holds it all
+    python research/stl2/fetch.py --missing   # after the membership changed: only the symbols the dataset lacks
+    python research/stl2/fetch.py --refresh   # only to download it all again
 """
 import argparse
 import sys
@@ -26,9 +27,12 @@ def members(m=None):
     for t, s, e in m.intervals:
         if e is not None and e <= FROM:
             continue
-        y, _ = m.resolve(t, max(s, FROM))
-        if y:
-            out.setdefault(y, []).append((t, s, e))
+        # A map row's `until` can fall inside the interval (UA is UAA until 2016-12-07): each part has its own symbol.
+        cuts = sorted(u for name, u, _, _ in m.map if name == t and u and max(s, FROM) < u and (e is None or u < e))
+        for start, end in zip([s, *cuts], [*cuts, e]):
+            y, _ = m.resolve(t, max(start, FROM))
+            if y:
+                out.setdefault(y, []).append((t, start, end))
     return out
 
 
@@ -58,15 +62,17 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--refresh', action='store_true', help='ask Yahoo (through research/data/yahoo) instead of the committed '
                     'dataset, then write the dataset again; delete research/data/yahoo first for prices to today')
+    ap.add_argument('--missing', action='store_true', help='add the symbols the committed dataset lacks and leave the others as '
+                    'they are')
     a = ap.parse_args()
-    if not a.refresh and sd.dataset_index():
+    if not a.refresh and not a.missing and sd.dataset_index():
         print(f'The committed dataset (research/yahoo-dataset) holds {len(sd.dataset_index())} symbols: nothing to download. '
-              'Use --refresh to download again.')
+              'Use --missing after a membership change, or --refresh to download again.')
         return
-    sd.USE_DATASET = False
     m = sd.Membership()
     mem = members(m)
-    syms = FUNDS + sorted(mem)
+    syms = [s for s in FUNDS + sorted(mem) if a.refresh or s not in sd.dataset_index()]
+    sd.USE_DATASET = False
     exclude, missing = {}, []
     for n, s in enumerate(syms, 1):
         bars, yname = sd.chart(s)
@@ -86,7 +92,7 @@ def main():
             print(f'{n}/{len(syms)}, {len(missing)} without prices, {len(exclude) - len(missing)} filtered', flush=True)
     kept = len(syms) - len(exclude)
     print(f'Done: {kept}/{len(syms)} kept, {len(missing)} without prices on Yahoo, {len(exclude) - len(missing)} filtered')
-    sd.write_dataset(syms, set(syms) - set(FUNDS) - set(exclude), exclude=exclude)
+    sd.write_dataset(syms, set(syms) - set(FUNDS) - set(exclude), exclude=exclude, add=not a.refresh)
     print('Wrote research/yahoo-dataset.')
 
 

@@ -7,6 +7,7 @@ written to the committed dataset research/yahoo-dataset (README there), which th
 """
 import argparse
 import sys
+import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -75,6 +76,10 @@ def main():
     priced = {s for s, r in sd.dataset_index().items() if int(r['bars'])}
     syms = [s for s in FUNDS + sorted(mem) if a.refresh or s not in priced]
     sd.USE_DATASET = False
+    if a.missing and not a.refresh:  # Yahoo's answer now, not an old one from another study; a run stopped today still resumes.
+        for f in (sd.CACHE / 'yahoo' / kind / f'{s}.json' for s in syms for kind in ('chart', 'search')):
+            if f.exists() and f.stat().st_mtime < time.time() - 86400:
+                f.unlink()
     exclude, missing = {}, []
     for n, s in enumerate(syms, 1):
         bars, yname = sd.chart(s)

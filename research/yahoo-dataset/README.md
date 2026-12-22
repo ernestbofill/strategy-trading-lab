@@ -17,11 +17,11 @@ Built by `python3 research/stl2/fetch.py --refresh` from `backend/src/StrategyTr
    - `SITC` (Developers Diversified until 2009) is excluded: its `adj` jumps 236% on 2009-03-10 while the close rises 32% (`status=bad_adjusted:...`).
    - Recently delisted tickers where Yahoo dropped history to fewer than 30 bars are excluded (`status=too_short`).
 
-**Remaining survivorship bias:** Yahoo keeps no history for 275 delisted/bankrupt/acquired former members (Lehman, Bear Stearns, Washington Mutual, SVB, First Republic, etc.). Those stay in `symbols.csv` with `bars=0` and `status=no_prices` so `chart()` returns `[]` immediately without hitting the network. For survivorship-free verification, use QuantConnect (`research/stl2/qc_stl2.py`).
+**Remaining survivorship bias:** Yahoo keeps no history for about 250 delisted/bankrupt/acquired former members (Lehman, Bear Stearns, Washington Mutual, SVB, First Republic, etc.). Those stay in `symbols.csv` with `bars=0` and `status=no_prices` so `chart()` returns `[]` immediately without hitting the network. For survivorship-free verification, use QuantConnect (`research/stl2/qc_stl2.py`).
 
 ## Files
 
-- `symbols.csv`: all 958 resolved symbols (`symbol,name,first,last,bars,sector,industry,status`): 635 `ok` (631 stocks + 4 funds), 275 `no_prices`, 37 `no_overlap`, 7 `too_short`, 2 `name_differs` (`KG`, `SII`), 1 `reused_pre_wiki` (`CCU`), 1 `bad_adjusted` (`SITC`).
+- `symbols.csv`: 958 symbols, 30 of them old tickers the map no longer resolves (`symbol,name,first,last,bars,sector,industry,status`): 635 `ok` (631 stocks + 4 funds), 275 `no_prices`, 37 `no_overlap`, 7 `too_short`, 2 `name_differs` (`KG`, `SII`), 1 `reused_pre_wiki` (`CCU`), 1 `bad_adjusted` (`SITC`).
 - `prices/<SYMBOL>.csv.gz`: 635 gzipped CSVs (`date,open,close,adj,volume`, 6 significant digits, `mtime=0`, ~48 MB total). `adj` is split- and dividend-adjusted close; `open` is adjusted by the same factor (`adj / close`); `close` is split-adjusted close. Intraday `high` and `low` are omitted to save ~20 MB (no research script uses them); `stl_data.chart()` fills them as `max`/`min(open, adj)` for schema compatibility.
 
 ## Refreshing

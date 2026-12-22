@@ -1,5 +1,6 @@
 ticker,until,yahoo,note
 ABC,,COR,AmerisourceBergen became Cencora (2023)
+ABX,,B,Barrick Gold became Barrick Mining (ticker B)
 ACE,,CB,ACE Limited acquired Chubb Corporation and took its name and ticker (2016)
 ADS,,BFH,Alliance Data Systems became Bread Financial (2022)
 AIV,2019-01-01,AIV,Apartment Investment and Management (Aimco): Wikipedia says Aimco; vouched only before the 2019 start
@@ -23,10 +24,13 @@ CAM,,,Cameron was acquired by Schlumberger (2016); CAM is an ETF today
 CB,2016-01-15,,Chubb Corporation was acquired by ACE (2016); Yahoo's CB history is ACE's
 CBG,,CBRE,CB Richard Ellis became CBRE Group (ticker 2018)
 CBS,,SKYD,"CBS became ViacomCBS, Paramount Global, Paramount Skydance then Skydance (2026)"
+CCE,,CCEP,Coca-Cola Enterprises became Coca-Cola European Partners (2016) then Coca-Cola Europacific Partners
+CCU,,,Clear Channel was taken private (2008); CCU is Compañía Cervecerías Unidas
 CD,,CAR,Cendant became Avis Budget Group (2006)
 CDAY,,DAY,Ceridian became Dayforce (2024)
 CHV,,CVX,Chevron's ticker became CVX (2001)
 CLF,,CLF,Cliffs Natural Resources became Cleveland-Cliffs (2017)
+CMB,,JPM,Chase Manhattan became J.P. Morgan Chase (2001)
 CMCSK,,CMCSA,"Comcast's Class A Special shares, merged into CMCSA (2015)"
 CNC,2002-07-25,,Conseco went bankrupt (2002); CNC is Centene today
 CNX,2015-01-01,CNX,Consol Energy became CNX Resources (2017); vouched only for 2011–14
@@ -34,14 +38,19 @@ CNX,,,"CNX's coal spin-off (CONSOL Energy, November 2017) falls in 2015–18 and
 COG,,CTRA,Cabot Oil & Gas became Coterra Energy (2021)
 COH,,TPR,Coach became Tapestry (2017)
 CPWR,,,Compuware was taken private (2014); CPWR is another company today
+CR,,CXT,The old Crane became Crane NXT (2023)
 CSC,,DXC,Computer Sciences Corporation became DXC Technology (2017)
+CSR,,,Central and South West was acquired by AEP (2000); CSR is Centerspace today
 CTL,,LUMN,CenturyLink became Lumen Technologies (2020)
 CUM,,CMI,Cummins' ticker became CMI (2003)
+DD,2017-09-01,,The old DuPont merged with Dow Chemical (2017); Yahoo's DD history is Dow Chemical's
+DDR,,SITC,Developers Diversified Realty became SITE Centers (2018)
 DH,,TGT,Dayton Hudson became Target (2000)
 DISCA,,WBD,Discovery became Warner Bros. Discovery (2022)
 DLPH,,APTV,Delphi Automotive became Aptiv (2017)
 DNB,2000-10-03,MCO,The old Dun & Bradstreet became Moody's (2000)
 DO,,,Diamond Offshore went bankrupt (2020); its later listing isn't the same history
+DOW,2017-09-01,DD,Dow Chemical became DowDuPont (DWDP) then DuPont (DD); DOW is its 2019 spin-off
 DPS,,KDP,Dr Pepper Snapple became Keurig Dr Pepper (2018)
 DV,,CVSA,DeVry became Adtalem (ATGE) then Covista (CVSA)
 DWDP,,DD,DowDuPont became DuPont (2019)
@@ -58,6 +67,7 @@ FLT,,CPAY,FleetCor became Corpay (2024)
 FNM,,FNMA,"Fannie Mae, over the counter since 2010"
 FPL,,NEE,FPL Group became NextEra Energy (2010)
 FRE,,FMCC,"Freddie Mac, over the counter since 2010"
+FSR,,USB,Firstar became U.S. Bancorp (2001)
 FTN,,FHN,First Tennessee National became First Horizon (2004)
 GAP,2000-08-30,,Great Atlantic & Pacific Tea; GAP is Gap Inc. today
 GAS,,,AGL Resources was acquired (2016); GAS is another company today
@@ -80,6 +90,7 @@ IR,2020-03-02,TT,Ingersoll-Rand plc became Trane Technologies (2020); today's IR
 JCI,2016-09-06,,Johnson Controls Inc. merged into Tyco (2016); Yahoo's JCI history is Tyco's
 JDSU,,VIAV,JDS Uniphase became Viavi Solutions (2015)
 JEC,,J,Jacobs Engineering's ticker became J (2019)
+JPM,2001-01-02,,J.P. Morgan & Co. was acquired by Chase Manhattan (2001); Yahoo's JPM history is Chase's
 KFT,,MDLZ,Kraft Foods became Mondelez (2012)
 KORS,,CPRI,Michael Kors became Capri Holdings (2018)
 LB,,BBWI,L Brands became Bath & Body Works (2021)
@@ -96,6 +107,7 @@ MNST,2008-11-10,,Monster Worldwide; MNST is Monster Beverage today
 MOT,,MSI,Motorola became Motorola Solutions (2011)
 MWD,,MS,Morgan Stanley's ticker became MS (2006)
 MYL,,VTRS,Mylan became Viatris (2020)
+NCR,,VYX,NCR became NCR Voyix (2023)
 NE,2021-02-05,,The old Noble Corporation went bankrupt (2020); today's NE is the company that emerged
 NFX,,,Newfield Exploration was acquired by Encana (2019); NFX is an ETF today
 NLOK,,GEN,NortonLifeLock became Gen Digital (2022)
@@ -112,6 +124,7 @@ PCS,,TMUS,MetroPCS became T-Mobile US (2013)
 PE,,EXC,PECO Energy became Exelon (2000)
 PEAK,,DOC,Healthpeak's ticker became DOC (2024)
 PKI,,RVTY,PerkinElmer became Revvity (2023)
+PLD,2011-06-03,,The old ProLogis merged with AMB Property (2011); Yahoo's PLD history is AMB's
 PMTC,,PTC,Parametric Technology became PTC (2013)
 POM,,,Pepco Holdings was acquired by Exelon (2016); POM is another company today
 PSKY,,SKYD,Paramount Skydance became Skydance (2026)
@@ -124,6 +137,7 @@ RKY,,TAP,Adolph Coors became Molson Coors (2005)
 S,,,Sprint Nextel was acquired (2013); S is SentinelOne today
 SAI,,LDOS,SAIC became Leidos (2013)
 SATS,,ECHO,EchoStar's ticker became ECHO (2026)
+SBC,,T,SBC Communications became AT&T Inc. (2005)
 SCH,,SCHW,Charles Schwab's ticker became SCHW (2005)
 SE,,,Spectra Energy was acquired (2017); SE is Sea Limited today
 SHLD,,,Sears Holdings went bankrupt (2018); SHLD is an ETF today
@@ -135,15 +149,20 @@ STA,,TRV,St. Paul Travelers became Travelers (2007)
 STI,,,SunTrust merged into Truist (2019); STI is another company today
 SUN,,,Sunoco was acquired (2012); SUN is Sunoco LP today
 SYMC,,GEN,Symantec became NortonLifeLock then Gen Digital (2022)
+T,2005-11-21,,AT&T Corp. was acquired by SBC (2005); Yahoo's T history is SBC's
 TE,,,TECO Energy was acquired (2016); TE is another company today
 TMK,,GL,Torchmark became Globe Life (2019)
+TT,2008-06-06,,The old Trane was acquired by Ingersoll-Rand (2008); Yahoo's TT history is Ingersoll-Rand's
 TYC,,JCI,Tyco became Johnson Controls International (2016)
 UA,2016-12-07,UAA,Under Armour's Class A became UAA (2016); UA is Class C since
+UA.C,,UA,Under Armour's Class C (UA since December 2016)
+USB,2001-02-27,,The old U.S. Bancorp was acquired by Firstar (2001); Yahoo's USB history is Firstar's
 UTX,,RTX,United Technologies became Raytheon Technologies then RTX (2020)
 VIAC,,SKYD,"ViacomCBS became Paramount (PARA), Paramount Skydance (PSKY) then Skydance (2026)"
 VIAV,,VIAV,JDS Uniphase became Viavi Solutions (2015)
 VMRK,,VMRK,Vivmark Residential: Yahoo's search still says AvalonBay
 WAB,,WAB,Westinghouse Air Brake Technologies: Wikipedia says Wabtec
+WEN,,,Wendy's International was acquired by Triarc (2008); Yahoo's WEN history is Triarc's
 WLP,2004-12-01,,WellPoint Health Networks was acquired by Anthem (2004)
 WLP,,ELV,WellPoint became Anthem (ANTM) then Elevance Health (2022)
 WLTW,,WTW,Willis Towers Watson's ticker became WTW (2022)

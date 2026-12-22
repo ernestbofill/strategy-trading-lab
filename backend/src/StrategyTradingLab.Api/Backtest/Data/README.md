@@ -18,7 +18,7 @@ Regenerate the first four with `python3 backend/scripts/backtest-membership.py`,
 **The symbol map.** fja writes a ticker as it was on the day (before 2019 too, since its December 2026 rewrite: `MHP` in 2011, not `SPGI`); Yahoo keeps a company's history under its ticker of today, or drops it when the company is gone. Without a row here, a ticker is asked of Yahoo as it is, with `.` written `-` (`BRK.B` → `BRK-B`). A row applies to the dates before `until` (empty: every date):
 
 - `yahoo` set: the company's ticker on Yahoo today (`FB` → `META`).
-- `yahoo` empty: the ticker belongs to another company today, so it is not asked of Yahoo at all (`S` was Sprint and is SentinelOne). The member counts as missing.
+- `yahoo` empty: the ticker belongs to another company today, so it is not asked of Yahoo at all (`S` was Sprint and is SentinelOne), or Yahoo's prices before a merger are the other company's (`DD` before September 2017 is Dow Chemical). The member counts as missing.
 
 After regenerating, add a row for each member that changed ticker since the last run: fja's [`inputs/sp500_changes.csv`](https://github.com/fja05680/sp500/blob/master/inputs/sp500_changes.csv) lists them with the reason `rename`. Point the older rows of the same company at the new ticker too (`CBS`, `PARA` and `PSKY` → `SKYD`).
 

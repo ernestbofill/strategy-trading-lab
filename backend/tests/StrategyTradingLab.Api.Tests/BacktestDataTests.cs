@@ -37,6 +37,9 @@ public class BacktestDataTests
         Assert.Equal("SPGI", membership.Resolve("MHP", new DateOnly(2011, 1, 1)).Symbol);
         Assert.Null(membership.Resolve("WM", new DateOnly(2007, 1, 1)).Symbol);
         Assert.Equal("WM", membership.Resolve("WM", new DateOnly(2011, 1, 1)).Symbol);
+        // Dow Chemical became DowDuPont and then took DuPont's ticker, so Yahoo's DD before the merger is Dow's.
+        Assert.Null(membership.Resolve("DD", new DateOnly(2011, 1, 1)).Symbol);
+        Assert.Equal("DD", membership.Resolve("DOW", new DateOnly(2011, 1, 1)).Symbol);
         Assert.Equal("SKYD", membership.Resolve("PSKY", new DateOnly(2026, 1, 1)).Symbol);
         // A map row vouches for a name the check can't match (IBM, "International Business Machines").
         Assert.NotNull(membership.Resolve("IBM", new DateOnly(2011, 1, 1)).Note);

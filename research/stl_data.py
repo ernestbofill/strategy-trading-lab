@@ -198,7 +198,7 @@ def write_dataset(symbols, searched, exclude=None, add=False):
     """Writes research/yahoo-dataset from the download cache: prices/SYMBOL.csv.gz (DATASET_FIELDS, 6 significant digits,
     gzip without a timestamp so an unchanged file stays unchanged) and symbols.csv; `searched` are the symbols whose
     sector and industry come from Yahoo's search; `exclude` maps symbol -> reason for symbols left out of prices/.
-    `add` keeps every symbol already there as it is, and cuts the new ones at SPY's last day in it."""
+    `add` keeps every symbol that has prices as it is, and cuts the others at SPY's last day in it."""
     global USE_DATASET, _index
     exclude = exclude or {}
     old_index = dataset_index() if add else {}
@@ -207,8 +207,10 @@ def write_dataset(symbols, searched, exclude=None, add=False):
     try:
         prices_dir = DATASET / 'prices'
         prices_dir.mkdir(parents=True, exist_ok=True)
-        index, kept = list(old_index.values()), {s for s, r in old_index.items() if int(r['bars'])}
-        for s in sorted(set(symbols) - set(old_index)):
+        kept = {s for s, r in old_index.items() if int(r['bars'])}
+        new = set(symbols) - kept
+        index = [r for s, r in old_index.items() if s not in new]
+        for s in sorted(new):
             reason = exclude.get(s)
             bars, name = ([], None) if reason else chart(s)
             bars = [b for b in bars if b['date'] <= until]

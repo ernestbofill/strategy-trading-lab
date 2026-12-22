@@ -28,7 +28,7 @@ ADSK,"Autodesk, Inc.",2003-01-02,2026-12-17,6029,Technology,Software—Applicati
 ADT,,,,0,,,no_overlap
 AEE,Ameren Corporation,2003-01-02,2026-12-17,6029,Utilities,Utilities—Regulated Electric,ok
 AEP,"American Electric Power Company, Inc.",2003-01-02,2026-12-17,6029,Utilities,Utilities—Regulated Electric,ok
-AES,,,,0,,,too_short
+AES,,,,0,,,no_overlap
 AET,,,,0,,,no_prices
 AFL,Aflac Incorporated,2003-01-02,2026-12-17,6029,Financial Services,Insurance—Life,ok
 AGL,,,,0,,,no_overlap
@@ -764,7 +764,7 @@ SHW,The Sherwin-Williams Company,2003-01-02,2026-12-17,6029,Basic Materials,Spec
 SIAL,,,,0,,,no_prices
 SIG,Signet Jewelers Limited,2003-01-02,2026-12-17,6029,Consumer Cyclical,Luxury Goods,ok
 SII,,,,0,,,name_differs:Smith International != Sprott Inc.
-SITC,SITE Centers Corp.,2003-01-02,2026-12-17,6029,Real Estate,REIT—Retail,ok
+SITC,,,,0,,,"bad_adjusted:adj +236% on 2009-03-10, close +32%"
 SIVB,,,,0,,,no_prices
 SJM,The J. M. Smucker Company,2003-01-02,2026-12-17,6029,Consumer Defensive,Packaged Foods,ok
 SKYD,Skydance Corporation,2005-12-05,2026-12-17,5292,Communication Services,Entertainment,ok

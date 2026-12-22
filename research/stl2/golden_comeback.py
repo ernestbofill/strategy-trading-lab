@@ -202,7 +202,7 @@ def main():
     write('signals.csv', ['day', 'symbol', 'dollar_volume', 'outcome'],
           [[s['day'].isoformat(), s['sym'], f'{s["volume"]:.0f}', s['outcome']] for s in acc.signals])
     write('trades.csv', ['day', 'symbol', 'side', 'amount', 'units', 'price', 'paid'],
-          [[d.isoformat(), y, side, f'{amount:.2f}', f'{units:.6f}', f'{px:.6f}', paid] for d, y, side, amount, units, px, paid in acc.cb_trades])
+          [[d.isoformat(), y, side, f'{amount:.4f}', f'{units:.6f}', f'{px:.6f}', paid] for d, y, side, amount, units, px, paid in acc.cb_trades])
     write('trend-trades.csv', ['day', 'fund', 'side', 'amount'], [[t[0].isoformat(), t[1], t[2], f'{t[3]:.2f}'] for t in acc.trades])
     write('alerts.csv', ['day', 'alert'], [[d.isoformat(), what] for d, what in acc.alerts])
     value = acc.value(end)

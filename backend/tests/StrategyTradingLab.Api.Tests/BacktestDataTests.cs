@@ -32,6 +32,12 @@ public class BacktestDataTests
         Assert.Equal("IR", membership.Resolve("IR", new DateOnly(2023, 1, 1)).Symbol);
         Assert.Equal("META", membership.Resolve("FB", new DateOnly(2015, 1, 1)).Symbol);
         Assert.Null(membership.Resolve("S", new DateOnly(2011, 1, 1)).Symbol);
+        // fja's pre-2019 tickers are the day's: a renamed one maps to today's, a reused one only for the company that has it on Yahoo.
+        Assert.Contains("MHP", members);
+        Assert.Equal("SPGI", membership.Resolve("MHP", new DateOnly(2011, 1, 1)).Symbol);
+        Assert.Null(membership.Resolve("WM", new DateOnly(2007, 1, 1)).Symbol);
+        Assert.Equal("WM", membership.Resolve("WM", new DateOnly(2011, 1, 1)).Symbol);
+        Assert.Equal("SKYD", membership.Resolve("PSKY", new DateOnly(2026, 1, 1)).Symbol);
         // A map row vouches for a name the check can't match (IBM, "International Business Machines").
         Assert.NotNull(membership.Resolve("IBM", new DateOnly(2011, 1, 1)).Note);
         // A sector for a listing Yahoo's search dropped; none for the others, whose sector comes from Yahoo.

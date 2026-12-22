@@ -1,5 +1,6 @@
 
 ## Todos from Claude to Ernest
+- [ ] Backtest data: once #341 is deployed, on `/admin/backtest-data` run *Draw again* for the test draft and *Draw the leaders draft* (about 15 minutes each), and check the report. The membership files changed (Alcoa joins 2011–14 and 2015–18; EQR, CBS and Paramount are found again under their new tickers), so some drafted stocks and the tested figures can move. (#341)
 - [ ] Uncapped Comeback after tax in QuantConnect: run `research/stl2/qc_stl2.py` as `main.py` (no cap at 300-5,000 and 300-1,000, the 70% cap and Trend alone, after Spanish tax, plus no cap before tax; one line each) and send Claude the log. (#333)
 - [x] Rolling Comeback cap in QuantConnect (done 2026-12-16, sixth run in `research/stl2/README.md`; the compact run with all nine caps is optional): run `research/stl2/qc_stl2.py` as `main.py` (the rolling caps are in `VARIANTS`, one log line each, about 5KB: run it when your 10KB daily log quota has room) and send Claude the log. (#333)
 - [ ] Research caches on the Mac and the PC, after #331: move `research/research-comeback/data/` to `research/comeback/data/` (or run `python3 research/comeback/fetch_data.py` again), then delete the empty `research/research-comeback/` and `research/research-bear/` folders. Git moves only the committed files. (#331)

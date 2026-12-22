@@ -5,6 +5,7 @@ Tests STL2's money model (stl2 repo, `docs/stl2-plan.md` draft 7, sections 3–5
 ```bash
 python3 research/stl2/combined.py   # results.md and results.csv here, offline from research/yahoo-dataset
 python3 research/stl2/golden.py     # STL2's golden figures for Trend: golden/ (prices, trades, summary)
+python3 research/stl2/golden_comeback.py  # and for Comeback on the same account: golden/comeback/
 python3 research/stl2/periods.py    # 4-year overlapping periods: periods.md and periods.csv
 python3 research/stl2/fetch.py --refresh  # only to re-download from Yahoo and update research/yahoo-dataset
 ```
@@ -213,3 +214,5 @@ A run that logs every uncapped signal, for replaying caps locally, was tried (20
 ## Golden figures for STL2's engine
 
 `golden.py` (2026-12-20) runs `combined.py`'s Trend alone with STL2's app settings: a reserve of 6% of the book value, a $100 minimum trade, no trading costs or TER (the app records eToro's fills), from 2018-01-02 to 2024-12-31. It writes `golden/`: each series' closes (SPY and QQQ adjusted, ^GDAXI, EUR/USD), all 218 trades and the end figures (54,800 put in, 88,685 at the end, IRR 12.5%). STL2 copies `golden/` into its tests, and its engine must give the same trades to the cent. Rerun it, and refresh STL2's copy, when Trend's rules or the app's defaults change.
+
+`golden_comeback.py` (2026-12-22) puts Comeback on the same account, with the app's rules: the book value counts Trend's and Comeback's invested amounts, a buy is 3% of it (300 to 5,000) with eToro's $1 fee in it, one Trend fund is sold for a buy short of cash and the rest is borrowed, and a lot is sold after 24 calendar months. It writes `golden/comeback/`: the 64 signalling stocks' closes and volumes, all 221 signals with what happened to each, the 52 buys and 49 sales, Trend's trades beside them, the days the share and spending alerts fire, and the end figures. It is the app's rules on frozen prices, not a forecast: with every signal bought, Comeback reached 108% of the book value in 2020, with 6,016 USD borrowed. Rerun it, and refresh STL2's copy, when Comeback's rules or the app's defaults change.

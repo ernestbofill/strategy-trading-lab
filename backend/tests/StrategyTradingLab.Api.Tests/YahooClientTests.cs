@@ -28,6 +28,25 @@ public class YahooClientTests
     }
 
     [Theory]
+    [InlineData("41.93534")] // As Yahoo sends it.
+    [InlineData("65.23108")] // Counted once: nothing to correct.
+    public void A_spin_off_Yahoo_counts_twice_is_adjusted_once(string adjBefore)
+    {
+        // Danaher, 2016-07-01 and 2016-07-05.
+        var json = $$$"""
+            {"chart":{"result":[{"meta":{"gmtoffset":-14400},"timestamp":[1467379800,1467725400],
+            "indicators":{"quote":[{"open":[67.36,68.6348],"high":[69,71.5],"low":[67,68],"close":[68.7712,71.2766],"volume":[1,1]}],
+                          "adjclose":[{"adjclose":[{{{adjBefore}}},67.60751]}]}}],"error":null}}
+            """;
+
+        var candles = YahooClient.Parse(json, "DHR", adjusted: true);
+
+        Assert.Equal(65.2311m, candles[0].Close, 3); // 68.7712 × 67.60751 ÷ 71.2766
+        Assert.Equal(63.8925m, candles[0].Open, 3);
+        Assert.Equal(67.6075m, candles[1].Close);
+    }
+
+    [Theory]
     [InlineData("3mo")]
     [InlineData("1mo")]
     [InlineData("1wk")]

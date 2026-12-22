@@ -167,7 +167,7 @@ After #284's fixes (Ernest accepted it, #285):
 
 - No member is left out for its name or its sector any more; what remains is delisted companies, tickers that are another company today, and prices that start too late. The larger pools moved about 17 of the 60 seats; 68 stocks over the four periods.
 - **Candidates:** 31 of 32 template-years pass. *The comeback* in 2013 (2 stocks, a strong bull year) is **accepted** (Ernest, 2026-11-25).
-- **Price moves:** all real (GameStop's 2021 squeeze, March 2020, Moderna +177% on 19 August 2026 on its melanoma vaccine data) except **Danaher, +61% on 5 July 2016**: Yahoo recorded the Fortive spin-off as a split. It lifts 2015–18's all-members rate by about 0.1 point; the fix (DHR left out of 2015–18) waits in `TODO.md`.
+- **Price moves:** all real (GameStop's 2021 squeeze, March 2020, Moderna +177% on 19 August 2026 on its melanoma vaccine data) except **Danaher, +61% on 5 July 2016**: Yahoo records the Fortive spin-off twice, as a split and as a dividend, so the adjusted prices before it are too low by a factor of 1.56. It lifted 2015–18's all-members rate by about 0.1 point. Xerox (Conduent, 3 January 2017, +38% instead of +20%) and Abbott (Hospira, 2004) have the same fault. `YahooClient.CountedTwice` corrects the three; the next draw uses the corrected prices.
 
 ## The simulator as built (item 53)
 

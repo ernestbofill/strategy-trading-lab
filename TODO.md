@@ -1,6 +1,6 @@
 
 ## Todos from Claude to Ernest
-- [ ] Backtest data: once #341 is deployed, on `/admin/backtest-data` run *Draw again* for the test draft and *Draw the leaders draft* (about 15 minutes each), and check the report. The membership files changed (Alcoa and Coca-Cola Enterprises join 2011–14 and 2015–18; EQR, CBS and Paramount are found again under their new tickers), so some drafted stocks and the tested figures can move. (#341)
+- [ ] Backtest data: once #341 and #342 are deployed, on `/admin/backtest-data` run *Draw again* for the test draft and *Draw the leaders draft* (about 15 minutes each), and check the report. Danaher and Xerox get corrected prices in 2015–18 (#342), and the membership files changed (Alcoa and Coca-Cola Enterprises join 2011–14 and 2015–18; EQR, CBS and Paramount are found again under their new tickers), so some drafted stocks and the tested figures can move. (#341)
 - [ ] STL2's golden Comeback files (`research/stl2/golden/comeback/`): decide whether to regenerate them with `golden_comeback.py`. CBS has prices again (as `SKYD`), so a rerun buys it on 2020-03-25 and moves about ten other trades (IRR 25.99% → 26.84%). Left as they are, since STL2's engine tests use them. (#341)
 - [ ] Uncapped Comeback after tax in QuantConnect: run `research/stl2/qc_stl2.py` as `main.py` (no cap at 300-5,000 and 300-1,000, the 70% cap and Trend alone, after Spanish tax, plus no cap before tax; one line each) and send Claude the log. (#333)
 - [x] Rolling Comeback cap in QuantConnect (done 2026-12-16, sixth run in `research/stl2/README.md`; the compact run with all nine caps is optional): run `research/stl2/qc_stl2.py` as `main.py` (the rolling caps are in `VARIANTS`, one log line each, about 5KB: run it when your 10KB daily log quota has room) and send Claude the log. (#333)
@@ -71,7 +71,7 @@
 
 ## Minor
 - [ ] Backtest, a fund younger than the test: a fund strategy's test now runs on its own fund (#293), but QQQM (Oct 2020) or VOO (2010) have no prices for the early periods, which then fail or come up short. Fix: fall back to the older twin on the same index (QQQM → QQQ, VOO → SPY, IWDA.L → URTH?) for the years before the fund, and say so on the page; or at least say which periods it can't cover. Meanwhile, type the twin in *Index fund*. (Ernest, 2026-11-27)
-- [ ] Backtest data, Danaher: Yahoo recorded the Fortive spin-off (2 July 2016) as a split, so DHR's history before it is scaled down and shows a fake +61% on 5 July 2016. It sits in the 2015–18 pool (not drafted) and lifts that period's all-members rate by about 0.1 point. Fix: two symbol-map rows that leave DHR out of 2015–18 only (`DHR,2015-01-01,DHR,…` and `DHR,2019-01-01,,…`), then *Draw again*. Found in the second report (2026-11-25, #285).
+- [x] Backtest data, Danaher: Yahoo counts the Fortive spin-off (5 July 2016) twice, a fake +61% that day. Corrected when the prices are read, with Xerox (2017) and Abbott (2004), instead of leaving DHR out of 2015–18. (#342)
 - [ ] On Oracle Cloud, review if it should be more isolated from the trading bot.
 - [ ] Admin ssh
 - [x] Fix git history 

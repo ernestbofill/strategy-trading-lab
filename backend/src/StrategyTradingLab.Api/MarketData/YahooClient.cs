@@ -246,6 +246,17 @@ public class YahooClient(HttpClient http) : IMarketDataSource
         }
     }
 
+    /// <summary>
+    /// Spin-offs Yahoo records twice, as a split and as a dividend: adjclose takes the value off twice and jumps on the day while the
+    /// close doesn't (Danaher +61%, close +4%). research/stl_data.py has the same list.
+    /// </summary>
+    static readonly Dictionary<string, DateOnly> CountedTwice = new()
+    {
+        ["ABT"] = new(2004, 5, 3), // Hospira
+        ["DHR"] = new(2016, 7, 5), // Fortive
+        ["XRX"] = new(2017, 1, 3), // Conduent
+    };
+
     static IReadOnlyList<Candle> ParseChart(string json, string symbol, bool adjusted)
     {
         using var document = JsonDocument.Parse(json);
@@ -265,6 +276,22 @@ public class YahooClient(HttpClient http) : IMarketDataSource
         // and adjusted prices never mix in one series.
         JsonElement? adjClose = adjusted && indicators.TryGetProperty("adjclose", out var adj) ? adj[0].GetProperty("adjclose") : null;
 
+        var spinOff = CountedTwice.GetValueOrDefault(symbol, DateOnly.MinValue);
+        var beforeSpinOff = adjClose is not null && spinOff > DateOnly.MinValue ? StepOn(spinOff) : 1m;
+
+        // How much adjclose ÷ close changes on the day: 1 once Yahoo counts the spin-off once, or when the days start later.
+        decimal StepOn(DateOnly day)
+        {
+            decimal? last = null;
+            for (var i = 0; i < timestamps.GetArrayLength(); i++)
+            {
+                if (Number(adjClose!.Value, i) is not { } a || Number(quote, "close", i) is not { } c || a <= 0 || c <= 0) continue;
+                if (dateOf(DateTimeOffset.FromUnixTimeSeconds(timestamps[i].GetInt64())) >= day) return a / c / (last ?? a / c);
+                last = a / c;
+            }
+            return 1m;
+        }
+
         var candles = new List<Candle>();
         for (var i = 0; i < timestamps.GetArrayLength(); i++)
         {
@@ -283,6 +310,7 @@ public class YahooClient(HttpClient http) : IMarketDataSource
             }
             factor *= scale;
             var date = dateOf(DateTimeOffset.FromUnixTimeSeconds(timestamps[i].GetInt64()));
+            if (date < spinOff) factor *= beforeSpinOff;
             var volume = Number(quote, "volume", i) ?? 0;
             var candle = new Candle(date, Round(open.Value * factor, adjusted), Round(high.Value * factor, adjusted), Round(low.Value * factor, adjusted), Round(close.Value * factor, adjusted), (long)volume);
             // Rounding can push a tiny price to 0, and a bad bar can have its low above its high: neither may reach the table's checks.

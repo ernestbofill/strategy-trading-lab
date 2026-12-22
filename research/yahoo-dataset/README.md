@@ -22,7 +22,7 @@ Built by `python3 research/stl2/fetch.py --refresh` from `backend/src/StrategyTr
 ## Files
 
 - `symbols.csv`: 958 symbols, 30 of them old tickers the map no longer resolves (`symbol,name,first,last,bars,sector,industry,status`): 635 `ok` (631 stocks + 4 funds), 275 `no_prices`, 37 `no_overlap`, 7 `too_short`, 2 `name_differs` (`KG`, `SII`), 1 `reused_pre_wiki` (`CCU`), 1 `bad_adjusted` (`SITC`).
-- `prices/<SYMBOL>.csv.gz`: 635 gzipped CSVs (`date,open,close,adj,volume`, 6 significant digits, `mtime=0`, ~48 MB total). `adj` is split- and dividend-adjusted close; `open` is adjusted by the same factor (`adj / close`); `close` is split-adjusted close. Intraday `high` and `low` are omitted to save ~20 MB (no research script uses them); `stl_data.chart()` fills them as `max`/`min(open, adj)` for schema compatibility.
+- `prices/<SYMBOL>.csv.gz`: 635 gzipped CSVs (`date,open,close,adj,volume`, 6 significant digits, `mtime=0`, ~48 MB total). `adj` is split- and dividend-adjusted close; `open` is adjusted by the same factor (`adj / close`); `close` is split-adjusted close. `DHR`, `XRX` and `ABT` have `adj` and `open` corrected before a spin-off Yahoo counts twice (`stl_data.COUNTED_TWICE`). Intraday `high` and `low` are omitted to save ~20 MB (no research script uses them); `stl_data.chart()` fills them as `max`/`min(open, adj)` for schema compatibility.
 
 ## Refreshing
 

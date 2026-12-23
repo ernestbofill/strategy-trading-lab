@@ -237,6 +237,25 @@ def write_dataset(symbols, searched, exclude=None, add=False):
         USE_DATASET, _index = use, None
 
 
+# Spin-offs Yahoo records twice, as a split and as a dividend: `adj` takes the value off twice and jumps on the day while the
+# close doesn't (Danaher +61%, close +4%). Corrected only while the answer has both events. The same list as the backend's YahooClient.CountedTwice.
+COUNTED_TWICE = {'ABT': D(2004, 5, 3), 'DHR': D(2016, 7, 5), 'XRX': D(2017, 1, 3)}  # Hospira, Fortive, Conduent
+
+
+def fix_spin_off(symbol, bars, result):
+    """Scales the bars before a spin-off counted twice, so `adj` moves with the close on its day; `result` is Yahoo's chart answer."""
+    day, off = COUNTED_TWICE.get(symbol), result['meta'].get('gmtoffset', 0)
+    events = (result.get('events', {}).get(kind, {}).values() for kind in ('splits', 'dividends'))
+    if not all(any(dt.datetime.fromtimestamp(e['date'] + off, dt.timezone.utc).date() == day for e in es) for es in events):
+        return
+    n = next((i for i, b in enumerate(bars) if b['date'] >= day), 0)
+    if n:
+        step = bars[n]['adj'] / bars[n]['close'] / (bars[n - 1]['adj'] / bars[n - 1]['close'])
+        for b in bars[:n]:
+            for k in ('open', 'high', 'low', 'adj'):
+                b[k] *= step
+
+
 def chart(symbol, since=SINCE):
     """Daily bars: list of dicts date, open, high, low, close (split-adjusted), adj (split- and dividend-adjusted close), volume; and the name.
     From the committed dataset when it holds the symbol (where intraday high/low are approximated as max/min of open and adj), else from Yahoo (cached)."""
@@ -265,6 +284,7 @@ def chart(symbol, since=SINCE):
         bars.append(dict(date=d, open=(q['open'][i] or c) * f,
                          high=(q['high'][i] or c) * f, low=(q['low'][i] or c) * f, close=c, adj=a,
                          volume=q['volume'][i] or 0))
+    fix_spin_off(symbol, bars, r)
     return bars, name
 
 

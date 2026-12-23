@@ -20,6 +20,9 @@ import urllib.request
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))
+import stl_data as sd  # noqa: E402
+
 REPO = HERE.parents[1]
 DATA_DIR = HERE / 'data'
 YAHOO_DIR = DATA_DIR / 'yahoo'
@@ -157,7 +160,7 @@ def fetch_one(symbol: str, since: dt.date = SINCE) -> tuple[str, str, int]:
         return symbol, 'no-data', 0
 
     off = meta.get('gmtoffset', 0)
-    rows = []
+    bars = []
     seen_dates: set[dt.date] = set()
     for i, t in enumerate(ts):
         c = q['close'][i]
@@ -169,13 +172,14 @@ def fetch_one(symbol: str, since: dt.date = SINCE) -> tuple[str, str, int]:
             continue
         seen_dates.add(d)
         f = a / c
-        o = (q['open'][i] or c) * f
-        h = (q['high'][i] or c) * f
-        lo = (q['low'][i] or c) * f
-        vol = q['volume'][i] or 0
-        rows.append((d.isoformat(), f'{o:.6f}', f'{h:.6f}', f'{lo:.6f}', f'{c:.6f}', f'{a:.6f}', str(int(vol))))
+        bars.append(dict(date=d, open=(q['open'][i] or c) * f, high=(q['high'][i] or c) * f, low=(q['low'][i] or c) * f,
+                         close=c, adj=a, volume=q['volume'][i] or 0))
+    sd.fix_spin_off(symbol, bars, r)
+    prices = ('open', 'high', 'low', 'close', 'adj')
+    rows = [(b['date'].isoformat(), *(f'{b[k]:.6f}' for k in prices), str(int(b['volume']))) for b in bars]
 
-    if rows and not csv_path.exists():
+    # The corrected stocks are written again: a file from before the correction has the wrong prices.
+    if rows and (symbol in sd.COUNTED_TWICE or not csv_path.exists()):
         csv_path.parent.mkdir(parents=True, exist_ok=True)
         with open(csv_path, 'w', newline='', encoding='utf-8') as f:
             w = csv.writer(f)

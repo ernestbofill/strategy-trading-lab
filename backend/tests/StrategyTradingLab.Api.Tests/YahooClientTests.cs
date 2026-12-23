@@ -28,6 +28,25 @@ public class YahooClientTests
     }
 
     [Theory]
+    [InlineData("68.7712", "41.93534", """ "splits":{"1":{"date":1467725400}},"dividends":{"1":{"date":1467725400}} """)] // As Yahoo sends it.
+    [InlineData("68.7712", "65.23108", """ "splits":{"1":{"date":1467725400}} """)] // Counted once, as a split.
+    [InlineData("90.7092", "65.23108", """ "dividends":{"1":{"date":1467725400}} """)] // Counted once, as a dividend: the close falls on the day.
+    public void A_spin_off_Yahoo_counts_twice_is_adjusted_once(string closeBefore, string adjBefore, string events)
+    {
+        // Danaher, 2016-07-01 and 2016-07-05.
+        var json = $$$"""
+            {"chart":{"result":[{"meta":{"gmtoffset":-14400},"timestamp":[1467379800,1467725400],"events":{{{{events}}}},
+            "indicators":{"quote":[{"open":[67.36,68.6348],"high":[69,71.5],"low":[67,68],"close":[{{{closeBefore}}},71.2766],"volume":[1,1]}],
+                          "adjclose":[{"adjclose":[{{{adjBefore}}},67.60751]}]}}],"error":null}}
+            """;
+
+        var candles = YahooClient.Parse(json, "DHR", adjusted: true);
+
+        Assert.Equal(65.2311m, candles[0].Close, 3); // 68.7712 × 67.60751 ÷ 71.2766
+        Assert.Equal(67.6075m, candles[1].Close);
+    }
+
+    [Theory]
     [InlineData("3mo")]
     [InlineData("1mo")]
     [InlineData("1wk")]

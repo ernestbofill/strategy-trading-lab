@@ -38,11 +38,10 @@ def use_yahoo(last):
 def use_market_data(last):
     """Points combined.py's members, prices and sectors at market-data."""
     db = MarketData().db
-    spans, tickers = defaultdict(list), {}
+    spans = defaultdict(list)
     for i, t, s, e in db.execute("""select id, ticker, start, "end" from membership where "index" = 'sp500' and id is not null
                                     and coalesce("end", date '2100-01-01') > date '2006-01-01'""").fetchall():
         spans[i].append((t, s, e))
-        tickers.setdefault(i, (t, max(s, sd.D(2006, 1, 1))))
     bars = defaultdict(list)
     for i, d, o, c, v in db.execute('select id, date, open, close, volume from adjusted where list_contains(?, id) and date >= ? and '
                                     'date <= ? order by id, date', [[*spans, 'SPY', 'QQQ', *CODES.values()], sd.SINCE, last]).fetchall():

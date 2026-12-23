@@ -9,7 +9,7 @@ Made by `compare.py`: 2010-01-01 to 2026-09-15. The rules and sources are in its
 | Source | Buys (delisted) | Average / median | Index average | IRR vs index (edge) |
 |---|---|---|---|---|
 | QuantConnect | 108 (5) | +94.9% / +88.2% | +40.6% | 41.2% vs 31.6% (+9.6) |
-| market-data | 108 (5) | +93.2% / +88.2% | +40.0% | 38.9% vs 31.1% (+7.8) |
+| market-data | 107 (5) | +94.0% / +88.5% | +40.2% | 39.7% vs 31.6% (+8.0) |
 | yahoo-dataset | 86 (0) | +108.8% / +100.0% | +42.7% | 52.9% vs 33.8% (+19.0) |
 
 ### S&P 500, sold after 18 months
@@ -17,7 +17,7 @@ Made by `compare.py`: 2010-01-01 to 2026-09-15. The rules and sources are in its
 | Source | Buys (delisted) | Average / median | Index average | IRR vs index (edge) |
 |---|---|---|---|---|
 | QuantConnect | 108 (7) | +106.9% / +89.3% | +57.3% | 41.5% vs 29.7% (+11.8) |
-| market-data | 108 (7) | +106.5% / +87.9% | +56.5% | 37.8% vs 29.3% (+8.5) |
+| market-data | 107 (7) | +107.4% / +88.5% | +56.7% | 38.8% vs 29.6% (+9.2) |
 | yahoo-dataset | 86 (0) | +123.4% / +95.2% | +60.4% | 56.6% vs 31.2% (+25.3) |
 
 ### S&P 500, sold after 24 months
@@ -25,7 +25,7 @@ Made by `compare.py`: 2010-01-01 to 2026-09-15. The rules and sources are in its
 | Source | Buys (delisted) | Average / median | Index average | IRR vs index (edge) |
 |---|---|---|---|---|
 | QuantConnect | 108 (8) | +133.9% / +90.8% | +63.2% | 37.0% vs 25.8% (+11.2) |
-| market-data | 108 (8) | +132.0% / +85.0% | +62.7% | 34.3% vs 25.8% (+8.5) |
+| market-data | 107 (8) | +133.0% / +88.6% | +62.8% | 34.9% vs 25.9% (+8.9) |
 | yahoo-dataset | 86 (0) | +149.1% / +105.1% | +66.4% | 43.7% vs 26.6% (+17.1) |
 
 ### S&P 500, sold after 36 months
@@ -33,7 +33,7 @@ Made by `compare.py`: 2010-01-01 to 2026-09-15. The rules and sources are in its
 | Source | Buys (delisted) | Average / median | Index average | IRR vs index (edge) |
 |---|---|---|---|---|
 | QuantConnect | 108 (9) | +131.7% / +79.4% | +64.1% | 28.7% vs 19.2% (+9.5) |
-| market-data | 108 (10) | +133.0% / +78.6% | +64.4% | 28.2% vs 19.5% (+8.8) |
+| market-data | 107 (10) | +133.8% / +78.9% | +64.3% | 28.6% vs 19.4% (+9.2) |
 | yahoo-dataset | 86 (0) | +147.7% / +85.9% | +67.2% | 31.4% vs 18.9% (+12.5) |
 
 Buys and average return by year (18 months):
@@ -41,7 +41,7 @@ Buys and average return by year (18 months):
 | Year | QuantConnect | market-data | yahoo-dataset |
 |---|---|---|---|
 | 2010 | 1, +128.5% | 1, +128.4% | 1, +128.4% |
-| 2011 | 6, +17.6% | 7, +1.5% | 3, +31.6% |
+| 2011 | 6, +17.6% | 6, +0.0% | 3, +31.6% |
 | 2012 | 3, +52.0% | 3, +48.7% | 1, +175.7% |
 | 2018 | 1, -97.3% | 1, -97.3% | 0 |
 | 2019 | 4, -10.8% | 4, -10.4% | 4, -10.4% |
@@ -136,14 +136,14 @@ Buys and average return by year (18 months):
 | Source | Buys (delisted) | Average / median | Index average | IRR vs index (edge) |
 |---|---|---|---|---|
 | QuantConnect | 243 (2) | +35.1% / +0.1% | +23.0% | 14.0% vs 13.5% (+0.5) |
-| market-data | 242 (1) | +34.4% / -0.0% | +22.5% | 13.9% vs 13.5% (+0.5) |
+| market-data | 242 (2) | +35.0% / +0.1% | +23.0% | 14.0% vs 13.5% (+0.5) |
 | yahoo-dataset | 199 (0) | +36.8% / +0.3% | +22.5% | 13.9% vs 13.4% (+0.5) |
 
 Buys and average return by year:
 
 | Year | QuantConnect | market-data | yahoo-dataset |
 |---|---|---|---|
-| 2010 | 75, +44.8% | 75, +42.6% | 54, +41.9% |
+| 2010 | 75, +44.8% | 75, +44.4% | 54, +41.9% |
 | 2011 | 8, +20.0% | 8, +19.9% | 6, -11.7% |
 | 2013 | 5, +6.2% | 5, +6.3% | 4, +8.1% |
 | 2014 | 8, +30.5% | 8, +30.2% | 6, +36.5% |
@@ -171,7 +171,7 @@ Buys and average return by year:
 
 | Year | QuantConnect | market-data |
 |---|---|---|
-| 2010 | 15, +70.4% | 15, +71.2% |
+| 2010 | 15, +70.4% | 15, +71.4% |
 | 2011 | 4, +28.7% | 4, +28.8% |
 | 2012 | 1, +119.4% | 1, +119.4% |
 | 2013 | 1, +59.4% | 1, +55.1% |

@@ -4,11 +4,10 @@ prices for about a third of the 2007-08 members; this shows what they change.
     python -m pip install duckdb
     python research/dataset-check/stl2_account.py     # writes stl2.md
 
-Sectors, for the 30% cap, are Yahoo's. sectors.csv here gives the delisted stocks that signal, which Yahoo doesn't list.
+Sectors, for the 30% cap, are each dataset's own.
 """
 from __future__ import annotations
 
-import csv
 import statistics
 import types
 from collections import defaultdict
@@ -51,17 +50,11 @@ def use_market_data(last):
     for b in bars.values():
         if (last - b[-1]['date']).days > 10:  # delisted: combined.py sells the lot at the last bar's open
             b[-1]['open'] = b[-1]['adj']
-    with open(HERE / 'sectors.csv', newline='', encoding='utf-8') as f:
-        sectors = {r['id']: r['sector'] for r in csv.DictReader(f)}
-    membership = sd.Membership()
-
-    def search(i):
-        row = i not in sectors and sd.dataset_index().get(membership.resolve(*tickers[i])[0])
-        return sectors.get(i) or (row and row['sector']) or None, None
+    sectors = dict(db.execute('select id, sector from securities').fetchall())
 
     cb.members = lambda: spans
     cb.load = lambda s: cb.Series(bars[CODES.get(s, s)]) if CODES.get(s, s) in bars else None
-    cb.sd = types.SimpleNamespace(**{**vars(sd), 'search': search})
+    cb.sd = types.SimpleNamespace(**{**vars(sd), 'search': lambda i: (sectors.get(i), None)})
 
 
 def run(source):

@@ -24,6 +24,18 @@ CODES = {'^GDAXI': 'GDAXI.INDX', 'EURUSD=X': 'EURUSD.FOREX'}
 STARTS = [sd.D(y, 1, 1) for y in (2007, 2010, 2015, 2020)]
 
 
+def last_day():
+    """The day before yahoo-dataset's last: that one was downloaded mid-session, so its prices aren't closes."""
+    return sd.chart('SPY')[0][-2]['date']
+
+
+def use_yahoo(last):
+    def load(s):
+        bars = [b for b in sd.chart(s)[0] if b['date'] <= last]
+        return cb.Series(bars) if bars else None
+    cb.load = load
+
+
 def use_market_data(last):
     """Points combined.py's members, prices and sectors at market-data."""
     db = MarketData().db
@@ -36,6 +48,9 @@ def use_market_data(last):
     for i, d, o, c, v in db.execute('select id, date, open, close, volume from adjusted where list_contains(?, id) and date >= ? and '
                                     'date <= ? order by id, date', [[*spans, 'SPY', 'QQQ', *CODES.values()], sd.SINCE, last]).fetchall():
         bars[i].append(dict(date=d, open=o, adj=c, volume=v))
+    for b in bars.values():
+        if (last - b[-1]['date']).days > 10:  # delisted: combined.py sells the lot at the last bar's open
+            b[-1]['open'] = b[-1]['adj']
     with open(HERE / 'sectors.csv', newline='', encoding='utf-8') as f:
         sectors = {r['id']: r['sector'] for r in csv.DictReader(f)}
     membership = sd.Membership()
@@ -50,9 +65,7 @@ def use_market_data(last):
 
 
 def run(source):
-    last = sd.chart('SPY')[0][-1]['date']
-    if source == 'market-data':
-        use_market_data(last)
+    (use_market_data if source == 'market-data' else use_yahoo)(last_day())
     mk = cb.Market(STARTS[0])
     out = {}
     for start in STARTS:

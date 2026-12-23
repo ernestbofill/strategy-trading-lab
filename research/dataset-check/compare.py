@@ -25,6 +25,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 sys.path.insert(0, str(HERE.parent / 'stl2'))
 import stl_data as sd  # noqa: E402
+from combined import rolling_ext, sma  # noqa: E402
 
 D = dt.date
 MARKET_DATA = Path(os.environ.get('MARKET_DATA') or HERE.parents[2] / 'market-data')
@@ -132,33 +133,10 @@ class Yahoo:
 
 # ---------- the rules ----------
 
-def rolling(values, n, best):
-    from collections import deque
-    out, q = [None] * len(values), deque()
-    for i, v in enumerate(values):
-        while q and best(v, values[q[-1]]) == v:
-            q.pop()
-        q.append(i)
-        if q[0] <= i - n:
-            q.popleft()
-        if i >= n - 1:
-            out[i] = values[q[0]]
-    return out
-
-
-def mean(values, n):
-    out, s = [None] * len(values), 0.0
-    for i, v in enumerate(values):
-        s += v - (values[i - n] if i >= n else 0)
-        if i >= n - 1:
-            out[i] = s / n
-    return out
-
-
 def comeback_checks(s):
     """For each bar: do the stock's checks turn true on it."""
     c = s.close
-    high, low, v5, v50 = rolling(c, 252, max), rolling(c, 90, min), mean(s.volume, 5), mean(s.volume, 50)
+    high, low, v5, v50 = rolling_ext(c, 252, True), rolling_ext(c, 90, False), sma(s.volume, 5), sma(s.volume, 50)
     on = [i >= 251 and bool(v50[i]) and c[i] <= high[i] * 0.40 and c[i] >= low[i] * 1.10 and v5[i] / v50[i] >= 1.2 for i in range(len(c))]
     return [x and not (i and on[i - 1]) for i, x in enumerate(on)]
 
@@ -210,7 +188,7 @@ class Test:
     def comeback(self):
         """{horizon: [trades]}. The buys are the same for every horizon."""
         ix = self.index
-        high = rolling(ix.close, 252, max)
+        high = rolling_ext(ix.close, 252, True)
         low_day = [i for i, c in enumerate(ix.close) if high[i] and c <= high[i] * 0.85]
         def gate(d):
             i = ix.index[d]
@@ -241,7 +219,7 @@ class Test:
         out = []
         for i in sorted(self.ids):
             s, last = self.data.bars(i), None
-            high = rolling(s.close, 252, max)
+            high = rolling_ext(s.close, 252, True)
             for k, d in enumerate(s.dates[:-1]):
                 if d < START or index_year.get(d) is None or i not in self.pools[d.year]:
                     continue

@@ -30,7 +30,7 @@ python research/dataset-check/stl2_account.py   # stl2.md: STL2's account from 2
 
 ## Differences explained
 
-- **IRR of Comeback on the S&P 500 (37.8% against 41.5%):** mostly 2011, whose lots average +1.5% here and +17.6% there. An early loss weighs a lot in an IRR over 16 years.
+- **IRR of Comeback on the S&P 500 (37.8% against 41.5%):** 2011, whose 7 lots average +1.5% here and QuantConnect's 6 +17.6%. With 6 lots at QuantConnect's average the IRR is 41.5% here too: an early loss weighs a lot over 16 years. Without 2011 it is 57.0%.
 - **Cablevision (2011-12-23) is a false signal.** EODHD's adjusted price leaves out the AMC Networks spin-off of 2011-07-01, so the stock seems to fall 28% that day. A scan for overnight falls of 9% or more on a calm day with ordinary volume finds no other among the account's 1,564 signals. A smaller spin-off, or one with heavy volume, would escape it. At least one more 2011 trade differs, not traced.
 - **Close calls:** QuantConnect has 2 more buys in 2020 and probably lacks Zions in 2023. AIG, Flowserve and Invesco miss a check by a hair in 2020 (AIG's volume ratio is 1.198, the rule 1.2), and Zions passes at 1.200.
 - **Leaders on the Nasdaq-100:** the same number of buys each year from 2010 to 2020, then 1 more in 2021 and in 2025 and 3 more in 2026, not traced.

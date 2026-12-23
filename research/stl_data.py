@@ -238,13 +238,17 @@ def write_dataset(symbols, searched, exclude=None, add=False):
 
 
 # Spin-offs Yahoo records twice, as a split and as a dividend: `adj` takes the value off twice and jumps on the day while the
-# close doesn't (Danaher +61%, close +4%). The same list as the backend's YahooClient.CountedTwice.
+# close doesn't (Danaher +61%, close +4%). Corrected only while the answer has both events. The same list as the backend's YahooClient.CountedTwice.
 COUNTED_TWICE = {'ABT': D(2004, 5, 3), 'DHR': D(2016, 7, 5), 'XRX': D(2017, 1, 3)}  # Hospira, Fortive, Conduent
 
 
-def fix_spin_off(symbol, bars):
-    """Scales the bars before a spin-off counted twice, so `adj` moves with the close on its day; no change once Yahoo fixes it."""
-    n = next((i for i, b in enumerate(bars) if b['date'] >= COUNTED_TWICE[symbol]), 0) if symbol in COUNTED_TWICE else 0
+def fix_spin_off(symbol, bars, events):
+    """Scales the bars before a spin-off counted twice, so `adj` moves with the close on its day; `events` are the days of Yahoo's
+    splits and of its dividends."""
+    day = COUNTED_TWICE.get(symbol)
+    if not all(day in days for days in events):
+        return
+    n = next((i for i, b in enumerate(bars) if b['date'] >= day), 0)
     if n:
         step = bars[n]['adj'] / bars[n]['close'] / (bars[n - 1]['adj'] / bars[n - 1]['close'])
         for b in bars[:n]:
@@ -280,7 +284,8 @@ def chart(symbol, since=SINCE):
         bars.append(dict(date=d, open=(q['open'][i] or c) * f,
                          high=(q['high'][i] or c) * f, low=(q['low'][i] or c) * f, close=c, adj=a,
                          volume=q['volume'][i] or 0))
-    fix_spin_off(symbol, bars)
+    fix_spin_off(symbol, bars, [{dt.datetime.fromtimestamp(e['date'] + off, dt.timezone.utc).date() for e in r.get('events', {}).get(k, {}).values()}
+                                for k in ('splits', 'dividends')])
     return bars, name
 
 

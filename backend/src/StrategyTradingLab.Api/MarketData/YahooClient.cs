@@ -248,7 +248,7 @@ public class YahooClient(HttpClient http) : IMarketDataSource
 
     /// <summary>
     /// Spin-offs Yahoo records twice, as a split and as a dividend: adjclose takes the value off twice and jumps on the day while the
-    /// close doesn't (Danaher +61%, close +4%). research/stl_data.py has the same list.
+    /// close doesn't (Danaher +61%, close +4%). Corrected only while the answer has both events. research/stl_data.py has the same list.
     /// </summary>
     static readonly Dictionary<string, DateOnly> CountedTwice = new()
     {
@@ -277,9 +277,13 @@ public class YahooClient(HttpClient http) : IMarketDataSource
         JsonElement? adjClose = adjusted && indicators.TryGetProperty("adjclose", out var adj) ? adj[0].GetProperty("adjclose") : null;
 
         var spinOff = CountedTwice.GetValueOrDefault(symbol, DateOnly.MinValue);
-        var beforeSpinOff = adjClose is not null && spinOff > DateOnly.MinValue ? StepOn(spinOff) : 1m;
+        var beforeSpinOff = adjClose is not null && HasEvent("splits", spinOff) && HasEvent("dividends", spinOff) ? StepOn(spinOff) : 1m;
 
-        // How much adjclose ÷ close changes on the day: 1 once Yahoo counts the spin-off once, or when the days start later.
+        bool HasEvent(string kind, DateOnly day) =>
+            result.TryGetProperty("events", out var events) && events.TryGetProperty(kind, out var list)
+            && list.EnumerateObject().Any(e => dateOf(DateTimeOffset.FromUnixTimeSeconds(e.Value.GetProperty("date").GetInt64())) == day);
+
+        // How much adjclose ÷ close changes on the day: 1 when the days start later.
         decimal StepOn(DateOnly day)
         {
             decimal? last = null;

@@ -4,7 +4,7 @@
 Writes, to backend/src/StrategyTradingLab.Api/Backtest/Data/:
 
 - sp500-membership.csv: ticker,start,end. The ticker was in the index from `start` (inclusive) to `end` (exclusive, empty:
-  still in it), from fja05680/sp500's "S&P 500 Historical Components & Changes (Updated).csv" (MIT licence). One row of
+  still in it), from fja05680/sp500's "S&P 500 Historical Components.csv" (MIT licence). One row of
   that file is the index from its date until the next row's date; this script checks that the intervals give back every row.
 - wikipedia-current.csv: ticker,name. Wikipedia's "List of S&P 500 companies" today (CC BY-SA 4.0).
 - wikipedia-changes.csv: date,added,added_name,removed,removed_name. Wikipedia's "Historical components of the S&P 500"
@@ -28,7 +28,8 @@ import urllib.request
 from pathlib import Path
 
 OUT = Path(__file__).resolve().parent.parent / "src" / "StrategyTradingLab.Api" / "Backtest" / "Data"
-FJA = "https://raw.githubusercontent.com/fja05680/sp500/master/" + urllib.parse.quote("S&P 500 Historical Components & Changes (Updated).csv")
+FJA_FILE = "S&P 500 Historical Components.csv"
+FJA = "https://raw.githubusercontent.com/fja05680/sp500/master/" + urllib.parse.quote(FJA_FILE)
 WIKI = "https://en.wikipedia.org/w/"
 CURRENT_PAGE = "List of S&P 500 companies"
 CHANGES_PAGE = "Historical components of the S&P 500"
@@ -147,14 +148,15 @@ def main() -> None:
     write("wikipedia-current.csv", ["ticker", "name"], current(current_text))
     write("wikipedia-changes.csv", ["date", "added", "added_name", "removed", "removed_name"], changes(changes_text))
     sources = {
-        "fja05680/sp500": {"file": "S&P 500 Historical Components & Changes (Updated).csv", "lastRow": last_row},
+        "fja05680/sp500": {"file": FJA_FILE, "lastRow": last_row},
         "wikipedia": {
             CURRENT_PAGE: {"revision": current_rev, "at": current_at},
             CHANGES_PAGE: {"revision": changes_rev, "at": changes_at},
         },
     }
     (OUT / "sources.json").write_text(json.dumps(sources, indent=2) + "\n", encoding="utf-8")
-    print(f"{len(intervals)} intervals to {last_row}; Wikipedia revisions {current_rev} and {changes_rev}.")
+    members = sum(1 for _, _, end in intervals if not end)
+    print(f"{len(intervals)} intervals to {last_row}, {members} members then; Wikipedia revisions {current_rev} and {changes_rev}.")
 
 
 if __name__ == "__main__":

@@ -194,20 +194,26 @@ def _dataset_chart(symbol, since):
     return [b for b in bars if b['date'] >= since], row['name'] or None
 
 
-def write_dataset(symbols, searched, exclude=None):
+def write_dataset(symbols, searched, exclude=None, add=False):
     """Writes research/yahoo-dataset from the download cache: prices/SYMBOL.csv.gz (DATASET_FIELDS, 6 significant digits,
     gzip without a timestamp so an unchanged file stays unchanged) and symbols.csv; `searched` are the symbols whose
-    sector and industry come from Yahoo's search; `exclude` maps symbol -> reason for symbols left out of prices/."""
+    sector and industry come from Yahoo's search; `exclude` maps symbol -> reason for symbols left out of prices/.
+    `add` keeps every symbol that has prices as it is, and cuts the others at SPY's last day in it."""
     global USE_DATASET, _index
     exclude = exclude or {}
+    old_index = dataset_index() if add else {}
+    until = day(old_index['SPY']['last']) if old_index else D.max
     use, USE_DATASET = USE_DATASET, False
     try:
         prices_dir = DATASET / 'prices'
         prices_dir.mkdir(parents=True, exist_ok=True)
-        index, kept = [], set()
-        for s in sorted(set(symbols)):
+        kept = {s for s, r in old_index.items() if int(r['bars'])}
+        new = set(symbols) - kept
+        index = [r for s, r in old_index.items() if s not in new]
+        for s in sorted(new):
             reason = exclude.get(s)
             bars, name = ([], None) if reason else chart(s)
+            bars = [b for b in bars if b['date'] <= until]
             sector, industry = search(s) if (not reason and bars and s in searched) else (None, None)
             status = reason or ('ok' if bars else 'no_prices')
             index.append(dict(symbol=s, name=name or '', first=bars[0]['date'] if bars else '', last=bars[-1]['date'] if bars else '',
@@ -224,10 +230,30 @@ def write_dataset(symbols, searched, exclude=None):
         for old in prices_dir.glob('*.csv.gz'):
             if old.name[:-7] not in kept:
                 old.unlink()
+        index.sort(key=lambda r: r['symbol'])
         write_csv(DATASET / 'symbols.csv', index, ['symbol', 'name', 'first', 'last', 'bars', 'sector', 'industry', 'status'])
         return index
     finally:
         USE_DATASET, _index = use, None
+
+
+# Spin-offs Yahoo records twice, as a split and as a dividend: `adj` takes the value off twice and jumps on the day while the
+# close doesn't (Danaher +61%, close +4%). Corrected only while the answer has both events. The same list as the backend's YahooClient.CountedTwice.
+COUNTED_TWICE = {'ABT': D(2004, 5, 3), 'DHR': D(2016, 7, 5), 'XRX': D(2017, 1, 3)}  # Hospira, Fortive, Conduent
+
+
+def fix_spin_off(symbol, bars, result):
+    """Scales the bars before a spin-off counted twice, so `adj` moves with the close on its day; `result` is Yahoo's chart answer."""
+    day, off = COUNTED_TWICE.get(symbol), result['meta'].get('gmtoffset', 0)
+    events = (result.get('events', {}).get(kind, {}).values() for kind in ('splits', 'dividends'))
+    if not all(any(dt.datetime.fromtimestamp(e['date'] + off, dt.timezone.utc).date() == day for e in es) for es in events):
+        return
+    n = next((i for i, b in enumerate(bars) if b['date'] >= day), 0)
+    if n:
+        step = bars[n]['adj'] / bars[n]['close'] / (bars[n - 1]['adj'] / bars[n - 1]['close'])
+        for b in bars[:n]:
+            for k in ('open', 'high', 'low', 'adj'):
+                b[k] *= step
 
 
 def chart(symbol, since=SINCE):
@@ -258,6 +284,7 @@ def chart(symbol, since=SINCE):
         bars.append(dict(date=d, open=(q['open'][i] or c) * f,
                          high=(q['high'][i] or c) * f, low=(q['low'][i] or c) * f, close=c, adj=a,
                          volume=q['volume'][i] or 0))
+    fix_spin_off(symbol, bars, r)
     return bars, name
 
 

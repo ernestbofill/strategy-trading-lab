@@ -1,16 +1,16 @@
 {
   "fja05680/sp500": {
-    "file": "S&P 500 Historical Components & Changes (Updated).csv",
-    "lastRow": "2026-08-18"
+    "file": "S&P 500 Historical Components.csv",
+    "lastRow": "2026-12-04"
   },
   "wikipedia": {
     "List of S&P 500 companies": {
-      "revision": 1384572480,
-      "at": "2026-11-08T23:01:02Z"
+      "revision": 1392475295,
+      "at": "2026-12-20T03:17:42Z"
     },
     "Historical components of the S&P 500": {
-      "revision": 1387311792,
-      "at": "2026-11-23T10:31:46Z"
+      "revision": 1391748949,
+      "at": "2026-12-15T21:13:48Z"
     }
   }
 }

@@ -1,0 +1,65 @@
+{
+  "end": "2024-12-31",
+  "trend": {
+    "first": "2018-01-02",
+    "put": 139974.64,
+    "value": 85069.42,
+    "profit": 32464.14,
+    "irr": 0.147268,
+    "spy_value": 82985.51,
+    "spy_profit": 32344.05,
+    "spy_irr": 0.152361,
+    "same_value": 219363.0,
+    "same_irr": 0.139666,
+    "largest_fall": -0.295225,
+    "worst_year": 2022,
+    "worst_year_return": -0.232716
+  },
+  "funds": {
+    "SPY": {
+      "first": "2018-01-02",
+      "put": 69707.74,
+      "value": 36443.99,
+      "profit": 13417.34,
+      "irr": 0.147365,
+      "spy_value": 36443.99,
+      "spy_profit": 13417.34,
+      "spy_irr": 0.147365,
+      "same_value": 115170.63,
+      "same_irr": 0.154707,
+      "largest_fall": -0.223741,
+      "worst_year": 2022,
+      "worst_year_return": -0.17996
+    },
+    "DAX": {
+      "first": "2018-01-04",
+      "put": 56106.87,
+      "value": 19539.77,
+      "profit": 4121.17,
+      "irr": 0.078504,
+      "spy_value": 21863.85,
+      "spy_profit": 8409.08,
+      "spy_irr": 0.164363,
+      "same_value": 75106.71,
+      "same_irr": 0.095834,
+      "largest_fall": -0.226654,
+      "worst_year": 2018,
+      "worst_year_return": -0.117153
+    },
+    "QQQ": {
+      "first": "2018-01-02",
+      "put": 14160.02,
+      "value": 29085.66,
+      "profit": 14925.64,
+      "irr": 0.194433,
+      "spy_value": 24677.66,
+      "spy_profit": 10517.64,
+      "spy_irr": 0.150218,
+      "same_value": 29085.66,
+      "same_irr": 0.194433,
+      "largest_fall": -0.351187,
+      "worst_year": 2022,
+      "worst_year_return": -0.325771
+    }
+  }
+}

@@ -1,6 +1,6 @@
 # Research
 
-Strategy studies outside the app, one folder per study: its scripts, spec, verdict and a README. The shared tools, settings and data are here. Python 3, standard library only (`python3` on the Mac); `backtest/` runs the app's own engine (.NET 10), so it can't drift from it. Not run by CI.
+Strategy studies outside the app, one folder per study: its scripts, spec, verdict and a README. The shared tools, settings and data are here. Python 3, standard library only (`python3` on the Mac) except `dataset-check/`, which needs DuckDB; `backtest/` runs the app's own engine (.NET 10), so it can't drift from it. Not run by CI.
 
 ## Studies
 
@@ -13,6 +13,7 @@ Strategy studies outside the app, one folder per study: its scripts, spec, verdi
 | Leaders | [leaders/](leaders/README.md) | [leaders.spec.md](leaders/leaders.spec.md) | The spec, *Results* | Research only (#327) |
 | One budget (dip, comeback, bear) and the leaders list | [combined/](combined/README.md) | Plan: [STL2.md](STL2.md) | [out/conclusions.md](out/conclusions.md) | Plan for STL2 |
 | STL2's money model: Trend and Comeback v2 on one budget, the 70% cap | [stl2/](stl2/README.md) | stl2's `docs/stl2-plan.md` | The README, *What it says* | No cap, 3% a trade (min 300), alerts at 30/50/70% and 25% in 6m, plus a pause switch (Ernest, 2026-12-16–17) |
+| Dataset check: the saved QuantConnect runs repeated on `market-data` (EODHD, delisted stocks included) and Yahoo | [dataset-check/](dataset-check/README.md) | | The README, *What it says* | Done: `market-data` matches QuantConnect; Yahoo flatters Comeback |
 
 Outputs: the shared tools and the scripts of `combined/`, `leaders/`, `bear/bear_sell.py`, `comeback/nasdaq_draws.py` and `trend-bear/trend_*.py` write to `out/`. `comeback/` (v2) and `trend-bear/`'s first study (`study.py`, `periods.py`) keep their results in their folder.
 

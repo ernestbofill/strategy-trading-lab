@@ -20,7 +20,13 @@ that copy. The rules STL2 adds on top of the research:
   - At 40%, a downtrend sells the fund down to 60% of its target and the uptrend buys it back to 100%: 60% is always in.
   - At 100% it is the research's *Trend only*; at 0% its *Always in* (a held fund: bought with every deposit, never
     sold). Values in between weren't tested.
-- **The funds:** QQQ 25% at `trend_pct` 0% (held); SPY 45% and the DAX 30% at 100%. The KOSPI is dropped: Trend alone
+- **The funds:** QQQ 15% and gold 10% at `trend_pct` 0% (held); SPY 45% and the DAX 30% at 100% (Ernest, 2026-12-24;
+  QQQ was 25% with no gold).
+- **Gold is crash protection,** paid from QQQ's share because Leaders also buys the Nasdaq. Tested in the full plan on
+  market-data (STL2's `research/trend/held.md`), new / grown account: 6 / 9 points less lost in 2007–09 and 2 / 2 in
+  2020, for 0.5 / 0.6 points a year less in the 10-year accounts started from 2010. It only protects while it is never
+  sold to pay for stocks. On Trend alone: +2% in 2007–09 against −8%.
+- **The KOSPI is dropped:** Trend alone
   trailed holding it by 0.9 points a year over 5-year periods and still fell 41%.
 - **QQQ tested better always in** (`out/trend-bear-tests.md`, section 1): 13.3% a year against 12.2% for
   Trend only over the 5-year periods, and 14.1% against 10.1% after tax as one account from 1999. Trend only halves its
@@ -30,6 +36,8 @@ The research's results in this file and in `trend-bear-conclusion.md` are per in
 only* and *Always in* runs are the reference for the golden-figure tests.
 
 ### STL2's funds, tested
+
+Before gold: QQQ at 25%. STL2's golden figures use these weights too.
 
 Run on 2026-12-13 with `trend_bear.py` (Trend only and Always in, at commit 614a76f; the script that adds the funds'
 accounts together isn't in the repo yet) and the eToro costs of `trend-bear-conclusion.md` (*With the costs of eToro's ETFs*): each fund its own account with its weight of 3,000
@@ -81,7 +89,8 @@ Nasdaq-100 index scaled to it, so that 1999 has an SMA 200; the DAX (^GDAXI), a 
 
 I will invest 20% spy, 25% dax, 40% qqq and 15% KOSPI. But the tests are run on each index separately.
 
-STL2 (Ernest, 2026-12-13): QQQ 25% always in (`trend_pct` 0%), SPY 45% and the DAX 30% on Trend (100%); no KOSPI.
+STL2 (Ernest, 2026-12-24): QQQ 15% and gold 10% always in (`trend_pct` 0%), SPY 45% and the DAX 30% on Trend (100%); no
+KOSPI. From 2026-12-13 until then, QQQ 25% and no gold.
 
 Out of sample (Trend + Bear on 9 markets never used to tune the rules: the UK, France, Sweden, European tech, China,
 Brazil, India, Israel and Turkey), the protection holds on all of them; the return beats always in only where a long bear is in the
@@ -135,6 +144,7 @@ tickers:
 - EQQS.L for nasdaq
 - CSPX.L for S&P 500
 - CG1.PA for DAX
+- IGLN.L for gold
 
 USD cash gives 3% on etoro so I'll use USD tickers except for the DAX, which is in euros.
 
@@ -143,6 +153,7 @@ USD cash gives 3% on etoro so I'll use USD tickers except for the DAX, which is 
 | **Nasdaq-100** | **EQQS.L** (LSE) | **USD** | **0.20%** | not measured |
 | **S&P 500** *(Physical)* | **CSPX.L** (LSE) | **USD** | **0.07%** | 0.01% – 0.02% |
 | **DAX 40** | **CG1.PA** (Euronext Paris) | **EUR** | **0.10%** | 0.02% |
+| **Gold** *(iShares Physical Gold ETC)* | **IGLN.L** (LSE) | **USD** | **0.12%** | 0.02% (24 December 2026) |
 
 Spreads from eToro's quotes on 8 December 2026 at midday, two quotes 5 minutes apart. They widen at the open, the close
 and in a crash. The tests charge more on each trade, as a margin: 0.08% on CNDX.L (the research's Nasdaq-100 fund,
